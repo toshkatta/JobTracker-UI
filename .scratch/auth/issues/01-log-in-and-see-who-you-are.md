@@ -1,0 +1,21 @@
+# 01: Log in and see who you're signed in as
+
+**What to build:** A **User** with an existing account opens the login page, enters their email and password, and lands on the protected home page with "Signed in as <email>" in the header. Anyone who isn't logged in and opens a protected page is sent to the login page. The access token is held only in memory and attached to every protected request by middleware on the shared API client; features never handle tokens. Reloading the page still logs the **User** out at this stage (ticket 02 fixes that). Screens are plain, semantic, accessible markup; styling arrives with the design work. See the parent spec, `.scratch/auth/spec.md`.
+
+**Blocked by:** None within auth (needs project setup done)
+**Requires API:** `POST /api/auth/web/login`, `GET /api/users/me` (regenerate the API types once they exist)
+
+**Status:** ready-for-agent
+
+- [ ] Public login route with email and password fields, labelled and fully keyboard usable
+- [ ] Client validation (required fields, email format) blocks submission with field messages
+- [ ] Wrong credentials (401) show one form-level message that doesn't say which field was wrong
+- [ ] Network failures and 5xx show a general form-level message
+- [ ] The submit button is disabled and shows progress while the request is in flight
+- [ ] On success the access token is held in memory only, and the **User** goes to the home page
+- [ ] Middleware on the shared client adds the Bearer header to every request except auth endpoints
+- [ ] Features read the session through one hook exposing status (`loading` | `authenticated` | `anonymous`), login, and the current **User**
+- [ ] A protected layout route redirects anonymous visitors to login, and renders a header with the signed-in email (from the current-user query) above its child routes
+- [ ] The home placeholder moves under the protected layout
+- [ ] Route-level browser tests (MSW) cover: successful login lands on home with the email in the header; 401 message; client validation; general error; anonymous visit to home redirects to login
+- [ ] Playwright e2e: create a **User** through the API in test setup, log in through the UI, see their email in the header

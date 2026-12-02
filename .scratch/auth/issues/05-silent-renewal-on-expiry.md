@@ -1,0 +1,14 @@
+# 05: Silent renewal when the access token expires
+
+**What to build:** A **User** keeps working past the 15-minute access-token lifetime and never notices: when a protected request is rejected with 401, the app renews the session once and retries the request once. When several requests are rejected at the same moment, they all wait for one shared renewal, so the single-use refresh token is never spent twice. If renewal fails, the session ends and the **User** is sent to log in, with the page they were on as the return path. See the parent spec, `.scratch/auth/spec.md`.
+
+**Blocked by:** 02 (Stay logged in across reloads), 04 (Return to the requested page after login)
+**Requires API:** `POST /api/auth/web/refresh`
+
+**Status:** ready-for-agent
+
+- [ ] On a 401 from a protected endpoint the middleware refreshes once and retries the original request once
+- [ ] Concurrent 401s in the same tab share one in-flight refresh
+- [ ] A retried request that fails again is not retried a second time
+- [ ] A failed refresh ends the session (token and cache cleared) and redirects to login with the current location as the return path
+- [ ] Route-level browser tests (MSW, counting requests received) cover: one 401 → exactly one refresh and one retry, and the page shows the data; three simultaneous 401s → exactly one refresh and three retries; failed refresh → login with the return path

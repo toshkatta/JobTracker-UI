@@ -1,0 +1,16 @@
+# 07: Never lose unsaved changes
+
+**What to build:** A **User** who has changed anything in a create or edit form is always asked "Discard changes?" before the form goes away, however they try to leave: Escape, the close button, the browser's back button, an in-app link, or a navigation the app triggers. The question opens as a confirmation stacked on top of the form; "Keep editing" (focused first) or Escape returns to the form with everything intact, and "Discard" leaves. Changing a field and changing it back counts as unchanged. Reloading or closing the tab shows the browser's own prompt. This completes the "Modals and forms" rules in `CLAUDE.md`, and edit gets it automatically through the shared form. See the parent spec, `.scratch/job-applications/spec.md`.
+
+**Blocked by:** 05 (Create a job application in a modal)
+
+**Status:** ready-for-agent
+
+- [ ] The shared form tracks unsaved changes against its starting values
+- [ ] With unsaved changes, the modal's request-close (Escape, close button) opens the discard confirmation on top instead of closing
+- [ ] With unsaved changes, browser back, in-app links and programmatic navigation are blocked through the router's navigation blocker and open the same confirmation
+- [ ] "Keep editing" and Escape in the confirmation return to the form with values intact; "Discard" completes the original action
+- [ ] With unsaved changes, reload or closing the tab triggers the browser's native prompt
+- [ ] A successful save never triggers the guard; login and register don't use it
+- [ ] Route-level browser tests (MSW) cover each way out with and without changes, "Keep editing", Escape in the confirmation, "Discard", and change-then-revert counting as unchanged
+- [ ] Playwright e2e: with unsaved changes, reloading shows the browser's native prompt
