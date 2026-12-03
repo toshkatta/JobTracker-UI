@@ -1,0 +1,15 @@
+/* The card surface from Card.module.css, as one standalone link. */
+.linkCard {
+  display: block;
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: inherit;
+  text-decoration-line: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.linkCard:hover {
+  border-color: var(--color-accent);
+}

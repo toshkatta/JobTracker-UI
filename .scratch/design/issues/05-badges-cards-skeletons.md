@@ -4,10 +4,10 @@
 
 **Blocked by:** 03 (Buttons, spinner and icons)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A badge with the tones `blue`, `violet`, `orange`, `olive`, `red` and `neutral`, an optional icon and a label, fully rounded, 14px text
-- [ ] A card surface (12px radius, 1px border, no shadow) and a link card: the whole card is one link, its border turns pine on hover, and it shows the focus outline
-- [ ] A skeleton block with a soft shimmer, static with reduced motion
-- [ ] The style guide page shows every badge tone with an icon, a plain card, a link card and skeletons, in both themes
-- [ ] Route-level browser tests cover: a link card is one link named by its content and reachable with Tab; a badge's label is readable text, not only colour
+- [x] A badge with the tones `blue`, `violet`, `orange`, `olive`, `red` and `neutral`, an optional icon and a label, fully rounded, 14px text
+- [x] A card surface (12px radius, 1px border, no shadow) and a link card: the whole card is one link, its border turns pine on hover, and it shows the focus outline
+- [x] A skeleton block with a soft shimmer, static with reduced motion
+- [x] The style guide page shows every badge tone with an icon, a plain card, a link card and skeletons, in both themes
+- [x] Route-level browser tests cover: a link card is one link named by its content and reachable with Tab; a badge's label is readable text, not only colour

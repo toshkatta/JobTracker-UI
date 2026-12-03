@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 
 import { renderRoute } from '@/test/renderRoute.tsx';
 
@@ -78,4 +78,26 @@ it('names an icon-only button for screen readers', async () => {
   await expect
     .element(demo.getByRole('button', { name: 'Close' }))
     .toBeVisible();
+});
+
+it('shows every badge tone with its label as readable text', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Badges', exact: true });
+
+  for (const label of ['Blue', 'Violet', 'Orange', 'Olive', 'Red', 'Neutral']) {
+    await expect.element(demo.getByText(label, { exact: true })).toBeVisible();
+  }
+});
+
+it('makes a link card one link, named by its content and reachable with Tab', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Cards' });
+  const link = demo.getByRole('link');
+
+  await expect.element(link).toHaveAccessibleName(/Backend Engineer/);
+  await expect.element(link).toHaveAccessibleName(/Acme/);
+
+  await userEvent.click(demo.getByRole('heading', { name: 'Cards' }));
+  await userEvent.tab();
+  await expect.element(link).toHaveFocus();
 });
