@@ -1,19 +1,21 @@
 import { spawnSync } from 'node:child_process'
+import { resolve } from 'node:path'
 
 const DEFAULT_OPENAPI_URL = 'http://localhost:8081/docs'
-const SCHEMA_PATH = 'src/shared/api/schema.d.ts'
+const SCHEMA_PATH = resolve('src/shared/api/schema.d.ts')
+// openapi-typescript drives the TypeScript 5 compiler API, which the
+// project's TypeScript 7 no longer ships, so it lives in its own workspace
+// with TypeScript 5 beside it, locked in the same package-lock.json.
+const GENERATOR_WORKSPACE = 'tools/gen-api'
 
 const openApiUrl = process.env.OPENAPI_URL || DEFAULT_OPENAPI_URL
 
-// openapi-typescript drives the TypeScript 5 compiler API, which the
-// project's TypeScript 7 no longer ships, so it runs from npx with its own
-// pinned TypeScript instead of being a dev dependency.
 const result = spawnSync(
-  'npx',
+  'npm',
   [
-    '--yes',
-    '--package=typescript@5.9.3',
-    '--package=openapi-typescript@7.13.0',
+    'exec',
+    `--workspace=${GENERATOR_WORKSPACE}`,
+    '--',
     'openapi-typescript',
     openApiUrl,
     '--output',

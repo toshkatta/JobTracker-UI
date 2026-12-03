@@ -6,10 +6,10 @@
 
 **Status:** done
 
-- [ ] Vitest configured with a `unit` project (Node) and a `browser` project (browser mode, Playwright Chromium provider, `vitest-browser-react`)
-- [ ] A shared `renderRoute` helper renders the real route tree at a URL with an isolated QueryClient and router per test
-- [ ] Sample unit test of a trivial pure function in a feature's `domain` folder
-- [ ] Sample browser test renders the placeholder home route through `renderRoute` and asserts on visible content using accessible queries
-- [ ] Scripts: `test` (unit + browser, single headless run), `test:unit`, `test:browser`
-- [ ] CI gains a `test` job that installs Playwright Chromium before running `npm test`
-- [ ] README documents the test scripts and levels; `CLAUDE.md` says to run `npm test` before finishing work
+- [x] Vitest configured with a `unit` project (Node) and a `browser` project (browser mode, Playwright Chromium provider, `vitest-browser-react`)
+- [x] A shared `renderRoute` helper renders the real route tree at a URL with an isolated QueryClient and router per test
+- [x] Sample unit test of a trivial pure function in a feature's `domain` folder
+- [x] Sample browser test renders the placeholder home route through `renderRoute` and asserts on visible content using accessible queries
+- [x] Scripts: `test` (unit + browser, single headless run), `test:unit`, `test:browser`
+- [x] CI gains a `test` job that installs Playwright Chromium before running `npm test`
+- [x] README documents the test scripts and levels; `CLAUDE.md` says to run `npm test` before finishing work

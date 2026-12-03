@@ -1,12 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import {
-  createMemoryHistory,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
+import { QueryClient } from '@tanstack/react-query'
+import { createMemoryHistory, createRouter } from '@tanstack/react-router'
 import type { RequestHandler } from 'msw'
 import { render } from 'vitest-browser-react'
 
+import { AppProviders } from '@/app/AppProviders.tsx'
 import { routeTree } from '@/app/routeTree.gen.ts'
 
 import { worker } from './worker.ts'
@@ -34,9 +31,5 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
   })
   await router.load()
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  return render(<AppProviders queryClient={queryClient} router={router} />)
 }

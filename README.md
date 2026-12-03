@@ -32,7 +32,7 @@ Settings come from environment variables, or from a `.env` file (not committed; 
 
 ### Generated API types
 
-The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema.d.ts`, which `npm run gen:api` generates from the backend's OpenAPI document with `openapi-typescript`. The schema is committed, so nothing else needs the backend. Rerun `gen:api` against a dev backend (the `prod` profile turns the docs off) whenever the API changes, then run `npm run check`: any code or test fake that no longer matches the API fails type checking. `gen:api` runs `openapi-typescript` through `npx` with TypeScript 5, because it needs the TypeScript 5 compiler API, which the project's TypeScript 7 doesn't have.
+The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema.d.ts`, which `npm run gen:api` generates from the backend's OpenAPI document with `openapi-typescript`. The schema is committed, so nothing else needs the backend. Rerun `gen:api` against a dev backend (the `prod` profile turns the docs off) whenever the API changes, then run `npm run check`: any code or test fake that no longer matches the API fails type checking. `openapi-typescript` needs the TypeScript 5 compiler API, which the project's TypeScript 7 doesn't have, so it lives in its own npm workspace (`tools/gen-api`) with TypeScript 5 beside it. `npm ci` installs both, locked in the same `package-lock.json`.
 
 ## Scripts
 
@@ -65,7 +65,7 @@ There are two levels, both run by Vitest:
 - **Unit** (`unit` project, Node): pure functions in a feature's `domain` folder, in `*.test.ts` files beside them.
 - **Browser** (`browser` project, headless Chromium through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
 
-Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. A request no handler matches fails as a network error.
+Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. An API request no handler matches fails the test; MSW answers it with a 500, so it never reaches the backend.
 
 ### End-to-end tests
 

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { apiCheckQueryOptions } from './apiCheckQueryOptions.ts'
+import { apiCheckQueryOptions } from '../api/apiCheckQueryOptions.ts'
 import styles from './HomePage.module.css'
 
 export function HomePage() {

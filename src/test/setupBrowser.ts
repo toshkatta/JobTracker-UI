@@ -1,13 +1,59 @@
 import { afterEach, beforeAll } from 'vitest'
+import { cleanup } from 'vitest-browser-react'
 
 import { worker } from './worker.ts'
 
+// Only API requests must be faked. Everything else the test browser fetches
+// (the app's modules, styles and dependencies) comes from the test server.
+const API_PATH_PREFIX = '/api/'
+
+const unhandledApiRequests: string[] = []
+
 beforeAll(async () => {
-  // A request no handler matches fails as a network error instead of passing
-  // through, so a test never reaches a real backend through the dev proxy.
-  await worker.start({ onUnhandledFrame: 'error', quiet: true })
+  await worker.start({
+    quiet: true,
+    onUnhandledFrame: ({ frame, defaults }) => {
+      const request = requestOf(frame.data)
+      if (request === undefined) {
+        defaults.error()
+        return
+      }
+      if (!new URL(request.url).pathname.startsWith(API_PATH_PREFIX)) {
+        return
+      }
+      // MSW's error strategy keeps the request off the real backend (behind
+      // the dev proxy) but answers it with a 500, which a test could still
+      // pass with. The check after each test is what fails the test.
+      unhandledApiRequests.push(`${request.method} ${request.url}`)
+      defaults.error()
+    },
+  })
 })
 
-afterEach(() => {
+// MSW types an unhandled frame's data loosely; an HTTP frame carries the
+// request.
+function requestOf(frameData: unknown): Request | undefined {
+  if (
+    typeof frameData === 'object' &&
+    frameData !== null &&
+    'request' in frameData &&
+    frameData.request instanceof Request
+  ) {
+    return frameData.request
+  }
+  return undefined
+}
+
+afterEach(async () => {
+  // vitest-browser-react unmounts only before the next test. Unmounting now
+  // stops a route that is still loading from asking the API after its
+  // handlers are gone, which would fail the next test instead.
+  await cleanup()
   worker.resetHandlers()
+  const unhandled = unhandledApiRequests.splice(0)
+  if (unhandled.length > 0) {
+    throw new Error(
+      `The test made API requests no MSW handler matches:\n${unhandled.join('\n')}`,
+    )
+  }
 })

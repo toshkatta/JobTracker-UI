@@ -6,15 +6,15 @@
 
 **Status:** done
 
-- [ ] `npm run gen:api` generates the schema from `OPENAPI_URL` (default `http://localhost:8081/docs`); the output is committed and excluded from lint and formatting
-- [ ] The generated response types have required fields and `salary: number | null` (confirms the backend fix landed)
-- [ ] One shared `openapi-fetch` client with no base URL (the schema's paths already start with `/api`), exposing middleware registration for the auth work, plus an `openapi-react-query` instance
-- [ ] The Vite dev server proxies `/api` to `API_PROXY_TARGET` (default `http://localhost:8081`), without rewriting cookie paths or domains
-- [ ] `.env.example` documents `OPENAPI_URL` and `API_PROXY_TARGET`; `.env` is gitignored
-- [ ] The placeholder home page makes one unauthenticated API call (`GET /api/users/me`) with TanStack Query and shows whether the API answered; with the backend running it shows the 401 response
-- [ ] Client convention: error handling branches on `response.status`, never on whether `error` is set, so every error (all problem+json, 401 included) follows one rule
-- [ ] MSW runs in the browser test project with handlers typed from the schema (success bodies under the `application/json` content key, errors under `application/problem+json`), reset between tests
-- [ ] The sample browser test renders the home route with an MSW handler and asserts the visible API result
-- [ ] Changing a response field in a handler to a wrong type, or removing a required one, fails type checking
-- [ ] `npm run check`, `npm test` and `npm run build` pass without the backend running
-- [ ] README documents `gen:api`, the proxy and the environment variables
+- [x] `npm run gen:api` generates the schema from `OPENAPI_URL` (default `http://localhost:8081/docs`); the output is committed and excluded from lint and formatting
+- [x] The generated response types have required fields and `salary: number | null` (confirms the backend fix landed)
+- [x] One shared `openapi-fetch` client with no base URL (the schema's paths already start with `/api`), exposing middleware registration for the auth work, plus an `openapi-react-query` instance
+- [x] The Vite dev server proxies `/api` to `API_PROXY_TARGET` (default `http://localhost:8081`), without rewriting cookie paths or domains
+- [x] `.env.example` documents `OPENAPI_URL` and `API_PROXY_TARGET`; `.env` is gitignored
+- [x] The placeholder home page makes one unauthenticated API call (`GET /api/users/me`) with TanStack Query and shows whether the API answered; with the backend running it shows the 401 response
+- [x] Client convention: error handling branches on `response.status`, never on whether `error` is set, so every error (all problem+json, 401 included) follows one rule
+- [x] MSW runs in the browser test project with handlers typed from the schema (success bodies under the `application/json` content key, errors under `application/problem+json`), reset between tests
+- [x] The sample browser test renders the home route with an MSW handler and asserts the visible API result
+- [x] Changing a response field in a handler to a wrong type, or removing a required one, fails type checking
+- [x] `npm run check`, `npm test` and `npm run build` pass without the backend running
+- [x] README documents `gen:api`, the proxy and the environment variables
