@@ -1,5 +1,150 @@
 /*
- * Design tokens: colours, font sizes, spacing, radii, shadows and durations
- * as custom properties on :root. The design spec fills this file; component
- * CSS reads only these values.
+ * Design tokens: every colour, font size, spacing step, radius, shadow and
+ * duration in the app, as custom properties. Component CSS reads only these.
+ * Values follow .scratch/design/spec.md.
  */
+
+:root {
+  /* Type */
+  --font-family-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-size-xs: 0.75rem;
+  --line-height-xs: 1rem;
+  --font-size-sm: 0.875rem;
+  --line-height-sm: 1.25rem;
+  --font-size-md: 1rem;
+  --line-height-md: 1.5rem;
+  --font-size-lg: 1.125rem;
+  --line-height-lg: 1.75rem;
+  --font-size-xl: 1.25rem;
+  --line-height-xl: 1.75rem;
+  --font-size-2xl: 1.5rem;
+  --line-height-2xl: 2rem;
+  --font-size-3xl: 1.875rem;
+  --line-height-3xl: 2.25rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Spacing, in 4px steps */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape: buttons and inputs, cards, modals and auth cards, badges */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --border-width: 1px;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-modal: 200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --backdrop-blur: 4px;
+
+  /* The neutral badge tone reuses the surface colours, in both themes. */
+  --color-tone-neutral-bg: var(--color-surface-alt);
+  --color-tone-neutral-text: var(--color-text-muted);
+  --color-tone-neutral-border: var(--color-border);
+
+  /* Layout */
+  --content-max-width: 75rem;
+}
+
+/* Light is also the theme without JavaScript, before data-theme is set. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #fafafa;
+  --color-surface: #fff;
+  --color-surface-alt: #f4f4f5;
+  --color-border: #e4e4e7;
+  --color-text: #18181b;
+  --color-text-muted: #56565e;
+  --color-accent: #1f6f50;
+  --color-accent-hover: #185a41;
+  --color-on-accent: #fff;
+  --color-accent-text: #1a6447;
+  --color-accent-soft: #e3efe8;
+  --color-focus-ring: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-danger: #b93a2e;
+  --color-danger-hover: #9e3127;
+  --color-on-danger: #fff;
+  --color-backdrop: rgb(9 9 11 / 40%);
+
+  /* Badge tones: background, text, border */
+  --color-tone-blue-bg: #eaf2ff;
+  --color-tone-blue-text: #1d4ed8;
+  --color-tone-blue-border: #c9dbfb;
+  --color-tone-violet-bg: #f3eeff;
+  --color-tone-violet-text: #6d28d9;
+  --color-tone-violet-border: #ddd0fa;
+  --color-tone-orange-bg: #fff1e6;
+  --color-tone-orange-text: #a6470c;
+  --color-tone-orange-border: #f6d3b8;
+  --color-tone-olive-bg: #f0f6e2;
+  --color-tone-olive-text: #4a6e0e;
+  --color-tone-olive-border: #d9e8b5;
+  --color-tone-red-bg: #fdecec;
+  --color-tone-red-text: #b42318;
+  --color-tone-red-border: #f5c9c9;
+
+  /* Popups and toasts; modals */
+  --shadow-popup:
+    0 4px 6px -1px rgb(9 9 11 / 8%), 0 2px 4px -2px rgb(9 9 11 / 6%);
+  --shadow-modal:
+    0 20px 25px -5px rgb(9 9 11 / 10%), 0 8px 10px -6px rgb(9 9 11 / 8%);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #09090b;
+  --color-surface: #18181b;
+  --color-surface-alt: #1f1f23;
+  --color-border: #2e2e33;
+  --color-text: #ededef;
+  --color-text-muted: #a1a1aa;
+  --color-accent: #4cb98a;
+  --color-accent-hover: #63c89c;
+  --color-on-accent: #082016;
+  --color-accent-text: #6fcc9f;
+  --color-accent-soft: #193126;
+  --color-focus-ring: color-mix(in srgb, var(--color-accent) 33%, transparent);
+  --color-danger: #ee7a6e;
+  --color-danger-hover: #f28f85;
+  --color-on-danger: #2a0b09;
+  --color-backdrop: rgb(0 0 0 / 60%);
+  --color-tone-blue-bg: rgb(96 140 255 / 14%);
+  --color-tone-blue-text: #a3c0ff;
+  --color-tone-blue-border: rgb(96 140 255 / 34%);
+  --color-tone-violet-bg: rgb(160 110 255 / 16%);
+  --color-tone-violet-text: #c9aeff;
+  --color-tone-violet-border: rgb(160 110 255 / 36%);
+  --color-tone-orange-bg: rgb(250 140 60 / 14%);
+  --color-tone-orange-text: #f8b78a;
+  --color-tone-orange-border: rgb(250 140 60 / 32%);
+  --color-tone-olive-bg: rgb(160 200 60 / 14%);
+  --color-tone-olive-text: #c2de84;
+  --color-tone-olive-border: rgb(160 200 60 / 32%);
+  --color-tone-red-bg: rgb(240 90 90 / 14%);
+  --color-tone-red-text: #f7a0a0;
+  --color-tone-red-border: rgb(240 90 90 / 34%);
+
+  /* Shadows barely show on dark; floating layers add the alt surface and a border. */
+  --shadow-popup:
+    0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -2px rgb(0 0 0 / 30%);
+  --shadow-modal:
+    0 20px 25px -5px rgb(0 0 0 / 50%), 0 8px 10px -6px rgb(0 0 0 / 40%);
+}

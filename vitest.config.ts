@@ -1,8 +1,16 @@
 import { playwright } from '@vitest/browser-playwright';
 import { msw } from 'msw/vite';
 import { defineConfig, mergeConfig } from 'vitest/config';
+import type { BrowserCommand } from 'vitest/node';
 
 import viteConfig from './vite.config.ts';
+
+// Lets a browser test emulate the OS colour scheme; `null` restores the
+// browser's own. Typed for tests in src/test/browserCommands.ts.
+const emulateColorScheme: BrowserCommand<[scheme: 'light' | 'dark' | null]> = (
+  { page },
+  scheme,
+) => page.emulateMedia({ colorScheme: scheme });
 
 export default defineConfig((configEnv) =>
   mergeConfig(
@@ -15,7 +23,10 @@ export default defineConfig((configEnv) =>
             test: {
               name: 'unit',
               environment: 'node',
-              include: ['src/**/domain/**/*.test.ts'],
+              include: [
+                'src/**/domain/**/*.test.ts',
+                'src/shared/**/*.test.ts',
+              ],
             },
           },
           {
@@ -32,6 +43,7 @@ export default defineConfig((configEnv) =>
                 headless: true,
                 provider: playwright(),
                 instances: [{ browser: 'chromium' }],
+                commands: { emulateColorScheme },
               },
             },
           },

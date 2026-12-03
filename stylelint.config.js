@@ -7,5 +7,18 @@ export default {
       '^[a-z][a-zA-Z0-9]*$',
       { message: 'Expected class name to be camelCase' },
     ],
+    // Colours come from the token stylesheet only.
+    'color-no-hex': true,
+    'color-named': 'never',
+    'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'oklch'],
   },
+  overrides: [
+    {
+      files: ['src/app/styles/tokens.css'],
+      rules: {
+        'color-no-hex': null,
+        'function-disallowed-list': null,
+      },
+    },
+  ],
 };

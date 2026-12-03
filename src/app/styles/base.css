@@ -1,0 +1,66 @@
+/* Base element styles, read from the tokens. */
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+}
+
+body {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-md);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--font-weight-semibold);
+}
+
+h1 {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-3xl);
+}
+
+h2 {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+}
+
+h3 {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-xl);
+}
+
+h4 {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+}
+
+h5,
+h6 {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+}
+
+/* Links in running text are underlined; standalone links opt out. */
+a {
+  color: var(--color-accent-text);
+  text-decoration-line: underline;
+}
+
+:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/* Numbers in data line up in columns. */
+time,
+data,
+table {
+  font-variant-numeric: tabular-nums;
+}

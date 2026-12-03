@@ -1,6 +1,8 @@
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+
+import { themeScript } from './src/shared/theme/themeScript.ts';
 
 const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081';
 
@@ -10,6 +12,17 @@ const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081';
 export function resolveApiProxyTarget({ mode }: { mode: string }) {
   const env = loadEnv(mode, process.cwd(), '');
   return env.API_PROXY_TARGET || DEFAULT_API_PROXY_TARGET;
+}
+
+// Puts the theme script first in <head>, so data-theme is set before the
+// first paint.
+function themeScriptPlugin(): Plugin {
+  return {
+    name: 'theme-script',
+    transformIndexHtml: () => [
+      { tag: 'script', children: themeScript, injectTo: 'head-prepend' },
+    ],
+  };
 }
 
 export default defineConfig(({ mode }) => ({
@@ -33,5 +46,6 @@ export default defineConfig(({ mode }) => ({
       routeFileIgnorePattern: '\\.test\\.tsx?$',
     }),
     react(),
+    themeScriptPlugin(),
   ],
 }));
