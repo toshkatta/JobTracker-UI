@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef } from 'react';
 import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
 import { ChevronDown } from './icons.ts';
+import { joinTokens } from './joinTokens.ts';
 import styles from './Select.module.css';
 
 // The options are the native <option> children.
@@ -23,9 +24,11 @@ export function Select({
           <select
             {...selectProps}
             {...control}
-            className={[fieldStyles.control, styles.select, className]
-              .filter(Boolean)
-              .join(' ')}
+            className={joinTokens([
+              fieldStyles.control,
+              styles.select,
+              className,
+            ])}
           />
           <ChevronDown aria-hidden className={styles.chevron} />
         </div>

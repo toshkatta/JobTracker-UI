@@ -11,6 +11,8 @@ export default {
     'color-no-hex': true,
     'color-named': 'never',
     'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'oklch'],
+    // CSS Modules' `composes` reuses another module's class.
+    'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
   overrides: [
     {

@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 
-import { THEME_STORAGE_KEY, themeScript } from './themeScript.ts';
+import {
+  PREFERS_DARK_QUERY,
+  THEME_STORAGE_KEY,
+  themeScript,
+} from './themeScript.ts';
 
 type PageState = {
   storedTheme: string | null;
@@ -26,7 +30,7 @@ function runThemeScript({
     },
   };
   const matchMedia = (query: string) => ({
-    matches: query === '(prefers-color-scheme: dark)' && prefersDark,
+    matches: query === PREFERS_DARK_QUERY && prefersDark,
   });
 
   new Function('document', 'localStorage', 'matchMedia', themeScript)(

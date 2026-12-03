@@ -2,6 +2,7 @@ import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 import styles from './Button.module.css';
 import type { Icon } from './icons.ts';
+import { joinTokens } from './joinTokens.ts';
 import { Spinner } from './Spinner.tsx';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -51,16 +52,14 @@ export function Button({
       aria-label={label}
       // The label alone names the button, not the spinner's "Loading".
       aria-labelledby={isIconOnly ? undefined : labelId}
-      className={[
+      className={joinTokens([
         styles.button,
         styles[variant],
         isIconOnly && styles.iconOnly,
         iconSize === 'medium' && styles.mediumIcon,
         shouldReserveSpinnerRoom && styles.spinnerRoom,
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      ])}
     >
       {loading ? (
         <Spinner size={iconSize} />

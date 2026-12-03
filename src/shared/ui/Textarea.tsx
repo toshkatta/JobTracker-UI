@@ -2,7 +2,11 @@ import type { ComponentPropsWithRef } from 'react';
 
 import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
+import { joinTokens } from './joinTokens.ts';
 import styles from './Textarea.module.css';
+
+// Room for a few lines before the textarea needs resizing.
+const DEFAULT_ROWS = 4;
 
 type TextareaProps = Omit<ComponentPropsWithRef<'textarea'>, 'children'> &
   FieldMessages;
@@ -19,12 +23,14 @@ export function Textarea({
     <Field id={id} label={label} hint={hint} error={error}>
       {(control) => (
         <textarea
-          rows={4}
+          rows={DEFAULT_ROWS}
           {...textareaProps}
           {...control}
-          className={[fieldStyles.control, styles.textarea, className]
-            .filter(Boolean)
-            .join(' ')}
+          className={joinTokens([
+            fieldStyles.control,
+            styles.textarea,
+            className,
+          ])}
         />
       )}
     </Field>

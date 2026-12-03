@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 import styles from './Field.module.css';
 import { CircleAlert } from './icons.ts';
+import { joinTokens } from './joinTokens.ts';
 
 // What a field's control needs to be labelled and described.
 export type FieldControlProps = {
@@ -28,11 +29,9 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
   const controlId = id ?? generatedId;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const hasError = error !== undefined && error !== null && error !== false;
-  const hasHint = hint !== undefined && hint !== null && hint !== false;
-  const describedBy = [hasError && errorId, hasHint && hintId]
-    .filter(Boolean)
-    .join(' ');
+  const hasError = isShown(error);
+  const hasHint = isShown(hint);
+  const describedBy = joinTokens([hasError && errorId, hasHint && hintId]);
 
   return (
     <div className={styles.field}>
@@ -57,4 +56,10 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
       )}
     </div>
   );
+}
+
+// Whether React renders anything for a message: undefined, null and false
+// render nothing.
+function isShown(message: ReactNode) {
+  return message !== undefined && message !== null && message !== false;
 }

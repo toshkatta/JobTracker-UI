@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
 import type { Icon } from './icons.ts';
+import { joinTokens } from './joinTokens.ts';
 import styles from './TextField.module.css';
 
 type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children'> &
@@ -32,14 +33,12 @@ export function TextField({
           <input
             {...inputProps}
             {...control}
-            className={[
+            className={joinTokens([
               fieldStyles.control,
               LeadingIcon !== undefined && styles.hasIcon,
               action !== undefined && styles.hasAction,
               className,
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            ])}
           />
           {action !== undefined && (
             <div className={styles.action}>{action}</div>

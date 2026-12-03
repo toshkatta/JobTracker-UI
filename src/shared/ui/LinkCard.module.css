@@ -1,10 +1,7 @@
-/* The card surface from Card.module.css, as one standalone link. */
+/* The card surface, as one standalone link. */
 .linkCard {
+  composes: card from './Card.module.css';
   display: block;
-  padding: var(--space-5);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
   color: inherit;
   text-decoration-line: none;
   transition: border-color var(--duration-fast) var(--ease-out);
