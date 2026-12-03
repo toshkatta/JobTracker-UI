@@ -1,0 +1,190 @@
+# Design
+
+Status: ready-for-agent
+
+## Problem Statement
+
+The plan so far builds every screen with plain, semantic markup and leaves the look for "the design work" to restyle later. There is no visual identity yet: no colours, type, spacing or shapes, no dark theme, and no shared visual building blocks. If features are built first and restyled afterwards, every screen is touched twice, and each feature ends up making its own small visual decisions that later have to be undone.
+
+## Solution
+
+One visual system, built right after project setup and before any feature, so that every feature is styled from the start. It covers:
+
+- **Themes**: a light and a dark theme, switched by a button. The first visit follows the operating system; after that the **User**'s choice is remembered.
+- **Look**: a pine green accent, untinted zinc greys, Inter for text and Lucide for icons.
+- **Tokens**: a small set of values for colour, type, spacing, corner radius, shadows and motion. Every stylesheet uses these tokens, never raw values.
+- **Shared building blocks**: buttons, form fields, badges, cards, a spinner and skeletons, so features only assemble them.
+
+The look is calm and uncluttered: thin borders, no shadows except on things that float above the page, soft tinted badges with icons, and one accent colour.
+
+## User Stories
+
+1. As a **User**, I want a light and a dark theme, so that the app is comfortable in a bright office and late at night.
+2. As a **User**, I want the app to start in my operating system's theme, so that it matches the rest of my computer without me doing anything.
+3. As a **User**, I want a button that switches between light and dark, on every page including login and register, so that I can choose for myself.
+4. As a **User**, I want my theme choice remembered in this browser, so that I don't pick it again on every visit.
+5. As a **User**, I want a reload in dark mode never to flash white, so that the app doesn't glare at me.
+6. As a **User**, I want one accent colour (pine green) for actions, links, focus and selection, so that I always know what I can act on.
+7. As a **User**, I want each **Status** to have its own soft colour and icon, so that I can tell them apart at a glance, even if I can't distinguish colours well.
+8. As a **User**, I want text that is easy to read in both themes, so that I never strain to make something out.
+9. As a **User** on a phone, I want inputs with text large enough that the browser doesn't zoom in when I tap them, so that the page stays put while I type.
+10. As a **User** using a keyboard, I want a clearly visible focus indicator on every interactive element, in both themes, so that I always know where I am.
+11. As a **User** who has asked their system to reduce motion, I want animations replaced by gentle fades or none, so that the app doesn't make me uncomfortable.
+12. As a **User**, I want buttons that show a small spinner and keep their size while they work, so that the layout doesn't jump and I know my click registered.
+13. As a **User**, I want to show the password I'm typing, so that I can check it before submitting.
+14. As a **User**, I want icons beside text to support it, never replace it, so that I'm never left guessing what an icon means.
+15. As a **User** of a screen reader, I want decorative icons ignored and icon-only buttons named, so that I hear only what matters.
+16. As the developer, I want every colour, size, radius, shadow and duration to come from one token stylesheet, so that the design stays consistent and a change is made in one place.
+17. As the developer, I want shared buttons, fields, badges, cards, a spinner and skeletons ready before the first feature, so that features assemble screens instead of styling them.
+18. As the developer, I want badges to know only about colour tones, not about **Statuses**, so that shared UI stays free of domain knowledge (ADR 0001).
+19. As the developer, I want a style guide page showing every token and building block in both themes, so that I can check the design without building a feature.
+20. As a reviewer browsing the portfolio, I want the app to look finished and consistent, so that the front end holds up next to the backend.
+
+## Implementation Decisions
+
+### Approach
+
+- **Plain CSS and CSS Modules, as project setup decided.** No Tailwind. The token values follow Tailwind's proven scales (spacing steps, type scale, colour shades), copied into our own custom properties.
+- **The token stylesheet** from project setup is where every value lives. Components read tokens only. Stylelint's existing setup stays; a rule that bans raw colour values outside the token file is welcome if it's cheap to add.
+- **Font**: Inter, self-hosted through `@fontsource-variable/inter`, so no third-party request is made. Salaries, dates and counts use `font-variant-numeric: tabular-nums`.
+- **Icons**: `lucide-react`. Default stroke width 2. Icons are 16px beside 14px text and inside buttons and inputs, and 20px in icon-only header buttons. An icon next to a text label is decorative (`aria-hidden`). An icon-only button always has an accessible name.
+
+### Themes
+
+- The theme is set as `data-theme="light"` or `data-theme="dark"` on `<html>`, and every colour token has a value for each theme. The same element also sets the CSS `color-scheme` property, so scrollbars and native controls match the theme.
+- **First visit**: follow `prefers-color-scheme`. **After the first click** on the toggle: the choice is stored in `localStorage` and wins from then on.
+- **No flash**: a small inline script in `index.html` reads the stored choice (or the OS setting) and sets `data-theme` before the first paint.
+- **Toggle**: an icon-only button showing a moon in the light theme and a sun in the dark one, named for what it does ("Switch to dark theme" / "Switch to light theme"). It sits in the protected header (next to logout) and in the top-right corner of the login and register pages. It lives in shared UI, and auth's layouts place it.
+- Two states only (light and dark). "Follow the OS" applies only until the **User** first chooses.
+
+### Colour
+
+All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, including the badge text on its own background over a surface.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--color-bg` | `#FAFAFA` | `#09090B` | page background |
+| `--color-surface` | `#FFFFFF` | `#18181B` | cards, inputs, modals |
+| `--color-surface-alt` | `#F4F4F5` | `#1F1F23` | hover fills, skeletons, raised layers in dark |
+| `--color-border` | `#E4E4E7` | `#2E2E33` | borders and dividers |
+| `--color-text` | `#18181B` | `#EDEDEF` | body text |
+| `--color-text-muted` | `#56565E` | `#A1A1AA` | secondary text, labels, placeholders |
+| `--color-accent` | `#1F6F50` | `#4CB98A` | primary buttons, focus, selected states |
+| `--color-accent-hover` | `#185A41` | `#63C89C` | primary button hover |
+| `--color-on-accent` | `#FFFFFF` | `#082016` | text and icons on the accent |
+| `--color-accent-text` | `#1A6447` | `#6FCC9F` | links and accent-coloured text |
+| `--color-accent-soft` | `#E3EFE8` | `#193126` | selected option background |
+| `--color-focus-ring` | accent at 20% | accent at 33% | soft ring around a focused input |
+| `--color-danger` | `#B93A2E` | `#EE7A6E` | destructive buttons, field errors |
+| `--color-danger-hover` | `#9E3127` | `#F28F85` | destructive button hover |
+| `--color-on-danger` | `#FFFFFF` | `#2A0B09` | text on the danger colour |
+
+**Badge tones** (background / text / border). Light uses solid tints; dark uses translucent tints over the surface.
+
+| Tone | Light | Dark |
+|---|---|---|
+| blue | `#EAF2FF` / `#1D4ED8` / `#C9DBFB` | `rgb(96 140 255 / 0.14)` / `#A3C0FF` / `rgb(96 140 255 / 0.34)` |
+| violet | `#F3EEFF` / `#6D28D9` / `#DDD0FA` | `rgb(160 110 255 / 0.16)` / `#C9AEFF` / `rgb(160 110 255 / 0.36)` |
+| orange | `#FFF1E6` / `#A6470C` / `#F6D3B8` | `rgb(250 140 60 / 0.14)` / `#F8B78A` / `rgb(250 140 60 / 0.32)` |
+| olive | `#F0F6E2` / `#4A6E0E` / `#D9E8B5` | `rgb(160 200 60 / 0.14)` / `#C2DE84` / `rgb(160 200 60 / 0.32)` |
+| red | `#FDECEC` / `#B42318` / `#F5C9C9` | `rgb(240 90 90 / 0.14)` / `#F7A0A0` / `rgb(240 90 90 / 0.34)` |
+| neutral | surface-alt / text-muted / border | surface-alt / text-muted / border |
+
+**Status mapping** (owned by the job-applications domain, which maps each **Status** to a tone, a Lucide icon and its glossary name):
+
+| **Status** | Tone | Icon |
+|---|---|---|
+| **Applied** | blue | `Clock` |
+| **Interview** | violet | `MessageCircle` |
+| **Offer** | orange | `Gift` |
+| **Accepted** | olive | `CircleCheck` |
+| **Rejected** | red | `CircleX` |
+| **Withdrawn** | neutral | `Undo2` |
+
+Olive, not green, for **Accepted**: next to the pine accent, a regular green would read like a button.
+
+**Toast tones**: success uses olive with `CircleCheck`, info uses blue with `Info`, and error uses red with `CircleX`. A toast has the tone's tinted background and border, a tone-coloured icon, body-coloured text on a single line (no title), and the floating shadow. Sonner is styled through the shared `notify` module and the toaster's options; features still never import Sonner.
+
+### Type
+
+- **Base size 16px** for body text and every input, so iOS Safari doesn't zoom on focus. 14px for secondary text: card labels, dates, hints, badges.
+- **Scale** (size / line height): 12/16, 14/20, 16/24, 18/28, 20/28, 24/32, 30/36. Weights 400 (body), 500 (labels, buttons, badges), 600 (headings, card titles).
+
+### Spacing, shape and depth
+
+- **Spacing** in 4px steps: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+- **Radius**: 8px for buttons and inputs, 12px for cards, 16px for modals, fully rounded for badges.
+- **Borders, not shadows**: cards and inputs have a 1px border and no shadow. A hovered link card's border turns pine.
+- **Shadows only on floating layers**: modals, toasts and the date-picker popup, with one shadow token for popups and toasts and a larger one for modals. In the dark theme, floating layers also use the alt surface and a border, because shadows barely show on dark backgrounds.
+- **Modal backdrop**: light `rgb(9 9 11 / 0.4)`, dark `rgb(0 0 0 / 0.6)`, with a 4px blur, animated as the modal rules in `CLAUDE.md` say.
+
+### Focus and states
+
+- **Focus**: buttons, links and link cards get a 2px pine outline with a 2px offset on `:focus-visible`. Inputs get a pine border plus the soft focus ring.
+- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface.
+- **Disabled**: 50% opacity and `cursor: not-allowed`. A loading button keeps its full colour, because its spinner already shows the state.
+- **Invalid fields**: a danger border, and the error text under the field in the danger colour with a `CircleAlert` icon.
+- **Links**: links inside running text are underlined. Standalone links, such as "Back to the list" with an arrow icon, are underlined on hover.
+
+### Motion
+
+- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), and one shared ease-out curve.
+- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `CLAUDE.md` already say for modals, toasts and the spinner.
+
+### Layout
+
+- **Protected header**: the app name on the left; the signed-in email, the theme toggle and logout on the right. It is built by auth's protected layout from these building blocks.
+- **Content** is centred, at most 1200px wide, with 16px side padding on phones and 24px above 640px.
+- **Breakpoints**: 640px and 1024px. The **Job Application** card grid has 1 column below 640px, 2 up to 1024px and 3 above. A page of 12 fills complete rows in all three. Form modals fill the screen below 640px.
+- **Auth pages**: a centred card (radius 16px, 1px border, at most 400px wide) on the page background. It holds the app mark, a heading, the form, and the link to the other page. The theme toggle sits in the page's top-right corner.
+
+### Shared building blocks (in `shared/ui`)
+
+Each is a small React component with a CSS Module. Features compose them and add no visual decisions of their own.
+
+- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires an accessible name. A `loading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
+- **Spinner**: a small and a page size. An optional delay of about 300 ms keeps fast responses from flashing it. With reduced motion it pulses gently instead of spinning.
+- **Skeleton**: a block in the alt surface with a soft shimmer, static with reduced motion, for first-load placeholders in the shape of what is loading.
+- **Text field**: a label above, an optional leading icon, the input, an optional hint, and an error slot. The error is linked with `aria-describedby` and `aria-invalid`. It works with React Hook Form through a forwarded ref.
+- **Password field**: a text field with a lock icon and a show/hide button at the end, an icon-only toggle named "Show password" with `aria-pressed`.
+- **Textarea**: the same frame as the text field, for multi-line content.
+- **Select**: a styled native `<select>` with a chevron, for the **Status** field, the **Status** filter and "Sort by".
+- **Checkbox**: a styled native checkbox with its label, for the important flag.
+- **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`), an optional icon and a label.
+- **Card**: the bordered surface. A link variant makes the whole card one link, with the pine hover border and the focus outline.
+- **Theme toggle**: as described under Themes.
+
+Modal, confirmation, toast and date-time field styling follow the rules above, but each is built by the feature spec that first needs its behaviour (modal and date picker in job-applications, toaster in auth), using these tokens:
+
+- **Date-time field**: react-datepicker's popup gets the floating shadow, 12px radius and token colours. The time column fades at its top and bottom edges with a CSS mask. Times use the 24-hour clock. There is no confirm footer: picking fills the field at once, as the job-applications spec says.
+
+### Style guide page
+
+- A `/style-guide` route, available only in development builds (in a production build it falls through to the not-found handling), shows every colour token, the type scale, the radii and each building block in all its states. It uses the theme toggle, so both themes can be checked on one page. It is the place to review the design, and the seam the browser tests use for the building blocks.
+
+## Testing Decisions
+
+- **What makes a good test**: it renders real UI and asserts what a **User** perceives (roles, names, states, focus) and, for theming, the observable theme on the document. It never asserts on class names, token values or pixel measurements, except one check that a loading button keeps its width.
+- **Route-level browser tests (the project-setup seam)** on the style guide route:
+  - **Theme**: the first visit follows an emulated `prefers-color-scheme` in both directions; clicking the toggle switches `data-theme` and the toggle's accessible name; the choice survives a reload and wins over the OS setting.
+  - **Button**: a loading button is disabled, has `aria-busy`, shows a spinner and keeps its width; an icon-only button has an accessible name.
+  - **Password field**: the toggle switches the input between hidden and shown, and its `aria-pressed`.
+  - **Fields**: an invalid field exposes `aria-invalid` and its error through `aria-describedby`.
+  - **Spinner**: the delayed spinner is absent before its delay and present after.
+- **Unit tests (Node project)**: the theme module's pure decision: stored choice, else OS setting.
+- **No visual regression tooling.** The style guide page is checked by eye in both themes before each ticket is finished.
+- **Prior art**: the sample route test from project setup.
+
+## Out of Scope
+
+- A third "follow the OS" toggle state, or per-account theme settings stored on the server.
+- High-contrast themes, custom accent colours, or more than two themes.
+- Visual regression testing.
+- Illustrations for empty states. Empty states use an icon, a sentence and an action.
+- An icon font. Icons are inline SVG React components.
+- Any backend change.
+
+## Further Notes
+
+- Comes after project setup (it needs the CSS setup from ticket 02 and the test seams from ticket 03) and before auth, which is the first feature to use it.
+- Relevant decisions: ADR 0001 (shared UI holds only domain-free building blocks; the **Status** to tone and icon mapping lives in the job-applications domain). App-wide behaviour rules stay in `CLAUDE.md` ("Modals and forms", "Notifications and loading"); this spec adds the look.

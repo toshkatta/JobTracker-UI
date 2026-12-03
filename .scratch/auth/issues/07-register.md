@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Public register route with email, password and password confirmation, labelled and fully keyboard usable; a logged-in **User** is redirected home
+- [ ] Public register route in the same centred card as login: email (mail icon), password and password confirmation (both the design's password field with its show/hide toggle), labelled and fully keyboard usable; a logged-in **User** is redirected home
 - [ ] Client validation mirrors the backend in the app's own wording: email required, valid format, at most 255 characters; password 8 to 72 characters with an "at least 8 characters" hint under the field; confirmation must match
 - [ ] A 409 shows an "account already exists" message on the email field
 - [ ] A pure function in the auth domain maps problem+json `errors[]` to field errors (first message per field, since a field can appear more than once), unknown fields to a form-level message, and a 400 with no `errors` to a form-level message; backend messages are shown as-is; backend 400s are shown through it

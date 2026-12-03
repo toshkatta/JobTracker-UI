@@ -6,9 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Each list row links to the detail route for that **Job Application**
+- [ ] Each card becomes the design's link card, the whole card linking to the detail route for that **Job Application**
 - [ ] The detail route shows company, position, **Status**, **Applied On** (date and time), salary, the created timestamp and the updated timestamp labelled "Details updated", using the domain formatting functions
-- [ ] A link back to the list; an empty region reserved for **Notes**
+- [ ] Two columns at 1024px and above: a sticky details panel on the left (fields, timestamps, the actions later tickets add) and the region reserved for **Notes** on the right; stacked below 1024px
+- [ ] A link back to the list; the **Notes** region is empty for now
 - [ ] While loading, the shared spinner appears after about 300 ms
 - [ ] A 404 removes the detail query, replaces the URL with the default list view and shows the info toast "Couldn't find that job application. It may have been deleted.", skipping the unsaved-changes guard; other errors show an inline error state with retry
 - [ ] `$id` is validated as a UUID in the route's params; anything else redirects the same way without calling the API (the backend answers a malformed id with 400, not 404)

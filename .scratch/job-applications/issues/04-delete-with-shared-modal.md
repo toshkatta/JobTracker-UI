@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] A shared modal on the native `<dialog>` element, opened modally: zoom-and-fade in and out, a backdrop that darkens slightly and blurs, animated with it, in plain CSS including the exit animation; a plain fade with `prefers-reduced-motion`
+- [ ] A shared modal on the native `<dialog>` element, opened modally: zoom-and-fade in and out, a backdrop that darkens slightly and blurs, animated with it, in plain CSS including the exit animation, styled per the design spec (16px radius, modal shadow, backdrop colour and blur); a plain fade with `prefers-reduced-motion`
 - [ ] While open: page scroll locked without layout shift; the page behind can't be clicked or focused
 - [ ] Focus moves into the modal on open and returns to the opener on close
 - [ ] Escape and the close button close it; a click on the backdrop does nothing; a "request close" hook lets content veto closing; stacked modals respond to Escape only on the topmost

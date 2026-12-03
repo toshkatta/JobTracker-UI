@@ -45,9 +45,18 @@ These rules apply app-wide too. Build them once in the shared UI and reuse them.
 
 - Every button that sends a request is the shared `Button` with its `loading` prop. While loading, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
 - Confirmations follow the form rule: they can't be closed while their action is running.
-- Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton rows on its first load instead.
+- Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton cards on its first load instead.
 - Data already on screen stays visible while new data loads, slightly dimmed, with `aria-busy` on its container.
 - With `prefers-reduced-motion`, the spinner pulses gently instead of spinning.
+
+## Styling
+
+These rules apply app-wide. The look itself (colours, type, spacing, shapes, building blocks) is in `.scratch/design/spec.md`.
+
+- Colours, font sizes, spacing, radii, shadows and durations come from the token stylesheet. Component CSS never uses raw values.
+- Every screen works in both the light and the dark theme; check both before finishing.
+- Icons come only from `lucide-react`. An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
+- Features build screens from the shared building blocks in `shared/ui` and add no visual decisions of their own. Shared UI knows nothing about the domain: the job-applications domain maps each **Status** to a badge tone and icon.
 
 ## Agent skills
 
