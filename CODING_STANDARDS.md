@@ -1,0 +1,87 @@
+# Coding standards
+
+The rules a review checks a diff against. App-wide behaviour (modals, forms, toasts, loading, styling) is in `CLAUDE.md`, and the look is in `.scratch/design/spec.md`. Some rules are enforced by tooling, so a review doesn't check them:
+
+- formatting and import order (Prettier, with imports sorted into groups: Node built-ins, packages, `@/` imports, relative imports, CSS last)
+- no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
+- CSS conventions (stylelint) and type errors (TypeScript)
+
+**Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
+
+## Structure
+
+- **Features follow ADR 0001.** Code lives in `features/<name>/{domain,api,ui}`. Imports flow only `ui → api → domain`, and features reach each other only through their `index.ts`. `routes/` holds thin route modules that compose features.
+- **Shared UI knows nothing about the domain.** `shared/ui` holds building blocks with no domain words in them. A feature maps its concepts onto them: the job-applications domain maps each **Status** to a badge tone and icon.
+- **No global store.** Server data lives in TanStack Query, list state in router search params, the session in the auth module, and everything else in component state.
+- **Small components.** One exported component per file. A component that does two jobs is split in two. There is no line limit; "does one thing" is the test.
+- **Named exports only.** Every import of a thing uses the same name, so search and rename find all of them. Tool config files that require a default export are the exception.
+- **File names**: components in `PascalCase.tsx` with a matching `PascalCase.module.css`; everything else in `camelCase.ts`. Route files follow TanStack Router's own naming (`__root.tsx`, `$id.tsx`).
+
+## Functional style
+
+- **`domain` is pure.** No requests, no storage, no reading the clock: a function that needs "now" takes it as an input. Pure code is tested without setup and can't surprise its callers.
+- **Effects live at the edges**: requests in `api`, user actions in event handlers, and each browser API in the one shared module that owns it (session, theme, `notify`). Nothing else performs effects.
+- **No mutation.** Functions return new values and never change their arguments or shared data. No classes.
+- **One argument.** A function takes at most one positional argument. When it needs more inputs, it takes one object with named fields (`formatDate({ date, timeZone })`), the same way components take props. Callbacks whose shape a library fixes, such as `.map((item, index) => …)`, are exempt.
+- **No `useEffect` for derived state, data fetching, or anything an event handler can do.** Compute derived values during render, fetch with TanStack Query, and act in the handler. An effect only syncs with something outside React.
+
+## Naming
+
+- **Use the glossary's words.** Domain concepts in code use the terms in `GLOSSARY.md`, never the words it lists under _Avoid_ (`jobApplication`, never `application` or `job`).
+- **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
+- **Components are PascalCase nouns. Hooks are `useX`.**
+- **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
+- **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles. Text the **User** reads (labels, toast messages) stays inline where it's used.
+
+## TypeScript
+
+- **`type`, not `interface`**, except to extend a library's types through module augmentation (TanStack Router's `Register`), which only an interface can do.
+- **`satisfies` over a type annotation or an assertion** when checking that a value fits a type without widening it.
+- **A boolean for one independent yes/no; a discriminated union for more than two exclusive states, or states that carry different data.** Several booleans that describe one thing allow combinations that can't happen; a union makes them impossible to write.
+
+## Libraries
+
+- **Wrap leaf libraries and browser APIs; use frameworks directly.** A wrapper means a switch rewrites one module, not every caller.
+  - **Wrapped**: Sonner (`notify`), react-datepicker (the shared date-time field), date-fns (the domain formatters), Lucide (one shared icons module that re-exports the icons in use), `openapi-fetch` and `openapi-react-query` (the shared API client), and `localStorage`, Web Locks and `BroadcastChannel` (the module that owns each).
+  - **Used directly**: React, TanStack Router, TanStack Query, React Hook Form and Zod. They shape the app's structure, so leaving one would be a rewrite anyway, and a wrapper would hide their docs.
+- A feature never imports a wrapped library itself.
+
+## API and data
+
+- **The generated types are the contract.** Responses are used as generated, with no runtime parsing and no hand-written copies of API types.
+- **Every request goes through the shared client**, never `fetch` directly.
+- **Error handling branches on `response.status`**, never on whether `error` is set or on its title (except where a spec says to read the problem title, as with the two 404s on **Note** requests).
+- **Queries and mutations are query-options helpers in the feature's `api`**, never defined inline in a component. Their keys are named constants.
+- **The list's `sort` is sent as one `field,dir` value.** Field and direction as separate items send a query the backend rejects.
+
+## Time
+
+- **Parse API instants with `new Date(iso)`, and compare times, never raw strings.** The backend sends up to microsecond precision, so equal moments can have different strings.
+- **Send instants with `toISOString()`.**
+- **Format only through the domain formatters**, never with `toLocaleString` or an inline date-fns call: one fixed format everywhere, in the viewer's time zone.
+
+## Forms and feedback
+
+- **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through the shared error-mapping function.
+- **Toasts only through `notify`.**
+- **Every button that sends a request is the shared `Button` with `loading`.**
+
+## Styling and accessibility
+
+- **Styles are CSS Modules that read tokens.** No raw colours, sizes, radii, shadows or durations in component CSS.
+- **Icons come from the shared icons module.** An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
+- **Semantic HTML first.** ARIA only when no element does the job.
+
+## Tests
+
+- **Tests drive the app through rendered routes** (the `renderRoute` helper) and assert only what a **User** perceives: roles, names, text, focus, the URL, and the requests that reach the network. They never reach into hooks, components' internals or the query cache.
+- **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
+- **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors.
+- **Pure `domain` functions get unit tests** in the Node project. Time-dependent ones run under at least two time zones.
+- **Every assertion traces to a requirement** in the ticket, the spec or `CLAUDE.md`. An assertion with no requirement behind it breaks on harmless changes.
+- **Each new behaviour has a test that fails without the change.**
+- **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
+
+## Comments
+
+- **Code explains itself through names.** A comment is only for what the code can't say: the reason for a non-obvious choice, a constraint, a gotcha (such as the accepted backend sort behaviour). If a comment restates the code, rename something instead.

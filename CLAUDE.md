@@ -58,6 +58,10 @@ These rules apply app-wide. The look itself (colours, type, spacing, shapes, bui
 - Icons come only from `lucide-react`. An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
 - Features build screens from the shared building blocks in `shared/ui` and add no visual decisions of their own. Shared UI knows nothing about the domain: the job-applications domain maps each **Status** to a badge tone and icon.
 
+## Coding standards
+
+How code is written, and what a review checks in a diff: `CODING_STANDARDS.md`.
+
 ## Agent skills
 
 ### Issue tracker

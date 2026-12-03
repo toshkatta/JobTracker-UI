@@ -47,7 +47,7 @@ The look is calm and uncluttered: thin borders, no shadows except on things that
 - **Plain CSS and CSS Modules, as project setup decided.** No Tailwind. The token values follow Tailwind's proven scales (spacing steps, type scale, colour shades), copied into our own custom properties.
 - **The token stylesheet** from project setup is where every value lives. Components read tokens only. Stylelint's existing setup stays; a rule that bans raw colour values outside the token file is welcome if it's cheap to add.
 - **Font**: Inter, self-hosted through `@fontsource-variable/inter`, so no third-party request is made. Salaries, dates and counts use `font-variant-numeric: tabular-nums`.
-- **Icons**: `lucide-react`. Default stroke width 2. Icons are 16px beside 14px text and inside buttons and inputs, and 20px in icon-only header buttons. An icon next to a text label is decorative (`aria-hidden`). An icon-only button always has an accessible name.
+- **Icons**: `lucide-react`, re-exported through one shared icons module that everything imports from (`CODING_STANDARDS.md`, "Libraries"). Default stroke width 2. Icons are 16px beside 14px text and inside buttons and inputs, and 20px in icon-only header buttons. An icon next to a text label is decorative (`aria-hidden`). An icon-only button always has an accessible name.
 
 ### Themes
 

@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] `lucide-react` installed; decorative icons are `aria-hidden`
+- [ ] `lucide-react` installed and re-exported through one shared icons module, the only place that imports it; decorative icons are `aria-hidden`
 - [ ] `Button` with `primary`, `secondary`, `danger` and `ghost` variants, an optional leading icon, hover colours from the tokens, 50% opacity when disabled
 - [ ] Icon-only buttons require an accessible name (enforced by the component's props)
 - [ ] A `loading` prop: disabled, a small spinner beside the label, width kept, `aria-busy`, full colour kept
