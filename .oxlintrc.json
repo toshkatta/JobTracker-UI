@@ -28,21 +28,7 @@
         ]
       }
     ],
-    "jsx-a11y/control-has-associated-label": [
-      "error",
-      {
-        "ignoreElements": [
-          "audio",
-          "canvas",
-          "embed",
-          "input",
-          "textarea",
-          "td",
-          "tr",
-          "video"
-        ]
-      }
-    ]
+    "jsx-a11y/control-has-associated-label": "error"
   },
   "overrides": [
     {
