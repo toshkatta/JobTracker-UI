@@ -61,45 +61,45 @@ The look is calm and uncluttered: thin borders, no shadows except on things that
 
 All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, including the badge text on its own background over a surface.
 
-| Token | Light | Dark | Used for |
-|---|---|---|---|
-| `--color-bg` | `#FAFAFA` | `#09090B` | page background |
-| `--color-surface` | `#FFFFFF` | `#18181B` | cards, inputs, modals |
-| `--color-surface-alt` | `#F4F4F5` | `#1F1F23` | hover fills, skeletons, raised layers in dark |
-| `--color-border` | `#E4E4E7` | `#2E2E33` | borders and dividers |
-| `--color-text` | `#18181B` | `#EDEDEF` | body text |
-| `--color-text-muted` | `#56565E` | `#A1A1AA` | secondary text, labels, placeholders |
-| `--color-accent` | `#1F6F50` | `#4CB98A` | primary buttons, focus, selected states |
-| `--color-accent-hover` | `#185A41` | `#63C89C` | primary button hover |
-| `--color-on-accent` | `#FFFFFF` | `#082016` | text and icons on the accent |
-| `--color-accent-text` | `#1A6447` | `#6FCC9F` | links and accent-coloured text |
-| `--color-accent-soft` | `#E3EFE8` | `#193126` | selected option background |
-| `--color-focus-ring` | accent at 20% | accent at 33% | soft ring around a focused input |
-| `--color-danger` | `#B93A2E` | `#EE7A6E` | destructive buttons, field errors |
-| `--color-danger-hover` | `#9E3127` | `#F28F85` | destructive button hover |
-| `--color-on-danger` | `#FFFFFF` | `#2A0B09` | text on the danger colour |
+| Token                  | Light         | Dark          | Used for                                      |
+| ---------------------- | ------------- | ------------- | --------------------------------------------- |
+| `--color-bg`           | `#FAFAFA`     | `#09090B`     | page background                               |
+| `--color-surface`      | `#FFFFFF`     | `#18181B`     | cards, inputs, modals                         |
+| `--color-surface-alt`  | `#F4F4F5`     | `#1F1F23`     | hover fills, skeletons, raised layers in dark |
+| `--color-border`       | `#E4E4E7`     | `#2E2E33`     | borders and dividers                          |
+| `--color-text`         | `#18181B`     | `#EDEDEF`     | body text                                     |
+| `--color-text-muted`   | `#56565E`     | `#A1A1AA`     | secondary text, labels, placeholders          |
+| `--color-accent`       | `#1F6F50`     | `#4CB98A`     | primary buttons, focus, selected states       |
+| `--color-accent-hover` | `#185A41`     | `#63C89C`     | primary button hover                          |
+| `--color-on-accent`    | `#FFFFFF`     | `#082016`     | text and icons on the accent                  |
+| `--color-accent-text`  | `#1A6447`     | `#6FCC9F`     | links and accent-coloured text                |
+| `--color-accent-soft`  | `#E3EFE8`     | `#193126`     | selected option background                    |
+| `--color-focus-ring`   | accent at 20% | accent at 33% | soft ring around a focused input              |
+| `--color-danger`       | `#B93A2E`     | `#EE7A6E`     | destructive buttons, field errors             |
+| `--color-danger-hover` | `#9E3127`     | `#F28F85`     | destructive button hover                      |
+| `--color-on-danger`    | `#FFFFFF`     | `#2A0B09`     | text on the danger colour                     |
 
 **Badge tones** (background / text / border). Light uses solid tints; dark uses translucent tints over the surface.
 
-| Tone | Light | Dark |
-|---|---|---|
-| blue | `#EAF2FF` / `#1D4ED8` / `#C9DBFB` | `rgb(96 140 255 / 0.14)` / `#A3C0FF` / `rgb(96 140 255 / 0.34)` |
-| violet | `#F3EEFF` / `#6D28D9` / `#DDD0FA` | `rgb(160 110 255 / 0.16)` / `#C9AEFF` / `rgb(160 110 255 / 0.36)` |
-| orange | `#FFF1E6` / `#A6470C` / `#F6D3B8` | `rgb(250 140 60 / 0.14)` / `#F8B78A` / `rgb(250 140 60 / 0.32)` |
-| olive | `#F0F6E2` / `#4A6E0E` / `#D9E8B5` | `rgb(160 200 60 / 0.14)` / `#C2DE84` / `rgb(160 200 60 / 0.32)` |
-| red | `#FDECEC` / `#B42318` / `#F5C9C9` | `rgb(240 90 90 / 0.14)` / `#F7A0A0` / `rgb(240 90 90 / 0.34)` |
-| neutral | surface-alt / text-muted / border | surface-alt / text-muted / border |
+| Tone    | Light                             | Dark                                                              |
+| ------- | --------------------------------- | ----------------------------------------------------------------- |
+| blue    | `#EAF2FF` / `#1D4ED8` / `#C9DBFB` | `rgb(96 140 255 / 0.14)` / `#A3C0FF` / `rgb(96 140 255 / 0.34)`   |
+| violet  | `#F3EEFF` / `#6D28D9` / `#DDD0FA` | `rgb(160 110 255 / 0.16)` / `#C9AEFF` / `rgb(160 110 255 / 0.36)` |
+| orange  | `#FFF1E6` / `#A6470C` / `#F6D3B8` | `rgb(250 140 60 / 0.14)` / `#F8B78A` / `rgb(250 140 60 / 0.32)`   |
+| olive   | `#F0F6E2` / `#4A6E0E` / `#D9E8B5` | `rgb(160 200 60 / 0.14)` / `#C2DE84` / `rgb(160 200 60 / 0.32)`   |
+| red     | `#FDECEC` / `#B42318` / `#F5C9C9` | `rgb(240 90 90 / 0.14)` / `#F7A0A0` / `rgb(240 90 90 / 0.34)`     |
+| neutral | surface-alt / text-muted / border | surface-alt / text-muted / border                                 |
 
 **Status mapping** (owned by the job-applications domain, which maps each **Status** to a tone, a Lucide icon and its glossary name):
 
-| **Status** | Tone | Icon |
-|---|---|---|
-| **Applied** | blue | `Clock` |
-| **Interview** | violet | `MessageCircle` |
-| **Offer** | orange | `Gift` |
-| **Accepted** | olive | `CircleCheck` |
-| **Rejected** | red | `CircleX` |
-| **Withdrawn** | neutral | `Undo2` |
+| **Status**    | Tone    | Icon            |
+| ------------- | ------- | --------------- |
+| **Applied**   | blue    | `Clock`         |
+| **Interview** | violet  | `MessageCircle` |
+| **Offer**     | orange  | `Gift`          |
+| **Accepted**  | olive   | `CircleCheck`   |
+| **Rejected**  | red     | `CircleX`       |
+| **Withdrawn** | neutral | `Undo2`         |
 
 Olive, not green, for **Accepted**: next to the pine accent, a regular green would read like a button.
 
