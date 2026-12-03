@@ -5,7 +5,8 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render } from 'vitest-browser-react'
-import { routeTree } from '../app/routeTree.gen.ts'
+
+import { routeTree } from '@/app/routeTree.gen.ts'
 
 type RenderRouteOptions = {
   url: string

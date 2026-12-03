@@ -1,0 +1,5 @@
+/*
+ * Design tokens: colours, font sizes, spacing, radii, shadows and durations
+ * as custom properties on :root. The design spec fills this file; component
+ * CSS reads only these values.
+ */

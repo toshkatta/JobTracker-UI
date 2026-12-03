@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { renderRoute } from '../test/renderRoute.tsx'
+
+import { renderRoute } from '@/test/renderRoute.tsx'
 
 it('shows the app name and what it is for on the home page', async () => {
   const screen = await renderRoute({ url: '/' })
