@@ -3,6 +3,7 @@
 // unless it is given an accessible name, so icons beside text are decorative.
 export type { LucideIcon as Icon } from 'lucide-react';
 export {
+  ArrowLeft,
   ChevronDown,
   CircleAlert,
   CircleCheck,

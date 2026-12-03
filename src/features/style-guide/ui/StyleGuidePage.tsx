@@ -2,6 +2,7 @@ import { BadgeSection } from './BadgeSection.tsx';
 import { ButtonSection } from './ButtonSection.tsx';
 import { CardSection } from './CardSection.tsx';
 import { FieldSection } from './FieldSection.tsx';
+import { LinkSection } from './LinkSection.tsx';
 import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
@@ -45,13 +46,14 @@ export function StyleGuidePage() {
     <main className={styles.page}>
       <h1>Style guide</h1>
       <p className={styles.intro}>
-        Every token in the current theme. Body text links look{' '}
-        <a href="#colours">like this</a>.
+        Every token and building block in the current theme. Hover over or Tab
+        to the buttons, fields and links to see their hover and focus states.
       </p>
       <ThemeSection />
       <ColourSection />
       <BadgeSection />
       <TypeSection />
+      <LinkSection />
       <SpacingSection />
       <RadiusSection />
       <ShadowSection />

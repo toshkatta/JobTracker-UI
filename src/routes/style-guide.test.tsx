@@ -156,6 +156,20 @@ it('shows every badge tone with its label as readable text', async () => {
   }
 });
 
+it('underlines a standalone link only while it is hovered', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const link = screen
+    .getByRole('region', { name: 'Links' })
+    .getByRole('link', { name: 'Back to the list' });
+  const underline = () => getComputedStyle(link.element()).textDecorationLine;
+  await expect.element(link).toBeVisible();
+  expect(underline()).toBe('none');
+
+  await userEvent.hover(link);
+
+  await expect.poll(underline).toBe('underline');
+});
+
 it('makes a link card one link, named by its content and reachable with Tab', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
   const demo = screen.getByRole('region', { name: 'Cards' });

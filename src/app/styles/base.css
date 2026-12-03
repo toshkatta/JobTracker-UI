@@ -47,7 +47,7 @@ h6 {
   line-height: var(--line-height-md);
 }
 
-/* Links in running text are underlined; standalone links opt out. */
+/* Links in running text are underlined; StandaloneLink only on hover. */
 a {
   color: var(--color-accent-text);
   text-decoration-line: underline;
