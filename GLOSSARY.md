@@ -9,7 +9,7 @@ One attempt by a **User** to get a specific position at a specific company, trac
 _Avoid_: Application, job, app, opportunity
 
 **Applied On**:
-The calendar date the **User** applied for a **Job Application**, as they record it.
+The date and time the **User** applied for a **Job Application**, as they record it, always expressed in UTC.
 _Avoid_: Date applied, submission date, created date
 
 **Status**:
@@ -42,4 +42,22 @@ _Avoid_: Comment, memo
 
 **User**:
 A person with an account who owns their **Job Applications** and can see no one else's.
-_Avoid_: Account, member, customer
+_Avoid_: Account, member, customer (in code: names, files, variables, comments). Text the user reads, such as API summaries, error messages and the README, may say "account", as in "Create an account".
+
+### Authentication
+
+**Refresh Token**:
+A single-use, time-limited credential a **User**'s client keeps so it can get a new access token without logging in again.
+_Avoid_: Session token, renewal token
+
+**Token Family**:
+All the **Refresh Tokens** that descend from one login, each replacing the one before it; only the newest can still be used.
+_Avoid_: Session, login session, chain
+
+**Rotation**:
+Exchanging a **Refresh Token** for the next one in its **Token Family**, which uses up the old one.
+_Avoid_: Renewal
+
+**Token Reuse**:
+Presenting a **Refresh Token** that has already been used, including losing a race to use it; it is treated as theft and revokes the whole **Token Family**. Presenting an expired one is not **Token Reuse**.
+_Avoid_: Replay, double use

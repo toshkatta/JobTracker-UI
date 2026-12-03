@@ -10,8 +10,8 @@
 - [ ] Node 26 pinned for local use and in the package's engines field; npm lockfile committed
 - [ ] Folder skeleton follows ADR 0001 (app, routes, features, shared)
 - [ ] TanStack Router file-based routing via its Vite plugin, with the generated route tree committed; a placeholder home route renders
-- [ ] A TanStack Query client is provided at the app root; React Hook Form and Zod are installed
+- [ ] A TanStack Query client is provided at the app root; React Hook Form, Zod, `react-datepicker`, `date-fns` and `sonner` are installed
 - [ ] `npm run dev` serves the placeholder home page; `npm run build` and `npm run preview` work
 - [ ] A GitHub Actions workflow on push and pull request runs a `build` job using the pinned Node version with npm caching
 - [ ] Dependabot configured for weekly npm and GitHub Actions updates
-- [ ] README covers purpose, prerequisites, running the dev server, the scripts so far and a CI badge
+- [ ] README covers purpose, prerequisites, running the dev server (open it at `http://localhost:<port>`, never a LAN IP or custom hostname, because the backend's `Secure` refresh cookie only works over plain HTTP on `localhost`), the scripts so far and a CI badge

@@ -23,6 +23,31 @@ These rules apply to every modal and every form in the app. Build them once in t
 - While submitting, the submit button is disabled and shows progress, and the form can't be closed.
 - A form that creates or edits data has unsaved changes when its values differ from the ones it opened with (typing and then undoing doesn't count). Leaving it with unsaved changes asks first, by any route: Escape, close button, back button, an in-app link, or a programmatic navigation. The in-app cases show the discard confirmation ("Discard changes?" with "Keep editing" and "Discard"). Reloading or closing the tab uses the browser's own prompt.
 - Login and register forms don't have the unsaved-changes guard.
+- Forced navigations skip the unsaved-changes guard: the session ended, or the thing being edited no longer exists. The changes can't be saved anyway.
+
+## Notifications and loading
+
+These rules apply app-wide too. Build them once in the shared UI and reuse them.
+
+### Notifications
+
+- Toasts come from Sonner, mounted once at the app root and called only through the shared `notify` module (`notify.success`, `notify.info`, `notify.error`). Features never import Sonner directly.
+- Position: top centre, with some space from the top edge of the screen. At most 3 are visible at a time. Each has a close button and can be swiped away. With `prefers-reduced-motion` they fade instead of sliding.
+- Success and info toasts disappear after about 5 seconds, paused while hovered or focused. Error toasts stay until dismissed.
+- **Success**: after every create, edit or delete, naming what changed. Toggling a flag is its own feedback and gets no toast.
+- **Info**: explains a redirect the **User** didn't ask for (a page or record that doesn't exist, a session that expired or ended in another tab).
+- **Error**: a failed action with no form to show it in, for example a rolled-back optimistic update. The text says what failed and what to do next.
+- Form errors stay inline in the form, and load failures stay inline as an error state with a retry. A toast never replaces either.
+- While a modal is open, everything that happens is reported inside the modal. Toasts fire only after it closes, because a toast outside an open `<dialog>` sits behind the backdrop and is inert.
+- Silent corrections stay silent: invalid list params falling back to defaults, an out-of-range page moved to the last page, a logged-in **User** sent from login to home.
+
+### Loading
+
+- Every button that sends a request is the shared `Button` with its `loading` prop. While loading, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
+- Confirmations follow the form rule: they can't be closed while their action is running.
+- Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton rows on its first load instead.
+- Data already on screen stays visible while new data loads, slightly dimmed, with `aria-busy` on its container.
+- With `prefers-reduced-motion`, the spinner pulses gently instead of spinning.
 
 ## Agent skills
 

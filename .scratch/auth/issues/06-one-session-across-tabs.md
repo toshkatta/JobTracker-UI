@@ -9,5 +9,5 @@
 - [ ] Every refresh runs inside one Web Lock with a fixed name
 - [ ] After acquiring the lock, a tab that already received a usable token while waiting uses it and doesn't refresh
 - [ ] A tab that obtains a new token broadcasts it; other tabs adopt it
-- [ ] Logout is broadcast; every tab ends its session and goes to login
-- [ ] Route-level browser tests (MSW) where the test plays the other tab: while the test holds the lock, this tab doesn't refresh; after the test broadcasts a token and releases the lock, this tab's request succeeds with that token and no refresh is sent; a broadcast logout ends this tab's session
+- [ ] Logout is broadcast; every other tab ends its session, goes to login, and shows the info toast "You were logged out in another tab."
+- [ ] Route-level browser tests (MSW) where the test plays the other tab: while the test holds the lock, this tab doesn't refresh; after the test broadcasts a token and releases the lock, this tab's request succeeds with that token and no refresh is sent; a broadcast logout ends this tab's session and shows the toast

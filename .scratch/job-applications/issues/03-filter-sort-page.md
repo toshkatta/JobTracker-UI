@@ -3,17 +3,19 @@
 **What to build:** A **User** narrows the list to one **Status**, sorts by any column in either direction, and moves through pages of 20, and every view lives in the URL: reload, bookmark or the back button bring it back exactly, the default view has a clean URL, and broken links still show something sensible. Coming back from a detail page restores the view they left. See the parent spec, `.scratch/job-applications/spec.md`.
 
 **Blocked by:** 01 (See my job applications on the home page), 02 (Open a job application's detail page)
-**Requires API:** the six statuses, `appliedOn`, `createdAt`, `updatedAt` and the `appliedOn,desc` default sort in the OpenAPI document (regenerate the API types once they exist)
 
 **Status:** ready-for-agent
 
-- [ ] One Zod schema for the home route's search params (`status`, `sort`, 1-based `page`), invalid values falling back to defaults and defaults omitted from the URL; unit tests for defaults, fallbacks and page conversion to the API's 0-based page
+- [ ] One Zod schema for the home route's search params (`status` as a lowercase slug such as `interview`, `sort` over `appliedOn`, `company`, `position`, `status`, `salary`, `updatedAt`, 1-based `page`), invalid values falling back to defaults and defaults omitted from the URL; a domain function maps slugs to API codes (`INTERVIEW`); unit tests for defaults, fallbacks, slugs and page conversion to the API's 0-based page
 - [ ] A **Status** filter with a clear action; changing filter or sort resets to page 1
-- [ ] Column headers as sort controls: same column flips direction, a new column starts descending for **Applied On** and salary, ascending for text; the sorted column exposes its direction to assistive technology
+- [ ] Column headers as sort controls: same column flips direction; a new column starts descending for **Applied On** and ascending for everything else (text, salary, last updated, so stalest first); the sorted column exposes its direction to assistive technology
+- [ ] The query-options helper sends `sort` as a single `field,dir` value (`sort: ["salary,asc"]`), never field and direction as separate items
+- [ ] Accepted backend behaviour, noted in the UI code: **Status** sorts alphabetically by code; unset salaries come first when sorting salary descending
 - [ ] First, previous, next and last paging with "page X of Y"
-- [ ] A page past the last one replaces the URL with the last page
-- [ ] Previous rows stay visible while the next page loads
+- [ ] A page past the last one replaces the URL with the last page; with no results (`totalPages: 0`) the URL is left alone
+- [ ] Previous rows stay visible, dimmed, with `aria-busy` on the table while the next page loads
+- [ ] Invalid params and out-of-range pages are corrected without a toast
 - [ ] Filtered-empty state with a clear-filter action
 - [ ] The detail page's back link restores the list view the **User** came from, falling back to the default view
-- [ ] Route-level browser tests (MSW) cover: filter, sort and page each update the URL and the request; a deep link renders that view; back restores the previous view; invalid params fall back; out-of-range page; filtered-empty; detail back link restores filter, sort and page
+- [ ] Route-level browser tests (MSW) cover: filter, sort and page each update the URL and the request (asserting the single `field,dir` sort value and the status code sent for a slug); sorting by last updated starts ascending; no page replacement when there are no results; a deep link renders that view; back restores the previous view; invalid params fall back; out-of-range page; filtered-empty; detail back link restores filter, sort and page
 - [ ] Playwright e2e: filter by a **Status** against the real backend and find a matching **Job Application**

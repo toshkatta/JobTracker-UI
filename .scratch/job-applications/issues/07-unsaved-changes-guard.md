@@ -12,5 +12,6 @@
 - [ ] "Keep editing" and Escape in the confirmation return to the form with values intact; "Discard" completes the original action
 - [ ] With unsaved changes, reload or closing the tab triggers the browser's native prompt
 - [ ] A successful save never triggers the guard; login and register don't use it
+- [ ] Forced navigations skip the guard: the session ended, or the **Job Application** being edited no longer exists (the not-found redirect)
 - [ ] Route-level browser tests (MSW) cover each way out with and without changes, "Keep editing", Escape in the confirmation, "Discard", and change-then-revert counting as unchanged
 - [ ] Playwright e2e: with unsaved changes, reloading shows the browser's native prompt
