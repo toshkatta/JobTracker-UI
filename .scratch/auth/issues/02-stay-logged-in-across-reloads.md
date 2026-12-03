@@ -11,5 +11,4 @@
 - [ ] No protected content renders, even briefly, before the session settles; the shared spinner appears only if the refresh takes longer than about 300 ms
 - [ ] A logged-in **User** opening the login page is redirected to home
 - [ ] Route-level browser tests (MSW) cover: start with a valid session lands on the requested protected page; start without one redirects to login; nothing protected is visible while the refresh is pending; the spinner shows for a slow refresh; logged-in visit to login redirects home
-- [ ] Route-level browser tests assert the start-up refresh request carries no `Authorization` header
 - [ ] Playwright e2e (against `localhost`, since the refresh cookie is `Secure`): log in, reload, still logged in with the email in the header

@@ -6,10 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] On a 401 from a protected endpoint the middleware refreshes once and retries the original request once; the 401 is detected from `response.status`, because the backend sends it with an empty body
-- [ ] The refresh request never carries an `Authorization` header
+- [ ] On a 401 from a protected endpoint the middleware refreshes once and retries the original request once; the 401 is detected from `response.status`, like every client error check
 - [ ] Concurrent 401s in the same tab share one in-flight refresh
 - [ ] A retried request that fails again is not retried a second time
 - [ ] The Sonner toaster at the app root and the shared `notify` module (`success`, `info`, `error`) following `CLAUDE.md`, "Notifications and loading": top centre with space above, at most 3, close button and swipe, success and info about 5 seconds (paused on hover or focus), errors until dismissed, fade with reduced motion
 - [ ] A failed refresh ends the session (token and cache cleared) and redirects to login with the current location as the return path, skipping the unsaved-changes guard, and shows the info toast "Your session expired. Log in again."
-- [ ] Route-level browser tests (MSW, counting requests received; 401s faked with an empty body like the backend's) cover: one 401 → exactly one refresh and one retry, and the page shows the data; three simultaneous 401s → exactly one refresh and three retries; failed refresh → login with the return path and the "session expired" toast
+- [ ] Route-level browser tests (MSW, counting requests received; 401s faked like the backend's: problem+json titled "Authentication failed" with a `WWW-Authenticate` header) cover: one 401 → exactly one refresh and one retry, and the page shows the data; three simultaneous 401s → exactly one refresh and three retries; failed refresh → login with the return path and the "session expired" toast

@@ -12,7 +12,7 @@
 - [ ] Network failures and 5xx show a general form-level message
 - [ ] A shared `Button` with a `loading` prop (disabled, a small spinner beside the label, width kept, `aria-busy`) and a shared spinner (gentle pulse with reduced motion), following `CLAUDE.md`, "Notifications and loading"; the login submit uses it while the request is in flight
 - [ ] On success the access token is held in memory only, and the **User** goes to the home page
-- [ ] Middleware on the shared client adds the Bearer header to every request except those to `/api/auth/**` (the backend rejects an expired token even on its public auth endpoints, which would break refresh and logout)
+- [ ] Middleware on the shared client adds the Bearer header to every request except those to `/api/auth/**`, which the backend makes public and where it ignores the header
 - [ ] Features read the session through one hook exposing status (`loading` | `authenticated` | `anonymous`), login, and the current **User**
 - [ ] A protected layout route redirects anonymous visitors to login, and renders a header with the signed-in email (from the current-user query) above its child routes
 - [ ] The home placeholder moves under the protected layout
