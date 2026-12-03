@@ -63,15 +63,17 @@
   --duration-pulse: 1600ms;
   --duration-shimmer: 1600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: ease-in-out;
+  --ease-linear: linear;
   --backdrop-blur: 4px;
 
-  /* The neutral badge tone reuses the surface colours, in both themes. */
-  --color-tone-neutral-bg: var(--color-surface-alt);
-  --color-tone-neutral-text: var(--color-text-muted);
-  --color-tone-neutral-border: var(--color-border);
-
-  /* Layout */
+  /* Layout: the page width; the narrowest column of a card or field grid */
   --content-max-width: 75rem;
+  --grid-column-min: 16rem;
+  --grid-column-min-sm: 12rem;
+
+  /* A skeleton heading is shorter than the line it sits on, like a title. */
+  --skeleton-heading-width: 60%;
 }
 
 /* Light is also the theme without JavaScript, before data-theme is set. */
@@ -112,6 +114,15 @@
   --color-tone-red-bg: #fdecec;
   --color-tone-red-text: #b42318;
   --color-tone-red-border: #f5c9c9;
+
+  /* The neutral badge tone reuses the surface colours. */
+  --color-tone-neutral-bg: var(--color-surface-alt);
+  --color-tone-neutral-text: var(--color-text-muted);
+  --color-tone-neutral-border: var(--color-border);
+
+  /* Floating layers (modals, toasts, popups): the surface and the shadow. */
+  --color-floating-bg: var(--color-surface);
+  --color-floating-border: transparent;
 
   /* Popups and toasts; modals */
   --shadow-popup:
@@ -154,8 +165,13 @@
   --color-tone-red-bg: rgb(240 90 90 / 14%);
   --color-tone-red-text: #f7a0a0;
   --color-tone-red-border: rgb(240 90 90 / 34%);
+  --color-tone-neutral-bg: var(--color-surface-alt);
+  --color-tone-neutral-text: var(--color-text-muted);
+  --color-tone-neutral-border: var(--color-border);
 
   /* Shadows barely show on dark; floating layers add the alt surface and a border. */
+  --color-floating-bg: var(--color-surface-alt);
+  --color-floating-border: var(--color-border);
   --shadow-popup:
     0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -2px rgb(0 0 0 / 30%);
   --shadow-modal:

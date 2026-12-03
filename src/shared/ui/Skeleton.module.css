@@ -12,12 +12,12 @@
   );
   background-repeat: no-repeat;
   background-size: 50% 100%;
-  animation: shimmer var(--duration-shimmer) ease-in-out infinite;
+  animation: shimmer var(--duration-shimmer) var(--ease-in-out) infinite;
 }
 
 /* One line of text each, at the sizes the content uses. */
 .heading {
-  inline-size: 60%;
+  inline-size: var(--skeleton-heading-width);
   block-size: var(--line-height-md);
 }
 
