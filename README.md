@@ -8,6 +8,7 @@ The web front end for JobTracker, an app for keeping track of your job applicati
 
 - Node 26 (the version is pinned in `.nvmrc`; with nvm, run `nvm use`)
 - npm, which comes with Node
+- The JobTracker API (the backend) running locally on port 8081, for `npm run dev`, `npm run gen:api` and the end-to-end tests. Everything else (checks, unit and browser tests, the build) works without it.
 
 ## Running the app
 
@@ -17,6 +18,21 @@ npm run dev
 ```
 
 Open the app at `http://localhost:5173` (or whichever port Vite prints). Always use `localhost`, never a LAN IP or a custom hostname: the backend's refresh cookie is `Secure`, and browsers accept a `Secure` cookie over plain HTTP only on `localhost`. On any other host, login appears to work and the next reload logs you out.
+
+## Talking to the API
+
+The app calls the API on its own origin: every request goes to `/api/...`, and the Vite dev server proxies `/api` to the backend (ADR 0003, so no CORS). Cookie paths and domains pass through unchanged. With the backend running, the home page shows what `GET /api/users/me` answered (status 401 until you're signed in).
+
+Settings come from environment variables, or from a `.env` file (not committed; copy `.env.example`):
+
+| Variable           | Default                      | Used by                                             |
+| ------------------ | ---------------------------- | --------------------------------------------------- |
+| `API_PROXY_TARGET` | `http://localhost:8081`      | `npm run dev`: where the dev server proxies `/api`  |
+| `OPENAPI_URL`      | `http://localhost:8081/docs` | `npm run gen:api`: where the OpenAPI document lives |
+
+### Generated API types
+
+The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema.d.ts`, which `npm run gen:api` generates from the backend's OpenAPI document with `openapi-typescript`. The schema is committed, so nothing else needs the backend. Rerun `gen:api` against a dev backend (the `prod` profile turns the docs off) whenever the API changes, then run `npm run check`: any code or test fake that no longer matches the API fails type checking. `gen:api` runs `openapi-typescript` through `npx` with TypeScript 5, because it needs the TypeScript 5 compiler API, which the project's TypeScript 7 doesn't have.
 
 ## Scripts
 
@@ -31,6 +47,7 @@ Open the app at `http://localhost:5173` (or whichever port Vite prints). Always 
 | `npm run format:check` | Fails if any file isn't formatted                                                 |
 | `npm run typecheck`    | Type-checks the project with TypeScript                                           |
 | `npm run check`        | Runs `lint`, `lint:css`, `format:check` and `typecheck`; CI runs it on every push |
+| `npm run gen:api`      | Regenerates the API types from the running backend's OpenAPI document             |
 | `npm test`             | Runs the unit and browser tests once, headless                                    |
 | `npm run test:unit`    | Runs only the unit tests                                                          |
 | `npm run test:browser` | Runs only the browser tests                                                       |
@@ -46,3 +63,5 @@ There are two levels, both run by Vitest:
 
 - **Unit** (`unit` project, Node): pure functions in a feature's `domain` folder, in `*.test.ts` files beside them.
 - **Browser** (`browser` project, headless Chromium through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
+
+Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. A request no handler matches fails as a network error.

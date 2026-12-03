@@ -15,12 +15,15 @@
     "check": "npm run lint && npm run lint:css && npm run format:check && npm run typecheck",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
-    "test:browser": "vitest run --project browser"
+    "test:browser": "vitest run --project browser",
+    "gen:api": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/genApi.js"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
     "date-fns": "^4.4.0",
+    "openapi-fetch": "^0.17.0",
+    "openapi-react-query": "^0.5.4",
     "react": "^19.3.1",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.1",
@@ -36,6 +39,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/browser-playwright": "^5.1.2",
+    "msw": "^3.0.8",
+    "openapi-msw": "^2.1.1",
     "oxlint": "^1.96.0",
     "playwright": "^1.65.2",
     "prettier": "^3.10.2",

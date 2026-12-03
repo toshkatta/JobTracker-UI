@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Unit and route tests run headless, locally and in CI)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `npm run gen:api` generates the schema from `OPENAPI_URL` (default `http://localhost:8081/docs`); the output is committed and excluded from lint and formatting
 - [ ] The generated response types have required fields and `salary: number | null` (confirms the backend fix landed)
