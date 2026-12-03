@@ -4,13 +4,13 @@
 
 **Blocked by:** 03 (Buttons, spinner and icons)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A text field with a label, an optional leading icon, an optional hint and an error slot; the error and hint are linked with `aria-describedby`, and `aria-invalid` is set when there is an error; it forwards its ref for React Hook Form
-- [ ] A password field: a lock icon, and an icon-only "Show password" toggle with `aria-pressed` that switches the input between hidden and shown text
-- [ ] A textarea in the same frame
-- [ ] A styled native select with a chevron
-- [ ] A styled native checkbox with its label
-- [ ] States from the spec: pine border plus soft ring on focus, danger border and an error with a `CircleAlert` icon when invalid, 50% opacity when disabled
-- [ ] The style guide page shows each field empty, filled, focused, with a hint, invalid and disabled
-- [ ] Route-level browser tests cover: the password toggle reveals and hides the text and flips `aria-pressed`; an invalid field exposes `aria-invalid` and its error as its description; the label names the field
+- [x] A text field with a label, an optional leading icon, an optional hint and an error slot; the error and hint are linked with `aria-describedby`, and `aria-invalid` is set when there is an error; it forwards its ref for React Hook Form
+- [x] A password field: a lock icon, and an icon-only "Show password" toggle with `aria-pressed` that switches the input between hidden and shown text
+- [x] A textarea in the same frame
+- [x] A styled native select with a chevron
+- [x] A styled native checkbox with its label
+- [x] States from the spec: pine border plus soft ring on focus, danger border and an error with a `CircleAlert` icon when invalid, 50% opacity when disabled
+- [x] The style guide page shows each field empty, filled, focused, with a hint, invalid and disabled
+- [x] Route-level browser tests cover: the password toggle reveals and hides the text and flips `aria-pressed`; an invalid field exposes `aria-invalid` and its error as its description; the label names the field

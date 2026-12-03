@@ -1,0 +1,82 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field:has(.control:disabled) {
+  opacity: var(--opacity-disabled);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-sm);
+}
+
+.hint,
+.error {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--color-danger);
+}
+
+/* Centred on the first line of the error. */
+.errorIcon {
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  margin-block: calc((var(--line-height-sm) - var(--icon-size-sm)) / 2);
+}
+
+/*
+ * The frame of every text input, textarea and select. Text is 16px so phones
+ * don't zoom in on focus.
+ */
+.control {
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  transition-duration: var(--duration-fast);
+  transition-property: border-color, box-shadow;
+  transition-timing-function: var(--ease-out);
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/*
+ * data-preview lets the style guide show the focus state without a keyboard.
+ * The transparent outline still shows in forced-colours mode, where the ring
+ * doesn't.
+ */
+.control[data-preview='focus'],
+.control:focus {
+  border-color: var(--color-accent);
+  outline: var(--focus-outline-width) solid transparent;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+}

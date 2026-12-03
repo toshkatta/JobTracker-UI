@@ -1,4 +1,5 @@
 import { ButtonSection } from './ButtonSection.tsx';
+import { FieldSection } from './FieldSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
 
@@ -53,6 +54,7 @@ export function StyleGuidePage() {
       <ShadowSection />
       <ButtonSection />
       <SpinnerSection />
+      <FieldSection />
     </main>
   );
 }

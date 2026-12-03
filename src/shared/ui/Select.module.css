@@ -1,0 +1,36 @@
+.wrapper {
+  position: relative;
+}
+
+.select {
+  padding-inline-end: calc(
+    var(--space-3) + var(--icon-size-sm) + var(--space-2)
+  );
+  cursor: pointer;
+  appearance: none;
+}
+
+/* A prompt option with no value ("Choose a status") reads as a placeholder. */
+.select:has(option[value='']:checked) {
+  color: var(--color-text-muted);
+}
+
+.select option {
+  color: var(--color-text);
+}
+
+.select option:hover,
+.select option:checked {
+  background-color: var(--color-surface-alt);
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-3);
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}

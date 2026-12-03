@@ -1,0 +1,29 @@
+.checkbox {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  cursor: pointer;
+}
+
+.checkbox:has(:disabled) {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.input {
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: inherit;
+}
+
+/* data-preview lets the style guide show the focus state without a keyboard. */
+.input[data-preview='focus'],
+.input:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: var(--focus-outline-offset);
+}

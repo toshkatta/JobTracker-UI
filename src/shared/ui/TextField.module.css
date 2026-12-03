@@ -1,0 +1,35 @@
+.wrapper {
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-3);
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hasIcon {
+  padding-inline-start: calc(
+    var(--space-3) + var(--icon-size-sm) + var(--space-2)
+  );
+}
+
+/* Room for an icon-only button (its icon and padding) and a small inset. */
+.hasAction {
+  padding-inline-end: calc(
+    var(--icon-size-sm) + var(--space-4) + var(--space-3)
+  );
+}
+
+.action {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-1);
+  display: flex;
+  transform: translateY(-50%);
+}

@@ -1,0 +1,51 @@
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+
+import fieldStyles from './Field.module.css';
+import { Field, type FieldMessages } from './Field.tsx';
+import type { Icon } from './icons.ts';
+import styles from './TextField.module.css';
+
+type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children'> &
+  FieldMessages & {
+    icon?: Icon;
+    // A control at the end of the input, such as the password field's toggle.
+    action?: ReactNode;
+  };
+
+export function TextField({
+  label,
+  hint,
+  error,
+  icon: LeadingIcon,
+  action,
+  id,
+  className,
+  ...inputProps
+}: TextFieldProps) {
+  return (
+    <Field id={id} label={label} hint={hint} error={error}>
+      {(control) => (
+        <div className={styles.wrapper}>
+          {LeadingIcon !== undefined && (
+            <LeadingIcon aria-hidden className={styles.icon} />
+          )}
+          <input
+            {...inputProps}
+            {...control}
+            className={[
+              fieldStyles.control,
+              LeadingIcon !== undefined && styles.hasIcon,
+              action !== undefined && styles.hasAction,
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          />
+          {action !== undefined && (
+            <div className={styles.action}>{action}</div>
+          )}
+        </div>
+      )}
+    </Field>
+  );
+}
