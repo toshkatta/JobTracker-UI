@@ -153,7 +153,7 @@ it('names an icon-only button for screen readers', async () => {
   const demo = screen.getByRole('region', { name: 'Icon-only buttons' });
 
   await expect
-    .element(demo.getByRole('button', { name: 'Close' }))
+    .element(demo.getByRole('button', { name: 'Delete' }))
     .toBeVisible();
 });
 

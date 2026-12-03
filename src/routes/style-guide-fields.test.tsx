@@ -24,8 +24,8 @@ it('names a textarea, a select and a checkbox by their labels', async () => {
     .element(filled('Textarea').getByRole('textbox', { name: 'Description' }))
     .toBeVisible();
   await expect
-    .element(filled('Select').getByRole('combobox', { name: 'Status' }))
-    .toHaveDisplayValue('Interview');
+    .element(filled('Select').getByRole('combobox', { name: 'Size' }))
+    .toHaveDisplayValue('Medium');
   await expect
     .element(filled('Checkbox').getByRole('checkbox', { name: 'Important' }))
     .toBeChecked();

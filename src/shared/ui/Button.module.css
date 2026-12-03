@@ -64,28 +64,19 @@
   color: var(--color-text);
 }
 
-/*
- * data-preview lets the style guide show the hover and focus states without a
- * pointer or keyboard.
- */
-.primary[data-preview='hover'],
 .primary:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
 }
 
-.danger[data-preview='hover'],
 .danger:hover:not(:disabled) {
   background-color: var(--color-danger-hover);
 }
 
-.secondary[data-preview='hover'],
-.ghost[data-preview='hover'],
 .secondary:hover:not(:disabled),
 .ghost:hover:not(:disabled) {
   background-color: var(--color-surface-alt);
 }
 
-.button[data-preview='focus'],
 .button:focus-visible {
   outline: var(--focus-outline-width) solid var(--color-accent);
   outline-offset: var(--focus-outline-offset);

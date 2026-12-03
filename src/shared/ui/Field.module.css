@@ -62,11 +62,9 @@
 }
 
 /*
- * data-preview lets the style guide show the focus state without a keyboard.
  * The transparent outline still shows in forced-colours mode, where the ring
  * doesn't.
  */
-.control[data-preview='focus'],
 .control:focus {
   border-color: var(--color-accent);
   outline: var(--focus-outline-width) solid transparent;

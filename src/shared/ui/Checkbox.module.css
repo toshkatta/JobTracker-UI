@@ -21,8 +21,6 @@
   cursor: inherit;
 }
 
-/* data-preview lets the style guide show the focus state without a keyboard. */
-.input[data-preview='focus'],
 .input:focus-visible {
   outline: var(--focus-outline-width) solid var(--color-accent);
   outline-offset: var(--focus-outline-offset);

@@ -21,14 +21,6 @@ export function FieldSection() {
         <State name="Filled">
           <TextField label="Email" icon={Mail} defaultValue="ada@example.com" />
         </State>
-        <State name="Focused">
-          <TextField
-            label="Email"
-            icon={Mail}
-            defaultValue="ada@example.com"
-            data-preview="focus"
-          />
-        </State>
         <State name="With hint">
           <TextField
             label="Email"
@@ -60,13 +52,6 @@ export function FieldSection() {
         <State name="Filled">
           <PasswordField label="Password" defaultValue="correct horse" />
         </State>
-        <State name="Focused">
-          <PasswordField
-            label="Password"
-            defaultValue="correct horse"
-            data-preview="focus"
-          />
-        </State>
         <State name="With hint">
           <PasswordField label="Password" hint="At least 8 characters." />
         </State>
@@ -92,13 +77,6 @@ export function FieldSection() {
         <State name="Filled">
           <Textarea label="Description" defaultValue={DESCRIPTION} />
         </State>
-        <State name="Focused">
-          <Textarea
-            label="Description"
-            defaultValue={DESCRIPTION}
-            data-preview="focus"
-          />
-        </State>
         <State name="With hint">
           <Textarea label="Description" hint="Up to 2000 characters." />
         </State>
@@ -115,43 +93,38 @@ export function FieldSection() {
       </FieldStates>
       <FieldStates id="select" title="Select">
         <State name="Empty">
-          <Select label="Status" defaultValue="">
+          <Select label="Size" defaultValue="">
             <option value="" disabled>
-              Choose a status
+              Choose a size
             </option>
-            <StatusOptions />
+            <SizeOptions />
           </Select>
         </State>
         <State name="Filled">
-          <Select label="Status" defaultValue="INTERVIEW">
-            <StatusOptions />
-          </Select>
-        </State>
-        <State name="Focused">
-          <Select label="Status" defaultValue="INTERVIEW" data-preview="focus">
-            <StatusOptions />
+          <Select label="Size" defaultValue="medium">
+            <SizeOptions />
           </Select>
         </State>
         <State name="With hint">
           <Select
-            label="Status"
-            defaultValue="APPLIED"
-            hint="Where the job application stands."
+            label="Size"
+            defaultValue="small"
+            hint="Pick the closest fit."
           >
-            <StatusOptions />
+            <SizeOptions />
           </Select>
         </State>
         <State name="Invalid">
-          <Select label="Status" defaultValue="" error="Choose a status.">
+          <Select label="Size" defaultValue="" error="Choose a size.">
             <option value="" disabled>
-              Choose a status
+              Choose a size
             </option>
-            <StatusOptions />
+            <SizeOptions />
           </Select>
         </State>
         <State name="Disabled">
-          <Select label="Status" defaultValue="INTERVIEW" disabled>
-            <StatusOptions />
+          <Select label="Size" defaultValue="medium" disabled>
+            <SizeOptions />
           </Select>
         </State>
       </FieldStates>
@@ -162,9 +135,6 @@ export function FieldSection() {
         <State name="Filled">
           <Checkbox label="Important" defaultChecked />
         </State>
-        <State name="Focused">
-          <Checkbox label="Important" defaultChecked data-preview="focus" />
-        </State>
         <State name="Disabled">
           <Checkbox label="Important" disabled />
         </State>
@@ -173,21 +143,18 @@ export function FieldSection() {
   );
 }
 
-// Sample content; the real options come from the job-applications domain.
+// Sample content.
 const DESCRIPTION =
   'Build and run the payments API. Second interview with the platform team.';
 
-const STATUSES = [
-  { value: 'APPLIED', name: 'Applied' },
-  { value: 'INTERVIEW', name: 'Interview' },
-  { value: 'OFFER', name: 'Offer' },
-  { value: 'ACCEPTED', name: 'Accepted' },
-  { value: 'REJECTED', name: 'Rejected' },
-  { value: 'WITHDRAWN', name: 'Withdrawn' },
+const SIZES = [
+  { value: 'small', name: 'Small' },
+  { value: 'medium', name: 'Medium' },
+  { value: 'large', name: 'Large' },
 ] as const;
 
-function StatusOptions() {
-  return STATUSES.map(({ value, name }) => (
+function SizeOptions() {
+  return SIZES.map(({ value, name }) => (
     <option key={value} value={value}>
       {name}
     </option>

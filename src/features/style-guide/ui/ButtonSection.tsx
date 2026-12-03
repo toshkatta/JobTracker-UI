@@ -1,5 +1,5 @@
 import { Button } from '@/shared/ui/Button.tsx';
-import { Plus, Save, Trash2, X } from '@/shared/ui/icons.ts';
+import { Eye, Lock, Mail, Plus, Trash2 } from '@/shared/ui/icons.ts';
 
 import styles from './ButtonSection.module.css';
 import { LoadingButtonDemo } from './LoadingButtonDemo.tsx';
@@ -12,13 +12,8 @@ const VARIANTS = [
   { variant: 'ghost', name: 'Ghost' },
 ] as const;
 
-const STATES = ['Normal', 'Hover', 'Focus', 'Disabled', 'Loading'] as const;
-
-// The button styles show these states on request, without a pointer or keyboard.
-const PREVIEWS: Partial<Record<(typeof STATES)[number], string>> = {
-  Hover: 'hover',
-  Focus: 'focus',
-};
+// Hover and focus show live, under the pointer and with Tab.
+const STATES = ['Normal', 'Disabled', 'Loading'] as const;
 
 export function ButtonSection() {
   return (
@@ -46,7 +41,6 @@ export function ButtonSection() {
                       variant={variant}
                       disabled={state === 'Disabled'}
                       loading={state === 'Loading'}
-                      data-preview={PREVIEWS[state]}
                     >
                       {name}
                     </Button>
@@ -72,11 +66,11 @@ export function ButtonSection() {
         <h3 id="icon-only">Icon-only buttons</h3>
         <div className={pageStyles.row}>
           <Button variant="primary" icon={Plus} label="Add" />
-          <Button variant="secondary" icon={Save} label="Save" />
+          <Button variant="secondary" icon={Eye} label="Show" />
           <Button variant="danger" icon={Trash2} label="Delete" />
-          <Button variant="ghost" icon={X} label="Close" />
-          <Button variant="ghost" icon={X} label="Dismiss" disabled />
-          <Button variant="secondary" icon={Save} label="Saving" loading />
+          <Button variant="ghost" icon={Mail} label="Email" />
+          <Button variant="ghost" icon={Lock} label="Lock" disabled />
+          <Button variant="secondary" icon={Eye} label="Showing" loading />
         </div>
       </section>
       <LoadingButtonDemo />

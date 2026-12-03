@@ -10,7 +10,7 @@
   appearance: none;
 }
 
-/* A prompt option with no value ("Choose a status") reads as a placeholder. */
+/* A prompt option with no value ("Choose one") reads as a placeholder. */
 .select:has(option[value='']:checked) {
   color: var(--color-text-muted);
 }
