@@ -1,15 +1,15 @@
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig, loadEnv } from 'vite';
 
-const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081'
+const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081';
 
 // Where the dev server proxies /api: API_PROXY_TARGET from the environment or
 // a .env file. An empty prefix reads variables without the VITE_ prefix too;
 // they stay in this config and never reach the client bundle.
 export function resolveApiProxyTarget({ mode }: { mode: string }) {
-  const env = loadEnv(mode, process.cwd(), '')
-  return env.API_PROXY_TARGET || DEFAULT_API_PROXY_TARGET
+  const env = loadEnv(mode, process.cwd(), '');
+  return env.API_PROXY_TARGET || DEFAULT_API_PROXY_TARGET;
 }
 
 export default defineConfig(({ mode }) => ({
@@ -34,4 +34,4 @@ export default defineConfig(({ mode }) => ({
     }),
     react(),
   ],
-}))
+}));

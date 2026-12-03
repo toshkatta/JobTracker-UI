@@ -6,7 +6,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
 - CSS conventions (stylelint) and type errors (TypeScript)
 
-**Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the _why_ in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
+**Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
 
 ## Structure
 

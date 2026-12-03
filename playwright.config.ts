@@ -1,9 +1,9 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 // Vite's default port. The host must be localhost: the backend's refresh
 // cookie is Secure, and browsers drop it on any other plain-HTTP host.
-const DEV_SERVER_PORT = 5173
-const DEV_SERVER_URL = `http://localhost:${DEV_SERVER_PORT}`
+const DEV_SERVER_PORT = 5173;
+const DEV_SERVER_URL = `http://localhost:${DEV_SERVER_PORT}`;
 
 // End-to-end tests run only on a developer's machine, against the real
 // backend; CI never runs them.
@@ -22,4 +22,4 @@ export default defineConfig({
     url: DEV_SERVER_URL,
     reuseExistingServer: true,
   },
-})
+});

@@ -1,1 +1,1 @@
-export { toApiPage } from './domain/toApiPage.ts'
+export { toApiPage } from './domain/toApiPage.ts';

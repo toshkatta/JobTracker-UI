@@ -8,4 +8,4 @@ export default {
       { message: 'Expected class name to be camelCase' },
     ],
   },
-}
+};

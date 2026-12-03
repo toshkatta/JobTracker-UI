@@ -1,8 +1,8 @@
-import { playwright } from '@vitest/browser-playwright'
-import { msw } from 'msw/vite'
-import { defineConfig, mergeConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright';
+import { msw } from 'msw/vite';
+import { defineConfig, mergeConfig } from 'vitest/config';
 
-import viteConfig from './vite.config.ts'
+import viteConfig from './vite.config.ts';
 
 export default defineConfig((configEnv) =>
   mergeConfig(
@@ -39,4 +39,4 @@ export default defineConfig((configEnv) =>
       },
     }),
   ),
-)
+);

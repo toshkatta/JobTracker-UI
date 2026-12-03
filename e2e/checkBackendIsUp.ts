@@ -1,7 +1,7 @@
-import { resolveApiProxyTarget } from '../vite.config.ts'
+import { resolveApiProxyTarget } from '../vite.config.ts';
 
 // Public and outside /api, so it is asked directly rather than through the proxy.
-const HEALTH_PATH = '/actuator/health'
+const HEALTH_PATH = '/actuator/health';
 
 // Playwright's globalSetup: fails the run up front, with a clear message,
 // when the backend the dev server proxies to isn't running.
@@ -10,16 +10,16 @@ export default async function checkBackendIsUp() {
   const healthUrl = new URL(
     HEALTH_PATH,
     resolveApiProxyTarget({ mode: 'development' }),
-  )
+  );
 
-  const response = await fetch(healthUrl).catch(() => undefined)
+  const response = await fetch(healthUrl).catch(() => undefined);
 
   if (!response?.ok) {
-    const answer = response ? `status ${response.status}` : 'no answer'
+    const answer = response ? `status ${response.status}` : 'no answer';
     throw new Error(
       `The backend isn't up: ${healthUrl.href} gave ${answer}. ` +
         'End-to-end tests need the JobTracker API running locally; ' +
         'start it and rerun npm run test:e2e.',
-    )
+    );
   }
 }

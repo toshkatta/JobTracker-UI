@@ -1,3 +1,6 @@
 package-lock.json
 src/app/routeTree.gen.ts
 src/shared/api/schema.d.ts
+.scratch/
+docs/
+CODING_STANDARDS.md
