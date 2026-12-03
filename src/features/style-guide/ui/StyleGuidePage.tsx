@@ -1,4 +1,7 @@
+import { BadgeSection } from './BadgeSection.tsx';
 import { ButtonSection } from './ButtonSection.tsx';
+import { CardSection } from './CardSection.tsx';
+import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
 
@@ -22,8 +25,6 @@ const COLOR_TOKENS = [
   '--color-backdrop',
 ] as const;
 
-const TONES = ['blue', 'violet', 'orange', 'olive', 'red', 'neutral'] as const;
-
 const TYPE_STEPS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const;
 
 const SPACE_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16] as const;
@@ -46,13 +47,15 @@ export function StyleGuidePage() {
         <a href="#colours">like this</a>.
       </p>
       <ColourSection />
-      <ToneSection />
+      <BadgeSection />
       <TypeSection />
       <SpacingSection />
       <RadiusSection />
       <ShadowSection />
       <ButtonSection />
       <SpinnerSection />
+      <CardSection />
+      <SkeletonSection />
     </main>
   );
 }
@@ -69,29 +72,6 @@ function ColourSection() {
               style={{ backgroundColor: `var(${token})` }}
             />
             <code className={styles.label}>{token}</code>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function ToneSection() {
-  return (
-    <section className={styles.section} aria-labelledby="tones">
-      <h2 id="tones">Badge tones</h2>
-      <ul className={styles.row}>
-        {TONES.map((tone) => (
-          <li
-            key={tone}
-            className={styles.tone}
-            style={{
-              backgroundColor: `var(--color-tone-${tone}-bg)`,
-              color: `var(--color-tone-${tone}-text)`,
-              borderColor: `var(--color-tone-${tone}-border)`,
-            }}
-          >
-            {tone}
           </li>
         ))}
       </ul>
