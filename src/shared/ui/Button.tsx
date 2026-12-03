@@ -1,0 +1,71 @@
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
+
+import styles from './Button.module.css';
+import type { Icon } from './icons.ts';
+import { Spinner } from './Spinner.tsx';
+
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+
+// A button shows a text label, optionally after an icon. A button with only an
+// icon must have a label for screen readers instead.
+type ButtonContent =
+  | { children: ReactNode; icon?: Icon; label?: never }
+  | { children?: never; icon: Icon; label: string };
+
+type ButtonProps = Omit<
+  ComponentPropsWithRef<'button'>,
+  'children' | 'aria-label' | 'aria-labelledby'
+> &
+  ButtonContent & {
+    variant?: ButtonVariant;
+    // A request is running: the button can't be pressed again.
+    loading?: boolean;
+  };
+
+export function Button({
+  children,
+  icon: LeadingIcon,
+  label,
+  variant = 'secondary',
+  loading = false,
+  disabled = false,
+  type = 'button',
+  className,
+  ...buttonProps
+}: ButtonProps) {
+  const labelId = useId();
+  const isIconOnly = children === undefined;
+  // A loading button's spinner sits beside the label. A button with no icon
+  // keeps room for it all the time, so its width doesn't change.
+  const shouldReserveSpinnerRoom = LeadingIcon === undefined && !loading;
+
+  return (
+    <button
+      {...buttonProps}
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      aria-label={label}
+      // The label alone names the button, not the spinner's "Loading".
+      aria-labelledby={isIconOnly ? undefined : labelId}
+      className={[
+        styles.button,
+        styles[variant],
+        isIconOnly && styles.iconOnly,
+        shouldReserveSpinnerRoom && styles.spinnerRoom,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {loading ? (
+        <Spinner />
+      ) : (
+        LeadingIcon !== undefined && (
+          <LeadingIcon aria-hidden className={styles.icon} />
+        )
+      )}
+      {!isIconOnly && <span id={labelId}>{children}</span>}
+    </button>
+  );
+}

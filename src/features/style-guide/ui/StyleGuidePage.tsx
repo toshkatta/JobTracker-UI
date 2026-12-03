@@ -1,3 +1,5 @@
+import { ButtonSection } from './ButtonSection.tsx';
+import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
 
 // The token names this page shows, in the order of the token stylesheet.
@@ -49,6 +51,8 @@ export function StyleGuidePage() {
       <SpacingSection />
       <RadiusSection />
       <ShadowSection />
+      <ButtonSection />
+      <SpinnerSection />
     </main>
   );
 }

@@ -1,0 +1,17 @@
+.scroller {
+  overflow-x: auto;
+}
+
+.matrix {
+  border-collapse: separate;
+  border-spacing: var(--space-4) var(--space-3);
+  margin-inline: calc(-1 * var(--space-4));
+}
+
+.matrix th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-sm);
+  text-align: start;
+}

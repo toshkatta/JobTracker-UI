@@ -3,6 +3,13 @@ import { cleanup } from 'vitest-browser-react';
 
 import { worker } from './worker.ts';
 
+// The app's global styles, as main.tsx loads them, so components lay out in
+// tests as they do in the app.
+import '@fontsource-variable/inter';
+import '@/app/styles/tokens.css';
+import '@/app/styles/reset.css';
+import '@/app/styles/base.css';
+
 // Only API requests must be faked. Everything else the test browser fetches
 // (the app's modules, styles and dependencies) comes from the test server.
 const API_PATH_PREFIX = '/api/';

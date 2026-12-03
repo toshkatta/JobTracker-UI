@@ -1,0 +1,40 @@
+.small,
+.page {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.small {
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+}
+
+.page {
+  inline-size: var(--icon-size-lg);
+  block-size: var(--icon-size-lg);
+  color: var(--color-accent);
+}
+
+.icon {
+  inline-size: 100%;
+  block-size: 100%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    animation: pulse var(--duration-pulse) ease-in-out infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: var(--opacity-pulse);
+  }
+}

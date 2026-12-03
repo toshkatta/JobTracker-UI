@@ -46,9 +46,20 @@
   --focus-outline-width: 2px;
   --focus-outline-offset: 2px;
 
+  /* Icons beside text and in buttons; icon-only header buttons; page spinner */
+  --icon-size-sm: 1rem;
+  --icon-size-md: 1.25rem;
+  --icon-size-lg: 2rem;
+
+  /* Disabled controls; the low point of the reduced-motion spinner pulse */
+  --opacity-disabled: 50%;
+  --opacity-pulse: 40%;
+
   /* Motion */
   --duration-fast: 150ms;
   --duration-modal: 200ms;
+  --duration-spin: 800ms;
+  --duration-pulse: 1600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --backdrop-blur: 4px;
 

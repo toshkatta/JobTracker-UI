@@ -36,3 +36,46 @@ it('starts in the light theme when the OS prefers light and nothing is stored', 
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
 });
+
+it('disables a loading button, marks it busy and shows its spinner without changing its width', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Loading button' });
+  const button = demo.getByRole('button', { name: 'Save changes' });
+  await expect.element(button).toBeEnabled();
+  const idleWidth = button.element().getBoundingClientRect().width;
+
+  await demo.getByRole('checkbox', { name: 'Loading' }).click();
+
+  await expect.element(button).toBeDisabled();
+  await expect.element(button).toHaveAttribute('aria-busy', 'true');
+  await expect
+    .element(button.getByRole('status', { name: 'Loading' }))
+    .toBeVisible();
+  expect(button.element().getBoundingClientRect().width).toBe(idleWidth);
+});
+
+it('shows a delayed spinner only after its delay', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Delayed spinner' });
+  const spinner = demo.getByRole('status', { name: 'Loading results' });
+
+  const startButton = demo.getByRole('button', { name: 'Start loading' });
+  await expect.element(startButton).toBeVisible();
+
+  // A plain DOM click: the real pointer round trip can outlast the delay.
+  startButton
+    .element()
+    .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  await expect.element(spinner).not.toBeInTheDocument();
+  await expect.element(spinner).toBeVisible();
+});
+
+it('names an icon-only button for screen readers', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Icon-only buttons' });
+
+  await expect
+    .element(demo.getByRole('button', { name: 'Close' }))
+    .toBeVisible();
+});

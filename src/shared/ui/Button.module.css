@@ -1,0 +1,98 @@
+.button {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition-duration: var(--duration-fast);
+  transition-property: background-color, border-color, color;
+  transition-timing-function: var(--ease-out);
+}
+
+/* Half the spinner and its gap on each side, so the label stays centred. */
+.spinnerRoom {
+  padding-inline: calc(
+    var(--space-4) + (var(--icon-size-sm) + var(--space-2)) / 2
+  );
+}
+
+/* Square, and as tall as a button with a label. */
+.iconOnly {
+  padding: calc(
+    var(--space-2) + (var(--line-height-sm) - var(--icon-size-sm)) / 2
+  );
+}
+
+.icon {
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+}
+
+.primary {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.secondary {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.danger {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+/*
+ * data-preview lets the style guide show the hover and focus states without a
+ * pointer or keyboard.
+ */
+.primary[data-preview='hover'],
+.primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.danger[data-preview='hover'],
+.danger:hover:not(:disabled) {
+  background-color: var(--color-danger-hover);
+}
+
+.secondary[data-preview='hover'],
+.ghost[data-preview='hover'],
+.secondary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  background-color: var(--color-surface-alt);
+}
+
+.button[data-preview='focus'],
+.button:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+/* A loading button keeps its full colour: the spinner already shows the state. */
+.button:disabled:not([aria-busy='true']) {
+  opacity: var(--opacity-disabled);
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+}

@@ -90,3 +90,9 @@
 [data-theme='dark'] .floatingBox {
   background-color: var(--color-surface-alt);
 }
+
+.checkboxLabel {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}

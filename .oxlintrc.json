@@ -10,17 +10,51 @@
     "react/exhaustive-deps": "error",
     "typescript/consistent-type-assertions": [
       "error",
-      { "assertionStyle": "never" }
+      {
+        "assertionStyle": "never"
+      }
     ],
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
-    "import/no-default-export": "error"
+    "import/no-default-export": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "lucide-react",
+            "message": "Import icons from @/shared/ui/icons.ts, the one module that wraps Lucide."
+          }
+        ]
+      }
+    ],
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      {
+        "ignoreElements": [
+          "audio",
+          "canvas",
+          "embed",
+          "input",
+          "textarea",
+          "td",
+          "tr",
+          "video"
+        ]
+      }
+    ]
   },
   "overrides": [
     {
       "files": ["*.config.js", "*.config.ts", "e2e/checkBackendIsUp.ts"],
       "rules": {
         "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["src/shared/ui/icons.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     }
   ]
