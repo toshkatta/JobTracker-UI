@@ -16,6 +16,6 @@ export const themeScript = `(function () {
   } catch (error) {}
   document.documentElement.dataset.theme = (${resolveTheme.toString()})({
     storedTheme: storedTheme,
-    prefersDark: matchMedia(${JSON.stringify(PREFERS_DARK_QUERY)}).matches,
+    isDarkPreferred: matchMedia(${JSON.stringify(PREFERS_DARK_QUERY)}).matches,
   });
 })();`;

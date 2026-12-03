@@ -64,7 +64,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 - **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through the shared error-mapping function.
 - **Toasts only through `notify`.**
-- **Every button that sends a request is the shared `Button` with `loading`.**
+- **Every button that sends a request is the shared `Button` with `isLoading`.**
 
 ## Styling and accessibility
 

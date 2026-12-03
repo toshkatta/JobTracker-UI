@@ -40,7 +40,7 @@ export function ButtonSection() {
                     <Button
                       variant={variant}
                       disabled={state === 'Disabled'}
-                      loading={state === 'Loading'}
+                      isLoading={state === 'Loading'}
                     >
                       {name}
                     </Button>
@@ -58,7 +58,7 @@ export function ButtonSection() {
         <Button variant="danger" icon={Trash2}>
           Delete
         </Button>
-        <Button variant="danger" icon={Trash2} loading>
+        <Button variant="danger" icon={Trash2} isLoading>
           Delete
         </Button>
       </div>
@@ -70,7 +70,7 @@ export function ButtonSection() {
           <Button variant="danger" icon={Trash2} label="Delete" />
           <Button variant="ghost" icon={Mail} label="Email" />
           <Button variant="ghost" icon={Lock} label="Lock" disabled />
-          <Button variant="secondary" icon={Eye} label="Showing" loading />
+          <Button variant="secondary" icon={Eye} label="Showing" isLoading />
         </div>
       </section>
       <LoadingButtonDemo />

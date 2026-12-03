@@ -142,7 +142,7 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 
 Each is a small React component with a CSS Module. Features compose them and add no visual decisions of their own.
 
-- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires an accessible name. A `loading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
+- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires an accessible name. An `isLoading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
 - **Spinner**: a small and a page size. An optional delay of about 300 ms keeps fast responses from flashing it. With reduced motion it pulses gently instead of spinning.
 - **Skeleton**: a block in the alt surface with a soft shimmer, static with reduced motion, for first-load placeholders in the shape of what is loading.
 - **Text field**: a label above, an optional leading icon, the input, an optional hint, and an error slot. The error is linked with `aria-describedby` and `aria-invalid`. It works with React Hook Form through a forwarded ref.

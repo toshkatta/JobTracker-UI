@@ -8,7 +8,7 @@ import {
 
 type PageState = {
   storedTheme: string | null;
-  prefersDark: boolean;
+  isDarkPreferred: boolean;
   canReadStorage?: boolean;
 };
 
@@ -16,7 +16,7 @@ type PageState = {
 // data-theme it set on <html>.
 function runThemeScript({
   storedTheme,
-  prefersDark,
+  isDarkPreferred,
   canReadStorage = true,
 }: PageState) {
   const dataset: Record<string, string> = {};
@@ -30,7 +30,7 @@ function runThemeScript({
     },
   };
   const matchMedia = (query: string) => ({
-    matches: query === PREFERS_DARK_QUERY && prefersDark,
+    matches: query === PREFERS_DARK_QUERY && isDarkPreferred,
   });
 
   new Function('document', 'localStorage', 'matchMedia', themeScript)(
@@ -42,17 +42,19 @@ function runThemeScript({
 }
 
 it('sets the stored theme on the document, whatever the OS setting', () => {
-  expect(runThemeScript({ storedTheme: 'light', prefersDark: true })).toBe(
+  expect(runThemeScript({ storedTheme: 'light', isDarkPreferred: true })).toBe(
     'light',
   );
-  expect(runThemeScript({ storedTheme: 'dark', prefersDark: false })).toBe(
+  expect(runThemeScript({ storedTheme: 'dark', isDarkPreferred: false })).toBe(
     'dark',
   );
 });
 
 it('sets the OS theme on the document when nothing is stored', () => {
-  expect(runThemeScript({ storedTheme: null, prefersDark: true })).toBe('dark');
-  expect(runThemeScript({ storedTheme: null, prefersDark: false })).toBe(
+  expect(runThemeScript({ storedTheme: null, isDarkPreferred: true })).toBe(
+    'dark',
+  );
+  expect(runThemeScript({ storedTheme: null, isDarkPreferred: false })).toBe(
     'light',
   );
 });
@@ -61,7 +63,7 @@ it('follows the OS setting when storage cannot be read', () => {
   expect(
     runThemeScript({
       storedTheme: 'light',
-      prefersDark: true,
+      isDarkPreferred: true,
       canReadStorage: false,
     }),
   ).toBe('dark');

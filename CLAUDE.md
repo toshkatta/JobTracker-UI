@@ -43,7 +43,7 @@ These rules apply app-wide too. Build them once in the shared UI and reuse them.
 
 ### Loading
 
-- Every button that sends a request is the shared `Button` with its `loading` prop. While loading, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
+- Every button that sends a request is the shared `Button` with its `isLoading` prop. While loading, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
 - Confirmations follow the form rule: they can't be closed while their action is running.
 - Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton cards on its first load instead.
 - Data already on screen stays visible while new data loads, slightly dimmed, with `aria-busy` on its container.

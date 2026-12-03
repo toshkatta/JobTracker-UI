@@ -20,7 +20,7 @@ type ButtonProps = Omit<
   ButtonContent & {
     variant?: ButtonVariant;
     // A request is running: the button can't be pressed again.
-    loading?: boolean;
+    isLoading?: boolean;
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
   };
@@ -30,7 +30,7 @@ export function Button({
   icon: LeadingIcon,
   label,
   variant = 'secondary',
-  loading = false,
+  isLoading = false,
   iconSize = 'small',
   disabled = false,
   type = 'button',
@@ -41,14 +41,14 @@ export function Button({
   const isIconOnly = children === undefined;
   // A loading button's spinner sits beside the label. A button with no icon
   // keeps room for it all the time, so its width doesn't change.
-  const shouldReserveSpinnerRoom = LeadingIcon === undefined && !loading;
+  const shouldReserveSpinnerRoom = LeadingIcon === undefined && !isLoading;
 
   return (
     <button
       {...buttonProps}
       type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       aria-label={label}
       // The label alone names the button, not the spinner's "Loading".
       aria-labelledby={isIconOnly ? undefined : labelId}
@@ -61,7 +61,7 @@ export function Button({
         className,
       ])}
     >
-      {loading ? (
+      {isLoading ? (
         <Spinner size={iconSize} />
       ) : (
         LeadingIcon !== undefined && (

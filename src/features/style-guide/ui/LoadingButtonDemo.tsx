@@ -13,10 +13,10 @@ export function LoadingButtonDemo() {
     <section className={styles.section} aria-labelledby="loading-button">
       <h3 id="loading-button">Loading button</h3>
       <div className={styles.row}>
-        <Button variant="primary" loading={isLoading}>
+        <Button variant="primary" isLoading={isLoading}>
           Save changes
         </Button>
-        <Button variant="danger" icon={Trash2} loading={isLoading}>
+        <Button variant="danger" icon={Trash2} isLoading={isLoading}>
           Delete
         </Button>
         <Button
@@ -24,7 +24,7 @@ export function LoadingButtonDemo() {
           icon={Plus}
           iconSize="medium"
           label="Add"
-          loading={isLoading}
+          isLoading={isLoading}
         />
         <Checkbox
           label="Loading"
