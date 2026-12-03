@@ -2,7 +2,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
-const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081'
+export const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {

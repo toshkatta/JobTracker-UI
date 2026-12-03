@@ -51,6 +51,7 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 | `npm test`             | Runs the unit and browser tests once, headless                                    |
 | `npm run test:unit`    | Runs only the unit tests                                                          |
 | `npm run test:browser` | Runs only the browser tests                                                       |
+| `npm run test:e2e`     | Runs the end-to-end tests against the running backend (local only, never in CI)   |
 
 ## Tests
 
@@ -65,3 +66,14 @@ There are two levels, both run by Vitest:
 - **Browser** (`browser` project, headless Chromium through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
 
 Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. A request no handler matches fails as a network error.
+
+### End-to-end tests
+
+End-to-end tests drive the real app in Chromium with [Playwright](https://playwright.dev): the Vite dev server serves it and proxies `/api` to the real backend, so they need the backend running locally. They live in `e2e/`, run only on your machine, and are left out of `npm test` and CI.
+
+```sh
+# with the backend running on port 8081 (or wherever API_PROXY_TARGET points)
+npm run test:e2e
+```
+
+Playwright starts the dev server on `http://localhost:5173`, or reuses one already running there. Before any test runs, it asks the backend's `GET /actuator/health` and stops with a clear message if the backend isn't up.

@@ -4,9 +4,9 @@
 
 **Blocked by:** 04 (The app talks to the real API through the proxy, typed and faked in tests)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Playwright configured in its own folder, starting or reusing the Vite dev server, with a `localhost` `baseURL` (the backend's `Secure` refresh cookie is dropped on any other plain-HTTP host)
-- [ ] Sample e2e test loads the home page and asserts the real API's answer is shown
-- [ ] `test:e2e` script; e2e tests are excluded from `npm test` and from CI
-- [ ] README states that e2e tests need the backend running locally and how to run them
+- [x] Playwright configured in its own folder, starting or reusing the Vite dev server, with a `localhost` `baseURL` (the backend's `Secure` refresh cookie is dropped on any other plain-HTTP host)
+- [x] Sample e2e test loads the home page and asserts the real API's answer is shown
+- [x] `test:e2e` script; e2e tests are excluded from `npm test` and from CI
+- [x] README states that e2e tests need the backend running locally and how to run them

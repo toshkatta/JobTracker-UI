@@ -18,7 +18,7 @@
   },
   "overrides": [
     {
-      "files": ["*.config.js", "*.config.ts"],
+      "files": ["*.config.js", "*.config.ts", "e2e/checkBackendIsUp.ts"],
       "rules": {
         "import/no-default-export": "off"
       }
