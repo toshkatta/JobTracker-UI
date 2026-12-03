@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 (Tokens, font and both themes on a style guide page), 03 (Buttons, spinner and icons)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A theme toggle in shared UI: an icon-only button (moon in light, sun in dark) named "Switch to dark theme" or "Switch to light theme"
-- [ ] Clicking it sets `data-theme` on `<html>` and stores the choice in `localStorage` under one fixed key
-- [ ] After a reload, the stored choice applies before the first paint, whatever the OS setting
-- [ ] The style guide page shows the toggle
-- [ ] Route-level browser tests cover: clicking switches the theme and the toggle's name; the choice survives a reload; a stored choice wins over an emulated opposite OS setting
+- [x] A theme toggle in shared UI: an icon-only button (moon in light, sun in dark) named "Switch to dark theme" or "Switch to light theme"
+- [x] Clicking it sets `data-theme` on `<html>` and stores the choice in `localStorage` under one fixed key
+- [x] After a reload, the stored choice applies before the first paint, whatever the OS setting
+- [x] The style guide page shows the toggle
+- [x] Route-level browser tests cover: clicking switches the theme and the toggle's name; the choice survives a reload; a stored choice wins over an emulated opposite OS setting

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { cleanup } from 'vitest-browser-react';
 import { commands, userEvent } from 'vitest/browser';
 
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -12,6 +13,14 @@ beforeEach(() => {
 afterEach(async () => {
   await commands.emulateColorScheme(null);
 });
+
+// Stands in for reloading the page: the app goes away, and the new one starts
+// from a document with no theme, as the index.html script would see it.
+async function reloadStyleGuide() {
+  await cleanup();
+  delete document.documentElement.dataset.theme;
+  return renderRoute({ url: '/style-guide' });
+}
 
 it('shows the style guide', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
@@ -33,6 +42,44 @@ it('starts in the light theme when the OS prefers light and nothing is stored', 
   await commands.emulateColorScheme('light');
 
   await renderRoute({ url: '/style-guide' });
+
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
+});
+
+it("switches the theme and the toggle's name when the toggle is clicked", async () => {
+  await commands.emulateColorScheme('light');
+  const screen = await renderRoute({ url: '/style-guide' });
+
+  await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
+
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
+  await screen.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
+});
+
+it('keeps the chosen theme after a reload', async () => {
+  await commands.emulateColorScheme('light');
+  const screen = await renderRoute({ url: '/style-guide' });
+  await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
+
+  const reloaded = await reloadStyleGuide();
+
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
+  await expect
+    .element(reloaded.getByRole('button', { name: 'Switch to light theme' }))
+    .toBeVisible();
+});
+
+it('keeps the chosen theme after the OS setting changes to the other one', async () => {
+  await commands.emulateColorScheme('light');
+  const screen = await renderRoute({ url: '/style-guide' });
+  await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await screen.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
+
+  await commands.emulateColorScheme('dark');
+  await reloadStyleGuide();
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
 });

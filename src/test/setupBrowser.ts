@@ -56,6 +56,9 @@ afterEach(async () => {
   // stops a route that is still loading from asking the API after its
   // handlers are gone, which would fail the next test instead.
   await cleanup();
+  // Every test file shares one page, so nothing a test stored (such as the
+  // chosen theme) may reach the next test.
+  localStorage.clear();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);
   if (unhandled.length > 0) {
