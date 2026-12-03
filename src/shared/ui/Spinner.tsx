@@ -7,7 +7,9 @@ import styles from './Spinner.module.css';
 export const SPINNER_DELAY_MS = 300;
 
 type SpinnerProps = {
-  size?: 'small' | 'page';
+  // Small and medium match the icon sizes, so a spinner can stand in for an
+  // icon in a button.
+  size?: 'small' | 'medium' | 'page';
   // What is loading, announced to screen readers.
   label?: string;
   // Appear only after SPINNER_DELAY_MS.

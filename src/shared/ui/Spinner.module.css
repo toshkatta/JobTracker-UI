@@ -1,4 +1,5 @@
 .small,
+.medium,
 .page {
   display: inline-flex;
   flex-shrink: 0;
@@ -7,6 +8,11 @@
 .small {
   inline-size: var(--icon-size-sm);
   block-size: var(--icon-size-sm);
+}
+
+.medium {
+  inline-size: var(--icon-size-md);
+  block-size: var(--icon-size-md);
 }
 
 .page {

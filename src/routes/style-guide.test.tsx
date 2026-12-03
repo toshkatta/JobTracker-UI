@@ -84,12 +84,11 @@ it('keeps the chosen theme after the OS setting changes to the other one', async
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
 });
 
-it('disables a loading button, marks it busy and shows its spinner without changing its width', async () => {
+it('disables a loading button, marks it busy and shows its spinner', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
   const demo = screen.getByRole('region', { name: 'Loading button' });
   const button = demo.getByRole('button', { name: 'Save changes' });
   await expect.element(button).toBeEnabled();
-  const idleWidth = button.element().getBoundingClientRect().width;
 
   await demo.getByRole('checkbox', { name: 'Loading' }).click();
 
@@ -98,8 +97,29 @@ it('disables a loading button, marks it busy and shows its spinner without chang
   await expect
     .element(button.getByRole('status', { name: 'Loading' }))
     .toBeVisible();
-  expect(button.element().getBoundingClientRect().width).toBe(idleWidth);
 });
+
+it('keeps the width of every kind of button while it loads', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const demo = screen.getByRole('region', { name: 'Loading button' });
+  const buttons = [
+    demo.getByRole('button', { name: 'Save changes' }),
+    demo.getByRole('button', { name: 'Delete' }),
+    demo.getByRole('button', { name: 'Add' }),
+  ];
+  await expect.element(buttons[2]).toBeEnabled();
+  const idleSizes = buttons.map((button) => sizeOf(button.element()));
+
+  await demo.getByRole('checkbox', { name: 'Loading' }).click();
+
+  await expect.element(buttons[2]).toHaveAttribute('aria-busy', 'true');
+  expect(buttons.map((button) => sizeOf(button.element()))).toEqual(idleSizes);
+});
+
+function sizeOf(element: Element) {
+  const { width, height } = element.getBoundingClientRect();
+  return { width, height };
+}
 
 it('shows a delayed spinner only after its delay', async () => {
   const screen = await renderRoute({ url: '/style-guide' });

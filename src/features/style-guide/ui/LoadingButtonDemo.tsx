@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 import { Button } from '@/shared/ui/Button.tsx';
+import { Checkbox } from '@/shared/ui/Checkbox.tsx';
+import { Plus, Trash2 } from '@/shared/ui/icons.ts';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -14,16 +16,23 @@ export function LoadingButtonDemo() {
         <Button variant="primary" loading={isLoading}>
           Save changes
         </Button>
-        <label className={styles.checkboxLabel}>
-          <input
-            type="checkbox"
-            checked={isLoading}
-            onChange={(event) => {
-              setIsLoading(event.target.checked);
-            }}
-          />
-          Loading
-        </label>
+        <Button variant="danger" icon={Trash2} loading={isLoading}>
+          Delete
+        </Button>
+        <Button
+          variant="ghost"
+          icon={Plus}
+          iconSize="medium"
+          label="Add"
+          loading={isLoading}
+        />
+        <Checkbox
+          label="Loading"
+          checked={isLoading}
+          onChange={(event) => {
+            setIsLoading(event.target.checked);
+          }}
+        />
       </div>
     </section>
   );

@@ -63,7 +63,7 @@ export function Button({
         .join(' ')}
     >
       {loading ? (
-        <Spinner />
+        <Spinner size={iconSize} />
       ) : (
         LeadingIcon !== undefined && (
           <LeadingIcon aria-hidden className={styles.icon} />
