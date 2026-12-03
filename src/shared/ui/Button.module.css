@@ -1,4 +1,6 @@
 .button {
+  --button-icon-size: var(--icon-size-sm);
+
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
@@ -23,17 +25,22 @@
   );
 }
 
+/* The larger icon of an icon-only button in a page header. */
+.mediumIcon {
+  --button-icon-size: var(--icon-size-md);
+}
+
 /* Square, and as tall as a button with a label. */
 .iconOnly {
   padding: calc(
-    var(--space-2) + (var(--line-height-sm) - var(--icon-size-sm)) / 2
+    var(--space-2) + (var(--line-height-sm) - var(--button-icon-size)) / 2
   );
 }
 
 .icon {
   flex-shrink: 0;
-  inline-size: var(--icon-size-sm);
-  block-size: var(--icon-size-sm);
+  inline-size: var(--button-icon-size);
+  block-size: var(--button-icon-size);
 }
 
 .primary {

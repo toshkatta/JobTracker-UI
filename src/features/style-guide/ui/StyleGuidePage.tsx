@@ -1,6 +1,7 @@
 import { ButtonSection } from './ButtonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
+import { ThemeSection } from './ThemeSection.tsx';
 
 // The token names this page shows, in the order of the token stylesheet.
 const COLOR_TOKENS = [
@@ -45,6 +46,7 @@ export function StyleGuidePage() {
         Every token in the current theme. Body text links look{' '}
         <a href="#colours">like this</a>.
       </p>
+      <ThemeSection />
       <ColourSection />
       <ToneSection />
       <TypeSection />

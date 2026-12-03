@@ -20,6 +20,8 @@ type ButtonProps = Omit<
     variant?: ButtonVariant;
     // A request is running: the button can't be pressed again.
     loading?: boolean;
+    // Medium is for icon-only buttons in a page header.
+    iconSize?: 'small' | 'medium';
   };
 
 export function Button({
@@ -28,6 +30,7 @@ export function Button({
   label,
   variant = 'secondary',
   loading = false,
+  iconSize = 'small',
   disabled = false,
   type = 'button',
   className,
@@ -52,6 +55,7 @@ export function Button({
         styles.button,
         styles[variant],
         isIconOnly && styles.iconOnly,
+        iconSize === 'medium' && styles.mediumIcon,
         shouldReserveSpinnerRoom && styles.spinnerRoom,
         className,
       ]
