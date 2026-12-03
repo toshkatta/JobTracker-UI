@@ -2,10 +2,11 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 import { commands, userEvent } from 'vitest/browser';
 
+import { themeScript } from '@/shared/theme/themeScript.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 // The test page ran the index.html theme script once when it loaded. Each test
-// starts from a document with no theme, so only the app can set one.
+// starts from a document with no theme.
 beforeEach(() => {
   delete document.documentElement.dataset.theme;
 });
@@ -14,12 +15,21 @@ afterEach(async () => {
   await commands.emulateColorScheme(null);
 });
 
-// Stands in for reloading the page: the app goes away, and the new one starts
-// from a document with no theme, as the index.html script would see it.
+// Stands in for loading the page: the inline script from index.html sets the
+// theme on a document that has none, then the app starts.
+function loadStyleGuide() {
+  delete document.documentElement.dataset.theme;
+  const script = document.createElement('script');
+  script.textContent = themeScript;
+  document.head.append(script);
+  script.remove();
+  return renderRoute({ url: '/style-guide' });
+}
+
+// Stands in for reloading the page: the app goes away and loads again.
 async function reloadStyleGuide() {
   await cleanup();
-  delete document.documentElement.dataset.theme;
-  return renderRoute({ url: '/style-guide' });
+  return loadStyleGuide();
 }
 
 it('shows the style guide', async () => {
@@ -33,7 +43,7 @@ it('shows the style guide', async () => {
 it('starts in the dark theme when the OS prefers dark and nothing is stored', async () => {
   await commands.emulateColorScheme('dark');
 
-  await renderRoute({ url: '/style-guide' });
+  await loadStyleGuide();
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
 });
@@ -41,14 +51,14 @@ it('starts in the dark theme when the OS prefers dark and nothing is stored', as
 it('starts in the light theme when the OS prefers light and nothing is stored', async () => {
   await commands.emulateColorScheme('light');
 
-  await renderRoute({ url: '/style-guide' });
+  await loadStyleGuide();
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
 });
 
 it("switches the theme and the toggle's name when the toggle is clicked", async () => {
   await commands.emulateColorScheme('light');
-  const screen = await renderRoute({ url: '/style-guide' });
+  const screen = await loadStyleGuide();
 
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
 
@@ -59,7 +69,7 @@ it("switches the theme and the toggle's name when the toggle is clicked", async 
 
 it('keeps the chosen theme after a reload', async () => {
   await commands.emulateColorScheme('light');
-  const screen = await renderRoute({ url: '/style-guide' });
+  const screen = await loadStyleGuide();
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
 
@@ -73,7 +83,7 @@ it('keeps the chosen theme after a reload', async () => {
 
 it('keeps the chosen theme after the OS setting changes to the other one', async () => {
   await commands.emulateColorScheme('light');
-  const screen = await renderRoute({ url: '/style-guide' });
+  const screen = await loadStyleGuide();
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
   await screen.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');

@@ -1,27 +1,10 @@
-import { resolveTheme, type Theme } from './resolveTheme.ts';
-import { PREFERS_DARK_QUERY, THEME_STORAGE_KEY } from './themeScript.ts';
+import type { Theme } from './resolveTheme.ts';
+import { THEME_STORAGE_KEY } from './themeScript.ts';
 
-// The one module that reads and writes the theme in the browser: storage, the
-// OS setting and data-theme on <html>.
+// The one module that reads and writes the theme in the browser once the
+// index.html script has set it: the stored choice and data-theme on <html>.
 
-function readStoredTheme() {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-// Sets the starting theme on <html>, decided the same way as by the index.html
-// script, which has normally done it already before the first paint.
-export function applyStartingTheme() {
-  document.documentElement.dataset.theme = resolveTheme({
-    storedTheme: readStoredTheme(),
-    prefersDark: matchMedia(PREFERS_DARK_QUERY).matches,
-  });
-}
-
-// The theme on <html>. Light until the starting theme is applied.
+// The theme on <html>, which the index.html script set before the app started.
 export function readTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
