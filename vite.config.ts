@@ -10,6 +10,8 @@ export default defineConfig({
       target: 'react',
       autoCodeSplitting: true,
       generatedRouteTree: './src/app/routeTree.gen.ts',
+      // Route tests sit next to their routes and are not routes themselves.
+      routeFileIgnorePattern: '\\.test\\.tsx?$',
     }),
     react(),
   ],

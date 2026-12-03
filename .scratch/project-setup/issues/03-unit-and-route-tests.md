@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (The app runs, builds and is built in CI)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Vitest configured with a `unit` project (Node) and a `browser` project (browser mode, Playwright Chromium provider, `vitest-browser-react`)
 - [ ] A shared `renderRoute` helper renders the real route tree at a URL with an isolated QueryClient and router per test

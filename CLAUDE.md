@@ -62,6 +62,10 @@ These rules apply app-wide. The look itself (colours, type, spacing, shapes, bui
 
 How code is written, and what a review checks in a diff: `CODING_STANDARDS.md`.
 
+## Before finishing work
+
+- Run `npm test` and make sure it passes.
+
 ## Agent skills
 
 ### Issue tracker

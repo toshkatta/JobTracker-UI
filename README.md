@@ -25,3 +25,21 @@ Open the app at `http://localhost:5173` (or whichever port Vite prints). Always 
 | `npm run dev`     | Starts the Vite dev server with hot reload                |
 | `npm run build`   | Type-checks and builds the production bundle into `dist/` |
 | `npm run preview` | Serves the production build locally                       |
+
+## Tests
+
+```sh
+npx playwright install chromium   # once, to get the browser the tests run in
+npm test
+```
+
+| Script                 | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `npm test`             | Runs the unit and browser tests once, headless |
+| `npm run test:unit`    | Runs only the unit tests                       |
+| `npm run test:browser` | Runs only the browser tests                    |
+
+There are two levels, both run by Vitest:
+
+- **Unit** (`unit` project, Node): pure functions in a feature's `domain` folder, in `*.test.ts` files beside them.
+- **Browser** (`browser` project, headless Chromium through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
