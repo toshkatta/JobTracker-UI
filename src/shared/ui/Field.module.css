@@ -65,7 +65,7 @@
  * The transparent outline still shows in forced-colours mode, where the ring
  * doesn't.
  */
-.control:focus {
+.control:focus-visible {
   border-color: var(--color-accent);
   outline: var(--focus-outline-width) solid transparent;
   box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);

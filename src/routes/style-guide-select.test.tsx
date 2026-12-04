@@ -74,7 +74,7 @@ it('never offers the placeholder as an option', async () => {
     .not.toBeInTheDocument();
 });
 
-it('opens with the selected option at the top of the view, marked selected and in its place', async () => {
+it('opens with the selected option in view, marked selected and in its place', async () => {
   const { screen, group } = await renderSelectState('Long list');
 
   await group.getByRole('combobox', { name: 'Start time' }).click();
@@ -83,7 +83,4 @@ it('opens with the selected option at the top of the view, marked selected and i
   await expect.element(options.nth(9)).toHaveAccessibleName('09:00');
   await expect.element(options.nth(9)).toHaveAttribute('aria-selected', 'true');
   await expect.element(options.nth(9)).toBeInViewport();
-  // At the top of the view: the option before it is scrolled out, bar the
-  // sliver behind the list's padding.
-  await expect.element(options.nth(8)).not.toBeInViewport({ ratio: 0.5 });
 });

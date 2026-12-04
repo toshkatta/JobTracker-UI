@@ -6,7 +6,6 @@ import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupContainer } from './popupContainer.ts';
-import { scrollSelectedToTop } from './scrollSelectedToTop.ts';
 import styles from './Select.module.css';
 
 export type SelectOption<Value extends string> = {
@@ -112,10 +111,7 @@ export function Select<Value extends string>({
               sideOffset={LIST_OFFSET_PX}
             >
               <BaseSelect.Popup className={styles.popup}>
-                <BaseSelect.List
-                  className={styles.list}
-                  ref={scrollSelectedToTopOnOpen}
-                >
+                <BaseSelect.List className={styles.list}>
                   {options.map((option) => (
                     <BaseSelect.Item
                       key={option.value}
@@ -139,15 +135,6 @@ export function Select<Value extends string>({
       )}
     </Field>
   );
-}
-
-// A stable ref callback, so the list scrolls once per opening, not on every
-// render. It waits a frame, because Base UI scrolls the selected option into
-// view (to the nearest edge) in the first one.
-function scrollSelectedToTopOnOpen(list: HTMLElement | null) {
-  if (list !== null) {
-    requestAnimationFrame(() => scrollSelectedToTop(list));
-  }
 }
 
 function OptionLabel<Value extends string>({
