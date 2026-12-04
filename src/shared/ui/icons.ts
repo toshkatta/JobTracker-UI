@@ -5,6 +5,7 @@
 export type { LucideIcon as Icon } from 'lucide-react';
 export {
   ArrowLeft,
+  Check,
   ChevronDown,
   CircleAlert,
   CircleCheck,

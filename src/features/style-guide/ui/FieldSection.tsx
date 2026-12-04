@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 
+import { Badge } from '@/shared/ui/Badge.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
-import { Mail } from '@/shared/ui/icons.ts';
+import { Info, Mail } from '@/shared/ui/icons.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
-import { Select } from '@/shared/ui/Select.tsx';
+import { Select, type SelectOption } from '@/shared/ui/Select.tsx';
 import { Textarea } from '@/shared/ui/Textarea.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
@@ -93,39 +94,48 @@ export function FieldSection() {
       </FieldStates>
       <FieldStates id="select" title="Select">
         <State name="Empty">
-          <Select label="Size" defaultValue="">
-            <option value="" disabled>
-              Choose a size
-            </option>
-            <SizeOptions />
-          </Select>
+          <SelectDemo
+            label="Size"
+            options={SIZES}
+            placeholder="Choose a size"
+          />
         </State>
         <State name="Filled">
-          <Select label="Size" defaultValue="medium">
-            <SizeOptions />
-          </Select>
+          <SelectDemo label="Size" options={SIZES} initialValue="medium" />
+        </State>
+        <State name="With badges">
+          <SelectDemo label="Plan" options={PLANS} initialValue="pro" />
+        </State>
+        <State name="Long list">
+          <SelectDemo
+            label="Start time"
+            options={START_TIMES}
+            initialValue="09:00"
+          />
         </State>
         <State name="With hint">
-          <Select
+          <SelectDemo
             label="Size"
-            defaultValue="small"
+            options={SIZES}
+            initialValue="small"
             hint="Pick the closest fit."
-          >
-            <SizeOptions />
-          </Select>
+          />
         </State>
         <State name="Invalid">
-          <Select label="Size" defaultValue="" error="Choose a size.">
-            <option value="" disabled>
-              Choose a size
-            </option>
-            <SizeOptions />
-          </Select>
+          <SelectDemo
+            label="Size"
+            options={SIZES}
+            placeholder="Choose a size"
+            error="Choose a size."
+          />
         </State>
         <State name="Disabled">
-          <Select label="Size" defaultValue="medium" disabled>
-            <SizeOptions />
-          </Select>
+          <SelectDemo
+            label="Size"
+            options={SIZES}
+            initialValue="medium"
+            disabled
+          />
         </State>
       </FieldStates>
       <FieldStates id="checkbox" title="Checkbox">
@@ -148,17 +158,40 @@ const DESCRIPTION =
   'Build and run the payments API. Second interview with the platform team.';
 
 const SIZES = [
-  { value: 'small', name: 'Small' },
-  { value: 'medium', name: 'Medium' },
-  { value: 'large', name: 'Large' },
-] as const;
+  { value: 'small', text: 'Small' },
+  { value: 'medium', text: 'Medium' },
+  { value: 'large', text: 'Large' },
+] as const satisfies readonly SelectOption<string>[];
 
-function SizeOptions() {
-  return SIZES.map(({ value, name }) => (
-    <option key={value} value={value}>
-      {name}
-    </option>
-  ));
+const PLANS = [
+  { value: 'free', text: 'Free' },
+  {
+    value: 'pro',
+    text: 'Pro',
+    content: <Badge tone="violet" icon={Info} label="Popular" />,
+  },
+  {
+    value: 'team',
+    text: 'Team',
+    content: <Badge tone="blue" icon={Info} label="New" />,
+  },
+] as const satisfies readonly SelectOption<string>[];
+
+// Every hour of the day, enough for the list to scroll.
+const START_TIMES = Array.from({ length: 24 }, (_, hour) => {
+  const time = `${String(hour).padStart(2, '0')}:00`;
+  return { value: time, text: time };
+}) satisfies readonly SelectOption<string>[];
+
+// The select is controlled; the demo holds its value.
+function SelectDemo<Value extends string>({
+  initialValue = null,
+  ...props
+}: Omit<ComponentProps<typeof Select<Value>>, 'value' | 'onChange'> & {
+  initialValue?: Value | null;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return <Select {...props} value={value} onChange={setValue} />;
 }
 
 function FieldStates({

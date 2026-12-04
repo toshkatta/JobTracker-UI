@@ -64,3 +64,38 @@ data,
 table {
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Thin scrollbars everywhere: a rounded thumb in the border colour on a
+ * transparent track. scrollbar-color can't style a hovered thumb, so the thumb
+ * turns muted while its scrolling element is hovered (not the page's, which is
+ * hovered whenever the pointer is in the window). The ::-webkit-scrollbar rules
+ * serve browsers without scrollbar-width and scrollbar-color; the others
+ * ignore them.
+ */
+* {
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+*:not(html):hover {
+  scrollbar-color: var(--color-text-muted) transparent;
+}
+
+::-webkit-scrollbar {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-muted);
+}
