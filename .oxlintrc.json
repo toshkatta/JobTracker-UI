@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "jsx-a11y", "typescript", "import", "oxc", "unicorn"],
-  "jsPlugins": ["./tools/lint/booleanPrefix.js"],
+  "jsPlugins": ["./tools/lint/plugin.js"],
   "categories": {
     "correctness": "error"
   },
@@ -30,6 +30,7 @@
       }
     ],
     "jsx-a11y/control-has-associated-label": "error",
+    "jobtracker/one-exported-component": "error",
     "jobtracker/boolean-prefix": [
       "error",
       { "allow": ["disabled", "checked", "required", "readOnly", "multiple"] }

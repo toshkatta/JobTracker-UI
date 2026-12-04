@@ -1,4 +1,4 @@
-// An oxlint JS plugin (ESLint rule format) enforcing CODING_STANDARDS.md,
+// An oxlint JS plugin rule (ESLint rule format) enforcing CODING_STANDARDS.md,
 // "Booleans start with is, has, can or should". oxlint has no type
 // information, so the rule only flags names it can see are booleans: a
 // `boolean` annotation, a boolean default, `useState(true | false)`, or a
@@ -76,7 +76,7 @@ function isUseStateWithBoolean(node) {
   );
 }
 
-const booleanPrefix = {
+export const booleanPrefix = {
   meta: {
     type: 'suggestion',
     docs: {
@@ -156,9 +156,4 @@ const booleanPrefix = {
       },
     };
   },
-};
-
-export default {
-  meta: { name: 'jobtracker' },
-  rules: { 'boolean-prefix': booleanPrefix },
 };
