@@ -21,6 +21,7 @@
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
     "test:e2e": "playwright test",
+    "check:ticket": "node scripts/checkTicketStatus.js",
     "screenshot": "node scripts/screenshot.js",
     "gen:api": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/genApi.js"
   },
