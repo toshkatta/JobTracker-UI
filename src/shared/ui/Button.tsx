@@ -4,11 +4,12 @@ import styles from './Button.module.css';
 import type { Icon } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { Spinner } from './Spinner.tsx';
+import { Tooltip } from './Tooltip.tsx';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 // A button shows a text label, optionally after an icon. A button with only an
-// icon must have a label for screen readers instead.
+// icon must have a label instead: its accessible name and its tooltip.
 type ButtonContent =
   | { children: ReactNode; icon?: Icon; label?: never }
   | { children?: never; icon: Icon; label: string };
@@ -42,12 +43,13 @@ export function Button({
   // A loading button's spinner sits beside the label. A button with no icon
   // keeps room for it all the time, so its width doesn't change.
   const shouldReserveSpinnerRoom = LeadingIcon === undefined && !isLoading;
+  const isUnavailable = disabled || isLoading;
 
-  return (
+  const button = (
     <button
       {...buttonProps}
       type={type}
-      disabled={disabled || isLoading}
+      disabled={isUnavailable}
       aria-busy={isLoading || undefined}
       aria-label={label}
       // The label alone names the button, not the spinner's "Loading".
@@ -70,5 +72,15 @@ export function Button({
       )}
       {!isIconOnly && <span id={labelId}>{children}</span>}
     </button>
+  );
+
+  // The tooltip is turned off rather than removed while the button can't be
+  // pressed, so the button isn't remounted and keeps its focus.
+  return label !== undefined ? (
+    <Tooltip text={label} disabled={isUnavailable}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
   );
 }

@@ -36,6 +36,12 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     tsconfigPaths: true,
   },
+  // Dependencies Vite would otherwise find only when a page first imports
+  // them: bundling one then reloads the page, which fails the first browser
+  // test run after it is added. List each entry point a component imports.
+  optimizeDeps: {
+    include: ['@base-ui/react/select', '@base-ui/react/tooltip'],
+  },
   plugins: [
     // The router plugin must come before the React plugin.
     tanstackRouter({

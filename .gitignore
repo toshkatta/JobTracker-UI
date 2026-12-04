@@ -26,6 +26,9 @@ dist-ssr
 # Vitest browser failure screenshots and attachments
 .vitest
 
+# Theme screenshots from `npm run screenshot`, deleted after each check
+.screenshots
+
 # Local environment overrides (see .env.example)
 .env
 

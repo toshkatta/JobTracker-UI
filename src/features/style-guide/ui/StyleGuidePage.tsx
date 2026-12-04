@@ -26,6 +26,8 @@ const COLOR_TOKENS = [
   '--color-danger-hover',
   '--color-on-danger',
   '--color-backdrop',
+  '--color-tooltip-bg',
+  '--color-tooltip-text',
 ] as const;
 
 const TYPE_STEPS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const;

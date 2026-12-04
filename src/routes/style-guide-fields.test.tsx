@@ -44,25 +44,28 @@ it('marks an invalid field invalid and describes it with its error', async () =>
     .toHaveAccessibleDescription('Enter a valid email address.');
 });
 
-it('reveals and hides the password with the show password toggle', async () => {
+it('reveals and hides the password with a toggle named for what it does', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
   const filled = screen
     .getByRole('region', { name: 'Password field' })
     .getByRole('group', { name: 'Filled' });
   const input = filled.getByLabelText('Password', { exact: true });
-  const toggle = filled.getByRole('button', { name: 'Show password' });
+  const show = filled.getByRole('button', { name: 'Show password' });
   await expect.element(input).toHaveAttribute('type', 'password');
-  await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect.element(show).not.toHaveAttribute('aria-pressed');
 
-  await toggle.click();
+  await show.click();
 
   await expect.element(input).toHaveAttribute('type', 'text');
-  await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
+  const hide = filled.getByRole('button', { name: 'Hide password' });
+  await expect.element(hide).not.toHaveAttribute('aria-pressed');
 
-  await toggle.click();
+  await hide.click();
 
   await expect.element(input).toHaveAttribute('type', 'password');
-  await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect
+    .element(filled.getByRole('button', { name: 'Show password' }))
+    .toBeVisible();
 });
 
 it('describes a field with its hint', async () => {

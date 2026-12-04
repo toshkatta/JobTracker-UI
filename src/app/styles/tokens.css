@@ -100,6 +100,8 @@
   --color-danger-hover: #9e3127;
   --color-on-danger: #fff;
   --color-backdrop: rgb(9 9 11 / 40%);
+  --color-tooltip-bg: #27272a;
+  --color-tooltip-text: #fafafa;
 
   /* Badge tones: background, text, border */
   --color-tone-blue-bg: #eaf2ff;
@@ -154,6 +156,8 @@
   --color-danger-hover: #f28f85;
   --color-on-danger: #2a0b09;
   --color-backdrop: rgb(0 0 0 / 60%);
+  --color-tooltip-bg: #ededef;
+  --color-tooltip-text: #18181b;
   --color-tone-blue-bg: rgb(96 140 255 / 14%);
   --color-tone-blue-text: #a3c0ff;
   --color-tone-blue-border: rgb(96 140 255 / 34%);
