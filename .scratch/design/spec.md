@@ -136,11 +136,10 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 
 ### Motion
 
-- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), `--duration-reveal` 250ms (the select list's reveal), `--duration-reveal-fade` 100ms (the list's fade-in and its colours fading in after the reveal), and one shared ease-out curve.
-- **Select list, opening**: the list is laid out at its full size at once, and only its visible part grows. Full width from the start, it fades in while a `clip-path` uncovers it from the trigger's edge (downward, or upward when it opens above), so the options never reflow. As the edge reaches each visible option, it fades in and slides about 4px into place, one after another. Options out of view are simply there when scrolled to. Options look plain while the list grows: the highlight and the selected option's soft accent fade in (about 100ms) once the reveal ends, or at once when the **User** presses a key or hovers an option mid-reveal. Keyboard input works from the first frame. Starting values: the reveal takes `--duration-reveal` (250ms), the container fade its first ~100ms, each option ~150ms; expect them to be tuned once the whole flow can be tried.
-- **Select list, closing**: a quick fade of the whole list, `--duration-fast`, no collapse.
+- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), and one shared ease-out curve.
+- **Select list**: grows from the trigger's edge (downward, or upward when it opens above) and collapses back into it on close, like an accordion panel, over `--duration-fast` with the shared ease-out. It is laid out at its full size at once and a `clip-path` uncovers it, so the options never reflow. The options themselves don't animate. Keyboard input works from the first frame.
 - **Tooltip**: fades in while sliding 4px away from its button; closing reverses it. `--duration-fast`, shared ease-out.
-- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `docs/ui-behaviour.md` already say for modals, toasts and the spinner. The select list and the tooltip only fade: no reveal, no staggered options, no slide.
+- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `docs/ui-behaviour.md` already say for modals, toasts and the spinner. The select list and the tooltip only fade: no growing, no slide.
 
 ### Layout
 

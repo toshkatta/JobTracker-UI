@@ -45,9 +45,10 @@
 }
 
 /*
- * The list is laid out at its full size at once; a clip-path uncovers it from
- * the trigger's edge while it fades in. The clip reaches past the edges at rest
- * so the shadow shows.
+ * The list grows from the trigger's edge and collapses back into it, like an
+ * accordion panel. A clip-path does it without animating the height, so the
+ * options never reflow. At rest the clip reaches past the edges so the shadow
+ * shows.
  */
 .popup {
   --shadow-room: calc(-1 * var(--space-4));
@@ -60,24 +61,17 @@
   box-shadow: var(--shadow-popup);
   color: var(--color-text);
   clip-path: inset(var(--shadow-room));
-  transition:
-    opacity var(--duration-reveal-fade) var(--ease-linear),
-    clip-path var(--duration-reveal) var(--ease-out);
+  transition: clip-path var(--duration-fast) var(--ease-out);
 }
 
-.popup[data-starting-style] {
-  opacity: 0;
+.popup[data-starting-style],
+.popup[data-ending-style] {
   clip-path: inset(0 var(--shadow-room) 100% var(--shadow-room));
 }
 
-.popup[data-side='top'][data-starting-style] {
+.popup[data-side='top'][data-starting-style],
+.popup[data-side='top'][data-ending-style] {
   clip-path: inset(100% var(--shadow-room) 0 var(--shadow-room));
-}
-
-/* Closing is a quick fade, no collapse. */
-.popup[data-ending-style] {
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 .list {
@@ -99,7 +93,6 @@
   outline: none;
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--duration-reveal-fade) var(--ease-out);
 }
 
 .option[data-highlighted] {
@@ -123,7 +116,6 @@
   display: flex;
   flex-shrink: 0;
   color: var(--color-accent-text);
-  transition: opacity var(--duration-reveal-fade) var(--ease-out);
 }
 
 .check svg {
@@ -131,54 +123,19 @@
   block-size: var(--icon-size-sm);
 }
 
-/* Plain while the list grows. */
-.popup[data-revealing] .option {
-  background-color: transparent;
-}
-
-.popup[data-revealing] .check {
-  opacity: 0;
-}
-
-/*
- * Each option in view fades in and slides into place as the clip's edge
- * reaches it; prepareListReveal.ts measures where that is.
- */
-.option[data-reveal] {
-  animation: option-in-below var(--duration-fast) var(--ease-out) both;
-  animation-delay: calc(var(--reveal-from-top) * var(--duration-reveal));
-}
-
-.popup[data-side='top'] .option[data-reveal] {
-  animation-name: option-in-above;
-  animation-delay: calc(var(--reveal-from-bottom) * var(--duration-reveal));
-}
-
-@keyframes option-in-below {
-  from {
-    opacity: 0;
-    translate: 0 calc(-1 * var(--space-1));
-  }
-}
-
-@keyframes option-in-above {
-  from {
-    opacity: 0;
-    translate: 0 var(--space-1);
-  }
-}
-
 /* With reduced motion the list only fades in and out. */
 @media (prefers-reduced-motion: reduce) {
   .popup,
   .popup[data-starting-style],
-  .popup[data-side='top'][data-starting-style] {
+  .popup[data-ending-style],
+  .popup[data-side='top'][data-starting-style],
+  .popup[data-side='top'][data-ending-style] {
     clip-path: none;
     transition: opacity var(--duration-fast) var(--ease-out);
   }
 
-  .option[data-reveal],
-  .popup[data-side='top'] .option[data-reveal] {
-    animation: none;
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
   }
 }

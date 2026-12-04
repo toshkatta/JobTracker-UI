@@ -6,7 +6,7 @@ import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupContainer } from './popupContainer.ts';
-import { prepareListReveal } from './prepareListReveal.ts';
+import { scrollSelectedToTop } from './scrollSelectedToTop.ts';
 import styles from './Select.module.css';
 
 export type SelectOption<Value extends string> = {
@@ -52,10 +52,6 @@ export function Select<Value extends string>({
   ref,
 }: SelectProps<Value>) {
   const container = usePopupContainer();
-  // While the list grows its options look plain; the highlight and the
-  // selected option's colour fade in once it has, or at once on user input.
-  const [isRevealing, setIsRevealing] = useState(false);
-  const stopRevealing = () => setIsRevealing(false);
   // Focus moves into the list while it is open, so the trigger's blur only
   // means leaving the select while the list is closed. Otherwise opening it
   // would mark a React Hook Form field touched before anything was picked.
@@ -75,12 +71,10 @@ export function Select<Value extends string>({
           }}
           onOpenChange={(isOpening, { reason }) => {
             setIsOpen(isOpening);
-            setIsRevealing(isOpening);
             if (!isOpening && LEAVING_REASONS.includes(reason)) {
               onBlur?.();
             }
           }}
-          onOpenChangeComplete={stopRevealing}
           disabled={disabled}
         >
           <BaseSelect.Trigger
@@ -117,15 +111,10 @@ export function Select<Value extends string>({
               align="start"
               sideOffset={LIST_OFFSET_PX}
             >
-              <BaseSelect.Popup
-                className={styles.popup}
-                data-revealing={isRevealing || undefined}
-                onKeyDown={stopRevealing}
-                onPointerMove={stopRevealing}
-              >
+              <BaseSelect.Popup className={styles.popup}>
                 <BaseSelect.List
                   className={styles.list}
-                  ref={prepareRevealOnOpen}
+                  ref={scrollSelectedToTopOnOpen}
                 >
                   {options.map((option) => (
                     <BaseSelect.Item
@@ -152,11 +141,12 @@ export function Select<Value extends string>({
   );
 }
 
-// A stable ref callback, so the list is prepared once per opening, not on
-// every render. It waits a frame for the positioner to settle the list's size.
-function prepareRevealOnOpen(list: HTMLElement | null) {
+// A stable ref callback, so the list scrolls once per opening, not on every
+// render. It waits a frame, because Base UI scrolls the selected option into
+// view (to the nearest edge) in the first one.
+function scrollSelectedToTopOnOpen(list: HTMLElement | null) {
   if (list !== null) {
-    requestAnimationFrame(() => prepareListReveal(list));
+    requestAnimationFrame(() => scrollSelectedToTop(list));
   }
 }
 

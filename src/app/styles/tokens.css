@@ -59,8 +59,6 @@
   /* Motion */
   --duration-fast: 150ms;
   --duration-modal: 200ms;
-  --duration-reveal: 250ms;
-  --duration-reveal-fade: 100ms;
   --duration-spin: 800ms;
   --duration-pulse: 1600ms;
   --duration-shimmer: 1600ms;

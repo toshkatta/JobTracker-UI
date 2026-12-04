@@ -1,6 +1,6 @@
 # 06: A select whose list matches the design
 
-**What to build:** Replace the shared `Select`'s native `<select>` with a custom select on Base UI, so the open list of options is styled with the tokens instead of drawn by the browser, and is revealed option by option. Scrollbars across the app get the design's look too. **Status** options can show their badge, in the list and in the closed trigger. Also add the shared popup container that lets select lists and tooltips render inside an open modal. See the parent spec, `.scratch/design/spec.md` (Select, Motion, Focus and states) and ADR 0004.
+**What to build:** Replace the shared `Select`'s native `<select>` with a custom select on Base UI, so the open list of options is styled with the tokens instead of drawn by the browser, and grows open from the trigger like an accordion panel. Scrollbars across the app get the design's look too. **Status** options can show their badge, in the list and in the closed trigger. Also add the shared popup container that lets select lists and tooltips render inside an open modal. See the parent spec, `.scratch/design/spec.md` (Select, Motion, Focus and states) and ADR 0004.
 
 **Blocked by:** None
 
@@ -13,11 +13,8 @@
 - [x] The list opens below the trigger, not over it (Base UI's `alignItemWithTrigger` off), flips above when there's no room, is at least as wide as the trigger, is at most `min(20rem, 50dvh)` tall (a new token) and no taller than the space available on that side, scrolls beyond that, and has the floating-layer look: popup shadow, 8px radius, alt surface and border in the dark theme
 - [x] Options: alt surface when highlighted (hover or arrow keys), `--color-accent-soft` and a check mark when selected; the order never changes, and the list opens scrolled so the selected option is at the top of the view
 - [x] Keyboard: Enter, Space or ↓ opens it; typing jumps to a match; Enter picks and closes; Escape closes only the list and keeps focus on the trigger; Enter never submits the form
-- [x] Opening animation, in plain CSS on Base UI's open and starting-style attributes: the list is laid out at full size and full width, fades in over the first ~100ms, and a `clip-path` uncovers it from the trigger's edge (upward when it opens above) over `--duration-reveal` (new token, 250ms); the options never reflow
-- [x] Each visible option fades in and slides about 4px into place as the edge reaches it (its delay from its position in the visible area, measured once on open); options out of view get no animation
-- [x] Options look plain while the list grows; the highlight and the selected soft accent fade in (~100ms) when the reveal ends, or at once on a key press or hover mid-reveal; keyboard input works from the first frame
-- [x] Closing: a `--duration-fast` fade of the whole list, no collapse
-- [x] With `prefers-reduced-motion`: the list only fades in and out, no reveal, no staggered options
+- [x] Animation, in plain CSS on Base UI's starting- and ending-style attributes, like an accordion panel: the list is laid out at full size and a `clip-path` uncovers it from the trigger's edge (upward when it opens above) over `--duration-fast`, and collapses back on close; the options never reflow and don't animate
+- [x] With `prefers-reduced-motion`: the list only fades in and out
 - [x] App-wide scrollbars in `src/app/styles/base.css`: thin, a rounded thumb in the border colour that turns muted on hover, a transparent track, both themes; `scrollbar-width` and `scrollbar-color`, plus `::-webkit-scrollbar` rules for browsers without them
 - [x] The style guide's select section shows it empty with a placeholder, filled, with options carrying a badge, with a hint, invalid and disabled, in both themes
 - [x] Route-level browser tests cover: the label names the trigger; it opens by keyboard and by mouse; picking an option updates the trigger and closes the list; Escape closes the list and focus stays on the trigger; the placeholder isn't an option; the selected option is marked selected, keeps its place in the order and is in view when the list opens; the existing `style-guide-fields` select test still passes or is updated to the new roles
