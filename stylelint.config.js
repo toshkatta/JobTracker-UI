@@ -11,6 +11,19 @@ export default {
     'color-no-hex': true,
     'color-named': 'never',
     'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'oklch'],
+    // Sizes, durations and easing come from the token stylesheet too. The
+    // allowed units are layout geometry with no token equivalent: grid
+    // fractions, percentages, the full viewport height and rotation angles.
+    'unit-allowed-list': ['fr', '%', 'dvh', 'deg', 'turn'],
+    'declaration-property-value-disallowed-list': [
+      {
+        '/^(transition|animation)/': [
+          '/(?<![\\w-])(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)(?![\\w-])/',
+          '/cubic-bezier\\(|steps\\(/',
+        ],
+      },
+      { message: 'Use an easing token such as var(--ease-out)' },
+    ],
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
@@ -20,6 +33,8 @@ export default {
       rules: {
         'color-no-hex': null,
         'function-disallowed-list': null,
+        'unit-allowed-list': null,
+        'declaration-property-value-disallowed-list': null,
       },
     },
   ],
