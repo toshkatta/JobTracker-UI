@@ -1,6 +1,8 @@
 import { afterEach, beforeAll } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 
+import { clearSession } from '@/features/auth/api/session.ts';
+
 import { worker } from './worker.ts';
 
 // The app's global styles, as main.tsx loads them, so components lay out in
@@ -59,6 +61,9 @@ afterEach(async () => {
   // Every test file shares one page, so nothing a test stored (such as the
   // chosen theme) may reach the next test.
   localStorage.clear();
+  // The session lives in module memory, which every test file's tests share
+  // just as they share the page.
+  clearSession();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);
   if (unhandled.length > 0) {

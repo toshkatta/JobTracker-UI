@@ -31,5 +31,9 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
   });
   await router.load();
 
-  return render(<AppProviders queryClient={queryClient} router={router} />);
+  const screen = await render(
+    <AppProviders queryClient={queryClient} router={router} />,
+  );
+  // The router, so a test can check the URL the app ended up on.
+  return { ...screen, router };
 }
