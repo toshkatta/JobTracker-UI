@@ -12,3 +12,11 @@
 - [ ] A logged-in **User** opening the login page is redirected to home
 - [ ] Route-level browser tests (MSW) cover: start with a valid session lands on the requested protected page; start without one redirects to login; nothing protected is visible while the refresh is pending; the spinner shows for a slow refresh; logged-in visit to login redirects home
 - [ ] Playwright e2e (against `localhost`, since the refresh cookie is `Secure`): log in, reload, still logged in with the email in the header
+
+## Comments
+
+Handoff from ticket 01:
+
+- The login test `sends login requests without an Authorization header, even while logged in` (`src/routes/login.test.tsx`) opens `/login` while logged in and logs in a second time, because that was the only `/api/auth/**` request it could send with a token in memory. Once a logged-in **User** opening login is redirected home, that test can't work: check the start-up `POST /api/auth/web/refresh` instead, sent after a login, for the missing `Authorization` header.
+- Route tests can only reach a protected page by logging in through the form (`logInThroughForm` in `src/test/logIn.ts`). With the start-up refresh, a test can start on a protected URL with a refresh handler that answers a token instead.
+- `npm run screenshot -- <path> --login` logs in, then moves to the page inside the app, because a full page load drops the in-memory session. Once a reload keeps the **User** logged in, it can load the page directly.
