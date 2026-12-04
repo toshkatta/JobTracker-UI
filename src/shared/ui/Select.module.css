@@ -110,6 +110,15 @@
   background-color: var(--color-accent-soft);
 }
 
+/* The selected option still shows when it is highlighted. */
+.option[data-selected][data-highlighted] {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-soft),
+    var(--color-accent) 12%
+  );
+}
+
 .check {
   display: flex;
   flex-shrink: 0;
@@ -133,7 +142,7 @@
 
 /*
  * Each option in view fades in and slides into place as the clip's edge
- * reaches it; revealOptions.ts measures where that is.
+ * reaches it; prepareListReveal.ts measures where that is.
  */
 .option[data-reveal] {
   animation: option-in-below var(--duration-fast) var(--ease-out) both;

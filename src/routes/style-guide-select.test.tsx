@@ -45,12 +45,12 @@ it('opens with the keyboard, jumps to a typed match and picks it with Enter', as
   await expect.element(trigger).toHaveFocus();
 });
 
-it('closes only the list on Escape and keeps focus on the trigger', async () => {
+it('opens with Space, and Escape closes only the list and keeps focus on the trigger', async () => {
   const { screen, group } = await renderSelectState('Filled');
   const trigger = group.getByRole('combobox', { name: 'Size' });
   await trigger.element().focus();
 
-  await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard(' ');
   await expect.element(screen.getByRole('listbox')).toBeVisible();
   await userEvent.keyboard('{Escape}');
 

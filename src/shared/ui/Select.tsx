@@ -6,7 +6,7 @@ import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupContainer } from './popupContainer.ts';
-import { revealOptions } from './revealOptions.ts';
+import { prepareListReveal } from './prepareListReveal.ts';
 import styles from './Select.module.css';
 
 export type SelectOption<Value extends string> = {
@@ -30,8 +30,11 @@ type SelectProps<Value extends string> = FieldMessages & {
   ref?: Ref<HTMLButtonElement>;
 };
 
-// The gap between the trigger and its list.
+// --space-1: Base UI takes the gap between the trigger and its list in pixels.
 const LIST_OFFSET_PX = 4;
+
+// Closing for these reasons leaves the select, so it counts as a blur.
+const LEAVING_REASONS: readonly string[] = ['outside-press', 'focus-out'];
 
 // The props match React Hook Form's `field`, so a `Controller` can spread it.
 export function Select<Value extends string>({
@@ -53,6 +56,10 @@ export function Select<Value extends string>({
   // selected option's colour fade in once it has, or at once on user input.
   const [isRevealing, setIsRevealing] = useState(false);
   const stopRevealing = () => setIsRevealing(false);
+  // Focus moves into the list while it is open, so the trigger's blur only
+  // means leaving the select while the list is closed. Otherwise opening it
+  // would mark a React Hook Form field touched before anything was picked.
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Field id={id} label={label} hint={hint} error={error}>
@@ -66,14 +73,24 @@ export function Select<Value extends string>({
               onChange(next);
             }
           }}
-          onOpenChange={setIsRevealing}
+          onOpenChange={(isOpening, { reason }) => {
+            setIsOpen(isOpening);
+            setIsRevealing(isOpening);
+            if (!isOpening && LEAVING_REASONS.includes(reason)) {
+              onBlur?.();
+            }
+          }}
           onOpenChangeComplete={stopRevealing}
           disabled={disabled}
         >
           <BaseSelect.Trigger
             {...control}
             ref={ref}
-            onBlur={onBlur}
+            onBlur={() => {
+              if (!isOpen) {
+                onBlur?.();
+              }
+            }}
             className={joinTokens([fieldStyles.control, styles.trigger])}
           >
             <BaseSelect.Value
@@ -106,7 +123,10 @@ export function Select<Value extends string>({
                 onKeyDown={stopRevealing}
                 onPointerMove={stopRevealing}
               >
-                <BaseSelect.List className={styles.list} ref={prepareReveal}>
+                <BaseSelect.List
+                  className={styles.list}
+                  ref={prepareRevealOnOpen}
+                >
                   {options.map((option) => (
                     <BaseSelect.Item
                       key={option.value}
@@ -134,9 +154,9 @@ export function Select<Value extends string>({
 
 // A stable ref callback, so the list is prepared once per opening, not on
 // every render. It waits a frame for the positioner to settle the list's size.
-function prepareReveal(list: HTMLElement | null) {
+function prepareRevealOnOpen(list: HTMLElement | null) {
   if (list !== null) {
-    requestAnimationFrame(() => revealOptions(list));
+    requestAnimationFrame(() => prepareListReveal(list));
   }
 }
 

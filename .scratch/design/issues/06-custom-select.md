@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `@base-ui/react` added as a dependency (`npm install`, not `npm ci`, on this disk); features never import it, only `shared/ui` does
 - [x] A shared popup container: a context that defaults to `document.body` and that the shared modal (job-applications ticket 04) will provide with its `<dialog>`; the select's list (and later the tooltip) portals into it

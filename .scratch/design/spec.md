@@ -123,20 +123,20 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 - **Radius**: 8px for buttons and inputs, 12px for cards, 16px for modals, fully rounded for badges.
 - **Borders, not shadows**: cards and inputs have a 1px border and no shadow. A hovered link card's border turns pine.
 - **Shadows only on floating layers**: modals, toasts, the date-picker popup and the select's list, with one shadow token for popups and toasts and a larger one for modals. In the dark theme, floating layers also use the alt surface and a border, because shadows barely show on dark backgrounds.
-- **Scrollbars**, app-wide (the page, the select list, textareas, modals, the date picker): thin, a rounded thumb in the border colour that turns muted on hover, on a transparent track, in both themes. Set once in the global stylesheet with `scrollbar-width` and `scrollbar-color`, plus `::-webkit-scrollbar` rules for browsers without them.
+- **Scrollbars**, app-wide (the page, the select list, textareas, modals, the date picker): thin, a rounded thumb in the border colour that turns muted on hover (where `scrollbar-color` applies, while the scrolling element is hovered, since it can't style a hovered thumb), on a transparent track, in both themes. Set once in the global stylesheet with `scrollbar-width` and `scrollbar-color`, plus `::-webkit-scrollbar` rules for browsers without them.
 - **Modal backdrop**: light `rgb(9 9 11 / 0.4)`, dark `rgb(0 0 0 / 0.6)`, with a 4px blur, animated as the modal rules in `docs/ui-behaviour.md` say.
 
 ### Focus and states
 
 - **Focus**: buttons, links and link cards get a 2px pine outline with a 2px offset on `:focus-visible`. Inputs get a pine border plus the soft focus ring.
-- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface. The highlighted option (hover or arrow keys) gets the alt surface; the selected option gets `--color-accent-soft` and a check mark.
+- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface. The highlighted option (hover or arrow keys) gets the alt surface (in the dark theme, where the list itself is the alt surface, the border colour: `--color-floating-highlight`); the selected option gets `--color-accent-soft` and a check mark, a shade deeper while highlighted.
 - **Disabled**: 50% opacity and `cursor: not-allowed`. A loading button keeps its full colour, because its spinner already shows the state.
 - **Invalid fields**: a danger border, and the error text under the field in the danger colour with a `CircleAlert` icon.
 - **Links**: links inside running text are underlined. Standalone links, such as "Back to the list" with an arrow icon, are underlined on hover.
 
 ### Motion
 
-- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), `--duration-reveal` 250ms (the select list's reveal), and one shared ease-out curve.
+- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), `--duration-reveal` 250ms (the select list's reveal), `--duration-reveal-fade` 100ms (the list's fade-in and its colours fading in after the reveal), and one shared ease-out curve.
 - **Select list, opening**: the list is laid out at its full size at once, and only its visible part grows. Full width from the start, it fades in while a `clip-path` uncovers it from the trigger's edge (downward, or upward when it opens above), so the options never reflow. As the edge reaches each visible option, it fades in and slides about 4px into place, one after another. Options out of view are simply there when scrolled to. Options look plain while the list grows: the highlight and the selected option's soft accent fade in (about 100ms) once the reveal ends, or at once when the **User** presses a key or hovers an option mid-reveal. Keyboard input works from the first frame. Starting values: the reveal takes `--duration-reveal` (250ms), the container fade its first ~100ms, each option ~150ms; expect them to be tuned once the whole flow can be tried.
 - **Select list, closing**: a quick fade of the whole list, `--duration-fast`, no collapse.
 - **Tooltip**: fades in while sliding 4px away from its button; closing reverses it. `--duration-fast`, shared ease-out.
