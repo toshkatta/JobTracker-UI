@@ -83,6 +83,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 - **Tests drive the app through rendered routes** (the `renderRoute` helper) and assert only what a **User** perceives: roles, names, text, focus, the URL, and the requests that reach the network. They never reach into hooks, components' internals or the query cache.
 - **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
+- **Text queries match exactly or look inside a landmark.** `getByText` matches parts of words and ignores case, so "Signed in as ada@example.com" also finds "The API answered: signed in as ada@example.com." Pass `exact: true`, or scope it: `getByRole('banner').getByText(…)`.
 - **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors.
 - **Pure `domain` functions get unit tests** in the Node project. Time-dependent ones run under at least two time zones.
 - **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.

@@ -4,7 +4,9 @@
 // one element in that state instead, to check a tooltip, a popup, a hover
 // style or a focus ring: `npm run screenshot -- /style-guide --hover
 // button:Delete`. The images go to .screenshots/, which is emptied first;
-// delete it once the check is done.
+// delete it once the check is done. `--login` logs in as the local dev
+// account first, for a page only a logged-in User can see: `npm run screenshot
+// -- / --login`.
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -15,7 +17,13 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hover <role>:<name> | --focus <role>:<name>]';
+
+// The local dev account (README, "Running the app"). It is registered on the
+// first --login and reused after that, so local data doesn't fill up with
+// throwaway Users.
+const DEV_EMAIL = 'dev@example.com';
+const DEV_PASSWORD = 'correct-horse-battery';
 
 // Longer than any open delay (a tooltip's is 100 ms), so whatever the state
 // opens has started before the capture waits for its animations to end.
@@ -27,7 +35,11 @@ const CLOSE_UP_SCALE = 2;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { hover: { type: 'string' }, focus: { type: 'string' } },
+  options: {
+    hover: { type: 'string' },
+    focus: { type: 'string' },
+    login: { type: 'boolean', default: false },
+  },
 });
 const [path] = positionals;
 const state = readState(values);
@@ -65,16 +77,56 @@ function slug(text) {
     .replace(/^-|-$/g, '');
 }
 
-// An element to put in a state isn't on the page, such as a toggle named for
-// the other theme.
-class MissingElementError extends Error {}
+// A failure with a message that already says what to do: an element to put in
+// a state isn't on the page (such as a toggle named for the other theme), or
+// the dev account can't log in.
+class ExplainedError extends Error {}
+
+// Registers the dev account unless it already exists (409).
+async function ensureDevAccount(request) {
+  const response = await request
+    .post(new URL('/api/auth/register', DEV_SERVER_URL).href, {
+      data: { email: DEV_EMAIL, password: DEV_PASSWORD },
+    })
+    .catch(() => undefined);
+  if (response?.status() !== 201 && response?.status() !== 409) {
+    const answer = response ? `status ${response.status()}` : 'no answer';
+    throw new ExplainedError(
+      `--login couldn't register ${DEV_EMAIL} (${answer}); is the backend running?`,
+    );
+  }
+}
+
+// Logs in through the login page, then goes to the page to capture inside the
+// app: a full page load would drop the session, which lives in memory.
+async function logInAndOpen(page) {
+  await page.goto(new URL('/login', DEV_SERVER_URL).href, {
+    waitUntil: 'networkidle',
+  });
+  await page.getByRole('textbox', { name: 'Email' }).fill(DEV_EMAIL);
+  await page.getByLabel('Password', { exact: true }).fill(DEV_PASSWORD);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await page
+    .getByRole('banner')
+    .getByText(`Signed in as ${DEV_EMAIL}`, { exact: true })
+    .waitFor()
+    .catch(() => {
+      throw new ExplainedError(`--login couldn't log in as ${DEV_EMAIL}.`);
+    });
+  await page.evaluate((target) => {
+    window.history.pushState({}, '', target);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, path);
+  await page.waitForURL(new URL(path, DEV_SERVER_URL).href);
+  await page.waitForTimeout(SETTLE_MS);
+}
 
 async function captureState(page, file, theme) {
   const element = page
     .getByRole(state.role, { name: state.name, exact: true })
     .first();
   if ((await element.count()) === 0) {
-    throw new MissingElementError(
+    throw new ExplainedError(
       `No ${state.role} named "${state.name}" on ${path} in the ${theme} theme.`,
     );
   }
@@ -125,6 +177,11 @@ const fileStem =
     : `${pageStem}-${state.action}-${slug(`${state.role} ${state.name}`)}`;
 const browser = await chromium.launch();
 try {
+  if (values.login) {
+    const setup = await browser.newContext();
+    await ensureDevAccount(setup.request);
+    await setup.close();
+  }
   for (const theme of THEMES) {
     // A fresh context stores no theme, so the page starts in the OS colour
     // scheme it is given.
@@ -133,9 +190,13 @@ try {
       deviceScaleFactor: state === undefined ? 1 : CLOSE_UP_SCALE,
     });
     const page = await context.newPage();
-    await page.goto(new URL(path, DEV_SERVER_URL).href, {
-      waitUntil: 'networkidle',
-    });
+    if (values.login) {
+      await logInAndOpen(page);
+    } else {
+      await page.goto(new URL(path, DEV_SERVER_URL).href, {
+        waitUntil: 'networkidle',
+      });
+    }
     const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     if (state === undefined) {
       await page.screenshot({ path: file, fullPage: true });
@@ -146,7 +207,7 @@ try {
     await context.close();
   }
 } catch (error) {
-  if (error instanceof MissingElementError) {
+  if (error instanceof ExplainedError) {
     console.error(error.message);
     process.exit(1);
   }
