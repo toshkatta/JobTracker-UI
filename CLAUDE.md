@@ -31,7 +31,7 @@ These rules apply app-wide too. Build them once in the shared UI and reuse them.
 
 ### Notifications
 
-- Toasts come from Sonner, mounted once at the app root and called only through the shared `notify` module (`notify.success`, `notify.info`, `notify.error`). Features never import Sonner directly.
+- Toasts come from Sonner, mounted once at the app root and wrapped by the shared `notify` module (`notify.success`, `notify.info`, `notify.error`).
 - Position: top centre, with some space from the top edge of the screen. At most 3 are visible at a time. Each has a close button and can be swiped away. With `prefers-reduced-motion` they fade instead of sliding.
 - Success and info toasts disappear after about 5 seconds, paused while hovered or focused. Error toasts stay until dismissed.
 - **Success**: after every create, edit or delete, naming what changed. Toggling a flag is its own feedback and gets no toast.
@@ -43,7 +43,7 @@ These rules apply app-wide too. Build them once in the shared UI and reuse them.
 
 ### Loading
 
-- Every button that sends a request is the shared `Button` with its `isLoading` prop. While loading, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
+- While a button's request runs, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
 - Confirmations follow the form rule: they can't be closed while their action is running.
 - Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton cards on its first load instead.
 - Data already on screen stays visible while new data loads, slightly dimmed, with `aria-busy` on its container.
@@ -51,12 +51,7 @@ These rules apply app-wide too. Build them once in the shared UI and reuse them.
 
 ## Styling
 
-These rules apply app-wide. The look itself (colours, type, spacing, shapes, building blocks) is in `.scratch/design/spec.md`.
-
-- Colours, font sizes, spacing, radii, shadows and durations come from the token stylesheet. Component CSS never uses raw values.
-- Every screen works in both the light and the dark theme; check both before finishing.
-- Icons come only from `lucide-react`. An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
-- Features build screens from the shared building blocks in `shared/ui` and add no visual decisions of their own. Shared UI knows nothing about the domain: the job-applications domain maps each **Status** to a badge tone and icon.
+The look (tokens, both themes, the shared building blocks in `shared/ui`) is in `.scratch/design/spec.md`. The `/style-guide` page in the dev server shows all of it.
 
 ## Before finishing work
 
@@ -64,6 +59,8 @@ Run these and fix whatever they report; CI runs the same scripts:
 
 - `npm run check`: oxlint, stylelint, the Prettier check and type checking. `npm run format` fixes formatting and import order.
 - `npm test`: the unit tests and the browser route tests, headless.
+
+Check every screen you changed in both the light and the dark theme.
 
 ## Coding standards
 

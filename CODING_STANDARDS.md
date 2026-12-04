@@ -4,7 +4,9 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 - formatting and import order (Prettier, with imports sorted into groups: Node built-ins, packages, `@/` imports, relative imports, CSS last)
 - no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
-- CSS conventions (stylelint) and type errors (TypeScript)
+- CSS conventions, raw colours, raw size units and easing keywords outside the token stylesheet (stylelint)
+- boolean names without an `is`/`has`/`can`/`should` prefix, wherever the code shows the value is a boolean (a local oxlint rule in `tools/lint/`)
+- type errors (TypeScript)
 
 **Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
 
@@ -72,6 +74,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 ## Styling and accessibility
 
 - **Styles are CSS Modules that read tokens.** No raw colours, sizes, radii, shadows or durations in component CSS.
+- **Features add no visual decisions of their own.** They build screens from the shared building blocks in `shared/ui`; a look a feature needs that no building block has goes into `shared/ui` first.
 - **Icons come from the shared icons module.** An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
 - **Semantic HTML first.** ARIA only when no element does the job.
 
