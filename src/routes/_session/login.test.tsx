@@ -4,6 +4,7 @@ import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
   answersCurrentUser,
+  answersRefresh,
   fillInLoginForm,
   LOGIN_ANSWER,
   logInThroughForm,
@@ -27,31 +28,55 @@ it('logs in and lands on home with the signed-in email in the header', async () 
   expect(screen.router.state.location.pathname).toBe('/');
 });
 
-it('sends login requests without an Authorization header, even while logged in', async () => {
+it('sends auth requests without an Authorization header, even while logged in', async () => {
   const authorizationHeaders: (string | null)[] = [];
+  function recordAuthorizationHeader({ request }: { request: Request }) {
+    authorizationHeaders.push(request.headers.get('Authorization'));
+  }
   const screen = await renderRoute({
     url: '/login',
     handlers: [
+      http.post('/api/auth/web/refresh', ({ request, response }) => {
+        recordAuthorizationHeader({ request });
+        return response(401).json(
+          {
+            title: 'Authentication failed',
+            status: 401,
+            detail: 'Invalid refresh token',
+          },
+          { headers: problemHeaders },
+        );
+      }),
       http.post('/api/auth/web/login', ({ request, response }) => {
-        authorizationHeaders.push(request.headers.get('Authorization'));
+        recordAuthorizationHeader({ request });
         return response(200).json(LOGIN_ANSWER);
       }),
       answersCurrentUser,
     ],
   });
-  const signedIn = screen
-    .getByRole('banner')
-    .getByText(`Signed in as ${USER_EMAIL}`);
 
   await logInThroughForm({ screen });
-  await expect.element(signedIn).toBeVisible();
-  // A second login, with the access token from the first in memory.
-  await screen.router.navigate({ to: '/login' });
-  await expect.element(screen.getByRole('banner')).not.toBeInTheDocument();
-  await logInThroughForm({ screen });
-  await expect.element(signedIn).toBeVisible();
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  // The app starts again with the access token from the login in memory, so
+  // its start-up refresh is an auth request sent while logged in.
+  await renderRoute({ url: '/' });
+  await expect.poll(() => authorizationHeaders).toHaveLength(3);
 
-  expect(authorizationHeaders).toEqual([null, null]);
+  expect(authorizationHeaders).toEqual([null, null, null]);
+});
+
+it('sends a logged-in User who opens the login page to home', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [answersRefresh, answersCurrentUser],
+  });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
 });
 
 it('says the email or password is wrong, without saying which, when the credentials are refused', async () => {

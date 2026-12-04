@@ -18,6 +18,28 @@ export const acceptsLogin = http.post('/api/auth/web/login', ({ response }) =>
   response(200).json(LOGIN_ANSWER),
 );
 
+// What the backend answers a refresh with a valid refresh cookie, as after a
+// reload while logged in.
+export const answersRefresh = http.post(
+  '/api/auth/web/refresh',
+  ({ response }) => response(200).json(LOGIN_ANSWER),
+);
+
+// What the backend answers a refresh without a valid refresh cookie, as on a
+// browser that never logged in.
+export const refusesRefresh = http.post(
+  '/api/auth/web/refresh',
+  ({ response }) =>
+    response(401).json(
+      {
+        title: 'Authentication failed',
+        status: 401,
+        detail: 'Invalid refresh token',
+      },
+      { headers: problemHeaders },
+    ),
+);
+
 // Answers only a request carrying the access token from login, as the backend
 // does.
 export const answersCurrentUser = http.get(

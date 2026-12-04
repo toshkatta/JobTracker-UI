@@ -97,8 +97,8 @@ async function ensureDevAccount(request) {
   }
 }
 
-// Logs in through the login page, then goes to the page to capture inside the
-// app: a full page load would drop the session, which lives in memory.
+// Logs in through the login page, then loads the page to capture: the
+// refresh cookie from the login keeps the session across the page load.
 async function logInAndOpen(page) {
   await page.goto(new URL('/login', DEV_SERVER_URL).href, {
     waitUntil: 'networkidle',
@@ -113,11 +113,9 @@ async function logInAndOpen(page) {
     .catch(() => {
       throw new ExplainedError(`--login couldn't log in as ${DEV_EMAIL}.`);
     });
-  await page.evaluate((target) => {
-    window.history.pushState({}, '', target);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }, path);
-  await page.waitForURL(new URL(path, DEV_SERVER_URL).href);
+  await page.goto(new URL(path, DEV_SERVER_URL).href, {
+    waitUntil: 'networkidle',
+  });
   await page.waitForTimeout(SETTLE_MS);
 }
 

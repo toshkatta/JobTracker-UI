@@ -9,18 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './../routes/__root'
-import { Route as ProtectedRouteImport } from './../routes/_protected'
-import { Route as LoginRouteImport } from './../routes/login'
+import { Route as SessionRouteImport } from './../routes/_session'
 import { Route as StyleGuideRouteImport } from './../routes/style-guide'
-import { Route as ProtectedIndexRouteImport } from './../routes/_protected/index'
+import { Route as SessionProtectedRouteImport } from './../routes/_session/_protected'
+import { Route as SessionLoginRouteImport } from './../routes/_session/login'
+import { Route as SessionProtectedIndexRouteImport } from './../routes/_session/_protected/index'
 
-const ProtectedRoute = ProtectedRouteImport.update({
-  id: '/_protected',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const SessionRoute = SessionRouteImport.update({
+  id: '/_session',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StyleGuideRoute = StyleGuideRouteImport.update({
@@ -28,57 +24,65 @@ const StyleGuideRoute = StyleGuideRouteImport.update({
   path: '/style-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedIndexRoute = ProtectedIndexRouteImport.update({
+const SessionProtectedRoute = SessionProtectedRouteImport.update({
+  id: '/_protected',
+  getParentRoute: () => SessionRoute,
+} as any)
+const SessionLoginRoute = SessionLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => SessionRoute,
+} as any)
+const SessionProtectedIndexRoute = SessionProtectedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ProtectedRoute,
+  getParentRoute: () => SessionProtectedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof ProtectedIndexRoute
-  '/login': typeof LoginRoute
+  '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
+  '/login': typeof SessionLoginRoute
 }
 export interface FileRoutesByTo {
-  '/login': typeof LoginRoute
+  '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
-  '/': typeof ProtectedIndexRoute
+  '/login': typeof SessionLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_protected': typeof ProtectedRouteWithChildren
-  '/login': typeof LoginRoute
+  '/_session': typeof SessionRouteWithChildren
   '/style-guide': typeof StyleGuideRoute
-  '/_protected/': typeof ProtectedIndexRoute
+  '/_session/_protected': typeof SessionProtectedRouteWithChildren
+  '/_session/login': typeof SessionLoginRoute
+  '/_session/_protected/': typeof SessionProtectedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/style-guide'
+  fullPaths: '/' | '/style-guide' | '/login'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/style-guide' | '/'
-  id: '__root__' | '/_protected' | '/login' | '/style-guide' | '/_protected/'
+  to: '/' | '/style-guide' | '/login'
+  id:
+    | '__root__'
+    | '/_session'
+    | '/style-guide'
+    | '/_session/_protected'
+    | '/_session/login'
+    | '/_session/_protected/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  ProtectedRoute: typeof ProtectedRouteWithChildren
-  LoginRoute: typeof LoginRoute
+  SessionRoute: typeof SessionRouteWithChildren
   StyleGuideRoute: typeof StyleGuideRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_protected': {
-      id: '/_protected'
+    '/_session': {
+      id: '/_session'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof ProtectedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+      preLoaderRoute: typeof SessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/style-guide': {
@@ -88,31 +92,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StyleGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/': {
-      id: '/_protected/'
+    '/_session/_protected': {
+      id: '/_session/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SessionProtectedRouteImport
+      parentRoute: typeof SessionRoute
+    }
+    '/_session/login': {
+      id: '/_session/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof SessionLoginRouteImport
+      parentRoute: typeof SessionRoute
+    }
+    '/_session/_protected/': {
+      id: '/_session/_protected/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof ProtectedIndexRouteImport
-      parentRoute: typeof ProtectedRoute
+      preLoaderRoute: typeof SessionProtectedIndexRouteImport
+      parentRoute: typeof SessionProtectedRoute
     }
   }
 }
 
-interface ProtectedRouteChildren {
-  ProtectedIndexRoute: typeof ProtectedIndexRoute
+interface SessionProtectedRouteChildren {
+  SessionProtectedIndexRoute: typeof SessionProtectedIndexRoute
 }
 
-const ProtectedRouteChildren: ProtectedRouteChildren = {
-  ProtectedIndexRoute: ProtectedIndexRoute,
+const SessionProtectedRouteChildren: SessionProtectedRouteChildren = {
+  SessionProtectedIndexRoute: SessionProtectedIndexRoute,
 }
 
-const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
-  ProtectedRouteChildren,
-)
+const SessionProtectedRouteWithChildren =
+  SessionProtectedRoute._addFileChildren(SessionProtectedRouteChildren)
+
+interface SessionRouteChildren {
+  SessionProtectedRoute: typeof SessionProtectedRouteWithChildren
+  SessionLoginRoute: typeof SessionLoginRoute
+}
+
+const SessionRouteChildren: SessionRouteChildren = {
+  SessionProtectedRoute: SessionProtectedRouteWithChildren,
+  SessionLoginRoute: SessionLoginRoute,
+}
+
+const SessionRouteWithChildren =
+  SessionRoute._addFileChildren(SessionRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  ProtectedRoute: ProtectedRouteWithChildren,
-  LoginRoute: LoginRoute,
+  SessionRoute: SessionRouteWithChildren,
   StyleGuideRoute: StyleGuideRoute,
 }
 export const routeTree = rootRouteImport
