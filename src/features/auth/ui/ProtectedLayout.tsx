@@ -1,19 +1,18 @@
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Outlet } from '@tanstack/react-router';
 
 import { PageHeader } from '@/shared/ui/PageHeader.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
-import { useSession } from '../api/useSession.ts';
+import { userQueries } from '../api/userQueries.ts';
 
+// The route's loader has already fetched the User, so this never suspends.
 export function ProtectedLayout() {
-  const { user } = useSession();
+  const { data: user } = useSuspenseQuery(userQueries.current());
 
   return (
     <>
-      <PageHeader
-        appName="JobTracker"
-        note={user !== undefined ? `Signed in as ${user.email}` : undefined}
-      >
+      <PageHeader appName="JobTracker" note={`Signed in as ${user.email}`}>
         <ThemeToggle />
       </PageHeader>
       <Outlet />

@@ -47,6 +47,7 @@ it('sends login requests without an Authorization header, even while logged in',
   await expect.element(signedIn).toBeVisible();
   // A second login, with the access token from the first in memory.
   await screen.router.navigate({ to: '/login' });
+  await expect.element(screen.getByRole('banner')).not.toBeInTheDocument();
   await logInThroughForm({ screen });
   await expect.element(signedIn).toBeVisible();
 
@@ -187,4 +188,44 @@ it('disables the submit button and marks it busy while logging in', async () => 
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
     .toBeVisible();
+});
+
+it('stays on login, busy, until the signed-in User is known', async () => {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  let isCurrentUserRequested = false;
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      acceptsLogin,
+      http.get('/api/users/me', async ({ response }) => {
+        isCurrentUserRequested = true;
+        await answerAllowed;
+        return response(200).json({
+          id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d',
+          email: USER_EMAIL,
+        });
+      }),
+    ],
+  });
+
+  await logInThroughForm({ screen });
+  await expect.poll(() => isCurrentUserRequested).toBe(true);
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toHaveAttribute('aria-busy', 'true');
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  await expect.element(screen.getByRole('banner')).not.toBeInTheDocument();
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
 });

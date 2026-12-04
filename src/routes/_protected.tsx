@@ -1,6 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { isLoggedIn, ProtectedLayout } from '@/features/auth/index.ts';
+import {
+  isLoggedIn,
+  ProtectedLayout,
+  userQueries,
+} from '@/features/auth/index.ts';
 
 export const Route = createFileRoute('/_protected')({
   beforeLoad: () => {
@@ -8,5 +12,8 @@ export const Route = createFileRoute('/_protected')({
       throw redirect({ to: '/login' });
     }
   },
+  // The layout shows who is signed in, so the page waits for the User.
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(userQueries.current()),
   component: ProtectedLayout,
 });

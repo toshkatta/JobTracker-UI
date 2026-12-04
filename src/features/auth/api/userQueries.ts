@@ -8,6 +8,8 @@ export const userQueries = {
     queryOptions({
       queryKey: [...userQueries.all(), 'current'] as const,
       queryFn: fetchCurrentUser,
+      // A User can't change their email, so it is fetched once per session.
+      staleTime: Infinity,
     }),
 };
 

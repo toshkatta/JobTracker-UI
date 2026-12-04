@@ -1,8 +1,12 @@
-import { afterEach, beforeAll } from 'vitest';
+import { afterEach, beforeAll, expect } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 
 import { clearSession } from '@/features/auth/api/session.ts';
 
+import {
+  forgetRenderedRoutes,
+  isAnyRenderedRouteFetching,
+} from './renderRoute.tsx';
 import { worker } from './worker.ts';
 
 // The app's global styles, as main.tsx loads them, so components lay out in
@@ -18,6 +22,10 @@ const API_PATH_PREFIX = '/api/';
 
 const unhandledApiRequests: string[] = [];
 
+function isApiRequest(request: Request) {
+  return new URL(request.url).pathname.startsWith(API_PATH_PREFIX);
+}
+
 beforeAll(async () => {
   await worker.start({
     quiet: true,
@@ -27,7 +35,7 @@ beforeAll(async () => {
         defaults.error();
         return;
       }
-      if (!new URL(request.url).pathname.startsWith(API_PATH_PREFIX)) {
+      if (!isApiRequest(request)) {
         return;
       }
       // MSW's error strategy keeps the request off the real backend (behind
@@ -54,6 +62,11 @@ function requestOf(frameData: unknown): Request | undefined {
 }
 
 afterEach(async () => {
+  // A test isn't over until the requests its routes sent are answered. One
+  // still in flight would reach MSW after its handlers are reset, and fail the
+  // next test instead.
+  await expect.poll(isAnyRenderedRouteFetching).toBe(false);
+  forgetRenderedRoutes();
   // vitest-browser-react unmounts only before the next test. Unmounting now
   // stops a route that is still loading from asking the API after its
   // handlers are gone, which would fail the next test instead.
