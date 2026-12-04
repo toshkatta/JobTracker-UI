@@ -1,0 +1,41 @@
+/*
+ * A small inverted chip. It fades in while sliding away from its trigger,
+ * and closing reverses it.
+ */
+.tooltip {
+  --tooltip-slide: var(--space-1);
+
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  white-space: nowrap;
+  transition-duration: var(--duration-fast);
+  transition-property: opacity, translate;
+  transition-timing-function: var(--ease-out);
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: 0;
+  translate: 0 calc(-1 * var(--tooltip-slide));
+}
+
+.tooltip[data-side='top'][data-starting-style],
+.tooltip[data-side='top'][data-ending-style] {
+  translate: 0 var(--tooltip-slide);
+}
+
+/* With reduced motion the tooltip only fades in and out. */
+@media (prefers-reduced-motion: reduce) {
+  .tooltip,
+  .tooltip[data-starting-style],
+  .tooltip[data-ending-style],
+  .tooltip[data-side='top'][data-starting-style],
+  .tooltip[data-side='top'][data-ending-style] {
+    translate: none;
+    transition-property: opacity;
+  }
+}

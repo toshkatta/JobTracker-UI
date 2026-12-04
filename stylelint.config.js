@@ -24,6 +24,11 @@ export default {
       },
       { message: 'Use an easing token such as var(--ease-out)' },
     ],
+    // A focus ring shows for the keyboard only, never after a mouse click.
+    'selector-pseudo-class-disallowed-list': [
+      ['focus'],
+      { message: 'Use :focus-visible, so a mouse click shows no focus ring' },
+    ],
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },

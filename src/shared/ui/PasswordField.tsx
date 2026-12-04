@@ -19,12 +19,11 @@ export function PasswordField({ disabled, ...fieldProps }: PasswordFieldProps) {
       type={isShown ? 'text' : 'password'}
       icon={Lock}
       action={
-        // The name stays the same; aria-pressed says whether it is on.
+        // Named for what pressing it does, so its tooltip is never wrong.
         <Button
           variant="ghost"
           icon={isShown ? EyeOff : Eye}
-          label="Show password"
-          aria-pressed={isShown}
+          label={isShown ? 'Hide password' : 'Show password'}
           disabled={disabled}
           onClick={() => {
             setIsShown((wasShown) => !wasShown);
