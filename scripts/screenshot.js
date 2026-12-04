@@ -22,7 +22,7 @@ await mkdir(OUTPUT_DIR);
 
 // A fresh context stores no theme, so the page starts in the OS colour scheme
 // it is given.
-const name = path.replace(/^\/+|\/+$/g, '').replaceAll('/', '-') || 'index';
+const fileStem = path.replace(/^\/+|\/+$/g, '').replaceAll('/', '-') || 'index';
 const browser = await chromium.launch();
 try {
   for (const theme of THEMES) {
@@ -31,7 +31,7 @@ try {
     await page.goto(new URL(path, DEV_SERVER_URL).href, {
       waitUntil: 'networkidle',
     });
-    const file = resolve(OUTPUT_DIR, `${name}-${theme}.png`);
+    const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     await page.screenshot({ path: file, fullPage: true });
     console.log(file);
     await context.close();

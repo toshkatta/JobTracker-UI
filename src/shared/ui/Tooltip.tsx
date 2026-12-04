@@ -1,25 +1,12 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 import { usePopupContainer } from './popupContainer.ts';
 import styles from './Tooltip.module.css';
 
-// How long the pointer rests on a trigger before its tooltip opens. While one
-// tooltip is showing, the next opens at once.
-const OPEN_DELAY_MS = 500;
-
 // --space-1: Base UI takes the gap between the trigger and the tooltip in
 // pixels.
 const TOOLTIP_OFFSET_PX = 4;
-
-// Placed once at the app root, so tooltips share one delay.
-export function TooltipProvider({ children }: { children: ReactNode }) {
-  return (
-    <BaseTooltip.Provider delay={OPEN_DELAY_MS}>
-      {children}
-    </BaseTooltip.Provider>
-  );
-}
 
 type TooltipProps = {
   text: string;

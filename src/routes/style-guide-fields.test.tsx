@@ -50,9 +50,11 @@ it('reveals and hides the password with a toggle named for what it does', async 
     .getByRole('region', { name: 'Password field' })
     .getByRole('group', { name: 'Filled' });
   const input = filled.getByLabelText('Password', { exact: true });
+  const show = filled.getByRole('button', { name: 'Show password' });
   await expect.element(input).toHaveAttribute('type', 'password');
+  await expect.element(show).not.toHaveAttribute('aria-pressed');
 
-  await filled.getByRole('button', { name: 'Show password' }).click();
+  await show.click();
 
   await expect.element(input).toHaveAttribute('type', 'text');
   const hide = filled.getByRole('button', { name: 'Hide password' });
