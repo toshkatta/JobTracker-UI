@@ -9,6 +9,7 @@ import {
   LOGIN_ANSWER,
   logInThroughForm,
   problemHeaders,
+  REFRESH_REFUSAL,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -38,14 +39,9 @@ it('sends auth requests without an Authorization header, even while logged in', 
     handlers: [
       http.post('/api/auth/web/refresh', ({ request, response }) => {
         recordAuthorizationHeader({ request });
-        return response(401).json(
-          {
-            title: 'Authentication failed',
-            status: 401,
-            detail: 'Invalid refresh token',
-          },
-          { headers: problemHeaders },
-        );
+        return response(401).json(REFRESH_REFUSAL, {
+          headers: problemHeaders,
+        });
       }),
       http.post('/api/auth/web/login', ({ request, response }) => {
         recordAuthorizationHeader({ request });

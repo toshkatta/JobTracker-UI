@@ -50,12 +50,16 @@ it('shows nothing from the protected page, nor the login page, until the session
     handlers: [refresh.handler, answersCurrentUser],
   });
   const banner = screen.getByRole('banner');
+  const heading = screen.getByRole('heading', { level: 1 });
 
+  // Before the spinner's delay, and again once it shows.
+  expect(banner.query()).toBeNull();
+  expect(heading.query()).toBeNull();
   await expect
     .element(screen.getByRole('status', { name: 'Checking your session' }))
     .toBeVisible();
   expect(banner.query()).toBeNull();
-  expect(screen.getByRole('heading', { level: 1 }).query()).toBeNull();
+  expect(heading.query()).toBeNull();
 
   refresh.allowAnswer();
 

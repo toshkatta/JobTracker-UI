@@ -7,6 +7,16 @@ export const ACCESS_TOKEN = 'access-token-for-user';
 
 export const problemHeaders = { 'Content-Type': 'application/problem+json' };
 
+// The title of every 401 the backend sends for a missing or rejected token.
+const AUTHENTICATION_FAILED_TITLE = 'Authentication failed';
+
+// The backend's 401 body for a refresh without a valid refresh cookie.
+export const REFRESH_REFUSAL = {
+  title: AUTHENTICATION_FAILED_TITLE,
+  status: 401,
+  detail: 'Invalid refresh token',
+};
+
 // The backend's answer to a successful login.
 export const LOGIN_ANSWER = {
   accessToken: ACCESS_TOKEN,
@@ -30,14 +40,7 @@ export const answersRefresh = http.post(
 export const refusesRefresh = http.post(
   '/api/auth/web/refresh',
   ({ response }) =>
-    response(401).json(
-      {
-        title: 'Authentication failed',
-        status: 401,
-        detail: 'Invalid refresh token',
-      },
-      { headers: problemHeaders },
-    ),
+    response(401).json(REFRESH_REFUSAL, { headers: problemHeaders }),
 );
 
 // Answers only a request carrying the access token from login, as the backend
@@ -52,7 +55,7 @@ export const answersCurrentUser = http.get(
         })
       : response(401).json(
           {
-            title: 'Authentication failed',
+            title: AUTHENTICATION_FAILED_TITLE,
             status: 401,
             detail: 'Missing, invalid or expired access token',
           },

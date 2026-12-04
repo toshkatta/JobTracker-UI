@@ -4,7 +4,7 @@ import { clearSession, startSession } from './session.ts';
 
 type StartUp =
   | { status: 'notStarted' }
-  | { status: 'settling' | 'settled'; settled: Promise<void> };
+  | { status: 'settling' | 'settled'; refresh: Promise<void> };
 
 const NOT_STARTED: StartUp = { status: 'notStarted' };
 
@@ -15,12 +15,12 @@ let startUp: StartUp = NOT_STARTED;
 // same refresh, so a reload sends exactly one.
 export function settleSession() {
   if (startUp.status === 'notStarted') {
-    const settled = refreshSession().finally(() => {
-      startUp = { status: 'settled', settled };
+    const refresh = refreshSession().finally(() => {
+      startUp = { status: 'settled', refresh };
     });
-    startUp = { status: 'settling', settled };
+    startUp = { status: 'settling', refresh };
   }
-  return startUp.settled;
+  return startUp.refresh;
 }
 
 // A refused or failed refresh means nobody is logged in, which is not an
@@ -36,13 +36,14 @@ async function refreshSession() {
   clearSession();
 }
 
-// Route tests start the app afresh for every route they render, and wait for
-// its refresh before the next test: every test file shares this module's
-// memory, as they share the page.
+// Only route tests need the two below: every test file shares this module's
+// memory, as they share the page. A test waits for its refresh to finish
+// before the next test starts.
 export function isSessionSettling() {
   return startUp.status === 'settling';
 }
 
+// Each route a test renders is an app start, with its own start-up refresh.
 export function forgetSessionStartUp() {
   startUp = NOT_STARTED;
 }

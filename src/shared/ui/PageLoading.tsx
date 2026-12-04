@@ -3,7 +3,7 @@ import { Spinner } from './Spinner.tsx';
 
 type PageLoadingProps = {
   // What is loading, announced to screen readers.
-  label?: string;
+  label: string;
 };
 
 // The page spinner, centred on an otherwise empty page, for a page that can't
