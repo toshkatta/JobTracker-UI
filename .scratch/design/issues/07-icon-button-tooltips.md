@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [x] A `Tooltip` in `shared/ui` on Base UI's tooltip, portalled into the shared popup container; one provider at the app root sets the delay (about 500 ms) so that, while one tooltip is showing, the next appears at once
+- [x] A `Tooltip` in `shared/ui` on Base UI's tooltip, portalled into the shared popup container; one provider at the app root sets the delay (about 100 ms) so that, while one tooltip is showing, the next appears at once
 - [x] `Button` wraps itself in a `Tooltip` whenever it is icon-only and not disabled or loading; the text is its `label`; there is no separate tooltip prop or opt-out
 - [x] Shows on hover and on keyboard focus, not on click focus or touch; hides when the pointer leaves, on blur, on press and on Escape, and Escape closes only the tooltip, not a modal under it
 - [x] Visual only: the tooltip is `aria-hidden`, and the button's accessible name stays its `aria-label`, so screen readers don't hear it twice
-- [x] The look: `--color-tooltip-bg` / `--color-tooltip-text` tokens in both themes, 12/16 text, 8px radius, no arrow and no border, below the button and flipping above when there's no room
+- [x] The look: `--color-tooltip-bg` / `--color-tooltip-text` tokens in both themes, 12/16 text, 8px radius, no arrow and no border, above the button and flipping below when there's no room
 - [x] Animation in plain CSS: fades in while sliding 4px away from the button, reversed on close, `--duration-fast` with the shared ease-out; only a fade with `prefers-reduced-motion`
 - [x] Password field: the toggle is labelled "Show password" or "Hide password" for what pressing it does, and drops `aria-pressed`
 - [x] The style guide's icon-only buttons show their tooltips in both themes; the disabled one shows none

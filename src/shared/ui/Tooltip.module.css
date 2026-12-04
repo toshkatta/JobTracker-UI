@@ -20,12 +20,12 @@
 .tooltip[data-starting-style],
 .tooltip[data-ending-style] {
   opacity: 0;
-  translate: 0 calc(-1 * var(--tooltip-slide));
+  translate: 0 var(--tooltip-slide);
 }
 
-.tooltip[data-side='top'][data-starting-style],
-.tooltip[data-side='top'][data-ending-style] {
-  translate: 0 var(--tooltip-slide);
+.tooltip[data-side='bottom'][data-starting-style],
+.tooltip[data-side='bottom'][data-ending-style] {
+  translate: 0 calc(-1 * var(--tooltip-slide));
 }
 
 /* With reduced motion the tooltip only fades in and out. */
@@ -33,8 +33,8 @@
   .tooltip,
   .tooltip[data-starting-style],
   .tooltip[data-ending-style],
-  .tooltip[data-side='top'][data-starting-style],
-  .tooltip[data-side='top'][data-ending-style] {
+  .tooltip[data-side='bottom'][data-starting-style],
+  .tooltip[data-side='bottom'][data-ending-style] {
     translate: none;
     transition-property: opacity;
   }
