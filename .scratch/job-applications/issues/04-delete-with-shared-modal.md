@@ -2,13 +2,14 @@
 
 **What to build:** On a detail page, a **User** presses Delete and a confirmation zooms in over a darkened, blurred page, naming the company and position and warning that its **Notes** go too, with Cancel focused first. Confirming deletes the **Job Application** and lands on the list without it; cancelling changes nothing. This builds the app's shared modal and confirmation following the "Modals and forms" rules in `CLAUDE.md`, so every later modal behaves the same. It is also the first success toast, using the shared `notify` from auth. See the parent spec, `.scratch/job-applications/spec.md`.
 
-**Blocked by:** 02 (Open a job application's detail page)
+**Blocked by:** 02 (Open a job application's detail page), design 06 (Custom select, for the popup container)
 
 **Status:** ready-for-agent
 
 - [ ] A shared modal on the native `<dialog>` element, opened modally: zoom-and-fade in and out, a backdrop that darkens slightly and blurs, animated with it, in plain CSS including the exit animation, styled per the design spec (16px radius, modal shadow, backdrop colour and blur); a plain fade with `prefers-reduced-motion`
 - [ ] While open: page scroll locked without layout shift; the page behind can't be clicked or focused
 - [ ] Focus moves into the modal on open and returns to the opener on close
+- [ ] The modal provides the shared popup container (design ticket 06), so select lists and tooltips opened inside it render inside the `<dialog>`
 - [ ] Escape and the close button close it; a click on the backdrop does nothing; a "request close" hook lets content veto closing; stacked modals respond to Escape only on the topmost
 - [ ] A shared confirmation on the same modal: title, message, a safe action focused first, a destructive action that either closes it at once or runs an async action (the shared `Button` loading, the confirmation unable to close, a failure shown inside it)
 - [ ] Delete on the detail page uses the confirmation with an async action; confirming calls the delete endpoint, invalidates the list, removes the detail query, navigates to the default list view and, after the modal has closed, shows the success toast "Deleted {position} at {company}"

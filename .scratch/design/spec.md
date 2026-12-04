@@ -1,6 +1,6 @@
 # Design
 
-Status: done
+Status: ready-for-agent
 
 ## Problem Statement
 
@@ -39,6 +39,10 @@ The look is calm and uncluttered: thin borders, no shadows except on things that
 18. As the developer, I want badges to know only about colour tones, not about **Statuses**, so that shared UI stays free of domain knowledge (ADR 0001).
 19. As the developer, I want a style guide page showing every token and building block in both themes, so that I can check the design without building a feature.
 20. As a reviewer browsing the portfolio, I want the app to look finished and consistent, so that the front end holds up next to the backend.
+21. As a **User**, I want a select's list of options to look like the rest of the app, not like my browser's default menu, so that the app feels finished.
+22. As a **User**, I want each **Status** option to show its badge, in the list and in the closed field, so that I recognise it the same way I do on the cards.
+23. As a **User**, I want hovering or focusing an icon-only button to show a tooltip saying what it does ("Close", "Delete"), so that I never guess what an icon means.
+24. As a **User**, I want select lists and tooltips to animate in and out gently, and only fade when I've asked my system to reduce motion, so that they feel smooth but never distracting.
 
 ## Implementation Decisions
 
@@ -47,7 +51,8 @@ The look is calm and uncluttered: thin borders, no shadows except on things that
 - **Plain CSS and CSS Modules, as project setup decided.** No Tailwind. The token values follow Tailwind's proven scales (spacing steps, type scale, colour shades), copied into our own custom properties.
 - **The token stylesheet** from project setup is where every value lives. Components read tokens only. Stylelint's existing setup stays; a rule that bans raw colour values outside the token file is welcome if it's cheap to add.
 - **Font**: Inter, self-hosted through `@fontsource-variable/inter`, so no third-party request is made. Salaries, dates and counts use `font-variant-numeric: tabular-nums`.
-- **Icons**: `lucide-react`, re-exported through one shared icons module that everything imports from (`CODING_STANDARDS.md`, "Libraries"). Default stroke width 2. Icons are 16px beside 14px text and inside buttons and inputs, and 20px in icon-only header buttons. An icon next to a text label is decorative (`aria-hidden`). An icon-only button always has an accessible name.
+- **Icons**: `lucide-react`, re-exported through one shared icons module that everything imports from (`CODING_STANDARDS.md`, "Libraries"). Default stroke width 2. Icons are 16px beside 14px text and inside buttons and inputs, and 20px in icon-only header buttons. An icon next to a text label is decorative (`aria-hidden`). An icon-only button always has a label that names what pressing it does ("Close", "Delete", "Sort ascending"); it is both the accessible name and the tooltip text. A toggle swaps its label ("Show password" / "Hide password") rather than using `aria-pressed`, so its tooltip is never wrong.
+- **Base UI** (`@base-ui/react`, unstyled) is the one component library: the select and the tooltip are built on it and styled with CSS Modules and tokens, behind our own `Select` and `Tooltip` in `shared/ui` (ADR 0004). Other building blocks stay plain HTML.
 
 ### Themes
 
@@ -78,6 +83,8 @@ All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, includ
 | `--color-danger` | `#B93A2E` | `#EE7A6E` | destructive buttons, field errors |
 | `--color-danger-hover` | `#9E3127` | `#F28F85` | destructive button hover |
 | `--color-on-danger` | `#FFFFFF` | `#2A0B09` | text on the danger colour |
+| `--color-tooltip-bg` | `#27272A` | `#EDEDEF` | tooltip background (inverted) |
+| `--color-tooltip-text` | `#FAFAFA` | `#18181B` | tooltip text |
 
 **Badge tones** (background / text / border). Light uses solid tints; dark uses translucent tints over the surface.
 
@@ -115,21 +122,25 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 - **Spacing** in 4px steps: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
 - **Radius**: 8px for buttons and inputs, 12px for cards, 16px for modals, fully rounded for badges.
 - **Borders, not shadows**: cards and inputs have a 1px border and no shadow. A hovered link card's border turns pine.
-- **Shadows only on floating layers**: modals, toasts and the date-picker popup, with one shadow token for popups and toasts and a larger one for modals. In the dark theme, floating layers also use the alt surface and a border, because shadows barely show on dark backgrounds.
+- **Shadows only on floating layers**: modals, toasts, the date-picker popup and the select's list, with one shadow token for popups and toasts and a larger one for modals. In the dark theme, floating layers also use the alt surface and a border, because shadows barely show on dark backgrounds.
+- **Scrollbars**, app-wide (the page, the select list, textareas, modals, the date picker): thin, a rounded thumb in the border colour that turns muted on hover, on a transparent track, in both themes. Set once in the global stylesheet with `scrollbar-width` and `scrollbar-color`, plus `::-webkit-scrollbar` rules for browsers without them.
 - **Modal backdrop**: light `rgb(9 9 11 / 0.4)`, dark `rgb(0 0 0 / 0.6)`, with a 4px blur, animated as the modal rules in `CLAUDE.md` say.
 
 ### Focus and states
 
 - **Focus**: buttons, links and link cards get a 2px pine outline with a 2px offset on `:focus-visible`. Inputs get a pine border plus the soft focus ring.
-- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface.
+- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface. The highlighted option (hover or arrow keys) gets the alt surface; the selected option gets `--color-accent-soft` and a check mark.
 - **Disabled**: 50% opacity and `cursor: not-allowed`. A loading button keeps its full colour, because its spinner already shows the state.
 - **Invalid fields**: a danger border, and the error text under the field in the danger colour with a `CircleAlert` icon.
 - **Links**: links inside running text are underlined. Standalone links, such as "Back to the list" with an arrow icon, are underlined on hover.
 
 ### Motion
 
-- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), and one shared ease-out curve.
-- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `CLAUDE.md` already say for modals, toasts and the spinner.
+- Tokens: `--duration-fast` 150ms (hover and colour changes), `--duration-modal` 200ms (modal and backdrop), `--duration-reveal` 250ms (the select list's reveal), and one shared ease-out curve.
+- **Select list, opening**: the list is laid out at its full size at once, and only its visible part grows. Full width from the start, it fades in while a `clip-path` uncovers it from the trigger's edge (downward, or upward when it opens above), so the options never reflow. As the edge reaches each visible option, it fades in and slides about 4px into place, one after another. Options out of view are simply there when scrolled to. Options look plain while the list grows: the highlight and the selected option's soft accent fade in (about 100ms) once the reveal ends, or at once when the **User** presses a key or hovers an option mid-reveal. Keyboard input works from the first frame. Starting values: the reveal takes `--duration-reveal` (250ms), the container fade its first ~100ms, each option ~150ms; expect them to be tuned once the whole flow can be tried.
+- **Select list, closing**: a quick fade of the whole list, `--duration-fast`, no collapse.
+- **Tooltip**: fades in while sliding 4px away from its button; closing reverses it. `--duration-fast`, shared ease-out.
+- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `CLAUDE.md` already say for modals, toasts and the spinner. The select list and the tooltip only fade: no reveal, no staggered options, no slide.
 
 ### Layout
 
@@ -142,13 +153,14 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 
 Each is a small React component with a CSS Module. Features compose them and add no visual decisions of their own.
 
-- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires an accessible name. An `isLoading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
+- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires a label, which also shows as its tooltip. An `isLoading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
 - **Spinner**: a small and a page size. An optional delay of about 300 ms keeps fast responses from flashing it. With reduced motion it pulses gently instead of spinning.
 - **Skeleton**: a block in the alt surface with a soft shimmer, static with reduced motion, for first-load placeholders in the shape of what is loading.
 - **Text field**: a label above, an optional leading icon, the input, an optional hint, and an error slot. The error is linked with `aria-describedby` and `aria-invalid`. It works with React Hook Form through a forwarded ref.
-- **Password field**: a text field with a lock icon and a show/hide button at the end, an icon-only toggle named "Show password" with `aria-pressed`.
+- **Password field**: a text field with a lock icon and a show/hide button at the end, an icon-only toggle labelled "Show password" or "Hide password" for what pressing it does.
 - **Textarea**: the same frame as the text field, for multi-line content.
-- **Select**: a styled native `<select>` with a chevron, for the **Status** field, the **Status** filter and "Sort by".
+- **Select**: a custom select on Base UI, for the **Status** field, the **Status** filter and "Sort by". The closed trigger looks like the other fields, with a chevron, and shows the chosen option the same way the list does. The list opens below the trigger (above when there's no room), is at least as wide as the trigger, is at most `min(20rem, 50dvh)` tall (a token) and never taller than the space on that side, scrolls beyond that, and uses the floating-layer look (popup shadow, 8px radius; alt surface and border in dark). An option can carry content beside its text, which the **Status** options use for their badge; shared UI stays unaware of **Statuses**. Options keep their order; the list opens scrolled so the selected option sits at the top of the view, marked with a check mark and the soft accent. An optional placeholder ("Choose one") shows muted in the trigger only and is never an option. The same popup on every screen size. Keyboard: Enter, Space or ↓ opens it, typing jumps to a match, Enter picks, Escape closes only the list. It works with React Hook Form through a `Controller`, and shows the same label, hint, error and disabled states as the other fields.
+- **Tooltip**: a small inverted chip (tooltip tokens, 12/16 text, 8px radius, no arrow, no border) below its trigger, flipping above when there's no room. Every enabled icon-only `Button` gets one automatically, with its label as the text; disabled and loading buttons get none. It appears on hover after about 500 ms, at once while another tooltip is still showing, and on keyboard focus (not on click focus or touch). It hides when the pointer leaves, on blur, on press and on Escape. It is visual only (`aria-hidden`), because the button's label already names it.
 - **Checkbox**: a styled native checkbox with its label, for the important flag.
 - **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`), an optional icon and a label.
 - **Card**: the bordered surface. A link variant makes the whole card one link, with the pine hover border and the focus outline.
@@ -168,7 +180,9 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 - **Route-level browser tests (the project-setup seam)** on the style guide route:
   - **Theme**: the first visit follows an emulated `prefers-color-scheme` in both directions; clicking the toggle switches `data-theme` and the toggle's accessible name; the choice survives a reload and wins over the OS setting.
   - **Button**: a loading button is disabled, has `aria-busy`, shows a spinner and keeps its width; an icon-only button has an accessible name.
-  - **Password field**: the toggle switches the input between hidden and shown, and its `aria-pressed`.
+  - **Password field**: the toggle switches the input between hidden and shown, and its name between "Show password" and "Hide password".
+  - **Select**: the trigger is named by its label; the list opens scrolled to the selected option, which keeps its place in the order; it opens with the keyboard and the mouse; picking an option updates the trigger and closes the list; Escape closes the list and keeps focus on the trigger; the placeholder isn't an option; the selected option is marked selected.
+  - **Tooltip**: hovering or keyboard-focusing an icon-only button shows its label as a tooltip, and Escape or leaving hides it; a disabled icon-only button shows none.
   - **Fields**: an invalid field exposes `aria-invalid` and its error through `aria-describedby`.
   - **Spinner**: the delayed spinner is absent before its delay and present after.
 - **Unit tests (Node project)**: the theme module's pure decision: stored choice, else OS setting.
@@ -187,4 +201,5 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 ## Further Notes
 
 - Comes after project setup (it needs the CSS setup from ticket 02 and the test seams from ticket 03) and before auth, which is the first feature to use it.
-- Relevant decisions: ADR 0001 (shared UI holds only domain-free building blocks; the **Status** to tone and icon mapping lives in the job-applications domain). App-wide behaviour rules stay in `CLAUDE.md` ("Modals and forms", "Notifications and loading"); this spec adds the look.
+- Reopened after it was done, to replace the native select's list with a custom one and add tooltips (tickets 06 and 07).
+- Relevant decisions: ADR 0004 (Base UI for the select and the tooltip). ADR 0001 (shared UI holds only domain-free building blocks; the **Status** to tone and icon mapping lives in the job-applications domain). App-wide behaviour rules stay in `CLAUDE.md` ("Modals and forms", "Notifications and loading"); this spec adds the look.
