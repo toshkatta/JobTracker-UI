@@ -1,7 +1,10 @@
 #!/bin/sh
 # Reinstall dependencies when a merge or pull changed the lockfile, so
 # `npm run check` and `npm test` never run against stale node_modules.
+# `npm install`, not `npm ci`: ci deletes node_modules first, which fails
+# halfway on this NTFS (fuseblk) disk while an editor or dev server holds
+# a native binary open.
 if git diff --name-only ORIG_HEAD HEAD | grep -qx 'package-lock.json'; then
-  echo 'post-merge: package-lock.json changed, running npm ci'
-  npm ci
+  echo 'post-merge: package-lock.json changed, running npm install'
+  npm install
 fi
