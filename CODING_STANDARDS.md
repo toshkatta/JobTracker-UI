@@ -1,6 +1,6 @@
 # Coding standards
 
-The rules a review checks a diff against. App-wide behaviour (modals, forms, toasts, loading, styling) is in `CLAUDE.md`, and the look is in `.scratch/design/spec.md`. Some rules are enforced by tooling, so a review doesn't check them:
+The rules a review checks a diff against. App-wide behaviour (modals, forms, toasts, loading) is in `docs/ui-behaviour.md`, and the look is in `.scratch/design/spec.md`. Some rules are enforced by tooling, so a review doesn't check them:
 
 - formatting and import order (Prettier, with imports sorted into groups: Node built-ins, packages, `@/` imports, relative imports, CSS last)
 - no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
@@ -84,7 +84,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
 - **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors.
 - **Pure `domain` functions get unit tests** in the Node project. Time-dependent ones run under at least two time zones.
-- **Every assertion traces to a requirement** in the ticket, the spec or `CLAUDE.md`. An assertion with no requirement behind it breaks on harmless changes.
+- **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.
 - **Each new behaviour has a test that fails without the change.**
 - **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
 

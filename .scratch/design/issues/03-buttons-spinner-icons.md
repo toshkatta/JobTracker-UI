@@ -1,6 +1,6 @@
 # 03: Buttons, spinner and icons
 
-**What to build:** The shared `Button` and spinner that every request-sending action uses, styled with the tokens, and Lucide icons ready for every feature. A loading button keeps its width, shows a small spinner beside its label and can't be pressed twice. See the parent spec, `.scratch/design/spec.md`, and `CLAUDE.md`, "Notifications and loading".
+**What to build:** The shared `Button` and spinner that every request-sending action uses, styled with the tokens, and Lucide icons ready for every feature. A loading button keeps its width, shows a small spinner beside its label and can't be pressed twice. See the parent spec, `.scratch/design/spec.md`, and `docs/ui-behaviour.md`, "Notifications and loading".
 
 **Blocked by:** 01 (Tokens, font and both themes on a style guide page)
 

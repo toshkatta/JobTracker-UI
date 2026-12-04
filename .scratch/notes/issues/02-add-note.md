@@ -1,6 +1,6 @@
 # 02: Add a note
 
-**What to build:** At the end of the **Notes** list a **User** writes a new **Note**, optionally flags it important, presses Ctrl/Cmd+Enter (Enter adds a new line), and sees it appear last while the box clears for the next one. Empty, whitespace-only or over-long text is caught before sending, with a remaining-characters counter as the 2000 limit nears, and backend messages land on the field. Leaving the page with text in the box asks first. See the parent spec, `.scratch/notes/spec.md`, and the "Modals and forms" rules in `CLAUDE.md`.
+**What to build:** At the end of the **Notes** list a **User** writes a new **Note**, optionally flags it important, presses Ctrl/Cmd+Enter (Enter adds a new line), and sees it appear last while the box clears for the next one. Empty, whitespace-only or over-long text is caught before sending, with a remaining-characters counter as the 2000 limit nears, and backend messages land on the field. Leaving the page with text in the box asks first. See the parent spec, `.scratch/notes/spec.md`, and the "Modals and forms" rules in `docs/ui-behaviour.md`.
 
 **Blocked by:** 01 (See a job application's notes)
 

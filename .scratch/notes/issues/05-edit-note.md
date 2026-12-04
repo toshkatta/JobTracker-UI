@@ -1,6 +1,6 @@
 # 05: Edit a note in a modal
 
-**What to build:** A **User** chooses Edit on a **Note** and the shared form opens in a modal over the detail page, filled in with its text and important flag. They change it, save, and see it updated in place, now marked "updated" with the time. After the modal closes, a "Note saved" toast confirms it. Saving without changing anything just closes the modal, with no toast. The modal behaves like every other: its open state is in the URL so back closes it and reload reopens it, and unsaved changes are never lost without asking. See the parent spec, `.scratch/notes/spec.md`, and the "Modals and forms" rules in `CLAUDE.md`.
+**What to build:** A **User** chooses Edit on a **Note** and the shared form opens in a modal over the detail page, filled in with its text and important flag. They change it, save, and see it updated in place, now marked "updated" with the time. After the modal closes, a "Note saved" toast confirms it. Saving without changing anything just closes the modal, with no toast. The modal behaves like every other: its open state is in the URL so back closes it and reload reopens it, and unsaved changes are never lost without asking. See the parent spec, `.scratch/notes/spec.md`, and the "Modals and forms" rules in `docs/ui-behaviour.md`.
 
 **Blocked by:** 04 (Mark a note important)
 

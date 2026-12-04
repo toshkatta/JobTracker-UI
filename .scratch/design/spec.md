@@ -124,7 +124,7 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 - **Borders, not shadows**: cards and inputs have a 1px border and no shadow. A hovered link card's border turns pine.
 - **Shadows only on floating layers**: modals, toasts, the date-picker popup and the select's list, with one shadow token for popups and toasts and a larger one for modals. In the dark theme, floating layers also use the alt surface and a border, because shadows barely show on dark backgrounds.
 - **Scrollbars**, app-wide (the page, the select list, textareas, modals, the date picker): thin, a rounded thumb in the border colour that turns muted on hover, on a transparent track, in both themes. Set once in the global stylesheet with `scrollbar-width` and `scrollbar-color`, plus `::-webkit-scrollbar` rules for browsers without them.
-- **Modal backdrop**: light `rgb(9 9 11 / 0.4)`, dark `rgb(0 0 0 / 0.6)`, with a 4px blur, animated as the modal rules in `CLAUDE.md` say.
+- **Modal backdrop**: light `rgb(9 9 11 / 0.4)`, dark `rgb(0 0 0 / 0.6)`, with a 4px blur, animated as the modal rules in `docs/ui-behaviour.md` say.
 
 ### Focus and states
 
@@ -140,7 +140,7 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 - **Select list, opening**: the list is laid out at its full size at once, and only its visible part grows. Full width from the start, it fades in while a `clip-path` uncovers it from the trigger's edge (downward, or upward when it opens above), so the options never reflow. As the edge reaches each visible option, it fades in and slides about 4px into place, one after another. Options out of view are simply there when scrolled to. Options look plain while the list grows: the highlight and the selected option's soft accent fade in (about 100ms) once the reveal ends, or at once when the **User** presses a key or hovers an option mid-reveal. Keyboard input works from the first frame. Starting values: the reveal takes `--duration-reveal` (250ms), the container fade its first ~100ms, each option ~150ms; expect them to be tuned once the whole flow can be tried.
 - **Select list, closing**: a quick fade of the whole list, `--duration-fast`, no collapse.
 - **Tooltip**: fades in while sliding 4px away from its button; closing reverses it. `--duration-fast`, shared ease-out.
-- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `CLAUDE.md` already say for modals, toasts and the spinner. The select list and the tooltip only fade: no reveal, no staggered options, no slide.
+- With `prefers-reduced-motion`, motion becomes a plain fade or nothing, as the rules in `docs/ui-behaviour.md` already say for modals, toasts and the spinner. The select list and the tooltip only fade: no reveal, no staggered options, no slide.
 
 ### Layout
 
@@ -153,7 +153,7 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 
 Each is a small React component with a CSS Module. Features compose them and add no visual decisions of their own.
 
-- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires a label, which also shows as its tooltip. An `isLoading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `CLAUDE.md`, "Notifications and loading").
+- **Button**: variants `primary`, `secondary`, `danger`, `ghost`; an optional leading icon; icon-only use requires a label, which also shows as its tooltip. An `isLoading` prop disables it, shows a small spinner beside the label, keeps its width and sets `aria-busy` (the rule in `docs/ui-behaviour.md`, "Notifications and loading").
 - **Spinner**: a small and a page size. An optional delay of about 300 ms keeps fast responses from flashing it. With reduced motion it pulses gently instead of spinning.
 - **Skeleton**: a block in the alt surface with a soft shimmer, static with reduced motion, for first-load placeholders in the shape of what is loading.
 - **Text field**: a label above, an optional leading icon, the input, an optional hint, and an error slot. The error is linked with `aria-describedby` and `aria-invalid`. It works with React Hook Form through a forwarded ref.
@@ -202,4 +202,4 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 
 - Comes after project setup (it needs the CSS setup from ticket 02 and the test seams from ticket 03) and before auth, which is the first feature to use it.
 - Reopened after it was done, to replace the native select's list with a custom one and add tooltips (tickets 06 and 07).
-- Relevant decisions: ADR 0004 (Base UI for the select and the tooltip). ADR 0001 (shared UI holds only domain-free building blocks; the **Status** to tone and icon mapping lives in the job-applications domain). App-wide behaviour rules stay in `CLAUDE.md` ("Modals and forms", "Notifications and loading"); this spec adds the look.
+- Relevant decisions: ADR 0004 (Base UI for the select and the tooltip). ADR 0001 (shared UI holds only domain-free building blocks; the **Status** to tone and icon mapping lives in the job-applications domain). App-wide behaviour rules stay in `docs/ui-behaviour.md` ("Modals and forms", "Notifications and loading"); this spec adds the look.
