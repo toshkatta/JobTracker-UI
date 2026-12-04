@@ -13,12 +13,13 @@ These rules apply to every modal and every form in the app. Build them once in t
 - Focus moves into the modal when it opens (the first field, or the safest button in a confirmation) and returns to the element that opened it when it closes.
 - Escape and the close button mean "try to close": the modal closes, unless it holds a form with unsaved changes, in which case the discard confirmation opens on top. Clicking the backdrop does nothing.
 - Modals can stack (a discard confirmation over a form modal). Escape acts on the topmost one only.
+- Popups opened inside a modal (a select's list, a tooltip, the date picker) render inside its `<dialog>`, because one outside would sit behind the backdrop and be inert. Escape closes the topmost popup only, not the modal under it.
 - A modal that represents a place in the app (a create or edit form) keeps its open state in the URL search params, so the back button closes it and a reload reopens it. Confirmations don't.
 - On narrow screens, form modals fill the screen.
 
 ### Forms
 
-- Enter submits the form from any single-line field: validation runs first, and data is sent only if everything is valid. In a multi-line field Enter inserts a new line and Ctrl/Cmd+Enter submits.
+- Enter submits the form from any single-line field: validation runs first, and data is sent only if everything is valid. In a multi-line field Enter inserts a new line and Ctrl/Cmd+Enter submits. A select isn't a single-line field: Enter opens its list and picks an option.
 - On a failed validation, focus moves to the first invalid field and its error is announced.
 - While submitting, the submit button is disabled and shows progress, and the form can't be closed.
 - A form that creates or edits data has unsaved changes when its values differ from the ones it opened with (typing and then undoing doesn't count). Leaving it with unsaved changes asks first, by any route: Escape, close button, back button, an in-app link, or a programmatic navigation. The in-app cases show the discard confirmation ("Discard changes?" with "Keep editing" and "Discard"). Reloading or closing the tab uses the browser's own prompt.

@@ -1,0 +1,9 @@
+# The select and the tooltip are built on Base UI
+
+A native `<select>` can only be styled while closed: the open list is drawn by the browser, so it can't match the design. The select and the tooltip are therefore built on Base UI (`@base-ui/react`), an unstyled headless library, and wrapped by our own `Select` and `Tooltip` in `shared/ui`, so features never import it. It handles the keyboard, typeahead, positioning and ARIA, and leaves the look and the CSS animations to us. Its popups render into a container that an open modal provides, because anything outside a modal `<dialog>` sits behind its top layer and is inert.
+
+## Considered Options
+
+- **Styling the native `<select>` with `appearance: base-select`**: almost free, but only Chromium supports it, so Firefox and Safari would still show the browser's list, and it does nothing for tooltips.
+- **A hand-built listbox and tooltip** on the popover API and CSS anchor positioning: no dependency, but we would own the accessibility edge cases (typeahead, active descendant, scroll into view, screen-reader quirks) for two components.
+- **Radix or React Aria**: comparable, but Base UI covers both components with one unstyled package and styles cleanly with CSS Modules and data attributes.
