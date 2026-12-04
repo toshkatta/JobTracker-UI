@@ -19,6 +19,14 @@ npm run dev
 
 Open the app at `http://localhost:5173` (or whichever port Vite prints). Always use `localhost`, never a LAN IP or a custom hostname: the backend's refresh cookie is `Secure`, and browsers accept a `Secure` cookie over plain HTTP only on `localhost`. On any other host, login appears to work and the next reload logs you out.
 
+To log in locally, use the dev account: `dev@example.com` with the password `correct-horse-battery`. `npm run screenshot -- <path> --login` registers it the first time it runs. Until then, create it through the API:
+
+```sh
+curl -X POST http://localhost:5173/api/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"dev@example.com","password":"correct-horse-battery"}'
+```
+
 ## Talking to the API
 
 The app calls the API on its own origin: every request goes to `/api/...`, and the Vite dev server proxies `/api` to the backend (ADR 0003, so no CORS). Cookie paths and domains pass through unchanged. With the backend running, the home page shows what `GET /api/users/me` answered (status 401 until you're signed in).
