@@ -8,7 +8,7 @@ A **Job Application** on its own says where things stand, but not what happened:
 
 ## Solution
 
-The detail page of every **Job Application** shows its **Notes**, oldest first, with when each was written and whether, and when, it was last updated. A **User** can jot a new **Note** down straight from the page, flag any **Note** as important with one click, edit one in a modal, and delete one after confirming. Every form and modal follows the app-wide "Modals and forms" rules in `CLAUDE.md`, reusing the shared modal, confirmation and form behaviour built for **Job Applications**. Adding, editing and deleting confirm themselves with a toast, and waits show loading states (the "Notifications and loading" rules in `CLAUDE.md`).
+The detail page of every **Job Application** shows its **Notes**, oldest first, with when each was written and whether, and when, it was last updated. A **User** can jot a new **Note** down straight from the page, flag any **Note** as important with one click, edit one in a modal, and delete one after confirming. Every form and modal follows the app-wide "Modals and forms" rules in `docs/ui-behaviour.md`, reusing the shared modal, confirmation and form behaviour built for **Job Applications**. Adding, editing and deleting confirm themselves with a toast, and waits show loading states (the "Notifications and loading" rules in `docs/ui-behaviour.md`).
 
 ## User Stories
 
@@ -81,4 +81,4 @@ The detail page of every **Job Application** shows its **Notes**, oldest first, 
 ## Further Notes
 
 - Implemented after the job-applications spec: it renders inside the detail page and reuses the shared modal, confirmation and form behaviour built there.
-- Relevant decisions: ADR 0001 (feature folders; features reach each other only through their public index), ADR 0003 (same-origin `/api`). Vocabulary from `GLOSSARY.md`: **Note**, **Job Application**, **User**. App-wide modal and form rules: `CLAUDE.md`, "Modals and forms".
+- Relevant decisions: ADR 0001 (feature folders; features reach each other only through their public index), ADR 0003 (same-origin `/api`). Vocabulary from `GLOSSARY.md`: **Note**, **Job Application**, **User**. App-wide modal and form rules: `docs/ui-behaviour.md`, "Modals and forms".

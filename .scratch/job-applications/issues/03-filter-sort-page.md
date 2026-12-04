@@ -2,7 +2,7 @@
 
 **What to build:** A **User** narrows the list to one **Status**, sorts by any field in either direction, and moves through pages of 12, and every view lives in the URL: reload, bookmark or the back button bring it back exactly, the default view has a clean URL, and broken links still show something sensible. Coming back from a detail page restores the view they left. See the parent spec, `.scratch/job-applications/spec.md`.
 
-**Blocked by:** 01 (See my job applications on the home page), 02 (Open a job application's detail page), design 06 (Custom select), design 07 (Tooltips on icon-only buttons)
+**Blocked by:** 01 (See my job applications on the home page), 02 (Open a job application's detail page), design/06 (A select whose list matches the design), design/07 (Tooltips on icon-only buttons)
 
 **Status:** ready-for-agent
 

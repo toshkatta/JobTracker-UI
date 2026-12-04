@@ -1,0 +1,7 @@
+#!/bin/sh
+# Work reaches main only through a pull request, so commits on main are refused.
+if [ "$(git branch --show-current)" = 'main' ]; then
+  echo 'pre-commit: main only takes pull requests. Branch first:'
+  echo '  git switch -c <feature>/<NN>-<slug>'
+  exit 1
+fi

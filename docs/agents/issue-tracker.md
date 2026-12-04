@@ -8,11 +8,15 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - The spec is `.scratch/<feature-slug>/spec.md`
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- New ticket files go in their own commit, before the commit that implements them
-- Before implementing a ticket, search the other open tickets in `.scratch/` for the schemas, fields and files it touches; overlapping tickets often record facts already checked
-- When a ticket's work is committed, set its `Status:` to `done`
-- When every ticket in a feature is `done`, set the spec's `Status:` to `done` too. Keep the folder; finished specs stay as a record
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+
+## Done, blockers and reopening
+
+A local file has nothing that closes it, so its `Status:` line does the job:
+
+- **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` in the last commit of that branch. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record.
+- **Blocked by**: list tickets in the same feature by number (`03`) and tickets in another feature as `<feature-slug>/NN` (`design/06`), each followed by its title in parentheses. A ticket is unblocked when every ticket it lists is `done`.
+- **Reopening**: when the **User** changes their mind about something done, set the ticket's `Status:` back to `needs-triage`, or `ready-for-agent` if the change is already clear, and append what changed and why under `## Comments`. Reopen its spec the same way. A change too big to fit the old ticket becomes a new ticket instead, and the old one stays `done`.
 
 ## When a skill says "publish to the issue tracker"
 
