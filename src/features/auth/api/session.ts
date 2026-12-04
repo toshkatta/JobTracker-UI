@@ -13,8 +13,6 @@ export function readSession() {
   return session;
 }
 
-// Calls onChange whenever the session changes. Returns the unsubscribe
-// function.
 export function subscribeToSession(onChange: () => void) {
   listeners.add(onChange);
   return () => {

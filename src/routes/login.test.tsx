@@ -3,9 +3,10 @@ import { expect, it } from 'vitest';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
-  ACCESS_TOKEN,
   answersCurrentUser,
   fillInLoginForm,
+  LOGIN_ANSWER,
+  logInThroughForm,
   problemHeaders,
   USER_EMAIL,
 } from '@/test/logIn.ts';
@@ -26,30 +27,30 @@ it('logs in and lands on home with the signed-in email in the header', async () 
   expect(screen.router.state.location.pathname).toBe('/');
 });
 
-it('sends the login request without an Authorization header', async () => {
+it('sends login requests without an Authorization header, even while logged in', async () => {
   const authorizationHeaders: (string | null)[] = [];
   const screen = await renderRoute({
     url: '/login',
     handlers: [
       http.post('/api/auth/web/login', ({ request, response }) => {
         authorizationHeaders.push(request.headers.get('Authorization'));
-        return response(200).json({
-          accessToken: ACCESS_TOKEN,
-          tokenType: 'Bearer',
-          expiresIn: 900,
-        });
+        return response(200).json(LOGIN_ANSWER);
       }),
       answersCurrentUser,
     ],
   });
+  const signedIn = screen
+    .getByRole('banner')
+    .getByText(`Signed in as ${USER_EMAIL}`);
 
-  await fillInLoginForm({ screen });
-  await screen.getByRole('button', { name: 'Log in' }).click();
+  await logInThroughForm({ screen });
+  await expect.element(signedIn).toBeVisible();
+  // A second login, with the access token from the first in memory.
+  await screen.router.navigate({ to: '/login' });
+  await logInThroughForm({ screen });
+  await expect.element(signedIn).toBeVisible();
 
-  await expect
-    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
-    .toBeVisible();
-  expect(authorizationHeaders).toEqual([null]);
+  expect(authorizationHeaders).toEqual([null, null]);
 });
 
 it('says the email or password is wrong, without saying which, when the credentials are refused', async () => {
@@ -131,11 +132,7 @@ it('asks for both fields, and sends nothing, when they are empty', async () => {
     handlers: [
       http.post('/api/auth/web/login', ({ response }) => {
         loginRequestCount += 1;
-        return response(200).json({
-          accessToken: ACCESS_TOKEN,
-          tokenType: 'Bearer',
-          expiresIn: 900,
-        });
+        return response(200).json(LOGIN_ANSWER);
       }),
     ],
   });
@@ -172,11 +169,7 @@ it('disables the submit button and marks it busy while logging in', async () => 
     handlers: [
       http.post('/api/auth/web/login', async ({ response }) => {
         await answerAllowed;
-        return response(200).json({
-          accessToken: ACCESS_TOKEN,
-          tokenType: 'Bearer',
-          expiresIn: 900,
-        });
+        return response(200).json(LOGIN_ANSWER);
       }),
       answersCurrentUser,
     ],

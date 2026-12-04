@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import {
   acceptsLogin,
   answersCurrentUser,
-  logIn,
+  logInThroughForm,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -14,7 +14,7 @@ it('shows the home placeholder under the header once logged in', async () => {
     handlers: [acceptsLogin, answersCurrentUser],
   });
 
-  await logIn({ screen });
+  await logInThroughForm({ screen });
 
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'JobTracker' }))

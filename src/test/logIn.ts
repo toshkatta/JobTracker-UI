@@ -7,12 +7,15 @@ export const ACCESS_TOKEN = 'access-token-for-user';
 
 export const problemHeaders = { 'Content-Type': 'application/problem+json' };
 
+// The backend's answer to a successful login.
+export const LOGIN_ANSWER = {
+  accessToken: ACCESS_TOKEN,
+  tokenType: 'Bearer',
+  expiresIn: 900,
+};
+
 export const acceptsLogin = http.post('/api/auth/web/login', ({ response }) =>
-  response(200).json({
-    accessToken: ACCESS_TOKEN,
-    tokenType: 'Bearer',
-    expiresIn: 900,
-  }),
+  response(200).json(LOGIN_ANSWER),
 );
 
 // Answers only a request carrying the access token from login, as the backend
@@ -58,7 +61,7 @@ export async function fillInLoginForm({
 
 // Logs in through the login page, which the screen must be showing. Needs
 // acceptsLogin and answersCurrentUser among the test's handlers.
-export async function logIn({ screen }: { screen: Screen }) {
+export async function logInThroughForm({ screen }: { screen: Screen }) {
   await fillInLoginForm({ screen });
   await screen.getByRole('button', { name: 'Log in' }).click();
 }
