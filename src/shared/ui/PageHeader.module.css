@@ -1,0 +1,49 @@
+.header {
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.inner {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  max-inline-size: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* The design's 640px breakpoint: a media query can't read a custom property. */
+/* stylelint-disable-next-line unit-allowed-list */
+@media (width >= 40rem) {
+  .inner {
+    padding-inline: var(--space-6);
+  }
+}
+
+.appName {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-lg);
+}
+
+/* The note shrinks first. */
+.end {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.note {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

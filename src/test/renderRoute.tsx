@@ -15,6 +15,22 @@ type RenderRouteOptions = {
   handlers?: RequestHandler[];
 };
 
+// The query clients of the routes the current test rendered.
+const renderedQueryClients = new Set<QueryClient>();
+
+// Whether a rendered route still has a request in flight. Every request goes
+// through a query or a mutation, which count it from the moment it is sent.
+export function isAnyRenderedRouteFetching() {
+  return [...renderedQueryClients].some(
+    (queryClient) =>
+      queryClient.isFetching() > 0 || queryClient.isMutating() > 0,
+  );
+}
+
+export function forgetRenderedRoutes() {
+  renderedQueryClients.clear();
+}
+
 // Each test gets its own query cache and router, so no state leaks between
 // tests. Retries are off so a failing request fails the test straight away.
 export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
@@ -25,11 +41,17 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
       mutations: { retry: false },
     },
   });
+  renderedQueryClients.add(queryClient);
   const router = createRouter({
     routeTree,
+    context: { queryClient },
     history: createMemoryHistory({ initialEntries: [url] }),
   });
   await router.load();
 
-  return render(<AppProviders queryClient={queryClient} router={router} />);
+  const screen = await render(
+    <AppProviders queryClient={queryClient} router={router} />,
+  );
+  // The router, so a test can check the URL the app ended up on.
+  return { ...screen, router };
 }

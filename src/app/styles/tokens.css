@@ -72,6 +72,9 @@
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;
 
+  /* The widest the login and register cards grow */
+  --card-page-max-width: 25rem;
+
   /* The tallest a select's list grows before it scrolls */
   --select-list-max-height: min(20rem, 50dvh);
 

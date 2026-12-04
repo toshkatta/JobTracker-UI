@@ -24,6 +24,8 @@ type ButtonProps = Omit<
     isLoading?: boolean;
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
+    // Fills the width of its container, as a single-column form's submit does.
+    isFullWidth?: boolean;
   };
 
 export function Button({
@@ -33,6 +35,7 @@ export function Button({
   variant = 'secondary',
   isLoading = false,
   iconSize = 'small',
+  isFullWidth = false,
   disabled = false,
   type = 'button',
   className,
@@ -59,6 +62,7 @@ export function Button({
         styles[variant],
         isIconOnly && styles.iconOnly,
         iconSize === 'medium' && styles.mediumIcon,
+        isFullWidth && styles.fullWidth,
         shouldReserveSpinnerRoom && styles.spinnerRoom,
         className,
       ])}

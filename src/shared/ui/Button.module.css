@@ -30,6 +30,10 @@
   --button-icon-size: var(--icon-size-md);
 }
 
+.fullWidth {
+  inline-size: 100%;
+}
+
 /* Square, and as tall as a button with a label. */
 .iconOnly {
   padding: calc(

@@ -3,6 +3,8 @@ import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 
 import { TooltipProvider } from '@/shared/ui/TooltipProvider.tsx';
 
+import './registerApiMiddleware.ts';
+
 type AppProvidersProps = {
   queryClient: QueryClient;
   router: AnyRouter;

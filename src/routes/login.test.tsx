@@ -1,0 +1,231 @@
+import { expect, it } from 'vitest';
+
+import { http } from '@/test/http.ts';
+import {
+  acceptsLogin,
+  answersCurrentUser,
+  fillInLoginForm,
+  LOGIN_ANSWER,
+  logInThroughForm,
+  problemHeaders,
+  USER_EMAIL,
+} from '@/test/logIn.ts';
+import { renderRoute } from '@/test/renderRoute.tsx';
+
+it('logs in and lands on home with the signed-in email in the header', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [acceptsLogin, answersCurrentUser],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
+});
+
+it('sends login requests without an Authorization header, even while logged in', async () => {
+  const authorizationHeaders: (string | null)[] = [];
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ request, response }) => {
+        authorizationHeaders.push(request.headers.get('Authorization'));
+        return response(200).json(LOGIN_ANSWER);
+      }),
+      answersCurrentUser,
+    ],
+  });
+  const signedIn = screen
+    .getByRole('banner')
+    .getByText(`Signed in as ${USER_EMAIL}`);
+
+  await logInThroughForm({ screen });
+  await expect.element(signedIn).toBeVisible();
+  // A second login, with the access token from the first in memory.
+  await screen.router.navigate({ to: '/login' });
+  await expect.element(screen.getByRole('banner')).not.toBeInTheDocument();
+  await logInThroughForm({ screen });
+  await expect.element(signedIn).toBeVisible();
+
+  expect(authorizationHeaders).toEqual([null, null]);
+});
+
+it('says the email or password is wrong, without saying which, when the credentials are refused', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ response }) =>
+        response(401).json(
+          {
+            title: 'Invalid credentials',
+            status: 401,
+            detail: 'Email or password is incorrect',
+          },
+          { headers: problemHeaders },
+        ),
+      ),
+    ],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('The email or password is incorrect.');
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .not.toHaveAttribute('aria-invalid');
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .not.toHaveAttribute('aria-invalid');
+  expect(screen.router.state.location.pathname).toBe('/login');
+});
+
+it('shows a general message when the server fails', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ response }) =>
+        response.untyped(new Response(null, { status: 503 })),
+      ),
+    ],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent(
+      "Something went wrong and you weren't logged in. Try again in a moment.",
+    );
+});
+
+it('shows a general message when the server is unreachable', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ response }) =>
+        response.untyped(Response.error()),
+      ),
+    ],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent(
+      "Something went wrong and you weren't logged in. Try again in a moment.",
+    );
+});
+
+it('asks for both fields, and sends nothing, when they are empty', async () => {
+  let loginRequestCount = 0;
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ response }) => {
+        loginRequestCount += 1;
+        return response(200).json(LOGIN_ANSWER);
+      }),
+    ],
+  });
+
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  await expect.element(email).toHaveAccessibleDescription('Enter your email.');
+  await expect.element(email).toHaveFocus();
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveAccessibleDescription('Enter your password.');
+  expect(loginRequestCount).toBe(0);
+});
+
+it('asks for a valid email address, and sends nothing, when the email is malformed', async () => {
+  const screen = await renderRoute({ url: '/login' });
+
+  await fillInLoginForm({ screen, email: 'user@' });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveAccessibleDescription('Enter a valid email address.');
+});
+
+it('disables the submit button and marks it busy while logging in', async () => {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', async ({ response }) => {
+        await answerAllowed;
+        return response(200).json(LOGIN_ANSWER);
+      }),
+      answersCurrentUser,
+    ],
+  });
+
+  await fillInLoginForm({ screen });
+  const submit = screen.getByRole('button', { name: 'Log in' });
+  await submit.click();
+
+  await expect.element(submit).toBeDisabled();
+  await expect.element(submit).toHaveAttribute('aria-busy', 'true');
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+});
+
+it('stays on login, busy, until the signed-in User is known', async () => {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  let isCurrentUserRequested = false;
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      acceptsLogin,
+      http.get('/api/users/me', async ({ response }) => {
+        isCurrentUserRequested = true;
+        await answerAllowed;
+        return response(200).json({
+          id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d',
+          email: USER_EMAIL,
+        });
+      }),
+    ],
+  });
+
+  await logInThroughForm({ screen });
+  await expect.poll(() => isCurrentUserRequested).toBe(true);
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toHaveAttribute('aria-busy', 'true');
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  await expect.element(screen.getByRole('banner')).not.toBeInTheDocument();
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
+});

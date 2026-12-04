@@ -1,0 +1,20 @@
+.formError {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-tone-red-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-tone-red-bg);
+  color: var(--color-tone-red-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+/* Centred on the first line of the message. */
+.icon {
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  margin-block: calc((var(--line-height-sm) - var(--icon-size-sm)) / 2);
+}
