@@ -14,7 +14,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 A local file has nothing that closes it, so its `Status:` line does the job:
 
-- **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` in the last commit of that branch. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record.
+- **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` in the last commit of that branch, `<feature-slug>/<NN>-<slug>`. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record. `npm run check:ticket` checks both, and CI runs it on every pull request.
 - **Blocked by**: list tickets in the same feature by number (`03`) and tickets in another feature as `<feature-slug>/NN` (`design/06`), each followed by its title in parentheses. A ticket is unblocked when every ticket it lists is `done`.
 - **Reopening**: when the **User** changes their mind about something done, set the ticket's `Status:` back to `needs-triage`, or `ready-for-agent` if the change is already clear, and append what changed and why under `## Comments`. Reopen its spec the same way. A change too big to fit the old ticket becomes a new ticket instead, and the old one stays `done`.
 

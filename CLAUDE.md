@@ -15,7 +15,7 @@ Run these and fix whatever they report; CI runs the same scripts:
 - `npm run check`: oxlint, stylelint, the Prettier check and type checking. `npm run format` fixes formatting and import order.
 - `npm test`: the unit tests and the browser route tests, headless.
 
-Check every screen you changed in both the light and the dark theme: with the dev server running, `npm run screenshot -- <path>` captures the page in both into `.screenshots/`. Delete `.screenshots/` once the check is done.
+Check every screen you changed in both the light and the dark theme: with the dev server running, `npm run screenshot -- <path>` captures the page in both into `.screenshots/`; add `--hover <role>:<name>` or `--focus <role>:<name>` to see a tooltip, popup or focus ring. Delete `.screenshots/` once the check is done.
 
 ## Coding standards
 
@@ -25,7 +25,7 @@ How code is written, and what a review checks in a diff: `CODING_STANDARDS.md`.
 
 ### Issue tracker
 
-Issues and specs live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Issues and specs live as local markdown files under `.scratch/<feature>/`. Picking up, finishing or opening the PR for a ticket: `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
