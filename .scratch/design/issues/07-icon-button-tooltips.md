@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 (A select whose list matches the design), for the Base UI dependency and the popup container
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A `Tooltip` in `shared/ui` on Base UI's tooltip, portalled into the shared popup container; one provider at the app root sets the delay (about 100 ms) so that, while one tooltip is showing, the next appears at once
 - [x] `Button` wraps itself in a `Tooltip` whenever it is icon-only and not disabled or loading; the text is its `label`; there is no separate tooltip prop or opt-out
