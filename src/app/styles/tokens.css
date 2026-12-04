@@ -72,6 +72,9 @@
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;
 
+  /* The tallest a select's list grows before it scrolls */
+  --select-list-max-height: min(20rem, 50dvh);
+
   /* A skeleton heading is shorter than the line it sits on, like a title. */
   --skeleton-heading-width: 60%;
 }
@@ -123,6 +126,7 @@
   /* Floating layers (modals, toasts, popups): the surface and the shadow. */
   --color-floating-bg: var(--color-surface);
   --color-floating-border: transparent;
+  --color-floating-highlight: var(--color-surface-alt);
 
   /* Popups and toasts; modals */
   --shadow-popup:
@@ -172,6 +176,9 @@
   /* Shadows barely show on dark; floating layers add the alt surface and a border. */
   --color-floating-bg: var(--color-surface-alt);
   --color-floating-border: var(--color-border);
+
+  /* The alt surface is the floating layer itself, so a highlight steps up. */
+  --color-floating-highlight: var(--color-border);
   --shadow-popup:
     0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -2px rgb(0 0 0 / 30%);
   --shadow-modal:

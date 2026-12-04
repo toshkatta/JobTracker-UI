@@ -1,27 +1,36 @@
-.wrapper {
+.trigger {
   position: relative;
-}
-
-.select {
+  display: flex;
+  align-items: center;
   padding-inline-end: calc(
     var(--space-3) + var(--icon-size-sm) + var(--space-2)
   );
+  text-align: start;
   cursor: pointer;
-  appearance: none;
 }
 
-/* A prompt option with no value ("Choose one") reads as a placeholder. */
-.select:has(option[value='']:checked) {
+/*
+ * One line tall, so content beside the text, such as a badge, sits in the
+ * padding: a trigger is as tall as the other fields and options are even.
+ */
+.value,
+.optionLabel {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--line-height-md);
+}
+
+.value[data-placeholder] {
   color: var(--color-text-muted);
 }
 
-.select option {
-  color: var(--color-text);
-}
-
-.select option:hover,
-.select option:checked {
-  background-color: var(--color-surface-alt);
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
@@ -33,4 +42,100 @@
   color: var(--color-text-muted);
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+/*
+ * The list grows from the trigger's edge and collapses back into it, like an
+ * accordion panel. A clip-path does it without animating the height, so the
+ * options never reflow. At rest the clip reaches past the edges so the shadow
+ * shows.
+ */
+.popup {
+  --shadow-room: calc(-1 * var(--space-4));
+
+  min-inline-size: var(--anchor-width);
+  border: var(--border-width) solid var(--color-floating-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  background-color: var(--color-floating-bg);
+  box-shadow: var(--shadow-popup);
+  color: var(--color-text);
+  clip-path: inset(var(--shadow-room));
+  transition: clip-path var(--duration-fast) var(--ease-out);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  clip-path: inset(0 var(--shadow-room) 100% var(--shadow-room));
+}
+
+.popup[data-side='top'][data-starting-style],
+.popup[data-side='top'][data-ending-style] {
+  clip-path: inset(100% var(--shadow-room) 0 var(--shadow-room));
+}
+
+.list {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-block-size: min(
+    var(--select-list-max-height),
+    var(--available-height, var(--select-list-max-height))
+  );
+  padding-block: var(--space-1);
+}
+
+.option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option[data-highlighted] {
+  background-color: var(--color-floating-highlight);
+}
+
+.option[data-selected] {
+  background-color: var(--color-accent-soft);
+}
+
+/* The selected option still shows when it is highlighted. */
+.option[data-selected][data-highlighted] {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-soft),
+    var(--color-accent) 12%
+  );
+}
+
+.check {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-accent-text);
+}
+
+.check svg {
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+}
+
+/* With reduced motion the list only fades in and out. */
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .popup[data-starting-style],
+  .popup[data-ending-style],
+  .popup[data-side='top'][data-starting-style],
+  .popup[data-side='top'][data-ending-style] {
+    clip-path: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+  }
 }
