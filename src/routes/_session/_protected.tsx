@@ -6,7 +6,7 @@ import {
   userQueries,
 } from '@/features/auth/index.ts';
 
-export const Route = createFileRoute('/_protected')({
+export const Route = createFileRoute('/_session/_protected')({
   beforeLoad: () => {
     if (!isLoggedIn()) {
       throw redirect({ to: '/login' });

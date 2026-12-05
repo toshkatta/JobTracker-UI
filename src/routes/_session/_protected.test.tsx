@@ -1,0 +1,88 @@
+import { expect, it } from 'vitest';
+
+import { http } from '@/test/http.ts';
+import {
+  answersCurrentUser,
+  answersRefresh,
+  LOGIN_ANSWER,
+  USER_EMAIL,
+} from '@/test/logIn.ts';
+import { renderRoute } from '@/test/renderRoute.tsx';
+
+it('sends an anonymous visitor to home to the login page', async () => {
+  const screen = await renderRoute({ url: '/' });
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/login');
+});
+
+it('lands on the requested page, logged in, when the app starts with a valid session', async () => {
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [answersRefresh, answersCurrentUser],
+  });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
+});
+
+// A start-up refresh that waits until the test lets the backend answer it.
+function holdsRefresh() {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  const handler = http.post('/api/auth/web/refresh', async ({ response }) => {
+    await answerAllowed;
+    return response(200).json(LOGIN_ANSWER);
+  });
+  return { handler, allowAnswer };
+}
+
+it('shows nothing from the protected page, nor the login page, until the session is checked', async () => {
+  const refresh = holdsRefresh();
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [refresh.handler, answersCurrentUser],
+  });
+  const banner = screen.getByRole('banner');
+  const heading = screen.getByRole('heading', { level: 1 });
+
+  // Before the spinner's delay, and again once it shows.
+  expect(banner.query()).toBeNull();
+  expect(heading.query()).toBeNull();
+  await expect
+    .element(screen.getByRole('status', { name: 'Checking your session' }))
+    .toBeVisible();
+  expect(banner.query()).toBeNull();
+  expect(heading.query()).toBeNull();
+
+  refresh.allowAnswer();
+
+  await expect
+    .element(banner.getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+});
+
+it('shows the spinner only once checking the session takes longer than its delay', async () => {
+  const refresh = holdsRefresh();
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [refresh.handler, answersCurrentUser],
+  });
+  const spinner = screen.getByRole('status', {
+    name: 'Checking your session',
+  });
+
+  await expect.element(spinner).not.toBeInTheDocument();
+  await expect.element(spinner).toBeVisible();
+
+  refresh.allowAnswer();
+
+  await expect.element(spinner).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('banner')).toBeVisible();
+});

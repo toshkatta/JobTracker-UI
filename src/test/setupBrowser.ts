@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 
-import { clearSession } from '@/features/auth/api/session.ts';
+import { resetSession } from '@/features/auth/api/session.ts';
 
 import {
   forgetRenderedRoutes,
@@ -76,7 +76,7 @@ afterEach(async () => {
   localStorage.clear();
   // The session lives in module memory, which every test file's tests share
   // just as they share the page.
-  clearSession();
+  resetSession();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);
   if (unhandled.length > 0) {
