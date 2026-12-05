@@ -82,6 +82,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 ## Tests
 
 - **Tests drive the app through rendered routes** (the `renderRoute` helper) and assert only what a **User** perceives: roles, names, text, focus, the URL, and the requests that reach the network. They never reach into hooks, components' internals or the query cache.
+- **Shared test setup may reset module state; test files may not.** Every test file shares one page and one copy of each module, so `src/test/` may reset a module's in-memory state between tests (the session, its start-up refresh) and wait for its in-flight work. That module exports the reset for tests alone and says so in a comment. Test files only drive the app and assert what a **User** perceives.
 - **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
 - **Text queries match exactly or look inside a landmark.** `getByText` matches parts of words and ignores case, so "Signed in as ada@example.com" also finds "The API answered: signed in as ada@example.com." Pass `exact: true`, or scope it: `getByRole('banner').getByText(…)`.
 - **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors.
