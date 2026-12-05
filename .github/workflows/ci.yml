@@ -55,3 +55,12 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      # The router's Vite plugin rewrites the route tree whenever Vite runs, as
+      # the tests just did. A difference means a route changed without the
+      # tree being committed.
+      - name: Check the route tree is committed
+        run: |
+          if ! git diff --exit-code src/app/routeTree.gen.ts; then
+            echo '::error file=src/app/routeTree.gen.ts::The route tree is out of date. Run npm test and commit src/app/routeTree.gen.ts.'
+            exit 1
+          fi
