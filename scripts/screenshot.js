@@ -6,7 +6,9 @@
 // button:Delete`. The images go to .screenshots/, which is emptied first;
 // delete it once the check is done. `--login` logs in as the local dev
 // account first, for a page only a logged-in User can see: `npm run screenshot
-// -- / --login`.
+// -- / --login`. `--hold <api-path>` leaves every request to that API path
+// unanswered while the page loads, to check a loading state such as a delayed
+// spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -17,7 +19,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -39,11 +41,17 @@ const { values, positionals } = parseArgs({
     hover: { type: 'string' },
     focus: { type: 'string' },
     login: { type: 'boolean', default: false },
+    hold: { type: 'string' },
   },
 });
 const [path] = positionals;
 const state = readState(values);
-if (path === undefined || !path.startsWith('/') || state === null) {
+if (
+  path === undefined ||
+  !path.startsWith('/') ||
+  state === null ||
+  (values.hold !== undefined && !values.hold.startsWith('/api/'))
+) {
   console.error(USAGE);
   process.exit(1);
 }
@@ -97,9 +105,9 @@ async function ensureDevAccount(request) {
   }
 }
 
-// Logs in through the login page, then loads the page to capture: the
-// refresh cookie from the login keeps the session across the page load.
-async function logInAndOpen(page) {
+// Logs in through the login page. The refresh cookie from the login keeps the
+// session across the page load that follows.
+async function logIn(page) {
   await page.goto(new URL('/login', DEV_SERVER_URL).href, {
     waitUntil: 'networkidle',
   });
@@ -113,10 +121,24 @@ async function logInAndOpen(page) {
     .catch(() => {
       throw new ExplainedError(`--login couldn't log in as ${DEV_EMAIL}.`);
     });
+}
+
+// Loads the page to capture. A held request never lets the network go idle,
+// so with --hold the page gets SETTLE_MS instead: longer than the spinner's
+// delay, so a delayed spinner has appeared.
+async function openPage(page) {
+  if (values.hold !== undefined) {
+    await page.route(
+      (url) => url.pathname === values.hold,
+      () => {},
+    );
+  }
   await page.goto(new URL(path, DEV_SERVER_URL).href, {
-    waitUntil: 'networkidle',
+    waitUntil: values.hold === undefined ? 'networkidle' : 'load',
   });
-  await page.waitForTimeout(SETTLE_MS);
+  if (values.login || values.hold !== undefined) {
+    await page.waitForTimeout(SETTLE_MS);
+  }
 }
 
 async function captureState(page, file, theme) {
@@ -189,12 +211,9 @@ try {
     });
     const page = await context.newPage();
     if (values.login) {
-      await logInAndOpen(page);
-    } else {
-      await page.goto(new URL(path, DEV_SERVER_URL).href, {
-        waitUntil: 'networkidle',
-      });
+      await logIn(page);
     }
+    await openPage(page);
     const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     if (state === undefined) {
       await page.screenshot({ path: file, fullPage: true });
