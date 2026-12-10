@@ -2,10 +2,12 @@ import { Button } from '@/shared/ui/Button.tsx';
 import { LogOut } from '@/shared/ui/icons.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
-import { useSession } from '../api/useSession.ts';
+import { useLogOut } from '../api/sessionMutations.ts';
 
 export function LogoutButton() {
-  const { logOut, isLoggingOut } = useSession();
+  // Not through useSession: a mutation's pending state belongs to the call
+  // that started it, and the spinner shows this button's own logout.
+  const { mutateAsync: logOut, isPending: isLoggingOut } = useLogOut();
 
   async function tryLogOut() {
     const outcome = await logOut();

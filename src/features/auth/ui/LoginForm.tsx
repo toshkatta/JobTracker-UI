@@ -9,11 +9,11 @@ import { Mail } from '@/shared/ui/icons.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
-import { useSession } from '../api/useSession.ts';
+import { useLogIn } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
 
 export function LoginForm() {
-  const { logIn } = useSession();
+  const { mutateAsync: logIn } = useLogIn();
   const navigate = useNavigate();
   const {
     register,
