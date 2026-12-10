@@ -20,3 +20,5 @@
 Handoff from ticket 01: the current-user query (`userQueries.current()`) has `staleTime: Infinity`, because a **User** can't change their email during a session. Nothing refetches it, so clearing the TanStack Query cache on logout is what keeps the previous **User**'s email from showing to the next one. The test "previously cached data is not shown to the next login" should log in as a second **User** and check that the header shows that **User**'s email.
 
 Review of the first implementation: logging out locally when the request failed left the refresh cookie alive, so the next page load logged the **User** back in. The **User** chose to keep the session and show an error toast, and to build the toaster here rather than wait for ticket 05.
+
+Follow-up: the toast's close button is Sonner's own button, not the shared `Button`, so it has no tooltip, although the design gives every icon-only button its label as one. Giving it one means replacing Sonner's close button with a shared `Button` in the toast; not done here.

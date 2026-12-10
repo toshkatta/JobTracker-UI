@@ -18,8 +18,10 @@ export function AppProviders({ queryClient, router }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <RouterProvider router={router} />
-        <Toaster />
       </TooltipProvider>
+      {/* Outside the router, so a toast shown just before a navigation stays
+          on screen after it. */}
+      <Toaster />
     </QueryClientProvider>
   );
 }
