@@ -25,7 +25,7 @@ How code is written, and what a review checks in a diff: `CODING_STANDARDS.md`.
 
 ### Issue tracker
 
-Issues and specs live as local markdown files under `.scratch/<feature>/`. Picking up, finishing or opening the PR for a ticket: `docs/agents/issue-tracker.md`.
+Issues and specs live as local markdown files under `.scratch/<feature>/`. Writing, picking up, finishing or opening the PR for a ticket: `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
