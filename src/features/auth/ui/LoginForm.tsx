@@ -14,10 +14,10 @@ import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
 import { HOME_PATH } from '../domain/returnPath.ts';
 
 type LoginFormProps = {
-  returnTo?: string;
+  returnPath?: string;
 };
 
-export function LoginForm({ returnTo }: LoginFormProps) {
+export function LoginForm({ returnPath }: LoginFormProps) {
   const { mutateAsync: logIn } = useLogIn();
   // `from` does nothing at run time when navigating by href; the router's
   // types need it to let `to` be left out.
@@ -35,7 +35,7 @@ export function LoginForm({ returnTo }: LoginFormProps) {
   async function submitLogin(values: LoginFormValues) {
     const outcome = await logIn(values);
     if (outcome === 'loggedIn') {
-      await navigate({ href: returnTo ?? HOME_PATH });
+      await navigate({ href: returnPath ?? HOME_PATH });
       return;
     }
     // A root error lasts until the next submit.
