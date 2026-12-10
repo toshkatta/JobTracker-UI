@@ -41,7 +41,12 @@ export default defineConfig((configEnv) =>
               browser: {
                 enabled: true,
                 headless: true,
-                provider: playwright(),
+                // CI sets TEST_BROWSER_CHANNEL to `chrome`, the Chrome already on
+                // GitHub's runner, so it installs no browser. Unset, Playwright
+                // uses its own Chromium.
+                provider: playwright({
+                  launchOptions: { channel: process.env.TEST_BROWSER_CHANNEL },
+                }),
                 instances: [{ browser: 'chromium' }],
                 commands: { emulateColorScheme },
               },
