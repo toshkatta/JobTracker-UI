@@ -17,6 +17,6 @@ export const Route = createFileRoute('/_session/login')({
 });
 
 function LoginRoute() {
-  const { returnTo } = Route.useSearch();
-  return <LoginPage returnTo={returnTo} />;
+  const { returnPath } = Route.useSearch();
+  return <LoginPage returnPath={returnPath} />;
 }

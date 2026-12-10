@@ -39,11 +39,11 @@ describe('loginSearchFor', () => {
 
   it('keeps a filtered view of home as the return path', () => {
     expect(loginSearchFor('/?status=interview')).toEqual({
-      returnTo: '/?status=interview',
+      returnPath: '/?status=interview',
     });
   });
 
   it('keeps any other page as the return path', () => {
-    expect(loginSearchFor('/logout')).toEqual({ returnTo: '/logout' });
+    expect(loginSearchFor('/logout')).toEqual({ returnPath: '/logout' });
   });
 });

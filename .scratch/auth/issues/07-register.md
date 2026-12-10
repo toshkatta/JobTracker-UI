@@ -16,3 +16,7 @@
 - [ ] Unit tests cover the error-mapping function, including a repeated field and a 400 without `errors`
 - [ ] Route-level browser tests (MSW) cover: success with automatic login; 409 on the email field; backend field errors on their fields; a too-short password caught without a request; confirmation mismatch; return path honoured
 - [ ] Playwright e2e: register a fresh **User**, see their email in the header, reload and stay logged in, log out, a protected URL redirects to login
+
+## Comments
+
+The return path already exists (ticket 04), in `features/auth/domain/returnPath.ts`: `loginSearchSchema` validates the `returnPath` search param (reuse it for register's search), and `LoginForm` goes to `returnPath ?? HOME_PATH` with `navigate({ href })`. Without `to`, that call type-checks only with `useNavigate({ from: … })`. Share that logic between the two forms rather than copying it.

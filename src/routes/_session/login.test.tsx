@@ -243,9 +243,9 @@ it('stays on login, busy, until the signed-in User is known', async () => {
 
 it.each(['https://evil.example/', '//evil.example/'])(
   'lands on home, not on another website, when the return path is %s',
-  async (returnTo) => {
+  async (returnPath) => {
     const screen = await renderRoute({
-      url: `/login?returnTo=${encodeURIComponent(returnTo)}`,
+      url: `/login?returnPath=${encodeURIComponent(returnPath)}`,
       handlers: [acceptsLogin, answersCurrentUser],
     });
 

@@ -23,7 +23,7 @@ export function isSafeReturnPath(path: string) {
 // Where login sends the User once they are in: the page they asked for before
 // being sent to log in. An unsafe one is dropped, so login goes home instead.
 export const loginSearchSchema = z.object({
-  returnTo: z.string().refine(isSafeReturnPath).optional().catch(undefined),
+  returnPath: z.string().refine(isSafeReturnPath).optional().catch(undefined),
 });
 
 type LoginSearch = z.infer<typeof loginSearchSchema>;
@@ -31,5 +31,5 @@ type LoginSearch = z.infer<typeof loginSearchSchema>;
 // The login search for a User sent to log in from the page at this href:
 // none for home with no query string, where login goes anyway.
 export function loginSearchFor(requestedHref: string): LoginSearch {
-  return requestedHref === HOME_PATH ? {} : { returnTo: requestedHref };
+  return requestedHref === HOME_PATH ? {} : { returnPath: requestedHref };
 }
