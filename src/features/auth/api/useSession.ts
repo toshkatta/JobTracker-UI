@@ -16,8 +16,8 @@ export function useSession() {
     enabled: session.status === 'authenticated',
   });
   const { mutateAsync: logIn } = useLogIn();
-  const { mutateAsync: logOut } = useLogOut();
+  const { logOut, isLoggingOut } = useLogOut();
 
   const status: SessionStatus = session.status;
-  return { status, user: currentUser.data, logIn, logOut };
+  return { status, user: currentUser.data, logIn, logOut, isLoggingOut };
 }

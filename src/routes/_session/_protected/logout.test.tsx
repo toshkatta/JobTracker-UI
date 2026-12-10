@@ -149,6 +149,34 @@ it('disables the logout button and marks it busy while logging out', async () =>
     .toBeVisible();
 });
 
+it('sends one logout request when the User presses log out twice in a row', async () => {
+  let logoutRequestCount = 0;
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.post('/api/auth/web/logout', ({ response }) => {
+        logoutRequestCount += 1;
+        return response(204).empty();
+      }),
+    ],
+  });
+  const logOut = screen.getByRole('button', { name: 'Log out' });
+  await expect.element(logOut).toBeEnabled();
+
+  // Both presses land before the button re-renders as disabled.
+  const press = () =>
+    logOut.element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  press();
+  press();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(logoutRequestCount).toBe(1);
+});
+
 // A logout that never reached the server leaves the refresh cookie behind, so
 // the next page load would log the User back in: they must not think they
 // are logged out.
