@@ -81,7 +81,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 ## Tests
 
-- **Tests drive the app through rendered routes** (the `renderRoute` helper) and assert only what a **User** perceives: roles, names, text, focus, the URL, and the requests that reach the network. They never reach into hooks, components' internals or the query cache.
+- **Tests drive the app through rendered routes** (the `renderRoute` helper) and assert only what a **User** perceives: roles, names, text, focus, the URL, and the requests that reach the network. They never reach into hooks, components' internals or the query cache. A test may press back or forward with `screen.router.history`, as a **User** does, and wait for that navigation with `screen.router.subscribe('onResolved', …)` before asserting the URL: the URL may already hold its expected value before the navigation runs, so a plain poll would prove nothing.
 - **Shared test setup may reset module state; test files may not.** Every test file shares one page and one copy of each module, so `src/test/` may reset a module's in-memory state between tests (the session, its start-up refresh) and wait for its in-flight work. That module exports the reset for tests alone and says so in a comment. Test files only drive the app and assert what a **User** perceives.
 - **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
 - **Text queries match exactly or look inside a landmark.** `getByText` matches parts of words and ignores case, so "Signed in as ada@example.com" also finds "The API answered: signed in as ada@example.com." Pass `exact: true`, or scope it: `getByRole('banner').getByText(…)`.

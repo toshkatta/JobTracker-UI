@@ -22,6 +22,13 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
 
+## Failure outcomes
+
+Every request a **User** triggers has a failure outcome: what they see and what state the app keeps when the request gets no answer, and for each status that matters. "The endpoint always answers 204" leaves the case where no answer arrives at all.
+
+- **Writing a ticket**: name the failure outcome next to the request. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
+- **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, ask the **User** before choosing one, and record the answer in the ticket and the spec.
+
 ## When a skill says "fetch the relevant ticket"
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.

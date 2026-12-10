@@ -9,6 +9,12 @@
 // -- / --login`. `--hold <api-path>` leaves every request to that API path
 // unanswered while the page loads, to check a loading state such as a delayed
 // spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
+// `--fail <api-path>` answers every request to that API path with a 503, to
+// check an error state. `--click <role>:<name>` presses an element once the
+// page has loaded, repeatable and in order, to check what a press shows, such
+// as a toast: `npm run screenshot -- / --login --fail /api/auth/web/logout
+// --click "button:Log out"`. `--reduced-motion` captures with
+// prefers-reduced-motion set.
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -19,7 +25,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--click <role>:<name>]... [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -42,15 +48,22 @@ const { values, positionals } = parseArgs({
     focus: { type: 'string' },
     login: { type: 'boolean', default: false },
     hold: { type: 'string' },
+    fail: { type: 'string' },
+    click: { type: 'string', multiple: true, default: [] },
+    'reduced-motion': { type: 'boolean', default: false },
   },
 });
 const [path] = positionals;
 const state = readState(values);
+const clicks = values.click.map(readTarget);
 if (
   path === undefined ||
   !path.startsWith('/') ||
   state === null ||
-  (values.hold !== undefined && !values.hold.startsWith('/api/'))
+  clicks.includes(null) ||
+  [values.hold, values.fail].some(
+    (apiPath) => apiPath !== undefined && !apiPath.startsWith('/api/'),
+  )
 ) {
   console.error(USAGE);
   process.exit(1);
@@ -67,12 +80,17 @@ function readState({ hover, focus }) {
   if (target === undefined) {
     return undefined;
   }
+  const element = readTarget(target);
+  return element === null ? null : { action, ...element };
+}
+
+// The role and name from `button:Delete`; null when there is no role.
+function readTarget(target) {
   const separator = target.indexOf(':');
   if (separator < 1) {
     return null;
   }
   return {
-    action,
     role: target.slice(0, separator),
     name: target.slice(separator + 1),
   };
@@ -133,6 +151,12 @@ async function openPage(page) {
       () => {},
     );
   }
+  if (values.fail !== undefined) {
+    await page.route(
+      (url) => url.pathname === values.fail,
+      (route) => route.fulfill({ status: 503 }),
+    );
+  }
   await page.goto(new URL(path, DEV_SERVER_URL).href, {
     waitUntil: values.hold === undefined ? 'networkidle' : 'load',
   });
@@ -141,15 +165,28 @@ async function openPage(page) {
   }
 }
 
-async function captureState(page, file, theme) {
-  const element = page
-    .getByRole(state.role, { name: state.name, exact: true })
-    .first();
+// The element named by `--hover`, `--focus` or `--click`; the first if there
+// are several.
+async function findElement(page, { role, name }, theme) {
+  const element = page.getByRole(role, { name, exact: true }).first();
   if ((await element.count()) === 0) {
     throw new ExplainedError(
-      `No ${state.role} named "${state.name}" on ${path} in the ${theme} theme.`,
+      `No ${role} named "${name}" on ${path} in the ${theme} theme.`,
     );
   }
+  return element;
+}
+
+// Each --click in order, each given time to show what it opens.
+async function pressClicks(page, theme) {
+  for (const click of clicks) {
+    await (await findElement(page, click, theme)).click();
+    await page.waitForTimeout(SETTLE_MS);
+  }
+}
+
+async function captureState(page, file, theme) {
+  const element = await findElement(page, state, theme);
   await element.evaluate((node) => {
     node.scrollIntoView({ block: 'center', inline: 'center' });
   });
@@ -190,7 +227,10 @@ async function captureState(page, file, theme) {
 await rm(OUTPUT_DIR, { recursive: true, force: true });
 await mkdir(OUTPUT_DIR);
 
-const pageStem = slug(path) || 'index';
+const pageStem = [
+  slug(path) || 'index',
+  ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
+].join('-');
 const fileStem =
   state === undefined
     ? pageStem
@@ -207,6 +247,7 @@ try {
     // scheme it is given.
     const context = await browser.newContext({
       colorScheme: theme,
+      reducedMotion: values['reduced-motion'] ? 'reduce' : 'no-preference',
       deviceScaleFactor: state === undefined ? 1 : CLOSE_UP_SCALE,
     });
     const page = await context.newPage();
@@ -214,9 +255,13 @@ try {
       await logIn(page);
     }
     await openPage(page);
+    await pressClicks(page, theme);
     const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     if (state === undefined) {
-      await page.screenshot({ path: file, fullPage: true });
+      // After a --click the viewport is captured: a click scrolls to its
+      // element, and what it opens (a toast, a popup) is placed in the
+      // viewport, not at the top of a full-page capture.
+      await page.screenshot({ path: file, fullPage: clicks.length === 0 });
     } else {
       await captureState(page, file, theme);
     }
