@@ -40,7 +40,7 @@ Settings come from environment variables, or from a `.env` file (not committed; 
 
 ### Generated API types
 
-The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema.d.ts`, which `npm run gen:api` generates from the backend's OpenAPI document with `openapi-typescript`. The schema is committed, so nothing else needs the backend. Rerun `gen:api` against a dev backend (the `prod` profile turns the docs off) whenever the API changes, then run `npm run check`: any code or test fake that no longer matches the API fails type checking. `openapi-typescript` needs the TypeScript 5 compiler API, which the project's TypeScript 7 doesn't have, so it lives in its own npm workspace (`tools/gen-api`) with TypeScript 5 beside it. `npm ci` installs both, locked in the same `package-lock.json`.
+The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema.d.ts`, which `npm run gen:api` generates from the backend's OpenAPI document with `openapi-typescript`. The schema is committed, so nothing else needs the backend. Rerun `gen:api` against a dev backend (the `prod` profile turns the docs off) whenever the API changes, then run `npm run check`: any code or test fake that no longer matches the API fails type checking. `npm run check:api` tells you whether that's needed: it fails when the committed schema differs from the running backend's document, and `npm run test:e2e` runs it before its tests. `openapi-typescript` needs the TypeScript 5 compiler API, which the project's TypeScript 7 doesn't have, so it lives in its own npm workspace (`tools/gen-api`) with TypeScript 5 beside it. `npm ci` installs both, locked in the same `package-lock.json`.
 
 ## Scripts
 
@@ -56,6 +56,7 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 | `npm run typecheck`    | Type-checks the project with TypeScript                                           |
 | `npm run check`        | Runs `lint`, `lint:css`, `format:check` and `typecheck`; CI runs it on every push |
 | `npm run gen:api`      | Regenerates the API types from the running backend's OpenAPI document             |
+| `npm run check:api`    | Fails when the committed API types are behind the running backend's document      |
 | `npm test`             | Runs the unit and browser tests once, headless                                    |
 | `npm run test:unit`    | Runs only the unit tests                                                          |
 | `npm run test:browser` | Runs only the browser tests                                                       |

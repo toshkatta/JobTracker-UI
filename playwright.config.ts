@@ -9,7 +9,10 @@ const DEV_SERVER_URL = `http://localhost:${DEV_SERVER_PORT}`;
 // backend; CI never runs them.
 export default defineConfig({
   testDir: './e2e',
-  globalSetup: './e2e/checkBackendIsUp.ts',
+  globalSetup: [
+    './e2e/checkBackendIsUp.ts',
+    './e2e/checkApiSchemaIsCurrent.ts',
+  ],
   forbidOnly: true,
   reporter: 'list',
   use: {
