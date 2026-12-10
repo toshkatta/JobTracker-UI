@@ -26,4 +26,5 @@ export {
   Sun,
   Trash2,
   Undo2,
+  X,
 } from 'lucide-react';

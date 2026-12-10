@@ -149,22 +149,43 @@ it('disables the logout button and marks it busy while logging out', async () =>
     .toBeVisible();
 });
 
-it('still logs the User out when the server is unreachable', async () => {
-  const screen = await renderRoute({
-    url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.post('/api/auth/web/logout', ({ response }) =>
-        response.untyped(Response.error()),
-      ),
-    ],
-  });
+// A logout that never reached the server leaves the refresh cookie behind, so
+// the next page load would log the User back in: they must not think they
+// are logged out.
+it.each([
+  {
+    failure: 'the server fails',
+    answer: () => new Response(null, { status: 503 }),
+  },
+  { failure: 'the server is unreachable', answer: () => Response.error() },
+])(
+  'keeps the User logged in and says logging out failed when $failure',
+  async ({ answer }) => {
+    const screen = await renderRoute({
+      url: '/',
+      handlers: [
+        answersRefresh,
+        answersCurrentUser,
+        http.post('/api/auth/web/logout', ({ response }) =>
+          response.untyped(answer()),
+        ),
+      ],
+    });
+    const logOut = screen.getByRole('button', { name: 'Log out' });
 
-  await screen.getByRole('button', { name: 'Log out' }).click();
+    await logOut.click();
 
-  await expect
-    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
-    .toBeVisible();
-  expect(screen.router.state.location.pathname).toBe('/login');
-});
+    await expect
+      .element(
+        screen.getByText("Couldn't log out. Try again.", { exact: true }),
+      )
+      .toBeVisible();
+    await expect
+      .element(
+        screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`),
+      )
+      .toBeVisible();
+    await expect.element(logOut).toBeEnabled();
+    expect(screen.router.state.location.pathname).toBe('/');
+  },
+);

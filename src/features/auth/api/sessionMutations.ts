@@ -31,21 +31,29 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
   return 'failed';
 }
 
+export type LogoutOutcome = 'loggedOut' | 'failed';
+
 // Ends the session on the server and in the app, then shows the plain login
 // page: an explicit logout has no page to return to.
 export function useLogOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: async () => {
-      // The session ends here even when the request fails: the User asked to
-      // leave, and the access token is gone from memory either way.
-      await apiClient.POST('/api/auth/web/logout').catch(() => undefined);
+    mutationFn: async (): Promise<LogoutOutcome> => {
+      // Until the server has revoked the refresh cookie, the next page load
+      // would log the User back in, so a failed logout keeps the session.
+      const answer = await apiClient
+        .POST('/api/auth/web/logout')
+        .catch(() => undefined);
+      if (answer?.response.status !== 204) {
+        return 'failed';
+      }
       clearSession();
       await navigate({ to: '/login' });
       // Only once the protected pages are gone, so none of them refetches
       // what is cleared. Nothing of this User's may reach the next one.
       queryClient.clear();
+      return 'loggedOut';
     },
   });
 }

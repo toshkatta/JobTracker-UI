@@ -1,6 +1,7 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 
+import { Toaster } from '@/shared/ui/Toaster.tsx';
 import { TooltipProvider } from '@/shared/ui/TooltipProvider.tsx';
 
 import './registerApiMiddleware.ts';
@@ -17,6 +18,7 @@ export function AppProviders({ queryClient, router }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <RouterProvider router={router} />
+        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );
