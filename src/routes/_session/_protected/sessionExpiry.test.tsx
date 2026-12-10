@@ -21,19 +21,21 @@ import {
 // A token the backend has stopped accepting: its 15 minutes are up.
 const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 
-// The refresh endpoint, counting the refreshes it receives. The start-up
-// refresh hands out a token that has already expired, so the first protected
-// request is refused; every later refresh hands out the token from login,
-// which answersCurrentUser accepts.
-function countsRefreshes() {
+// A refresh answer: the access token it hands out, or a refusal because the
+// refresh cookie is no longer valid.
+type RefreshAnswer = { accessToken: string } | 'refused';
+
+// The refresh endpoint, answering the first refresh (the start-up one) with
+// the first answer, the next with the second, and every later one with the
+// last. Counts the refreshes it receives.
+function answersRefreshes({ answers }: { answers: RefreshAnswer[] }) {
   const counts = { refreshes: 0 };
   const handler = http.post('/api/auth/web/refresh', ({ response }) => {
+    const answer = answers[Math.min(counts.refreshes, answers.length - 1)];
     counts.refreshes += 1;
-    return response(200).json(
-      counts.refreshes === 1
-        ? { ...LOGIN_ANSWER, accessToken: EXPIRED_ACCESS_TOKEN }
-        : LOGIN_ANSWER,
-    );
+    return answer === 'refused' || answer === undefined
+      ? response(401).json(REFRESH_REFUSAL, { headers: problemHeaders })
+      : response(200).json({ ...LOGIN_ANSWER, ...answer });
   });
   return { handler, counts };
 }
@@ -49,7 +51,12 @@ function countsCurrentUserRequests() {
 }
 
 it('renews an expired session once, retries the refused request once and shows the page', async () => {
-  const refresh = countsRefreshes();
+  const refresh = answersRefreshes({
+    answers: [
+      { accessToken: EXPIRED_ACCESS_TOKEN },
+      { accessToken: ACCESS_TOKEN },
+    ],
+  });
   const currentUser = countsCurrentUserRequests();
   const screen = await renderRoute({
     url: '/',
@@ -59,7 +66,7 @@ it('renews an expired session once, retries the refused request once and shows t
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
     .toBeVisible();
-  // The start-up refresh, then the renewal.
+  // The start-up refresh, then the one after the 401.
   expect(refresh.counts.refreshes).toBe(2);
   // The refused request, then its retry.
   expect(currentUser.counts.requests).toBe(2);
@@ -71,12 +78,8 @@ it('does not retry a request a second time when the retry is refused too', async
     url: '/',
     handlers: [
       // Every refresh hands out a token the backend refuses.
-      http.post('/api/auth/web/refresh', ({ response }) =>
-        response(200).json({
-          ...LOGIN_ANSWER,
-          accessToken: EXPIRED_ACCESS_TOKEN,
-        }),
-      ),
+      answersRefreshes({ answers: [{ accessToken: EXPIRED_ACCESS_TOKEN }] })
+        .handler,
       currentUser.handler,
       answersCurrentUser,
     ],
@@ -89,23 +92,12 @@ it('does not retry a request a second time when the retry is refused too', async
 });
 
 it('sends the User to log in, back to the page they were on, when their session cannot be renewed', async () => {
-  let refreshCount = 0;
+  const refresh = answersRefreshes({
+    answers: [{ accessToken: EXPIRED_ACCESS_TOKEN }, 'refused'],
+  });
   const screen = await renderRoute({
     url: '/?status=interview',
-    handlers: [
-      // The start-up refresh hands out a token that has already expired, and
-      // the renewal finds the refresh cookie no longer valid.
-      http.post('/api/auth/web/refresh', ({ response }) => {
-        refreshCount += 1;
-        return refreshCount === 1
-          ? response(200).json({
-              ...LOGIN_ANSWER,
-              accessToken: EXPIRED_ACCESS_TOKEN,
-            })
-          : response(401).json(REFRESH_REFUSAL, { headers: problemHeaders });
-      }),
-      answersCurrentUser,
-    ],
+    handlers: [refresh.handler, answersCurrentUser],
   });
 
   await expect
@@ -120,7 +112,7 @@ it('sends the User to log in, back to the page they were on, when their session 
   expect(screen.router.state.location.search).toEqual({
     returnPath: '/?status=interview',
   });
-  expect(refreshCount).toBe(2);
+  expect(refresh.counts.refreshes).toBe(2);
 });
 
 // No page sends several protected requests at once yet, so this test sends
@@ -130,12 +122,14 @@ it('sends the User to log in, back to the page they were on, when their session 
 // token once: a second refresh with it would be Token Reuse, which logs the
 // User out everywhere.
 it('renews once and retries each request once when three requests are refused at the same moment', async () => {
-  const refreshedToken = 'access-token-after-renewal';
+  const refreshedToken = 'access-token-after-refresh';
   const simultaneousRequestCount = 3;
+  const refresh = answersRefreshes({
+    answers: [{ accessToken: ACCESS_TOKEN }, { accessToken: refreshedToken }],
+  });
   let validToken = ACCESS_TOKEN;
-  let refreshCount = 0;
   let refusedCount = 0;
-  const retriedTokens: string[] = [];
+  let retryCount = 0;
   let releaseRefusals = () => {};
   const refusalsReleased = new Promise<void>((resolve) => {
     releaseRefusals = resolve;
@@ -143,19 +137,11 @@ it('renews once and retries each request once when three requests are refused at
   const screen = await renderRoute({
     url: '/',
     handlers: [
-      http.post('/api/auth/web/refresh', ({ response }) => {
-        refreshCount += 1;
-        return response(200).json(
-          refreshCount === 1
-            ? LOGIN_ANSWER
-            : { ...LOGIN_ANSWER, accessToken: refreshedToken },
-        );
-      }),
+      refresh.handler,
       http.get('/api/users/me', async ({ request, response }) => {
-        const authorization = request.headers.get('Authorization');
-        if (authorization === `Bearer ${validToken}`) {
+        if (request.headers.get('Authorization') === `Bearer ${validToken}`) {
           if (validToken === refreshedToken) {
-            retriedTokens.push(refreshedToken);
+            retryCount += 1;
           }
           return response(200).json(CURRENT_USER);
         }
@@ -187,7 +173,8 @@ it('renews once and retries each request once when three requests are refused at
   expect(answers.map(({ response }) => response.status)).toEqual([
     200, 200, 200,
   ]);
-  // The start-up refresh, then one renewal.
-  expect(refreshCount).toBe(2);
-  expect(retriedTokens).toHaveLength(simultaneousRequestCount);
+  // The start-up refresh, then one more.
+  expect(refresh.counts.refreshes).toBe(2);
+  expect(refusedCount).toBe(simultaneousRequestCount);
+  expect(retryCount).toBe(simultaneousRequestCount);
 });

@@ -2,20 +2,20 @@ import { apiClient } from '@/shared/api/client.ts';
 
 import { startSession } from './session.ts';
 
-let renewalInFlight: Promise<boolean> | undefined;
+let refreshInFlight: Promise<boolean> | undefined;
 
 // Asks the backend for a new access token with the refresh cookie, resolving
-// to whether it gave one. Each refresh token works once, and presenting a
+// to whether it gave one. Each Refresh Token works once, and presenting a
 // spent one is Token Reuse, which logs the User out everywhere: so every
-// caller in this tab shares the renewal already in flight.
-export function renewSession() {
-  renewalInFlight ??= requestRenewal().finally(() => {
-    renewalInFlight = undefined;
+// caller in this tab shares the refresh already in flight.
+export function refreshSession() {
+  refreshInFlight ??= requestRefresh().finally(() => {
+    refreshInFlight = undefined;
   });
-  return renewalInFlight;
+  return refreshInFlight;
 }
 
-async function requestRenewal() {
+async function requestRefresh() {
   // The request rejects only when no answer arrives at all.
   const answer = await apiClient
     .POST('/api/auth/web/refresh')

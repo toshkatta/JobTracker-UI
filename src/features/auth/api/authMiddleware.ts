@@ -1,13 +1,13 @@
 import type { ApiMiddleware } from '@/shared/api/client.ts';
 
-import { renewSession } from './renewSession.ts';
+import { refreshSession } from './refreshSession.ts';
 import { expireSession, readSession } from './session.ts';
 
 // The backend makes these public and ignores the header on them, so the token
 // goes only to the routes that read it.
 const PUBLIC_API_PATH_PREFIX = '/api/auth/';
 
-// What a protected request needs to be sent again after a renewal, keyed by
+// What a protected request needs to be sent again after a refresh, keyed by
 // the request the middleware sent: fetch consumes a request's body, so the
 // retry is built from a copy taken before sending.
 type SentRequest = { accessToken: string; copy: Request };
@@ -15,8 +15,8 @@ type SentRequest = { accessToken: string; copy: Request };
 const sentRequests = new WeakMap<Request, SentRequest>();
 
 // Registered once on the shared API client: every protected request carries
-// the access token and is renewed and retried once when it has expired, so
-// features never handle tokens.
+// the access token and, when that has expired, is retried once after a
+// refresh, so features never handle tokens.
 export const authMiddleware: ApiMiddleware = {
   onRequest: ({ request }) => {
     const session = readSession();
@@ -26,7 +26,7 @@ export const authMiddleware: ApiMiddleware = {
     ) {
       return undefined;
     }
-    const sent = withAccessToken({
+    const sent = authorizeRequest({
       request,
       accessToken: session.accessToken,
     });
@@ -42,7 +42,7 @@ export const authMiddleware: ApiMiddleware = {
     if (response.status !== 401 || sent === undefined) {
       return undefined;
     }
-    const accessToken = await renewedAccessToken({
+    const accessToken = await findRetryToken({
       refusedToken: sent.accessToken,
     });
     if (accessToken === undefined) {
@@ -52,7 +52,7 @@ export const authMiddleware: ApiMiddleware = {
     // refused again is never retried a second time. Called unbound, as
     // window.fetch must be.
     const { fetch } = options;
-    return fetch(withAccessToken({ request: sent.copy, accessToken }));
+    return fetch(authorizeRequest({ request: sent.copy, accessToken }));
   },
   onError: ({ request }) => {
     sentRequests.delete(request);
@@ -60,7 +60,7 @@ export const authMiddleware: ApiMiddleware = {
   },
 };
 
-function withAccessToken({
+function authorizeRequest({
   request,
   accessToken,
 }: {
@@ -73,27 +73,25 @@ function withAccessToken({
 }
 
 // The token to retry a refused request with, or none once the session has
-// ended. A request refused with a token another request has already renewed
-// takes the new one without spending the refresh token again.
-async function renewedAccessToken({ refusedToken }: { refusedToken: string }) {
-  const current = readSession();
-  if (current.status !== 'authenticated') {
-    return undefined;
+// ended. A request refused with a token another request has already
+// refreshed takes the new one without spending the Refresh Token again.
+async function findRetryToken({ refusedToken }: { refusedToken: string }) {
+  const currentToken = readAccessToken();
+  if (currentToken !== refusedToken) {
+    return currentToken;
   }
-  if (current.accessToken !== refusedToken) {
-    return current.accessToken;
-  }
-  if (await renewSession()) {
-    return accessTokenOf(readSession());
+  if (await refreshSession()) {
+    return readAccessToken();
   }
   // Every request refused at the same moment waits for the same failed
-  // renewal; only the first ends the session.
-  if (readSession().status === 'authenticated') {
+  // refresh; only the first ends the session.
+  if (readAccessToken() !== undefined) {
     expireSession();
   }
   return undefined;
 }
 
-function accessTokenOf(session: ReturnType<typeof readSession>) {
+function readAccessToken() {
+  const session = readSession();
   return session.status === 'authenticated' ? session.accessToken : undefined;
 }

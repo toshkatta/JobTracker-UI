@@ -1,4 +1,4 @@
-import { renewSession } from './renewSession.ts';
+import { refreshSession } from './refreshSession.ts';
 import { clearSession } from './session.ts';
 
 type StartUp =
@@ -14,7 +14,7 @@ let startUp: StartUp = NOT_STARTED;
 // same refresh, so a reload sends exactly one.
 export function settleSession() {
   if (startUp.status === 'notStarted') {
-    const refresh = refreshSession().finally(() => {
+    const refresh = settleStartUpRefresh().finally(() => {
       startUp = { status: 'settled', refresh };
     });
     startUp = { status: 'settling', refresh };
@@ -24,8 +24,8 @@ export function settleSession() {
 
 // A refused or failed refresh means nobody is logged in, which is not an
 // error: the User just logs in.
-async function refreshSession() {
-  if (!(await renewSession())) {
+async function settleStartUpRefresh() {
+  if (!(await refreshSession())) {
     clearSession();
   }
 }

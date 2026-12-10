@@ -15,7 +15,7 @@ type SendToLoginOptions = {
 // Sends the User to log in when their session can't be renewed, with the page
 // they were on as the return path. It takes the router rather than reading it
 // from context, so the provider tree can listen before the first page loads:
-// a renewal can fail while that page's loader is still waiting.
+// a refresh can fail while that page's loader is still waiting.
 export function useSendToLoginOnExpiry({
   router,
   queryClient,
