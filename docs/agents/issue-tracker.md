@@ -29,6 +29,13 @@ Every request a **User** triggers has a failure outcome: what they see and what 
 - **Writing a ticket**: name the failure outcome next to the request. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
 - **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, ask the **User** before choosing one, and record the answer in the ticket and the spec.
 
+## Decisions that change a written rule
+
+A ticket's decision can go against a rule already written down: in `CODING_STANDARDS.md`, `docs/ui-behaviour.md`, the design spec, an ADR or the glossary.
+
+- **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
+- **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way, and record the answer in the ticket.
+
 ## When a skill says "fetch the relevant ticket"
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
