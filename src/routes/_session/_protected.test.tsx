@@ -2,9 +2,11 @@ import { expect, it } from 'vitest';
 
 import { http } from '@/test/http.ts';
 import {
+  acceptsLogin,
   answersCurrentUser,
   answersRefresh,
   LOGIN_ANSWER,
+  logInThroughForm,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -16,6 +18,39 @@ it('sends an anonymous visitor to home to the login page', async () => {
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
   expect(screen.router.state.location.pathname).toBe('/login');
+  expect(screen.router.state.location.searchStr).toBe('');
+});
+
+it('lands on home after an anonymous visitor to home logs in', async () => {
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [acceptsLogin, answersCurrentUser],
+  });
+
+  await logInThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+});
+
+it('returns an anonymous visitor to the page they asked for, query string and all, after login', async () => {
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [acceptsLogin, answersCurrentUser],
+  });
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/login');
+
+  await logInThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?status=interview');
 });
 
 it('lands on the requested page, logged in, when the app starts with a valid session', async () => {

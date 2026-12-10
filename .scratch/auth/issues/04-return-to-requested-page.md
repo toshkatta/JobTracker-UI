@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 (Log in and see who you're signed in as)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The protected layout's redirect carries the requested location as a typed, Zod-validated login search param, except for the home page with no query string, which goes to a plain `/login`
-- [ ] Successful login goes to the return path when present and safe, otherwise home
-- [ ] A pure return-path check in the auth domain accepts same-origin relative paths and rejects absolute URLs, protocol-relative URLs, backslash tricks and other schemes
-- [ ] Unit tests cover the return-path check's accepted and rejected cases
-- [ ] Route-level browser tests (MSW) cover: an anonymous visit to a protected URL with a query string returns there after login; an anonymous visit to `/` goes to a plain `/login` and lands on home after login; an unsafe return path lands on home
+- [x] The protected layout's redirect carries the requested location as a typed, Zod-validated login search param, except for the home page with no query string, which goes to a plain `/login`
+- [x] Successful login goes to the return path when present and safe, otherwise home
+- [x] A pure return-path check in the auth domain accepts same-origin relative paths and rejects absolute URLs, protocol-relative URLs, backslash tricks and other schemes
+- [x] Unit tests cover the return-path check's accepted and rejected cases
+- [x] Route-level browser tests (MSW) cover: an anonymous visit to a protected URL with a query string returns there after login; an anonymous visit to `/` goes to a plain `/login` and lands on home after login; an unsafe return path lands on home

@@ -12,9 +12,14 @@ import { TextField } from '@/shared/ui/TextField.tsx';
 import { useLogIn } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
 
-export function LoginForm() {
+type LoginFormProps = {
+  // Where to go once logged in; home when absent.
+  returnTo?: string;
+};
+
+export function LoginForm({ returnTo }: LoginFormProps) {
   const { mutateAsync: logIn } = useLogIn();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/login' });
   const {
     register,
     handleSubmit,
@@ -28,7 +33,7 @@ export function LoginForm() {
   async function submitLogin(values: LoginFormValues) {
     const outcome = await logIn(values);
     if (outcome === 'loggedIn') {
-      await navigate({ to: '/' });
+      await navigate({ href: returnTo ?? '/' });
       return;
     }
     // A root error lasts until the next submit.
