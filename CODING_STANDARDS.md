@@ -34,7 +34,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
 - **Components are PascalCase nouns. Hooks are `useX`.**
 - **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
-- **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles. Text the **User** reads (labels, toast messages) stays inline where it's used.
+- **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles when app code reads them. Error bodies in test fixtures write their titles as literals instead: the generated schema fixes each one, so a wrong title fails type checking where it is written (see Tests). Text the **User** reads (labels, toast messages) stays inline where it's used.
 
 ## TypeScript
 
