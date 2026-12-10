@@ -1,3 +1,5 @@
+import type { components } from '@/shared/api/schema.d.ts';
+
 import { http } from './http.ts';
 import type { renderRoute } from './renderRoute.tsx';
 
@@ -7,15 +9,12 @@ export const ACCESS_TOKEN = 'access-token-for-user';
 
 export const problemHeaders = { 'Content-Type': 'application/problem+json' };
 
-// The title of every 401 the backend sends for a missing or rejected token.
-const AUTHENTICATION_FAILED_TITLE = 'Authentication failed';
-
 // The backend's 401 body for a refresh without a valid refresh cookie.
 export const REFRESH_REFUSAL = {
-  title: AUTHENTICATION_FAILED_TITLE,
+  title: 'Authentication failed',
   status: 401,
   detail: 'Invalid refresh token',
-};
+} satisfies components['schemas']['InvalidRefreshCookieProblem'];
 
 // The backend's answer to a successful login.
 export const LOGIN_ANSWER = {
@@ -26,6 +25,18 @@ export const LOGIN_ANSWER = {
 
 export const acceptsLogin = http.post('/api/auth/web/login', ({ response }) =>
   response(200).json(LOGIN_ANSWER),
+);
+
+// What the backend answers a login with a wrong email or password.
+export const refusesLogin = http.post('/api/auth/web/login', ({ response }) =>
+  response(401).json(
+    {
+      title: 'Authentication failed',
+      status: 401,
+      detail: 'Invalid email or password',
+    },
+    { headers: problemHeaders },
+  ),
 );
 
 // What the backend answers a refresh with a valid refresh cookie, as after a
@@ -61,7 +72,7 @@ export const answersCurrentUser = http.get(
         })
       : response(401).json(
           {
-            title: AUTHENTICATION_FAILED_TITLE,
+            title: 'Authentication failed',
             status: 401,
             detail: 'Missing, invalid or expired access token',
           },

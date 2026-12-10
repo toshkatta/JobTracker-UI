@@ -476,45 +476,164 @@ export interface components {
         };
         /** @description Error body following RFC 9457 (application/problem+json) */
         Problem: {
-            /** @example Validation failed */
+            /** @description A short summary of the kind of error */
             title: string;
             /**
              * Format: int32
-             * @example 400
+             * @description The HTTP status code
              */
             status: number;
-            /** @example Request validation failed */
+            /** @description What went wrong with this request */
             detail: string;
             /** @description Only present on validation failures: one entry per invalid field */
             errors?: components["schemas"]["ProblemFieldError"][];
         };
+        BadRequestProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 400;
+            /** @enum {string} */
+            title?: "Validation failed" | "Invalid sort parameter" | "Bad Request";
+            /** @example Request validation failed */
+            detail?: string;
+        };
+        JobApplicationNotFoundProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 404;
+            /** @constant */
+            title?: "Job application not found";
+            /** @example Job application 0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b not found */
+            detail?: string;
+        };
+        NoteNotFoundProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 404;
+            /** @enum {string} */
+            title?: "Job application not found" | "Note not found";
+            /** @example Note 0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c not found */
+            detail?: string;
+        };
+        EmailConflictProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 409;
+            /** @constant */
+            title?: "Email already registered";
+            /** @example Email user@example.com is already registered */
+            detail?: string;
+        };
+        InvalidCredentialsProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 401;
+            /** @constant */
+            title?: "Authentication failed";
+            /** @constant */
+            detail?: "Invalid email or password";
+        };
+        InvalidRefreshTokenProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 401;
+            /** @constant */
+            title?: "Authentication failed";
+            /** @constant */
+            detail?: "Invalid refresh token";
+        };
+        InvalidRefreshCookieProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 401;
+            /** @constant */
+            title?: "Authentication failed";
+            /** @constant */
+            detail?: "Invalid refresh token";
+        };
+        UnauthorizedProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 401;
+            /** @constant */
+            title?: "Authentication failed";
+            /** @example Missing, invalid or expired access token */
+            detail?: string;
+        };
+        UnsupportedMediaTypeProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 415;
+            /** @constant */
+            title?: "Unsupported Media Type";
+            /** @example Content-Type 'text/plain;charset=UTF-8' is not supported. */
+            detail?: string;
+        };
+        NotAcceptableProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 406;
+            /** @constant */
+            title?: "Not Acceptable";
+            /** @example Acceptable representations: [application/json, application/*+json]. */
+            detail?: string;
+        };
     };
     responses: {
-        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, an invalid id and an unknown sort field return a problem without `errors`. */
+        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, an invalid id and an unknown sort field return a problem without `errors`. For an invalid id or sort field, the detail names the rejected value. */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["BadRequestProblem"];
             };
         };
-        /** @description No such resource, or it belongs to another user (the two are deliberately indistinguishable). */
-        NotFound: {
+        /** @description No such job application, or it belongs to another user (the two are deliberately indistinguishable). The detail names the id. */
+        JobApplicationNotFound: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["JobApplicationNotFoundProblem"];
             };
         };
-        /** @description The email is already registered. */
+        /** @description No such note or job application, or it belongs to another user (the two are deliberately indistinguishable). The title says which was missing, the detail names its id. */
+        NoteNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["NoteNotFoundProblem"];
+            };
+        };
+        /** @description The email is already registered. The detail names it. */
         EmailConflict: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["EmailConflictProblem"];
             };
         };
         /** @description Wrong email or password (the message never says which). */
@@ -523,7 +642,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["InvalidCredentialsProblem"];
             };
         };
         /** @description The refresh token is unknown, expired, or was already used. Reusing a used token revokes its whole token family. */
@@ -532,7 +651,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["InvalidRefreshTokenProblem"];
             };
         };
         /** @description The refresh_token cookie is missing, unknown, expired, or was already used. Reusing a used token revokes its whole token family. The cookie is cleared, so send the user to the login screen. */
@@ -543,10 +662,10 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["InvalidRefreshCookieProblem"];
             };
         };
-        /** @description Missing, invalid or expired access token. On /users/me, a valid token whose user no longer exists gets the same body, without the WWW-Authenticate header. Either way, send the user to the login screen. */
+        /** @description Missing, invalid or expired access token. On /users/me, a valid token whose user no longer exists gets the same title, with a detail naming the user and without the WWW-Authenticate header. Either way, send the user to the login screen. */
         Unauthorized: {
             headers: {
                 /** @description Sent when the token is missing or invalid: a Bearer challenge, which names the error when a token was sent */
@@ -554,10 +673,10 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["UnauthorizedProblem"];
             };
         };
-        /** @description The request body's Content-Type isn't one this route reads. */
+        /** @description The request body's Content-Type isn't one this route reads. The detail names it. */
         UnsupportedMediaType: {
             headers: {
                 /** @description The media types this route reads */
@@ -565,7 +684,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["UnsupportedMediaTypeProblem"];
             };
         };
         /** @description The Accept header asks for a media type this route can't send. Responses are JSON; ask for application/json, or send no Accept header. */
@@ -574,7 +693,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+json": components["schemas"]["NotAcceptableProblem"];
             };
         };
     };
@@ -880,7 +999,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
         };
     };
@@ -911,7 +1030,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
         };
@@ -937,7 +1056,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["JobApplicationNotFound"];
         };
     };
     list_1: {
@@ -963,7 +1082,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
         };
     };
@@ -994,7 +1113,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
         };
@@ -1028,7 +1147,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["NoteNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
         };
@@ -1056,7 +1175,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            404: components["responses"]["NoteNotFound"];
         };
     };
 }

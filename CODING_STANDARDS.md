@@ -34,7 +34,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
 - **Components are PascalCase nouns. Hooks are `useX`.**
 - **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
-- **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles. Text the **User** reads (labels, toast messages) stays inline where it's used.
+- **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles when app code reads them. Error bodies in test fixtures write their titles as literals instead: the generated schema fixes each one, so a wrong title fails type checking where it is written (see Tests). Text the **User** reads (labels, toast messages) stays inline where it's used.
 
 ## TypeScript
 
@@ -85,7 +85,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - **Shared test setup may reset module state; test files may not.** Every test file shares one page and one copy of each module, so `src/test/` may reset a module's in-memory state between tests (the session, its start-up refresh) and wait for its in-flight work. That module exports the reset for tests alone and says so in a comment. Test files only drive the app and assert what a **User** perceives.
 - **Query by role and accessible name.** A test that needs a test id is a sign the markup isn't accessible.
 - **Text queries match exactly or look inside a landmark.** `getByText` matches parts of words and ignores case, so "Signed in as ada@example.com" also finds "The API answered: signed in as ada@example.com." Pass `exact: true`, or scope it: `getByRole('banner').getByText(…)`.
-- **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors.
+- **The API is faked with MSW handlers typed from the generated schema**, so a fake that drifts from the contract fails type checking. Fixtures use the backend's real shapes: UTC `…Z` instants, `salary: null`, problem+json errors. An error body carries the backend's exact `title`, and its `detail` too where the schema fixes it; elsewhere the `detail` follows the format of the schema's example, filled with the fixture's own data (`` `Job application ${id} not found` ``), never a placeholder. A body kept in a constant is written `{…} satisfies components['schemas']['<X>Problem']`, so a wrong literal fails where it is written, not only where it is used.
 - **Pure `domain` functions get unit tests** in the Node project. Time-dependent ones run under at least two time zones.
 - **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.
 - **Each new behaviour has a test that fails without the change.**
