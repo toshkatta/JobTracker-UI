@@ -47,7 +47,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # The tests take seconds; a run that hangs fails instead of waiting.
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -55,8 +55,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The runner's own Chrome: installing Playwright's Chromium and its
-      # system packages took from 20 s to over 4 min, depending on the mirrors.
       - run: npm test
         env:
           TEST_BROWSER_CHANNEL: chrome
