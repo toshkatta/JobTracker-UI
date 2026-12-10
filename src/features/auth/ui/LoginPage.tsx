@@ -3,14 +3,18 @@ import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
 import { LoginForm } from './LoginForm.tsx';
 
-export function LoginPage() {
+type LoginPageProps = {
+  returnTo?: string;
+};
+
+export function LoginPage({ returnTo }: LoginPageProps) {
   return (
     <CardPage
       title="Log in"
       description="JobTracker keeps every job you apply for in one place."
       corner={<ThemeToggle />}
     >
-      <LoginForm />
+      <LoginForm returnTo={returnTo} />
     </CardPage>
   );
 }

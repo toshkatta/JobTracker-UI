@@ -11,10 +11,17 @@ import { TextField } from '@/shared/ui/TextField.tsx';
 
 import { useLogIn } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
+import { HOME_PATH } from '../domain/returnPath.ts';
 
-export function LoginForm() {
+type LoginFormProps = {
+  returnTo?: string;
+};
+
+export function LoginForm({ returnTo }: LoginFormProps) {
   const { mutateAsync: logIn } = useLogIn();
-  const navigate = useNavigate();
+  // `from` does nothing at run time when navigating by href; the router's
+  // types need it to let `to` be left out.
+  const navigate = useNavigate({ from: '/login' });
   const {
     register,
     handleSubmit,
@@ -28,7 +35,7 @@ export function LoginForm() {
   async function submitLogin(values: LoginFormValues) {
     const outcome = await logIn(values);
     if (outcome === 'loggedIn') {
-      await navigate({ to: '/' });
+      await navigate({ href: returnTo ?? HOME_PATH });
       return;
     }
     // A root error lasts until the next submit.

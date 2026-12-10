@@ -240,3 +240,22 @@ it('stays on login, busy, until the signed-in User is known', async () => {
     .toBeVisible();
   expect(screen.router.state.location.pathname).toBe('/');
 });
+
+it.each(['https://evil.example/', '//evil.example/'])(
+  'lands on home, not on another website, when the return path is %s',
+  async (returnTo) => {
+    const screen = await renderRoute({
+      url: `/login?returnTo=${encodeURIComponent(returnTo)}`,
+      handlers: [acceptsLogin, answersCurrentUser],
+    });
+
+    await logInThroughForm({ screen });
+
+    await expect
+      .element(
+        screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`),
+      )
+      .toBeVisible();
+    expect(screen.router.state.location.href).toBe('/');
+  },
+);
