@@ -110,7 +110,7 @@ All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, includ
 
 Olive, not green, for **Accepted**: next to the pine accent, a regular green would read like a button.
 
-**Toast tones**: success uses olive with `CircleCheck`, info uses blue with `Info`, and error uses red with `CircleX`. A toast has the tone's tinted background and border, a tone-coloured icon, body-coloured text on a single line (no title), and the floating shadow. Sonner is styled through the shared `notify` module and the toaster's options; features still never import Sonner.
+**Toast tones**: success uses olive with `CircleCheck`, info uses blue with `Info`, and error uses red with `CircleX`. A toast has the tone's tinted background and border, a tone-coloured icon, body-coloured text (no title), on one line where the wording allows and wrapping onto more lines rather than cutting off when it doesn't, and the floating shadow. Sonner is styled through the shared `notify` module and the toaster's options; features still never import Sonner.
 
 ### Type
 

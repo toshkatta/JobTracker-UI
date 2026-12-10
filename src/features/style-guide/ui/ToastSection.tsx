@@ -29,6 +29,15 @@ export function ToastSection() {
         >
           Show error toast
         </Button>
+        <Button
+          onClick={() => {
+            notify.info(
+              'A message too long for one line wraps onto the next, so every word of it stays readable on any screen.',
+            );
+          }}
+        >
+          Show long toast
+        </Button>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 /*
- * Sonner sets its width inline, too narrow for one line of text; on narrow
- * screens its own rules still fit the toasts to the screen.
+ * Sonner sets its width inline, too narrow to keep most messages on one line;
+ * on narrow screens its own rules still fit the toasts to the screen.
  */
 .toaster {
   --width: var(--toast-width) !important;
@@ -8,7 +8,7 @@
 
 /*
  * A toast: the tone's tint over the floating surface, a tone-coloured icon and
- * one line of body-coloured text. Sonner positions, stacks and animates it.
+ * body-coloured text. Sonner positions, stacks and animates it.
  */
 .toast {
   display: flex;
@@ -62,10 +62,9 @@
   min-inline-size: 0;
 }
 
+/* Wraps rather than cutting off: the whole message matters more than one line. */
 .title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Sonner puts the close button first; it shows at the end. */
