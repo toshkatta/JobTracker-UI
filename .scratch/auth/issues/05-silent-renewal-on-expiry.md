@@ -15,3 +15,5 @@
 ## Comments
 
 The Sonner toaster and the shared `notify` module moved to ticket 03 (Log out), which needed the error toast first: a failed logout keeps the session and says so. This ticket uses `notify.info` for the "session expired" toast.
+
+The return path already exists (ticket 04), in `features/auth/domain/returnPath.ts`: `loginSearchFor(location.href)` builds the login search for the page the **User** was on, as the protected layout's redirect does. Use it for this redirect too.
