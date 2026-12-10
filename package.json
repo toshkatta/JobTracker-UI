@@ -23,7 +23,8 @@
     "test:e2e": "playwright test",
     "check:ticket": "node scripts/checkTicketStatus.js",
     "screenshot": "node scripts/screenshot.js",
-    "gen:api": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/genApi.js"
+    "gen:api": "node scripts/genApi.js",
+    "check:api": "node scripts/genApi.js --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
