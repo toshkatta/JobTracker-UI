@@ -32,6 +32,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 - **Use the glossary's words.** Domain concepts in code use the terms in `GLOSSARY.md`, never the words it lists under _Avoid_ (`jobApplication`, never `application` or `job`).
 - **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
+- **Values are nouns named for what they hold**, in the spec's word when it has one: `returnPath`, never `returnTo`.
 - **Components are PascalCase nouns. Hooks are `useX`.**
 - **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
 - **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles when app code reads them. Error bodies in test fixtures write their titles as literals instead: the generated schema fixes each one, so a wrong title fails type checking where it is written (see Tests). Text the **User** reads (labels, toast messages) stays inline where it's used.
