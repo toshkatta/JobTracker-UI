@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 
 import { resetSession } from '@/features/auth/api/session.ts';
+import { dismissAllToasts } from '@/shared/ui/notify.ts';
 
 import {
   forgetRenderedRoutes,
@@ -77,6 +78,8 @@ afterEach(async () => {
   // The session lives in module memory, which every test file's tests share
   // just as they share the page.
   resetSession();
+  // So do the open toasts.
+  dismissAllToasts();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);
   if (unhandled.length > 0) {

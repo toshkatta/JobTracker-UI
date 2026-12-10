@@ -18,6 +18,7 @@ export {
   Info,
   LoaderCircle,
   Lock,
+  LogOut,
   Mail,
   MessageCircle,
   Moon,
@@ -25,4 +26,5 @@ export {
   Sun,
   Trash2,
   Undo2,
+  X,
 } from 'lucide-react';

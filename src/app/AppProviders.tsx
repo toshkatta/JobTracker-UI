@@ -1,6 +1,7 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 
+import { Toaster } from '@/shared/ui/Toaster.tsx';
 import { TooltipProvider } from '@/shared/ui/TooltipProvider.tsx';
 
 import './registerApiMiddleware.ts';
@@ -18,6 +19,9 @@ export function AppProviders({ queryClient, router }: AppProvidersProps) {
       <TooltipProvider>
         <RouterProvider router={router} />
       </TooltipProvider>
+      {/* Outside the router, so a toast shown just before a navigation stays
+          on screen after it. */}
+      <Toaster />
     </QueryClientProvider>
   );
 }

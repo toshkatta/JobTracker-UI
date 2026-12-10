@@ -59,6 +59,7 @@
   /* Motion */
   --duration-fast: 150ms;
   --duration-modal: 200ms;
+  --duration-toast: 400ms;
   --duration-spin: 800ms;
   --duration-pulse: 1600ms;
   --duration-shimmer: 1600ms;
@@ -69,6 +70,7 @@
 
   /* Layout: the page width; the narrowest column of a card or field grid */
   --content-max-width: 75rem;
+  --toast-width: 36rem;
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;
 

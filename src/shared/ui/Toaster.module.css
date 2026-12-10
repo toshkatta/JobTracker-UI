@@ -1,0 +1,110 @@
+/*
+ * Sonner sets its width inline, too narrow for one line of text; on narrow
+ * screens its own rules still fit the toasts to the screen.
+ */
+.toaster {
+  --width: var(--toast-width) !important;
+}
+
+/*
+ * A toast: the tone's tint over the floating surface, a tone-coloured icon and
+ * one line of body-coloured text. Sonner positions, stacks and animates it.
+ */
+.toast {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  inline-size: var(--width);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--toast-border);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(var(--toast-bg), var(--toast-bg)), var(--color-floating-bg);
+  box-shadow: var(--shadow-popup);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.success {
+  --toast-bg: var(--color-tone-olive-bg);
+  --toast-border: var(--color-tone-olive-border);
+  --toast-icon: var(--color-tone-olive-text);
+}
+
+.info {
+  --toast-bg: var(--color-tone-blue-bg);
+  --toast-border: var(--color-tone-blue-border);
+  --toast-icon: var(--color-tone-blue-text);
+}
+
+.error {
+  --toast-bg: var(--color-tone-red-bg);
+  --toast-border: var(--color-tone-red-border);
+  --toast-icon: var(--color-tone-red-text);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  color: var(--toast-icon);
+}
+
+.icon > svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.content {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sonner puts the close button first; it shows at the end. */
+.closeButton {
+  display: flex;
+  flex-shrink: 0;
+  order: 1;
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition-duration: var(--duration-fast);
+  transition-property: background-color, color;
+  transition-timing-function: var(--ease-out);
+}
+
+.closeButton > svg {
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+}
+
+.closeButton:hover {
+  background-color: var(--toast-border);
+  color: var(--color-text);
+}
+
+.closeButton:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/*
+ * Sonner turns off every transition with reduced motion; a toast still fades
+ * in and out, without sliding.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-sonner-toast] {
+    transition: opacity var(--duration-toast) var(--ease-out) !important;
+  }
+}

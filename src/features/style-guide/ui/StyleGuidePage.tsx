@@ -7,6 +7,7 @@ import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import styles from './StyleGuidePage.module.css';
 import { ThemeSection } from './ThemeSection.tsx';
+import { ToastSection } from './ToastSection.tsx';
 
 // The token names this page shows, in the order of the token stylesheet.
 const COLOR_TOKENS = [
@@ -64,6 +65,7 @@ export function StyleGuidePage() {
       <FieldSection />
       <CardSection />
       <SkeletonSection />
+      <ToastSection />
     </main>
   );
 }
