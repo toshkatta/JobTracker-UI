@@ -23,12 +23,16 @@ _Decided 2026-12-05 in a grilling session with the user._
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `src/shared/api/schema.d.ts` is regenerated with `npm run gen:api` against the running backend and carries the ten `<X>Problem` schemas
-- [ ] `src/test/logIn.ts`: `AUTHENTICATION_FAILED_TITLE` is gone; `REFRESH_REFUSAL` is `{ title: 'Authentication failed', status: 401, detail: 'Invalid refresh token' }` and `satisfies components['schemas']['InvalidRefreshCookieProblem']`; `answersCurrentUser`'s 401 is written inline with literals, detail "Missing, invalid or expired access token"
-- [ ] `src/test/logIn.ts` exports `refusesLogin`, answering `POST /api/auth/web/login` with 401 problem+json "Authentication failed" / "Invalid email or password"
-- [ ] The credentials-refused test in `login.test.tsx` uses `refusesLogin`; no test file builds its own copy of a backend error body that a shared handler or constant already holds
-- [ ] `CODING_STANDARDS.md`, Tests, the MSW bullet adds: error bodies carry the backend's exact `title`, and its `detail` where the schema fixes it; elsewhere the detail follows the format of the schema's example; a body kept in a constant `satisfies` its `<X>Problem` schema
-- [ ] Proved the check catches drift: with one fixed literal changed on purpose (say `REFRESH_REFUSAL`'s detail), `npm run check` fails; reverted, and the result noted under Comments
-- [ ] `npm run check` and `npm test` pass. No screen changes, so no screenshot check
+- [x] `src/shared/api/schema.d.ts` is regenerated with `npm run gen:api` against the running backend and carries the ten `<X>Problem` schemas
+- [x] `src/test/logIn.ts`: `AUTHENTICATION_FAILED_TITLE` is gone; `REFRESH_REFUSAL` is `{ title: 'Authentication failed', status: 401, detail: 'Invalid refresh token' }` and `satisfies components['schemas']['InvalidRefreshCookieProblem']`; `answersCurrentUser`'s 401 is written inline with literals, detail "Missing, invalid or expired access token"
+- [x] `src/test/logIn.ts` exports `refusesLogin`, answering `POST /api/auth/web/login` with 401 problem+json "Authentication failed" / "Invalid email or password"
+- [x] The credentials-refused test in `login.test.tsx` uses `refusesLogin`; no test file builds its own copy of a backend error body that a shared handler or constant already holds
+- [x] `CODING_STANDARDS.md`, Tests, the MSW bullet adds: error bodies carry the backend's exact `title`, and its `detail` where the schema fixes it; elsewhere the detail follows the format of the schema's example; a body kept in a constant `satisfies` its `<X>Problem` schema
+- [x] Proved the check catches drift: with one fixed literal changed on purpose (say `REFRESH_REFUSAL`'s detail), `npm run check` fails; reverted, and the result noted under Comments
+- [x] `npm run check` and `npm test` pass. No screen changes, so no screenshot check
+
+## Comments
+
+**2026-12-10, implementation.** Regenerating against the running backend gave the ten `<X>Problem` schemas and the other changes listed above, nothing more. Before the fixtures were fixed, `npm run typecheck` failed on exactly the three predicted spots: `REFRESH_REFUSAL` at its two uses and the invented refused-login body. Drift proof: with `REFRESH_REFUSAL`'s detail changed to `'Invalid refresh cookie'`, type checking failed at the constant itself (`src/test/logIn.ts:16`, through `satisfies`) and at both uses; reverted, it passes again.

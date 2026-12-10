@@ -10,6 +10,7 @@ import {
   logInThroughForm,
   problemHeaders,
   REFRESH_REFUSAL,
+  refusesLogin,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -78,18 +79,7 @@ it('sends a logged-in User who opens the login page to home', async () => {
 it('says the email or password is wrong, without saying which, when the credentials are refused', async () => {
   const screen = await renderRoute({
     url: '/login',
-    handlers: [
-      http.post('/api/auth/web/login', ({ response }) =>
-        response(401).json(
-          {
-            title: 'Invalid credentials',
-            status: 401,
-            detail: 'Email or password is incorrect',
-          },
-          { headers: problemHeaders },
-        ),
-      ),
-    ],
+    handlers: [refusesLogin],
   });
 
   await fillInLoginForm({ screen });
