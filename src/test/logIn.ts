@@ -9,12 +9,34 @@ export const ACCESS_TOKEN = 'access-token-for-user';
 
 export const problemHeaders = { 'Content-Type': 'application/problem+json' };
 
+// The User the backend answers the current-user request with.
+export const CURRENT_USER = {
+  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d',
+  email: USER_EMAIL,
+};
+
 // The backend's 401 body for a refresh without a valid refresh cookie.
 export const REFRESH_REFUSAL = {
   title: 'Authentication failed',
   status: 401,
   detail: 'Invalid refresh token',
 } satisfies components['schemas']['InvalidRefreshCookieProblem'];
+
+// The backend's 401 body for a protected request whose access token is
+// missing, invalid or expired.
+export const ACCESS_TOKEN_REFUSAL = {
+  title: 'Authentication failed',
+  status: 401,
+  detail: 'Missing, invalid or expired access token',
+} satisfies components['schemas']['UnauthorizedProblem'];
+
+// The headers on that 401: Spring's Bearer challenge, naming the error when
+// a token was sent.
+export const accessTokenRefusalHeaders = {
+  ...problemHeaders,
+  'WWW-Authenticate':
+    'Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Jwt expired at 2026-12-10T09:00:00Z", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"',
+};
 
 // The backend's answer to a successful login.
 export const LOGIN_ANSWER = {
@@ -66,18 +88,10 @@ export const answersCurrentUser = http.get(
   '/api/users/me',
   ({ request, response }) =>
     request.headers.get('Authorization') === `Bearer ${ACCESS_TOKEN}`
-      ? response(200).json({
-          id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d',
-          email: USER_EMAIL,
-        })
-      : response(401).json(
-          {
-            title: 'Authentication failed',
-            status: 401,
-            detail: 'Missing, invalid or expired access token',
-          },
-          { headers: problemHeaders },
-        ),
+      ? response(200).json(CURRENT_USER)
+      : response(401).json(ACCESS_TOKEN_REFUSAL, {
+          headers: accessTokenRefusalHeaders,
+        }),
 );
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;

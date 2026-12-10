@@ -12,6 +12,7 @@ const ANONYMOUS: Session = { status: 'anonymous' };
 
 let session: Session = LOADING;
 const listeners = new Set<() => void>();
+const expiryListeners = new Set<() => void>();
 
 export function readSession() {
   return session;
@@ -30,6 +31,22 @@ export function startSession({ accessToken }: { accessToken: string }) {
 
 export function clearSession() {
   replaceSession(ANONYMOUS);
+}
+
+// Ends a session that couldn't be renewed, and tells whoever sends the User
+// to log in.
+export function expireSession() {
+  replaceSession(ANONYMOUS);
+  expiryListeners.forEach((onExpiry) => {
+    onExpiry();
+  });
+}
+
+export function subscribeToSessionExpiry(onExpiry: () => void) {
+  expiryListeners.add(onExpiry);
+  return () => {
+    expiryListeners.delete(onExpiry);
+  };
 }
 
 // Back to the state of a freshly loaded page. Only route tests need it: every

@@ -1,6 +1,5 @@
-import { apiClient } from '@/shared/api/client.ts';
-
-import { clearSession, startSession } from './session.ts';
+import { renewSession } from './renewSession.ts';
+import { clearSession } from './session.ts';
 
 type StartUp =
   | { status: 'notStarted' }
@@ -26,14 +25,9 @@ export function settleSession() {
 // A refused or failed refresh means nobody is logged in, which is not an
 // error: the User just logs in.
 async function refreshSession() {
-  const answer = await apiClient
-    .POST('/api/auth/web/refresh')
-    .catch(() => undefined);
-  if (answer?.response.status === 200 && answer.data !== undefined) {
-    startSession({ accessToken: answer.data.accessToken });
-    return;
+  if (!(await renewSession())) {
+    clearSession();
   }
-  clearSession();
 }
 
 // Only route tests need the two below: every test file shares this module's
