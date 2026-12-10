@@ -5,6 +5,7 @@ import { PageHeader } from '@/shared/ui/PageHeader.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
 import { userQueries } from '../api/userQueries.ts';
+import { LogoutButton } from './LogoutButton.tsx';
 
 // The route's loader has already fetched the User, so this never suspends.
 export function ProtectedLayout() {
@@ -14,6 +15,7 @@ export function ProtectedLayout() {
     <>
       <PageHeader appName="JobTracker" note={`Signed in as ${user.email}`}>
         <ThemeToggle />
+        <LogoutButton />
       </PageHeader>
       <Outlet />
     </>

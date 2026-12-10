@@ -18,6 +18,7 @@ export {
   Info,
   LoaderCircle,
   Lock,
+  LogOut,
   Mail,
   MessageCircle,
   Moon,

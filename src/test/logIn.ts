@@ -43,6 +43,12 @@ export const refusesRefresh = http.post(
     response(401).json(REFRESH_REFUSAL, { headers: problemHeaders }),
 );
 
+// The backend always answers a logout with 204, revoking and clearing the
+// refresh cookie when there is one.
+export const acceptsLogout = http.post('/api/auth/web/logout', ({ response }) =>
+  response(204).empty(),
+);
+
 // Answers only a request carrying the access token from login, as the backend
 // does.
 export const answersCurrentUser = http.get(
