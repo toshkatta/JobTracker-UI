@@ -25,7 +25,7 @@ export function settleSession() {
 // A refused or failed refresh means nobody is logged in, which is not an
 // error: the User just logs in.
 async function settleStartUpRefresh() {
-  if (!(await refreshSession())) {
+  if ((await refreshSession()) !== 'refreshed') {
     clearSession();
   }
 }

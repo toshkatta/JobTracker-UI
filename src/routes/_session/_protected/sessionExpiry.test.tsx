@@ -21,9 +21,9 @@ import {
 // A token the backend has stopped accepting: its 15 minutes are up.
 const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 
-// A refresh answer: the access token it hands out, or a refusal because the
-// refresh cookie is no longer valid.
-type RefreshAnswer = { accessToken: string } | 'refused';
+// A refresh answer: the access token it hands out, a refusal because the
+// refresh cookie is no longer valid, or no answer at all.
+type RefreshAnswer = { accessToken: string } | 'refused' | 'unanswered';
 
 // The refresh endpoint, answering the first refresh (the start-up one) with
 // the first answer, the next with the second, and every later one with the
@@ -33,6 +33,9 @@ function answersRefreshes({ answers }: { answers: RefreshAnswer[] }) {
   const handler = http.post('/api/auth/web/refresh', ({ response }) => {
     const answer = answers[Math.min(counts.refreshes, answers.length - 1)];
     counts.refreshes += 1;
+    if (answer === 'unanswered') {
+      return response.untyped(Response.error());
+    }
     return answer === 'refused' || answer === undefined
       ? response(401).json(REFRESH_REFUSAL, { headers: problemHeaders })
       : response(200).json({ ...LOGIN_ANSWER, ...answer });
@@ -113,6 +116,29 @@ it('sends the User to log in, back to the page they were on, when their session 
     returnPath: '/?status=interview',
   });
   expect(refresh.counts.refreshes).toBe(2);
+});
+
+// The refresh may never have reached the backend, so the refresh cookie may
+// still be good: the User stays logged in, and the refused request fails as
+// unanswered, like any request that gets no answer.
+it('keeps the User logged in on the page they were on when the refresh gets no answer', async () => {
+  const refresh = answersRefreshes({
+    answers: [{ accessToken: EXPIRED_ACCESS_TOKEN }, 'unanswered'],
+  });
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [refresh.handler, answersCurrentUser],
+  });
+
+  await expect.poll(() => refresh.counts.refreshes).toBe(2);
+  await expect.poll(isAnyRenderedRouteFetching).toBe(false);
+  await expect.poll(() => screen.router.state.status).toBe('idle');
+  expect(screen.router.state.location.href).toBe('/?status=interview');
+  await expect
+    .element(
+      screen.getByText('Your session expired. Log in again.', { exact: true }),
+    )
+    .not.toBeInTheDocument();
 });
 
 // No page sends several protected requests at once yet, so this test sends

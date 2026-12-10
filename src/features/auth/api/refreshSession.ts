@@ -2,12 +2,16 @@ import { apiClient } from '@/shared/api/client.ts';
 
 import { startSession } from './session.ts';
 
-let refreshInFlight: Promise<boolean> | undefined;
+// Refused: the refresh cookie is no longer valid. Unanswered: the request got
+// no answer at all, so the cookie may still be good.
+export type RefreshOutcome = 'refreshed' | 'refused' | 'unanswered';
 
-// Asks the backend for a new access token with the refresh cookie, resolving
-// to whether it gave one. Each Refresh Token works once, and presenting a
-// spent one is Token Reuse, which logs the User out everywhere: so every
-// caller in this tab shares the refresh already in flight.
+let refreshInFlight: Promise<RefreshOutcome> | undefined;
+
+// Asks the backend for a new access token with the refresh cookie. Each
+// Refresh Token works once, and presenting a spent one is Token Reuse, which
+// logs the User out everywhere: so every caller in this tab shares the
+// refresh already in flight.
 export function refreshSession() {
   refreshInFlight ??= requestRefresh().finally(() => {
     refreshInFlight = undefined;
@@ -15,14 +19,17 @@ export function refreshSession() {
   return refreshInFlight;
 }
 
-async function requestRefresh() {
+async function requestRefresh(): Promise<RefreshOutcome> {
   // The request rejects only when no answer arrives at all.
   const answer = await apiClient
     .POST('/api/auth/web/refresh')
     .catch(() => undefined);
-  if (answer?.response.status === 200 && answer.data !== undefined) {
-    startSession({ accessToken: answer.data.accessToken });
-    return true;
+  if (answer === undefined) {
+    return 'unanswered';
   }
-  return false;
+  if (answer.response.status === 200 && answer.data !== undefined) {
+    startSession({ accessToken: answer.data.accessToken });
+    return 'refreshed';
+  }
+  return 'refused';
 }

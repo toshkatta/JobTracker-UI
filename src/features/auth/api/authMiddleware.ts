@@ -80,10 +80,16 @@ async function findRetryToken({ refusedToken }: { refusedToken: string }) {
   if (currentToken !== refusedToken) {
     return currentToken;
   }
-  if (await refreshSession()) {
+  const outcome = await refreshSession();
+  if (outcome === 'refreshed') {
     return readAccessToken();
   }
-  // Every request refused at the same moment waits for the same failed
+  if (outcome === 'unanswered') {
+    // The refresh may never have reached the backend, so the session stays:
+    // the refused request fails as unanswered, and the next 401 tries again.
+    throw new Error('The session refresh got no answer');
+  }
+  // Every request refused at the same moment waits for the same refused
   // refresh; only the first ends the session.
   if (readAccessToken() !== undefined) {
     expireSession();
