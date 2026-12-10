@@ -58,7 +58,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - **Queries and mutations live in the feature's `api`**, never inline in a component, in two files per resource:
   - `<resource>Queries.ts` exports one object: an `all()` key that every key of the resource starts with, and one [`queryOptions`](https://tanstack.com/query/latest/docs/framework/react/guides/query-options) function per way of reading it (`jobApplicationQueries.list(params)`, `jobApplicationQueries.detail(id)`). Components and route loaders use these, so the same data always has the same key.
   - `<resource>Mutations.ts` exports one hook per change (`useCreateJobApplication`, `useDeleteJobApplication`). After it succeeds, it [invalidates](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations) through the factory's keys (`jobApplicationQueries.all()`), never through a key written out by hand.
-  - A feature with a single query, such as api-status, may keep one query-options constant with a named key.
+  - A feature with a single query may keep one query-options constant with a named key.
 - **The list's `sort` is sent as one `field,dir` value.** Field and direction as separate items send a query the backend rejects.
 
 ## Time
