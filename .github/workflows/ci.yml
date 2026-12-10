@@ -46,6 +46,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    # The tests take seconds; a run that hangs fails instead of waiting.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -53,8 +55,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # The runner's own Chrome: installing Playwright's Chromium and its
+      # system packages took from 20 s to over 4 min, depending on the mirrors.
       - run: npm test
+        env:
+          TEST_BROWSER_CHANNEL: chrome
       # The router's Vite plugin rewrites the route tree whenever Vite runs, as
       # the tests just did. A difference means a route changed without the
       # tree being committed.
