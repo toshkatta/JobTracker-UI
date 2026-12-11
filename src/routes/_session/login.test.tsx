@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
@@ -224,6 +225,9 @@ it('stays on login, busy, until the signed-in User is known', async () => {
 
   await logInThroughForm({ screen });
   await expect.poll(() => isCurrentUserRequested).toBe(true);
+
+  // Twice the spinner's delay: long enough for a spinner page to replace login.
+  await new Promise((resolve) => setTimeout(resolve, 2 * SPINNER_DELAY_MS));
 
   await expect
     .element(screen.getByRole('button', { name: 'Log in' }))
