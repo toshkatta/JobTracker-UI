@@ -7,9 +7,11 @@ import { expireSession, readSession } from './session.ts';
 // goes only to the routes that read it.
 const PUBLIC_API_PATH_PREFIX = '/api/auth/';
 
-// What a protected request needs to be sent again after a refresh, keyed by
-// the request the middleware sent: fetch consumes a request's body, so the
-// retry is built from a copy taken before sending.
+// A copy of each protected request and the token it was sent with, so a
+// refused one can be sent again after a refresh. The copy is needed because
+// fetch reads a request's body as it sends it, and a read body can't be sent
+// twice. The key is the request onRequest returned, which openapi-fetch
+// passes back to onResponse.
 type SentRequest = { accessToken: string; copy: Request };
 
 const sentRequests = new WeakMap<Request, SentRequest>();
