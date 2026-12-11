@@ -8,6 +8,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { apiClient } from '@/shared/api/client.ts';
 
 import type { LoginFormValues } from '../domain/loginForm.ts';
+import { runUnderSessionLock } from './otherTabs.ts';
 import { logOutOfSession, startSession } from './session.ts';
 
 export type LoginOutcome = 'loggedIn' | 'invalidCredentials' | 'failed';
@@ -37,6 +38,19 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
 
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';
 
+// Until the server has revoked the refresh cookie, the next page load would
+// log the User back in, so a failed logout keeps the session.
+async function endSessionOnServer(): Promise<'loggedOut' | 'failed'> {
+  const answer = await apiClient
+    .POST('/api/auth/web/logout')
+    .catch(() => undefined);
+  if (answer?.response.status !== 204) {
+    return 'failed';
+  }
+  logOutOfSession();
+  return 'loggedOut';
+}
+
 // There is one session, so a logout in progress is shared: every logout
 // control reads it through this key, wherever the logout started.
 const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
@@ -50,15 +64,11 @@ export function useLogOut() {
   const { mutateAsync } = useMutation({
     mutationKey: LOG_OUT_MUTATION_KEY,
     mutationFn: async (): Promise<LogoutOutcome> => {
-      // Until the server has revoked the refresh cookie, the next page load
-      // would log the User back in, so a failed logout keeps the session.
-      const answer = await apiClient
-        .POST('/api/auth/web/logout')
-        .catch(() => undefined);
-      if (answer?.response.status !== 204) {
+      // A refresh still running in another tab would finish after the
+      // logout and share a token that logs every tab back in.
+      if ((await runUnderSessionLock(endSessionOnServer)) === 'failed') {
         return 'failed';
       }
-      logOutOfSession();
       await navigate({ to: '/login' });
       // Only once the protected pages are gone, so none of them refetches
       // what is cleared. Nothing of this User's may reach the next one.

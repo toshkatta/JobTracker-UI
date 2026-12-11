@@ -1,6 +1,6 @@
 import { apiClient } from '@/shared/api/client.ts';
 
-import { whileHoldingRefreshLock } from './otherTabs.ts';
+import { runUnderSessionLock } from './otherTabs.ts';
 import { readAccessToken, startSession } from './session.ts';
 
 // Refused: the refresh cookie is no longer valid. Unanswered: the request got
@@ -22,7 +22,7 @@ export function refreshSession() {
 
 async function refreshInTurn(): Promise<RefreshOutcome> {
   const staleToken = readAccessToken();
-  return whileHoldingRefreshLock(async () => {
+  return runUnderSessionLock(async () => {
     // The tab that refreshed while this one waited shared its new token, and
     // its refresh spent the Refresh Token this one would have presented.
     const currentToken = readAccessToken();

@@ -14,7 +14,7 @@ import {
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import {
-  isAnyoneWaitingForRefreshLock,
+  isAnyoneWaitingForSessionLock,
   openOtherTab,
 } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -36,7 +36,7 @@ function countsRefreshes({ accessToken = ACCESS_TOKEN } = {}) {
 
 it('waits for a refresh in another tab and uses the token it shares instead of refreshing', async () => {
   const otherTab = openOtherTab();
-  const releaseRefreshLock = await otherTab.holdRefreshLock();
+  const releaseSessionLock = await otherTab.holdSessionLock();
   const refresh = countsRefreshes();
   const screen = await renderRoute({
     url: '/',
@@ -50,7 +50,7 @@ it('waits for a refresh in another tab and uses the token it shares instead of r
   expect(refresh.counts.refreshes).toBe(0);
 
   otherTab.shareAccessToken(ACCESS_TOKEN);
-  releaseRefreshLock();
+  releaseSessionLock();
 
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
@@ -62,7 +62,7 @@ it('waits for a refresh another tab started after its token expired, and retries
   const otherTab = openOtherTab();
   // The start-up refresh hands out a token that has already expired.
   const refresh = countsRefreshes({ accessToken: 'expired-access-token' });
-  let releaseRefreshLock: (() => void) | undefined;
+  let releaseSessionLock: (() => void) | undefined;
   const screen = await renderRoute({
     url: '/',
     handlers: [
@@ -73,7 +73,7 @@ it('waits for a refresh another tab started after its token expired, and retries
         }
         // The other tab's token expired at the same moment, and it started
         // refreshing first.
-        releaseRefreshLock = await otherTab.holdRefreshLock();
+        releaseSessionLock = await otherTab.holdSessionLock();
         return response(401).json(ACCESS_TOKEN_REFUSAL, {
           headers: accessTokenRefusalHeaders,
         });
@@ -81,12 +81,12 @@ it('waits for a refresh another tab started after its token expired, and retries
     ],
   });
 
-  await expect.poll(isAnyoneWaitingForRefreshLock).toBe(true);
+  await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
   // Only the start-up refresh.
   expect(refresh.counts.refreshes).toBe(1);
 
   otherTab.shareAccessToken(ACCESS_TOKEN);
-  releaseRefreshLock?.();
+  releaseSessionLock?.();
 
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
@@ -105,8 +105,8 @@ it('shares the token it obtains with the other tabs', async () => {
     .toBeVisible();
 
   await expect
-    .poll(() => otherTab.receivedMessages)
-    .toEqual([{ type: 'accessToken', accessToken: ACCESS_TOKEN }]);
+    .poll(() => otherTab.receivedAccessTokens())
+    .toEqual([ACCESS_TOKEN]);
 });
 
 it('logs the other tabs out when the User logs out', async () => {
@@ -121,9 +121,7 @@ it('logs the other tabs out when the User logs out', async () => {
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
-  await expect
-    .poll(() => otherTab.receivedMessages)
-    .toContainEqual({ type: 'logout' });
+  await expect.poll(() => otherTab.hasReceivedLogout()).toBe(true);
 });
 
 it('ends the session and says why when the User logs out in another tab', async () => {
@@ -170,4 +168,39 @@ it('logs in and returns to the page it was on when the User logs in in another t
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
     .toBeVisible();
   expect(screen.router.state.location.href).toBe('/?status=interview');
+});
+
+// Logging out while another tab refreshes would let that refresh finish after
+// the logout and share a token that logs every tab back in.
+it('waits for a refresh in another tab before logging out', async () => {
+  const otherTab = openOtherTab();
+  let logoutRequestCount = 0;
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.post('/api/auth/web/logout', ({ response }) => {
+        logoutRequestCount += 1;
+        return response(204).empty();
+      }),
+    ],
+  });
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  const releaseSessionLock = await otherTab.holdSessionLock();
+
+  await screen.getByRole('button', { name: 'Log out' }).click();
+
+  await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
+  expect(logoutRequestCount).toBe(0);
+
+  otherTab.shareAccessToken(ACCESS_TOKEN);
+  releaseSessionLock();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(logoutRequestCount).toBe(1);
 });

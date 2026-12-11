@@ -1,6 +1,6 @@
 import {
-  REFRESH_LOCK_NAME,
   SESSION_CHANNEL_NAME,
+  SESSION_LOCK_NAME,
   type TabMessage,
 } from '@/features/auth/api/otherTabs.ts';
 
@@ -14,8 +14,8 @@ const cleanUps = new Set<() => void>();
 export function openOtherTab() {
   const channel = new BroadcastChannel(SESSION_CHANNEL_NAME);
   // Everything the rendered app told the other tabs.
-  const receivedMessages: unknown[] = [];
-  channel.addEventListener('message', (event: MessageEvent<unknown>) => {
+  const receivedMessages: TabMessage[] = [];
+  channel.addEventListener('message', (event: MessageEvent<TabMessage>) => {
     receivedMessages.push(event.data);
   });
   cleanUps.add(() => {
@@ -27,13 +27,18 @@ export function openOtherTab() {
   }
 
   return {
-    receivedMessages,
-    // Takes the refresh lock, as a tab does while it refreshes, and resolves
-    // once it holds it with the function that releases it.
-    holdRefreshLock: () =>
+    receivedAccessTokens: () =>
+      receivedMessages.flatMap((message) =>
+        message.type === 'accessToken' ? [message.accessToken] : [],
+      ),
+    hasReceivedLogout: () =>
+      receivedMessages.some((message) => message.type === 'logout'),
+    // Takes the session lock, as a tab does while it refreshes or logs out,
+    // and resolves once it holds it with the function that releases it.
+    holdSessionLock: () =>
       new Promise<() => void>((resolveHeld) => {
         void navigator.locks.request(
-          REFRESH_LOCK_NAME,
+          SESSION_LOCK_NAME,
           () =>
             new Promise<void>((release) => {
               cleanUps.add(release);
@@ -50,11 +55,11 @@ export function openOtherTab() {
   };
 }
 
-// Whether something, such as the rendered app, is queued for the refresh
+// Whether something, such as the rendered app, is queued for the session
 // lock behind the tab that holds it.
-export async function isAnyoneWaitingForRefreshLock() {
+export async function isAnyoneWaitingForSessionLock() {
   const { pending = [] } = await navigator.locks.query();
-  return pending.some(({ name }) => name === REFRESH_LOCK_NAME);
+  return pending.some(({ name }) => name === SESSION_LOCK_NAME);
 }
 
 export function closeOtherTabs() {

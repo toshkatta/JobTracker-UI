@@ -27,16 +27,8 @@ export function useFollowSessionEvents({
   queryClient,
 }: FollowSessionEventsOptions) {
   useEffect(() => {
-    async function sendToLogin({
-      event,
-    }: {
-      event: Exclude<SessionEvent, 'loggedInInAnotherTab'>;
-    }) {
-      notify.info(
-        event === 'expired'
-          ? 'Your session expired. Log in again.'
-          : 'You were logged out in another tab.',
-      );
+    async function sendToLogin({ toast }: { toast: string }) {
+      notify.info(toast);
       await router.navigate({
         to: '/login',
         search: loginSearchFor(router.state.location.href),
@@ -58,10 +50,19 @@ export function useFollowSessionEvents({
       await router.navigate({ href: returnPath ?? HOME_PATH });
     }
 
+    function followSessionEvent(event: SessionEvent) {
+      switch (event) {
+        case 'expired':
+          return sendToLogin({ toast: 'Your session expired. Log in again.' });
+        case 'loggedOutInAnotherTab':
+          return sendToLogin({ toast: 'You were logged out in another tab.' });
+        case 'loggedInInAnotherTab':
+          return returnFromLogin();
+      }
+    }
+
     return subscribeToSessionEvents((event) => {
-      void (event === 'loggedInInAnotherTab'
-        ? returnFromLogin()
-        : sendToLogin({ event }));
+      void followSessionEvent(event);
     });
   }, [router, queryClient]);
 }
