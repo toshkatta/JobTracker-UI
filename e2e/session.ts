@@ -4,7 +4,6 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 const PASSWORD = 'correct-horse-battery';
 
-// A fresh User for every test, so no test depends on earlier data.
 export async function createUser({ request }: { request: APIRequestContext }) {
   const email = newUserEmail();
   const registration = await request.post('/api/auth/register', {
@@ -14,19 +13,19 @@ export async function createUser({ request }: { request: APIRequestContext }) {
   return email;
 }
 
-// Fills in and submits the login page, which the page must be showing.
+// The page must be showing the login form.
 export async function logIn({ page, email }: { page: Page; email: string }) {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 
-// An address no User has registered yet.
+// A fresh User for every test, so no test depends on earlier data.
 export function newUserEmail() {
   return `e2e-${randomUUID()}@example.com`;
 }
 
-// Fills in and submits the register page, which the page must be showing.
+// The page must be showing the register form.
 export async function register({ page, email }: { page: Page; email: string }) {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
