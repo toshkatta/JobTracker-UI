@@ -35,7 +35,6 @@ export function LoginForm({ returnPath }: LoginFormProps) {
       await goToReturnPath(returnPath);
       return;
     }
-    // A root error lasts until the next submit.
     setError('root', {
       message:
         outcome === 'invalidCredentials'
