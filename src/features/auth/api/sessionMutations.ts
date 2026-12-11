@@ -17,7 +17,9 @@ export function useLogIn() {
   return useMutation({ mutationFn: logIn });
 }
 
-async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
+export async function logIn(
+  credentials: LoginFormValues,
+): Promise<LoginOutcome> {
   // The request rejects only when no answer arrives at all.
   const answer = await apiClient
     .POST('/api/auth/web/login', { body: credentials })

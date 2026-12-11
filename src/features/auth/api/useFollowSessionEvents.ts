@@ -7,7 +7,7 @@ import { notify } from '@/shared/ui/notify.ts';
 import {
   HOME_PATH,
   loginSearchFor,
-  loginSearchSchema,
+  returnPathSearchSchema,
 } from '../domain/returnPath.ts';
 import {
   getLastUserId,
@@ -50,7 +50,7 @@ export function useFollowSessionEvents({
       const isOnLoginPage = router.matchRoute({ to: '/login' }) !== false;
       if (user !== undefined && user.id === previousUserId) {
         if (isOnLoginPage) {
-          const { returnPath } = loginSearchSchema.parse(
+          const { returnPath } = returnPathSearchSchema.parse(
             router.state.location.search,
           );
           await router.navigate({ href: returnPath ?? HOME_PATH });

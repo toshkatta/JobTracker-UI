@@ -13,6 +13,7 @@ import { Route as SessionRouteImport } from './../routes/_session'
 import { Route as StyleGuideRouteImport } from './../routes/style-guide'
 import { Route as SessionProtectedRouteImport } from './../routes/_session/_protected'
 import { Route as SessionLoginRouteImport } from './../routes/_session/login'
+import { Route as SessionRegisterRouteImport } from './../routes/_session/register'
 import { Route as SessionProtectedIndexRouteImport } from './../routes/_session/_protected/index'
 
 const SessionRoute = SessionRouteImport.update({
@@ -33,6 +34,11 @@ const SessionLoginRoute = SessionLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => SessionRoute,
 } as any)
+const SessionRegisterRoute = SessionRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => SessionRoute,
+} as any)
 const SessionProtectedIndexRoute = SessionProtectedIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -43,11 +49,13 @@ export interface FileRoutesByFullPath {
   '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
   '/login': typeof SessionLoginRoute
+  '/register': typeof SessionRegisterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
   '/login': typeof SessionLoginRoute
+  '/register': typeof SessionRegisterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -55,19 +63,21 @@ export interface FileRoutesById {
   '/style-guide': typeof StyleGuideRoute
   '/_session/_protected': typeof SessionProtectedRouteWithChildren
   '/_session/login': typeof SessionLoginRoute
+  '/_session/register': typeof SessionRegisterRoute
   '/_session/_protected/': typeof SessionProtectedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/style-guide' | '/login'
+  fullPaths: '/' | '/style-guide' | '/login' | '/register'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/style-guide' | '/login'
+  to: '/' | '/style-guide' | '/login' | '/register'
   id:
     | '__root__'
     | '/_session'
     | '/style-guide'
     | '/_session/_protected'
     | '/_session/login'
+    | '/_session/register'
     | '/_session/_protected/'
   fileRoutesById: FileRoutesById
 }
@@ -106,6 +116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionLoginRouteImport
       parentRoute: typeof SessionRoute
     }
+    '/_session/register': {
+      id: '/_session/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof SessionRegisterRouteImport
+      parentRoute: typeof SessionRoute
+    }
     '/_session/_protected/': {
       id: '/_session/_protected/'
       path: '/'
@@ -130,11 +147,13 @@ const SessionProtectedRouteWithChildren =
 interface SessionRouteChildren {
   SessionProtectedRoute: typeof SessionProtectedRouteWithChildren
   SessionLoginRoute: typeof SessionLoginRoute
+  SessionRegisterRoute: typeof SessionRegisterRoute
 }
 
 const SessionRouteChildren: SessionRouteChildren = {
   SessionProtectedRoute: SessionProtectedRouteWithChildren,
   SessionLoginRoute: SessionLoginRoute,
+  SessionRegisterRoute: SessionRegisterRoute,
 }
 
 const SessionRouteWithChildren =
