@@ -8,8 +8,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { apiClient } from '@/shared/api/client.ts';
 
 import type { LoginFormValues } from '../domain/loginForm.ts';
-import { parseRetryAfter } from '../domain/retryAfter.ts';
 import { runUnderSessionLock } from './otherTabs.ts';
+import { describeRateLimit, type RateLimited } from './rateLimit.ts';
 import { logOutOfSession, startSession } from './session.ts';
 
 export type LoginOutcome =
@@ -17,12 +17,6 @@ export type LoginOutcome =
   | { outcome: 'invalidCredentials' }
   | RateLimited
   | { outcome: 'failed' };
-
-// Login and register are limited per client address; refresh and logout never.
-export type RateLimited = {
-  outcome: 'rateLimited';
-  retryAfterSeconds: number | undefined;
-};
 
 export function useLogIn() {
   return useMutation({ mutationFn: logIn });
@@ -47,16 +41,9 @@ export async function logIn(
     return { outcome: 'invalidCredentials' };
   }
   if (response.status === 429) {
-    return rateLimited(response);
+    return describeRateLimit(response);
   }
   return { outcome: 'failed' };
-}
-
-export function rateLimited(response: Response): RateLimited {
-  return {
-    outcome: 'rateLimited',
-    retryAfterSeconds: parseRetryAfter(response.headers.get('Retry-After')),
-  };
 }
 
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';

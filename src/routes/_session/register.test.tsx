@@ -13,7 +13,11 @@ import {
   USER_EMAIL,
   USER_PASSWORD,
 } from '@/test/logIn.ts';
-import { rateLimitHeaders, TOO_MANY_REQUESTS } from '@/test/rateLimit.ts';
+import {
+  rateLimitHeaders,
+  rateLimits,
+  TOO_MANY_REQUESTS,
+} from '@/test/rateLimit.ts';
 import {
   acceptsRegister,
   fillInRegisterForm,
@@ -35,14 +39,6 @@ function answersRegisterWith400(
 ) {
   return http.post('/api/auth/register', ({ response }) =>
     response(400).json(problem, { headers: problemHeaders }),
-  );
-}
-
-function rateLimitsRegister(retryAfter?: string) {
-  return http.post('/api/auth/register', ({ response }) =>
-    response(429).json(TOO_MANY_REQUESTS, {
-      headers: rateLimitHeaders(retryAfter),
-    }),
   );
 }
 
@@ -274,7 +270,7 @@ it.each([
 it('says how long to wait, keeping what was typed, and disables the button when registrations are rate-limited', async () => {
   const screen = await renderRoute({
     url: '/register',
-    handlers: [rateLimitsRegister('359')],
+    handlers: [rateLimits({ path: '/api/auth/register', retryAfter: '359' })],
   });
 
   await registerThroughForm({ screen });
@@ -304,7 +300,7 @@ it('counts the registration wait down and enables the button again when it ends'
   });
   const screen = await renderRoute({
     url: '/register',
-    handlers: [rateLimitsRegister('42')],
+    handlers: [rateLimits({ path: '/api/auth/register', retryAfter: '42' })],
   });
 
   await registerThroughForm({ screen });
@@ -327,7 +323,7 @@ it('counts the registration wait down and enables the button again when it ends'
 it('says to try again later, with the button enabled, when a rate-limited registration gives no wait', async () => {
   const screen = await renderRoute({
     url: '/register',
-    handlers: [rateLimitsRegister()],
+    handlers: [rateLimits({ path: '/api/auth/register' })],
   });
 
   await registerThroughForm({ screen });

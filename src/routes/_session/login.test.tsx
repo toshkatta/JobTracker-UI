@@ -16,16 +16,8 @@ import {
   USER_EMAIL,
   USER_PASSWORD,
 } from '@/test/logIn.ts';
-import { rateLimitHeaders, TOO_MANY_REQUESTS } from '@/test/rateLimit.ts';
+import { rateLimits } from '@/test/rateLimit.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
-
-function rateLimitsLogin(retryAfter?: string) {
-  return http.post('/api/auth/web/login', ({ response }) =>
-    response(429).json(TOO_MANY_REQUESTS, {
-      headers: rateLimitHeaders(retryAfter),
-    }),
-  );
-}
 
 it('logs in and lands on home with the signed-in email in the header', async () => {
   const screen = await renderRoute({
@@ -152,7 +144,7 @@ it('shows a general message when the server is unreachable', async () => {
 it('says how long to wait, keeping what was typed, and disables the button when logins are rate-limited', async () => {
   const screen = await renderRoute({
     url: '/login',
-    handlers: [rateLimitsLogin('42')],
+    handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '42' })],
   });
 
   await fillInLoginForm({ screen });
@@ -180,7 +172,7 @@ it('counts the wait down and enables the button again when it ends', async () =>
   });
   const screen = await renderRoute({
     url: '/login',
-    handlers: [rateLimitsLogin('61')],
+    handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '61' })],
   });
 
   await fillInLoginForm({ screen });
@@ -204,7 +196,7 @@ it('counts the wait down and enables the button again when it ends', async () =>
 it('says to try again later, with the button enabled, when a rate-limited login gives no wait', async () => {
   const screen = await renderRoute({
     url: '/login',
-    handlers: [rateLimitsLogin()],
+    handlers: [rateLimits({ path: '/api/auth/web/login' })],
   });
 
   await fillInLoginForm({ screen });

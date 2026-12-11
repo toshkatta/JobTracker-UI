@@ -4,7 +4,8 @@ import { apiClient } from '@/shared/api/client.ts';
 
 import type { Problem } from '../domain/problemErrors.ts';
 import type { RegisterFormValues } from '../domain/registerForm.ts';
-import { logIn, rateLimited, type RateLimited } from './sessionMutations.ts';
+import { describeRateLimit, type RateLimited } from './rateLimit.ts';
+import { logIn } from './sessionMutations.ts';
 
 export type RegisterOutcome =
   | { outcome: 'loggedIn' }
@@ -43,7 +44,7 @@ async function registerAndLogIn({
     return { outcome: 'rejected', problem: error };
   }
   if (response.status === 429) {
-    return rateLimited(response);
+    return describeRateLimit(response);
   }
   return { outcome: 'failed' };
 }
