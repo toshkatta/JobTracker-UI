@@ -18,6 +18,9 @@ const LOADING: Session = { status: 'loading' };
 const ANONYMOUS: Session = { status: 'anonymous' };
 
 let session: Session = LOADING;
+// The User this tab last had a session for, kept past a logout: a login in
+// another tab is followed back to the page it was on only for the same User.
+let lastUserId: string | undefined;
 const listeners = new Set<() => void>();
 const eventListeners = new Set<(event: SessionEvent) => void>();
 
@@ -47,9 +50,23 @@ export function subscribeToSessionEvents(
 
 // Starts the session with a token this tab obtained, and shares it: the
 // Refresh Token that bought it is spent, so the other tabs need it too.
-export function startSession({ accessToken }: { accessToken: string }) {
+export function startSession({
+  accessToken,
+  obtainedBy,
+}: {
+  accessToken: string;
+  obtainedBy: 'loggedIn' | 'refreshed';
+}) {
   replaceSession({ status: 'authenticated', accessToken });
-  tellOtherTabs({ type: 'accessToken', accessToken });
+  tellOtherTabs({ type: obtainedBy, accessToken });
+}
+
+export function rememberUser({ id }: { id: string }) {
+  lastUserId = id;
+}
+
+export function readLastUserId() {
+  return lastUserId;
 }
 
 export function clearSession() {
@@ -71,13 +88,18 @@ export function expireSession() {
 }
 
 listenToOtherTabs((message) => {
-  if (message.type === 'accessToken') {
-    const wasAnonymous = session.status === 'anonymous';
+  if (message.type === 'loggedIn' || message.type === 'refreshed') {
+    // A tab still starting up has no User yet, and one whose session another
+    // tab refreshed keeps the same User; the rest must find out whose
+    // session they now have.
+    const shouldFollow =
+      session.status === 'anonymous' ||
+      (session.status === 'authenticated' && message.type === 'loggedIn');
     replaceSession({
       status: 'authenticated',
       accessToken: message.accessToken,
     });
-    if (wasAnonymous) {
+    if (shouldFollow) {
       announceSessionEvent('loggedInInAnotherTab');
     }
   }
@@ -96,6 +118,7 @@ function announceSessionEvent(event: SessionEvent) {
 // Back to the state of a freshly loaded page. Only route tests need it: every
 // test file shares this module's memory, as they share the page.
 export function resetSession() {
+  lastUserId = undefined;
   replaceSession(LOADING);
 }
 

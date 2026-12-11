@@ -45,7 +45,10 @@ async function requestRefresh(): Promise<RefreshOutcome> {
     return 'unanswered';
   }
   if (answer.response.status === 200 && answer.data !== undefined) {
-    startSession({ accessToken: answer.data.accessToken });
+    startSession({
+      accessToken: answer.data.accessToken,
+      obtainedBy: 'refreshed',
+    });
     return 'refreshed';
   }
   return 'refused';

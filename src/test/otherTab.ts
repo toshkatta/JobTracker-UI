@@ -41,9 +41,10 @@ export function openOtherTab() {
   }
 
   return {
-    receivedAccessTokens: () =>
+    // The tokens the rendered app shared after logging in, or refreshing.
+    receivedTokens: ({ type }: { type: 'loggedIn' | 'refreshed' }) =>
       receivedMessages.flatMap((message) =>
-        message.type === 'accessToken' ? [message.accessToken] : [],
+        message.type === type ? [message.accessToken] : [],
       ),
     hasReceivedLogout: () =>
       receivedMessages.some((message) => message.type === 'logout'),
@@ -60,8 +61,11 @@ export function openOtherTab() {
             }),
         );
       }),
-    shareAccessToken: (accessToken: string) =>
-      send({ type: 'accessToken', accessToken }),
+    shareRefreshedToken: (accessToken: string) =>
+      send({ type: 'refreshed', accessToken }),
+    // As when the User, or someone else, logs in in the other tab.
+    shareLogin: (accessToken: string) =>
+      send({ type: 'loggedIn', accessToken }),
     logOut: () => send({ type: 'logout' }),
   };
 }

@@ -10,8 +10,11 @@ export const SESSION_CHANNEL_NAME = 'jobtracker:session';
 
 // Another tab may run an older or newer build of the app, so what arrives is
 // checked rather than trusted.
+// A token from a login may belong to a different User than the tab had; one
+// from a refresh continues the same session.
 const tabMessageSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('accessToken'), accessToken: z.string() }),
+  z.object({ type: z.literal('loggedIn'), accessToken: z.string() }),
+  z.object({ type: z.literal('refreshed'), accessToken: z.string() }),
   z.object({ type: z.literal('logout') }),
 ]);
 

@@ -27,7 +27,7 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
   }
   const { data, response } = answer;
   if (response.status === 200 && data !== undefined) {
-    startSession({ accessToken: data.accessToken });
+    startSession({ accessToken: data.accessToken, obtainedBy: 'loggedIn' });
     return 'loggedIn';
   }
   if (response.status === 401) {

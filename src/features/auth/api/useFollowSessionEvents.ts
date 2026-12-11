@@ -9,7 +9,12 @@ import {
   loginSearchFor,
   loginSearchSchema,
 } from '../domain/returnPath.ts';
-import { subscribeToSessionEvents, type SessionEvent } from './session.ts';
+import {
+  readLastUserId,
+  subscribeToSessionEvents,
+  type SessionEvent,
+} from './session.ts';
+import { userQueries } from './userQueries.ts';
 
 type FollowSessionEventsOptions = {
   router: RegisteredRouter;
@@ -18,7 +23,8 @@ type FollowSessionEventsOptions = {
 
 // Takes the User where a session event leads: to log in when their session
 // can't be renewed or they logged out in another tab, with the page they were
-// on as the return path; back to that page when they log in in another tab.
+// on as the return path; back to that page, or home for a different User,
+// when someone logs in in another tab.
 // It takes the router rather than reading it from context, so the provider
 // tree can listen before the first page loads: a refresh can fail while that
 // page's loader is still waiting.
@@ -41,13 +47,37 @@ export function useFollowSessionEvents({
       queryClient.clear();
     }
 
-    // A logged-out tab shows only the login page, which holds the page to
-    // return to.
-    async function returnFromLogin() {
-      const { returnPath } = loginSearchSchema.parse(
-        router.state.location.search,
-      );
-      await router.navigate({ href: returnPath ?? HOME_PATH });
+    // One User per browser: the refresh cookie all tabs share now belongs to
+    // whoever logged in. The same User is taken back to the page they were
+    // on; anyone else, or a User the tab can't confirm because the request
+    // got no answer, starts at home with nothing of the previous User's.
+    async function followLoginInAnotherTab() {
+      const previousUserId = readLastUserId();
+      const user = await queryClient
+        .fetchQuery({ ...userQueries.current(), staleTime: 0 })
+        .catch(() => undefined);
+      const isOnLoginPage = router.matchRoute({ to: '/login' }) !== false;
+      if (user !== undefined && user.id === previousUserId) {
+        if (isOnLoginPage) {
+          const { returnPath } = loginSearchSchema.parse(
+            router.state.location.search,
+          );
+          await router.navigate({ href: returnPath ?? HOME_PATH });
+        }
+        return;
+      }
+      await router.navigate({
+        href: HOME_PATH,
+        // A forced navigation: the page belongs to a session that is gone.
+        ignoreBlocker: true,
+      });
+      // Only once the previous User's pages are gone, so none of them
+      // refetches what is cleared.
+      queryClient.clear();
+      if (user !== undefined) {
+        queryClient.setQueryData(userQueries.current().queryKey, user);
+        notify.info(`You logged in as ${user.email} in another tab.`);
+      }
     }
 
     function followSessionEvent(event: SessionEvent) {
@@ -57,7 +87,7 @@ export function useFollowSessionEvents({
         case 'loggedOutInAnotherTab':
           return sendToLogin({ toast: 'You were logged out in another tab.' });
         case 'loggedInInAnotherTab':
-          return returnFromLogin();
+          return followLoginInAnotherTab();
       }
     }
 
