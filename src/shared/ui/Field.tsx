@@ -4,7 +4,6 @@ import styles from './Field.module.css';
 import { CircleAlert } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 
-// What a field's control needs to be labelled and described.
 export type FieldControlProps = {
   id: string;
   'aria-describedby'?: string;
@@ -22,8 +21,8 @@ type FieldProps = FieldMessages & {
   children: (control: FieldControlProps) => ReactNode;
 };
 
-// The frame every field shares: the label above the control, the hint and the
-// error under it, linked to the control so screen readers read them with it.
+// The hint and error are linked to the control, so screen readers read them
+// with it.
 export function Field({ id, label, hint, error, children }: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;

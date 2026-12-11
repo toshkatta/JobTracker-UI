@@ -9,9 +9,7 @@ const NOT_STARTED: StartUp = { status: 'notStarted' };
 
 let startUp: StartUp = NOT_STARTED;
 
-// Renews the session once when the app starts, with the refresh cookie the
-// backend set at login. Every route that depends on the session waits on the
-// same refresh, so a reload sends exactly one.
+// Every route waits on the same refresh, so a reload sends exactly one.
 export function settleSession() {
   if (startUp.status === 'notStarted') {
     const refresh = settleStartUpRefresh().finally(() => {
@@ -22,22 +20,19 @@ export function settleSession() {
   return startUp.refresh;
 }
 
-// A refused or failed refresh means nobody is logged in, which is not an
-// error: the User just logs in.
+// A refused refresh means nobody is logged in, which isn't an error.
 async function settleStartUpRefresh() {
   if ((await refreshSession()) !== 'refreshed') {
     clearSession();
   }
 }
 
-// Only route tests need the two below: every test file shares this module's
-// memory, as they share the page. A test waits for its refresh to finish
-// before the next test starts.
+// Only for route tests, which share this module's memory; each test waits for
+// its refresh before the next starts.
 export function isSessionSettling() {
   return startUp.status === 'settling';
 }
 
-// Each route a test renders is an app start, with its own start-up refresh.
 export function forgetSessionStartUp() {
   startUp = NOT_STARTED;
 }

@@ -24,7 +24,6 @@ type ButtonProps = Omit<
     isLoading?: boolean;
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
-    // Fills the width of its container, as a single-column form's submit does.
     isFullWidth?: boolean;
   };
 

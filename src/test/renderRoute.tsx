@@ -14,17 +14,14 @@ import { worker } from './worker.ts';
 
 type RenderRouteOptions = {
   url: string;
-  // MSW handlers for the requests the route makes, built with `http` from
-  // `./http.ts`. They are reset after each test.
+  // Built with `http` from `./http.ts`; reset after each test.
   handlers?: RequestHandler[];
 };
 
-// The query clients of the routes the current test rendered.
 const renderedQueryClients = new Set<QueryClient>();
 
-// Whether a rendered route still has a request in flight. Every request goes
-// through a query or a mutation, which count it from the moment it is sent,
-// except the start-up refresh, which the session tracks.
+// Queries and mutations count a request from the moment it is sent; the
+// start-up refresh is tracked by the session.
 export function isAnyRenderedRouteFetching() {
   return (
     isSessionSettling() ||
@@ -39,11 +36,9 @@ export function forgetRenderedRoutes() {
   renderedQueryClients.clear();
 }
 
-// Each render is an app start: its own query cache and router, so no state
-// leaks between tests, and its own start-up refresh. Retries are off so a
-// failing request fails the test straight away. The router loads once
-// rendered, as the app's does, so a test can see what shows while a route
-// waits.
+// Each render is an app start, with its own query cache, router and start-up
+// refresh. Retries are off, so a failing request fails the test at once. The
+// router loads once rendered, as the app's does, so a test sees what shows.
 export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
   worker.use(...handlers);
   forgetSessionStartUp();
@@ -62,6 +57,5 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
   const screen = await render(
     <AppProviders queryClient={queryClient} router={router} />,
   );
-  // The router, so a test can check the URL the app ended up on.
   return { ...screen, router };
 }

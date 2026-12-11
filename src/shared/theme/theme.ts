@@ -1,16 +1,10 @@
 import type { Theme } from './resolveTheme.ts';
 import { THEME_STORAGE_KEY } from './themeScript.ts';
 
-// The one module that reads and writes the theme in the browser once the
-// index.html script has set it: the stored choice and data-theme on <html>.
-
-// The theme on <html>, which the index.html script set before the app started.
 export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-// Calls onChange whenever the theme on <html> changes, whoever set it.
-// Returns the unsubscribe function.
 export function subscribeToTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
@@ -21,8 +15,8 @@ export function subscribeToTheme(onChange: () => void) {
   };
 }
 
-// The User's choice: applied at once, and stored so it wins over the OS
-// setting from now on. If storage is blocked, it lasts until the page reloads.
+// Stored, so it wins over the OS setting from now on. If storage is blocked, it
+// lasts until the page reloads.
 export function chooseTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   try {

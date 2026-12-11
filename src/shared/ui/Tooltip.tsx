@@ -16,8 +16,7 @@ type TooltipProps = {
   children: ReactElement;
 };
 
-// Shows a short text above its trigger on hover and keyboard focus. It is
-// visual only: the trigger must already be named by the same text.
+// Visual only: the trigger must already be named by the same text.
 export function Tooltip({ text, disabled = false, children }: TooltipProps) {
   const container = usePopupContainer();
 

@@ -153,7 +153,6 @@ export function FieldSection() {
   );
 }
 
-// Sample content.
 const DESCRIPTION =
   'Build and run the payments API. Second interview with the platform team.';
 
@@ -183,7 +182,6 @@ const START_TIMES = Array.from({ length: 24 }, (_, hour) => {
   return { value: time, text: time };
 }) satisfies readonly SelectOption<string>[];
 
-// The select is controlled; the demo holds its value.
 function SelectDemo<Value extends string>({
   initialValue = null,
   ...props

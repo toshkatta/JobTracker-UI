@@ -6,7 +6,7 @@ type AppMarkProps = {
   size?: 'small' | 'large';
 };
 
-// The app's mark. Decorative: the app name always sits near it.
+// Decorative: the app name always sits near it.
 export function AppMark({ size = 'large' }: AppMarkProps) {
   return (
     <span className={styles[size]}>

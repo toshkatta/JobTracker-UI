@@ -7,8 +7,7 @@ type FormErrorProps = {
   children: ReactNode;
 };
 
-// An error about the whole form rather than one field, announced as soon as it
-// appears.
+// Announced as soon as it appears.
 export function FormError({ children }: FormErrorProps) {
   return (
     <p role="alert" className={styles.formError}>

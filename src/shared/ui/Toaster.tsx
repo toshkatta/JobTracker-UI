@@ -8,7 +8,6 @@ const TOAST_DURATION_MS = 5000;
 const MAX_VISIBLE_TOASTS = 3;
 const TOAST_OFFSET = 'var(--space-6)';
 
-// Shows the toasts from `notify`. Mounted once, at the app root.
 export function Toaster() {
   return (
     <SonnerToaster

@@ -15,8 +15,7 @@ afterEach(async () => {
   await commands.emulateColorScheme(null);
 });
 
-// Stands in for loading the page: the inline script from index.html sets the
-// theme on a document that has none, then the app starts.
+// Like a page load: the index.html script sets the theme, then the app starts.
 function loadStyleGuide() {
   delete document.documentElement.dataset.theme;
   const script = document.createElement('script');
@@ -26,7 +25,6 @@ function loadStyleGuide() {
   return renderRoute({ url: '/style-guide' });
 }
 
-// Stands in for reloading the page: the app goes away and loads again.
 async function reloadStyleGuide() {
   await cleanup();
   return loadStyleGuide();

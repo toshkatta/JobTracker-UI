@@ -6,8 +6,6 @@ type PageLoadingProps = {
   label: string;
 };
 
-// The page spinner, centred on an otherwise empty page, for a page that can't
-// show anything until it has loaded.
 export function PageLoading({ label }: PageLoadingProps) {
   return (
     <div className={styles.page}>

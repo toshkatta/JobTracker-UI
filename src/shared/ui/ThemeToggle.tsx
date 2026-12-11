@@ -9,8 +9,7 @@ import {
 import { Button } from './Button.tsx';
 import { Moon, Sun } from './icons.ts';
 
-// Switches between the light and the dark theme. It shows and is named for
-// the theme it switches to.
+// Shows, and is named for, the theme it switches to.
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, getTheme);
 

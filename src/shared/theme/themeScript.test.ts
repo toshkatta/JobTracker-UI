@@ -12,8 +12,6 @@ type PageState = {
   canReadStorage?: boolean;
 };
 
-// Runs the inline script against a stand-in for the page and returns the
-// data-theme it set on <html>.
 function runThemeScript({
   storedTheme,
   isDarkPreferred,

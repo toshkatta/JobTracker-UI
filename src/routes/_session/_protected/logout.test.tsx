@@ -177,9 +177,8 @@ it('sends one logout request when the User presses log out twice in a row', asyn
   expect(logoutRequestCount).toBe(1);
 });
 
-// A logout that never reached the server leaves the refresh cookie behind, so
-// the next page load would log the User back in: they must not think they
-// are logged out.
+// A logout that never reached the server leaves the refresh cookie, so the next
+// page load would log the User back in.
 it.each([
   {
     failure: 'the server fails',

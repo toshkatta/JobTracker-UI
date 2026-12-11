@@ -18,16 +18,12 @@ import {
   renderRoute,
 } from '@/test/renderRoute.tsx';
 
-// A token the backend has stopped accepting: its 15 minutes are up.
 const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 
-// A refresh answer: the access token it hands out, a refusal because the
-// refresh cookie is no longer valid, or no answer at all.
 type RefreshAnswer = { accessToken: string } | 'refused' | 'unanswered';
 
-// The refresh endpoint, answering the first refresh (the start-up one) with
-// the first answer, the next with the second, and every later one with the
-// last. Counts the refreshes it receives.
+// Answers the nth refresh with the nth answer, and every later one with the
+// last.
 function answersRefreshes({ answers }: { answers: RefreshAnswer[] }) {
   const counts = { refreshes: 0 };
   const handler = http.post('/api/auth/web/refresh', ({ response }) => {
@@ -43,7 +39,6 @@ function answersRefreshes({ answers }: { answers: RefreshAnswer[] }) {
   return { handler, counts };
 }
 
-// Counts the current-user requests, then leaves each to the handlers after it.
 function countsCurrentUserRequests() {
   const counts = { requests: 0 };
   const handler = http.get('/api/users/me', () => {
@@ -118,9 +113,8 @@ it('sends the User to log in, back to the page they were on, when their session 
   expect(refresh.counts.refreshes).toBe(2);
 });
 
-// The refresh may never have reached the backend, so the refresh cookie may
-// still be good: the User stays logged in, and the refused request fails as
-// unanswered, like any request that gets no answer.
+// The refresh may never have reached the backend, so the cookie may still be
+// good: the User stays logged in.
 it('keeps the User logged in on the page they were on when the refresh gets no answer', async () => {
   const refresh = answersRefreshes({
     answers: [{ accessToken: EXPIRED_ACCESS_TOKEN }, 'unanswered'],
@@ -141,12 +135,8 @@ it('keeps the User logged in on the page they were on when the refresh gets no a
     .not.toBeInTheDocument();
 });
 
-// No page sends several protected requests at once yet, so this test sends
-// them itself, through the client every feature uses (see ticket 05's
-// comments). Requests refused together, as after the User returns to a tab
-// left open past the token's 15 minutes, must spend the single-use refresh
-// token once: a second refresh with it would be Token Reuse, which logs the
-// User out everywhere.
+// No page sends parallel requests yet, so this test sends them through the
+// shared client (see ticket 05). Refused together, they spend one refresh.
 it('renews once and retries each request once when three requests are refused at the same moment', async () => {
   const refreshedToken = 'access-token-after-refresh';
   const simultaneousRequestCount = 3;
