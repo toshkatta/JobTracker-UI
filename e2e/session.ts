@@ -26,9 +26,17 @@ export function newUserEmail() {
 }
 
 // The page must be showing the register form.
-export async function register({ page, email }: { page: Page; email: string }) {
+export async function register({
+  page,
+  email,
+  password = PASSWORD,
+}: {
+  page: Page;
+  email: string;
+  password?: string;
+}) {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Confirm password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
 }

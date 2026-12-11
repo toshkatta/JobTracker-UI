@@ -13,7 +13,10 @@ describe('mapProblemToFormErrors', () => {
         detail: 'Request validation failed',
         errors: [
           { field: 'email', message: 'must be a well-formed email address' },
-          { field: 'password', message: 'size must be between 8 and 72' },
+          {
+            field: 'password',
+            message: 'length must be between 8 and 128 characters',
+          },
         ],
       },
       fields: REGISTER_FIELDS,
@@ -22,7 +25,10 @@ describe('mapProblemToFormErrors', () => {
     expect(formErrors).toEqual({
       fieldErrors: [
         { field: 'email', message: 'must be a well-formed email address' },
-        { field: 'password', message: 'size must be between 8 and 72' },
+        {
+          field: 'password',
+          message: 'length must be between 8 and 128 characters',
+        },
       ],
       formError: undefined,
     });
@@ -35,7 +41,10 @@ describe('mapProblemToFormErrors', () => {
         status: 400,
         detail: 'Request validation failed',
         errors: [
-          { field: 'password', message: 'size must be between 8 and 72' },
+          {
+            field: 'password',
+            message: 'length must be between 8 and 128 characters',
+          },
           { field: 'email', message: 'must be a well-formed email address' },
         ],
       },
@@ -44,7 +53,10 @@ describe('mapProblemToFormErrors', () => {
 
     expect(formErrors.fieldErrors).toEqual([
       { field: 'email', message: 'must be a well-formed email address' },
-      { field: 'password', message: 'size must be between 8 and 72' },
+      {
+        field: 'password',
+        message: 'length must be between 8 and 128 characters',
+      },
     ]);
   });
 
@@ -56,7 +68,10 @@ describe('mapProblemToFormErrors', () => {
         detail: 'Request validation failed',
         errors: [
           { field: 'password', message: 'must not be blank' },
-          { field: 'password', message: 'size must be between 8 and 72' },
+          {
+            field: 'password',
+            message: 'length must be between 8 and 128 characters',
+          },
         ],
       },
       fields: REGISTER_FIELDS,
@@ -74,7 +89,10 @@ describe('mapProblemToFormErrors', () => {
         status: 400,
         detail: 'Request validation failed',
         errors: [
-          { field: 'password', message: 'size must be between 8 and 72' },
+          {
+            field: 'password',
+            message: 'length must be between 8 and 128 characters',
+          },
           { field: 'displayName', message: 'must not be blank' },
         ],
       },
@@ -83,7 +101,10 @@ describe('mapProblemToFormErrors', () => {
 
     expect(formErrors).toEqual({
       fieldErrors: [
-        { field: 'password', message: 'size must be between 8 and 72' },
+        {
+          field: 'password',
+          message: 'length must be between 8 and 128 characters',
+        },
       ],
       formError: 'displayName must not be blank',
     });

@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
-// The backend's own limits; 72 is as much of a password as bcrypt reads.
+// The backend's own limits. It counts a password in Unicode code points
+// after NFC normalization, so an emoji or an é counts as one character.
 const EMAIL_MAX_LENGTH = 255;
 export const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_MAX_LENGTH = 72;
+const PASSWORD_MAX_LENGTH = 128;
 
 export const REGISTER_FIELDS = ['email', 'password'] as const;
 
@@ -20,10 +21,10 @@ export const registerFormSchema = z
     password: z
       .string()
       .min(1, { error: 'Enter a password.' })
-      .min(PASSWORD_MIN_LENGTH, {
+      .refine((password) => countCharacters(password) >= PASSWORD_MIN_LENGTH, {
         error: `Use at least ${PASSWORD_MIN_LENGTH} characters.`,
       })
-      .max(PASSWORD_MAX_LENGTH, {
+      .refine((password) => countCharacters(password) <= PASSWORD_MAX_LENGTH, {
         error: `Use at most ${PASSWORD_MAX_LENGTH} characters.`,
       }),
     passwordConfirmation: z
@@ -36,3 +37,7 @@ export const registerFormSchema = z
   );
 
 export type RegisterFormValues = z.infer<typeof registerFormSchema>;
+
+function countCharacters(password: string) {
+  return [...password.normalize('NFC')].length;
+}

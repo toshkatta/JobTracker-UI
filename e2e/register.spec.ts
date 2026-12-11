@@ -44,3 +44,17 @@ test('a User who registered through the register page can log in again later', a
   await expect(page).toHaveURL('/');
   await expect(signedIn).toBeVisible();
 });
+
+test('a visitor who registers with a password of 37 × é lands logged in', async ({
+  page,
+}) => {
+  const email = newUserEmail();
+  await page.goto('/register');
+
+  await register({ page, email, password: '\u00e9'.repeat(37) });
+
+  await expect(page).toHaveURL('/');
+  await expect(
+    page.getByRole('banner').getByText(`Signed in as ${email}`),
+  ).toBeVisible();
+});
