@@ -35,6 +35,8 @@ export default defineConfig((configEnv) =>
             // never has to be copied into the app's public folder.
             plugins: [msw({ mode: 'worker-only' })],
             test: {
+              // Each parallel session runs in its own Playwright context, so
+              // files running at once never share Web Locks or BroadcastChannels.
               name: 'browser',
               setupFiles: ['src/test/setupBrowser.ts'],
               include: ['src/**/*.test.tsx'],

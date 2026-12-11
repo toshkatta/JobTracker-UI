@@ -5,9 +5,8 @@ import { expireSession, getAccessToken, getSession } from './session.ts';
 
 const PUBLIC_API_PATH_PREFIX = '/api/auth/';
 
-// fetch consumes a request's body as it sends it, so a retry needs a copy made
-// before sending. Keyed by the request onRequest returns, which openapi-fetch
-// passes back to onResponse.
+// fetch consumes a request's body as it sends it, so a retry needs a copy.
+// Keyed by the request onRequest returns; openapi-fetch hands it to onResponse.
 type SentRequest = { accessToken: string; copy: Request };
 
 const sentRequests = new WeakMap<Request, SentRequest>();

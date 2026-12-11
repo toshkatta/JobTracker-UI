@@ -3,9 +3,8 @@ import { resolveTheme } from './resolveTheme.ts';
 export const THEME_STORAGE_KEY = 'jobtracker.theme';
 export const PREFERS_DARK_QUERY = '(prefers-color-scheme: dark)';
 
-// Runs inline in index.html before the first paint, so a reload never flashes
-// the other theme. It embeds resolveTheme's source, the unit-tested decision.
-// Reading storage throws when the browser blocks it; the OS setting decides.
+// Inline in index.html, so a reload never flashes the other theme; it embeds
+// resolveTheme. Blocked storage throws, and then the OS setting decides.
 export const themeScript = `(function () {
   var storedTheme = null;
   try {

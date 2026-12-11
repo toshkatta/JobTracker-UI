@@ -18,9 +18,8 @@ export function openOtherTab() {
     channel.close();
   });
 
-  // Resolves once the app has the message, since nothing orders a message
-  // before a lock grant. A channel delivers in the order its receivers were
-  // created (HTML spec), so once a newer receiver has it, the app has too.
+  // Nothing orders a message before a lock grant, so this waits until the app
+  // has it: receivers get a message in creation order (HTML spec), newest last.
   async function send(message: TabMessage) {
     const echo = new BroadcastChannel(SESSION_CHANNEL_NAME);
     const delivered = new Promise<void>((resolve) => {

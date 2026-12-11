@@ -18,6 +18,10 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 - **Blocked by**: list tickets in the same feature by number (`03`) and tickets in another feature as `<feature-slug>/NN` (`design/06`), each followed by its title in parentheses. A ticket is unblocked when every ticket it lists is `done`.
 - **Reopening**: when the **User** changes their mind about something done, set the ticket's `Status:` back to `needs-triage`, or `ready-for-agent` if the change is already clear, and append what changed and why under `## Comments`. Reopen its spec the same way. A change too big to fit the old ticket becomes a new ticket instead, and the old one stays `done`.
 
+## Opening the pull request
+
+Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).

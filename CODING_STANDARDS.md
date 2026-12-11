@@ -7,6 +7,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - CSS conventions, raw colours, raw size units and easing keywords outside the token stylesheet (stylelint)
 - boolean names without an `is`/`has`/`can`/`should` prefix, wherever the code shows the value is a boolean (a local oxlint rule in `tools/lint/`)
 - a second exported component in one file (a local oxlint rule in `tools/lint/`)
+- in `src/`, local oxlint rules in `tools/lint/` also catch: a helper above its first caller in a module that exports; a `switch` or `else if`; a `read…` or `load…` function that returns a value; a comment longer than two lines
 - type errors (TypeScript)
 
 **Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.

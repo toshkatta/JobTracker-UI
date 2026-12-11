@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 // Like a page load: the index.html script sets the theme, then the app starts.
-function loadStyleGuide() {
+function renderStyleGuide() {
   delete document.documentElement.dataset.theme;
   const script = document.createElement('script');
   script.textContent = themeScript;
@@ -27,7 +27,7 @@ function loadStyleGuide() {
 
 async function reloadStyleGuide() {
   await cleanup();
-  return loadStyleGuide();
+  return renderStyleGuide();
 }
 
 it('shows the style guide', async () => {
@@ -41,7 +41,7 @@ it('shows the style guide', async () => {
 it('starts in the dark theme when the OS prefers dark and nothing is stored', async () => {
   await commands.emulateColorScheme('dark');
 
-  await loadStyleGuide();
+  await renderStyleGuide();
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
 });
@@ -49,14 +49,14 @@ it('starts in the dark theme when the OS prefers dark and nothing is stored', as
 it('starts in the light theme when the OS prefers light and nothing is stored', async () => {
   await commands.emulateColorScheme('light');
 
-  await loadStyleGuide();
+  await renderStyleGuide();
 
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
 });
 
 it("switches the theme and the toggle's name when the toggle is clicked", async () => {
   await commands.emulateColorScheme('light');
-  const screen = await loadStyleGuide();
+  const screen = await renderStyleGuide();
 
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
 
@@ -67,7 +67,7 @@ it("switches the theme and the toggle's name when the toggle is clicked", async 
 
 it('keeps the chosen theme after a reload', async () => {
   await commands.emulateColorScheme('light');
-  const screen = await loadStyleGuide();
+  const screen = await renderStyleGuide();
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect.poll(() => document.documentElement.dataset.theme).toBe('dark');
 
@@ -81,7 +81,7 @@ it('keeps the chosen theme after a reload', async () => {
 
 it('keeps the chosen theme after the OS setting changes to the other one', async () => {
   await commands.emulateColorScheme('light');
-  const screen = await loadStyleGuide();
+  const screen = await renderStyleGuide();
   await screen.getByRole('button', { name: 'Switch to dark theme' }).click();
   await screen.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect.poll(() => document.documentElement.dataset.theme).toBe('light');
