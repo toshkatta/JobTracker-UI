@@ -24,7 +24,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 ## Functional style
 
-- **Entry points first (the stepdown rule).** A module reads top-down: what it exports comes first, and each helper sits below the first function that calls it. Helpers are `function` declarations, which are hoisted, so they can be called above their definition; a `const` arrow function called before its line while the module loads throws.
+- **Entry points first (the stepdown rule).** A module reads top-down: what it exports comes first, and each helper sits below the first function that calls it. Helpers are `function` declarations, which are hoisted, so they can be called above their definition; a `const` arrow function called before its line while the module loads throws. Test files keep their setup and helpers above the tests.
 - **`domain` is pure.** No requests, no storage, no reading the clock: a function that needs "now" takes it as an input. Pure code is tested without setup and can't surprise its callers.
 - **Effects live at the edges**: requests in `api`, user actions in event handlers, and each browser API in the one shared module that owns it (session, theme, `notify`). Nothing else performs effects.
 - **Lookup objects over branching chains.** Choosing a value or a behaviour by a key (an event, an outcome, a **Status**) is an object with one entry per case, checked with `satisfies Record<Key, …>` so the compiler flags a missing or misspelled case, never a `switch` or an `if … else if` chain. A plain `if` for one or two conditions stays an `if`.
