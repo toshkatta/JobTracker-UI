@@ -44,6 +44,10 @@ const EMOJI = '\u{1F511}';
 const PRECOMPOSED_E_ACUTE = '\u00e9';
 const DECOMPOSED_E_ACUTE = 'e\u0301';
 
+function response503() {
+  return new Response(null, { status: 503 });
+}
+
 it('registers, logs in with the same credentials and lands on home with the new email in the header', async () => {
   const requestBodies: { path: string; body: unknown }[] = [];
   const screen = await renderRoute({
@@ -202,10 +206,6 @@ it.each([
       .toHaveTextContent(GENERAL_FAILURE);
   },
 );
-
-function response503() {
-  return new Response(null, { status: 503 });
-}
 
 it.each([
   ['fails', () => response503()],

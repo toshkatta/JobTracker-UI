@@ -4,6 +4,7 @@ import { commentLength } from './commentLength.js';
 import { getterPrefix } from './getterPrefix.js';
 import { noBranchingChains } from './noBranchingChains.js';
 import { oneExportedComponent } from './oneExportedComponent.js';
+import { setupAboveTests } from './setupAboveTests.js';
 import { stepdown } from './stepdown.js';
 
 export default {
@@ -14,6 +15,7 @@ export default {
     'getter-prefix': getterPrefix,
     'no-branching-chains': noBranchingChains,
     'one-exported-component': oneExportedComponent,
+    'setup-above-tests': setupAboveTests,
     stepdown,
   },
 };

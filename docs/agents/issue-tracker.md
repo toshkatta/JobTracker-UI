@@ -38,8 +38,8 @@ Every request the app sends, whether a **User** action or the app itself (a refr
 
 Every test a ticket requires names the page or action that produces it, so the test can drive the app to it.
 
-- **Writing a ticket**: when no page can produce a required test yet, the ticket says how the test produces it instead, or which later ticket owns it.
-- **Implementing a ticket**: check each required test has its producer before writing code; when one has none, ask the **User** how to produce it, and record the answer in the ticket.
+- **Writing a ticket**: when no page can produce a required test yet, the ticket says how the test produces it instead, or which later ticket owns it. Each new behaviour gets a required test that fails on today's code; when the ticket claims how the code behaves today ("Zod counts UTF-16 units"), run it to check.
+- **Implementing a ticket**: check each required test has its producer before writing code; when one has none, ask the **User** how to produce it, and record the answer in the ticket. When a required test passes before the change, record why in the ticket.
 
 ## Decisions that change a written rule
 
