@@ -1,6 +1,6 @@
 # 06: One session across tabs
 
-**What to build:** A **User** works in several tabs at once and is never logged out because two tabs renewed the session at the same moment. Every refresh, whether at start-up or after a 401, runs under one browser-wide Web Lock. A tab that gets a new access token shares it with the other tabs over a `BroadcastChannel`, and a tab that was waiting for the lock uses that token instead of refreshing again. Logging out in one tab logs out every tab. See the parent spec, `.scratch/auth/spec.md` and ADR 0002.
+**What to build:** A **User** works in several tabs at once and is never logged out because two tabs refreshed the session at the same moment. Every refresh, whether at start-up or after a 401, runs under one browser-wide Web Lock. A tab that gets a new access token shares it with the other tabs over a `BroadcastChannel`, and a tab that was waiting for the lock uses that token instead of refreshing again. Logging out in one tab logs out every tab. See the parent spec, `.scratch/auth/spec.md` and ADR 0002.
 
 **Blocked by:** 03 (Log out), 05 (Silent renewal when the access token expires)
 
