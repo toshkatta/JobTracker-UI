@@ -98,6 +98,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **Pure `domain` functions get unit tests** in the Node project. Time-dependent ones run under at least two time zones.
 - **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.
 - **Each new behaviour has a test that fails without the change.**
+- **A test that something stays hidden waits out the delay that would show it**, then checks: twice the spinner's or tooltip's delay, as `shows no tooltip for a disabled icon-only button` does. Checked any sooner, a spinner or tooltip that shows up late still passes.
 - **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
 
 ## Comments
