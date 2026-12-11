@@ -22,8 +22,7 @@ const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 
 type RefreshAnswer = { accessToken: string } | 'refused' | 'unanswered';
 
-// Answers the nth refresh with the nth answer, and every later one with the
-// last.
+// Answers the nth refresh with the nth answer, every later one with the last.
 function answersRefreshes({ answers }: { answers: RefreshAnswer[] }) {
   const counts = { refreshes: 0 };
   const handler = http.post('/api/auth/web/refresh', ({ response }) => {

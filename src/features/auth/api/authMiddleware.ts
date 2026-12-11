@@ -82,8 +82,7 @@ async function findRetryToken({ refusedToken }: { refusedToken: string }) {
     // be good: the session stays, and the next 401 tries again.
     throw new Error('The session refresh got no answer');
   }
-  // Requests refused together share one refused refresh; the first ends the
-  // session.
+  // Requests refused together share one refused refresh; the first ends it.
   if (getAccessToken() !== undefined) {
     expireSession();
   }

@@ -4,8 +4,7 @@ import type { ReactElement } from 'react';
 import { usePopupContainer } from './popupContainer.ts';
 import styles from './Tooltip.module.css';
 
-// --space-1: Base UI takes the gap between the trigger and the tooltip in
-// pixels.
+// --space-1: Base UI takes the trigger-to-tooltip gap in pixels.
 const TOOLTIP_OFFSET_PX = 4;
 
 type TooltipProps = {

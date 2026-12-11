@@ -21,8 +21,7 @@ type FieldProps = FieldMessages & {
   children: (control: FieldControlProps) => ReactNode;
 };
 
-// The hint and error are linked to the control, so screen readers read them
-// with it.
+// Hint and error are linked to the control, so screen readers read them too.
 export function Field({ id, label, hint, error, children }: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
@@ -57,8 +56,7 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
   );
 }
 
-// Whether React renders anything for a message: undefined, null and false
-// render nothing.
+// React renders nothing for undefined, null and false.
 function isShown(message: ReactNode) {
   return message !== undefined && message !== null && message !== false;
 }

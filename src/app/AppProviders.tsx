@@ -12,8 +12,7 @@ type AppProvidersProps = {
   router: RegisteredRouter;
 };
 
-// Tests render routes through it too, so the app and the tests can't drift
-// apart.
+// Tests render routes through it too, so the app and tests can't drift apart.
 export function AppProviders({ queryClient, router }: AppProvidersProps) {
   useFollowSessionEvents({ router, queryClient });
 

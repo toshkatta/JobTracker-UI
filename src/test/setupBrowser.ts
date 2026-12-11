@@ -47,8 +47,7 @@ beforeAll(async () => {
   });
 });
 
-// MSW types an unhandled frame's data loosely; an HTTP frame carries the
-// request.
+// MSW types an unhandled frame's data loosely; an HTTP frame has the request.
 function requestOf(frameData: unknown): Request | undefined {
   if (
     typeof frameData === 'object' &&
@@ -71,8 +70,7 @@ afterEach(async () => {
   // vitest-browser-react unmounts only before the next test; a route still
   // loading would ask the API after its handlers are gone.
   await cleanup();
-  // Every test file shares one page, so nothing a test stored may reach the
-  // next.
+  // Test files share one page: nothing a test stored may reach the next test.
   localStorage.clear();
   // The session lives in module memory, which every test shares.
   resetSession();
