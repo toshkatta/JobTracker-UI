@@ -5,8 +5,7 @@ type SkeletonProps = {
   shape: 'heading' | 'text' | 'badge' | 'block';
 };
 
-// A first-load placeholder. Hidden from screen readers: the loading state is
-// announced by its container (aria-busy), not by each placeholder.
+// Hidden from screen readers: its container announces loading (aria-busy).
 export function Skeleton({ shape }: SkeletonProps) {
   return <span aria-hidden className={`${styles.skeleton} ${styles[shape]}`} />;
 }

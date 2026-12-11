@@ -5,10 +5,8 @@ import type { components } from './schema.d.ts';
 type InvalidCredentialsProblem =
   components['schemas']['InvalidCredentialsProblem'];
 
-// Test fakes rely on the generated schema fixing each problem's title, status
-// and fixed detail as literals. If a regeneration ever widens them to string
-// and number, every error fixture stops being checked without a sound; these
-// assertions then fail type checking.
+// Fixtures rely on the schema fixing each problem's title and status as
+// literals; if a regeneration widens them, these fail type checking.
 it('fixes a problem body’s title, status and fixed detail as literals', () => {
   expectTypeOf<{
     title: 'Authentication failed';

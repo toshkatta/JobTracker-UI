@@ -20,7 +20,6 @@ type SelectProps<Value extends string> = FieldMessages & {
   value: Value | null;
   onChange: (value: Value) => void;
   onBlur?: () => void;
-  // Submits the value under this name, through a hidden input.
   name?: string;
   // Shown muted in the trigger while nothing is chosen; never an option.
   placeholder?: string;
@@ -51,9 +50,8 @@ export function Select<Value extends string>({
   ref,
 }: SelectProps<Value>) {
   const container = usePopupContainer();
-  // Focus moves into the list while it is open, so the trigger's blur only
-  // means leaving the select while the list is closed. Otherwise opening it
-  // would mark a React Hook Form field touched before anything was picked.
+  // Focus moves into the open list, so only a blur while it's closed leaves the
+  // select; otherwise opening it would mark the form field touched.
   const [isOpen, setIsOpen] = useState(false);
 
   return (

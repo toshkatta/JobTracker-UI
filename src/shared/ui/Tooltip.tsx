@@ -4,8 +4,7 @@ import type { ReactElement } from 'react';
 import { usePopupContainer } from './popupContainer.ts';
 import styles from './Tooltip.module.css';
 
-// --space-1: Base UI takes the gap between the trigger and the tooltip in
-// pixels.
+// --space-1: Base UI takes the trigger-to-tooltip gap in pixels.
 const TOOLTIP_OFFSET_PX = 4;
 
 type TooltipProps = {
@@ -16,8 +15,7 @@ type TooltipProps = {
   children: ReactElement;
 };
 
-// Shows a short text above its trigger on hover and keyboard focus. It is
-// visual only: the trigger must already be named by the same text.
+// Visual only: the trigger must already be named by the same text.
 export function Tooltip({ text, disabled = false, children }: TooltipProps) {
   const container = usePopupContainer();
 

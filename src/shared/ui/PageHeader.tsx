@@ -12,7 +12,6 @@ type PageHeaderProps = {
   children: ReactNode;
 };
 
-// The bar across the top of every page inside the app.
 export function PageHeader({ appName, note, children }: PageHeaderProps) {
   return (
     <header className={styles.header}>

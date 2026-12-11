@@ -3,6 +3,9 @@ import type { ComponentPropsWithRef } from 'react';
 
 import styles from './LinkCard.module.css';
 
+// A card whose whole surface is one router link, named by its content.
+export const LinkCard = createLink(LinkCardAnchor);
+
 function LinkCardAnchor({
   children,
   ...anchorProps
@@ -13,6 +16,3 @@ function LinkCardAnchor({
     </a>
   );
 }
-
-// A card whose whole surface is one router link, named by its content.
-export const LinkCard = createLink(LinkCardAnchor);

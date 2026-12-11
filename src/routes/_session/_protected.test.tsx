@@ -65,7 +65,6 @@ it('lands on the requested page, logged in, when the app starts with a valid ses
   expect(screen.router.state.location.pathname).toBe('/');
 });
 
-// A start-up refresh that waits until the test lets the backend answer it.
 function holdsRefresh() {
   let allowAnswer = () => {};
   const answerAllowed = new Promise<void>((resolve) => {

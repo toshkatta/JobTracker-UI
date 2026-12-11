@@ -4,9 +4,8 @@ import { settleSession } from '@/features/auth/index.ts';
 import { PageLoading } from '@/shared/ui/PageLoading.tsx';
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 
-// The routes that depend on whether a User is logged in: none of them renders
-// until the start-up refresh settles. The spinner belongs to this check alone,
-// so a protected page loading its own data after login doesn't show it.
+// Nothing under it renders until the start-up refresh settles. The spinner is
+// this check's alone, so a page loading its own data never shows it.
 export const Route = createFileRoute('/_session')({
   beforeLoad: () => settleSession(),
   pendingMs: SPINNER_DELAY_MS,
