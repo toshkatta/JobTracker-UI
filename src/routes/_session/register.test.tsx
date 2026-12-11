@@ -40,6 +40,10 @@ function answersRegisterWith400(
 const GENERAL_FAILURE =
   "Something went wrong and your account wasn't created. Try again in a moment.";
 
+const EMOJI = '\u{1F511}';
+const PRECOMPOSED_E_ACUTE = '\u00e9';
+const DECOMPOSED_E_ACUTE = 'e\u0301';
+
 it('registers, logs in with the same credentials and lands on home with the new email in the header', async () => {
   const requestBodies: { path: string; body: unknown }[] = [];
   const screen = await renderRoute({
@@ -135,7 +139,10 @@ it('shows the backend’s field errors next to their fields, the first one per f
         detail: 'Request validation failed',
         errors: [
           { field: 'password', message: 'must not be blank' },
-          { field: 'password', message: 'size must be between 8 and 72' },
+          {
+            field: 'password',
+            message: 'length must be between 8 and 128 characters',
+          },
           { field: 'email', message: 'must be a well-formed email address' },
         ],
       }),
@@ -306,7 +313,12 @@ it('refuses an email longer than 255 characters, and sends nothing', async () =>
 
 it.each([
   ['shorter than 8', 'a'.repeat(7), 'Use at least 8 characters.'],
-  ['longer than 72', 'a'.repeat(73), 'Use at most 72 characters.'],
+  ['longer than 128', 'a'.repeat(129), 'Use at most 128 characters.'],
+  [
+    'of 7 emoji (14 UTF-16 units) as shorter than 8',
+    EMOJI.repeat(7),
+    'Use at least 8 characters.',
+  ],
 ])(
   'refuses a password %s characters, and sends nothing',
   async (_case, password, message) => {
@@ -325,6 +337,37 @@ it.each([
     expect(counts.registers).toBe(0);
   },
 );
+
+it.each([
+  ['of 128 characters', 'a'.repeat(128)],
+  ['of 8 emoji', EMOJI.repeat(8)],
+  ['of 37 × é', PRECOMPOSED_E_ACUTE.repeat(37)],
+  [
+    'of 128 decomposed é, counting them as composed',
+    DECOMPOSED_E_ACUTE.repeat(128),
+  ],
+])('sends a password %s exactly as typed', async (_case, password) => {
+  const sentPasswords: string[] = [];
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', async ({ request, response }) => {
+        sentPasswords.push((await request.json()).password);
+        return response(201).json(CURRENT_USER);
+      }),
+      acceptsLogin,
+      answersCurrentUser,
+    ],
+  });
+
+  await fillInRegisterForm({ screen, password });
+  await screen.getByRole('button', { name: 'Create account' }).click();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(sentPasswords).toEqual([password]);
+});
 
 it('says the passwords don’t match, and sends nothing, when the confirmation differs', async () => {
   const { handler, counts } = countsRegisterRequests();
