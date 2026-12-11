@@ -36,6 +36,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 - **Use the glossary's words.** Domain concepts in code use the terms in `GLOSSARY.md`, never the words it lists under _Avoid_ (`jobApplication`, never `application` or `job`).
 - **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
+- **A function that returns a stored or current value starts with `get`** (`getSession`, `getTheme`), and its setter with `set`. `read`, `load` and the like sound like actions that return nothing.
 - **Values are nouns named for what they hold**, in the spec's word when it has one: `returnPath`, never `returnTo`.
 - **Components are PascalCase nouns. Hooks are `useX`.**
 - **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
@@ -99,4 +100,4 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 ## Comments
 
-- **Code explains itself through names.** A comment is only for what the code can't say: the reason for a non-obvious choice, a constraint, a gotcha (such as the accepted backend sort behaviour). If a comment restates the code, rename something instead.
+- **Comments are a necessary evil** (*Clean Code*, ch. 4), and **code explains itself through names.** A comment is only for what the code can't say: the reason for a non-obvious choice, a constraint, a gotcha (such as the accepted backend sort behaviour). If a comment restates the code, or says what a well-named function does, rename something or delete it. Keep a comment short: one or two lines.
