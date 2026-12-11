@@ -102,3 +102,4 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 ## Comments
 
 - **Comments are a necessary evil** (*Clean Code*, ch. 4), and **code explains itself through names.** A comment is only for what the code can't say: the reason for a non-obvious choice, a constraint, a gotcha (such as the accepted backend sort behaviour). If a comment restates the code, or says what a well-named function does, rename something or delete it. Keep a comment short: one or two lines.
+- **A review accounts for every comment.** It quotes each comment the diff adds or moves, and each one beside changed code, and names what that comment says that the code can't: the reason, the constraint or the gotcha. A comment with no answer is a finding.
