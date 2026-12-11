@@ -1,79 +1,57 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapProblemToFormErrors } from './problemErrors.ts';
+import type { components } from '@/shared/api/schema.d.ts';
+
+import { mapProblemToFormErrors, type Problem } from './problemErrors.ts';
 
 const REGISTER_FIELDS = ['email', 'password'] as const;
+
+const EMAIL_ERROR = {
+  field: 'email',
+  message: 'must be a well-formed email address',
+} as const;
+const PASSWORD_ERROR = {
+  field: 'password',
+  message: 'length must be between 8 and 128 characters',
+} as const;
+
+function failValidation(errors: Problem['errors']) {
+  return {
+    title: 'Validation failed',
+    status: 400,
+    detail: 'Request validation failed',
+    errors,
+  } satisfies components['schemas']['BadRequestProblem'];
+}
 
 describe('mapProblemToFormErrors', () => {
   it('puts each backend message on the field it names', () => {
     const formErrors = mapProblemToFormErrors({
-      problem: {
-        title: 'Validation failed',
-        status: 400,
-        detail: 'Request validation failed',
-        errors: [
-          { field: 'email', message: 'must be a well-formed email address' },
-          {
-            field: 'password',
-            message: 'length must be between 8 and 128 characters',
-          },
-        ],
-      },
+      problem: failValidation([EMAIL_ERROR, PASSWORD_ERROR]),
       fields: REGISTER_FIELDS,
     });
 
     expect(formErrors).toEqual({
-      fieldErrors: [
-        { field: 'email', message: 'must be a well-formed email address' },
-        {
-          field: 'password',
-          message: 'length must be between 8 and 128 characters',
-        },
-      ],
+      fieldErrors: [EMAIL_ERROR, PASSWORD_ERROR],
       formError: undefined,
     });
   });
 
   it('lists field errors in the order of the form’s fields, so the first is the first invalid field', () => {
     const formErrors = mapProblemToFormErrors({
-      problem: {
-        title: 'Validation failed',
-        status: 400,
-        detail: 'Request validation failed',
-        errors: [
-          {
-            field: 'password',
-            message: 'length must be between 8 and 128 characters',
-          },
-          { field: 'email', message: 'must be a well-formed email address' },
-        ],
-      },
+      problem: failValidation([PASSWORD_ERROR, EMAIL_ERROR]),
       fields: REGISTER_FIELDS,
     });
 
-    expect(formErrors.fieldErrors).toEqual([
-      { field: 'email', message: 'must be a well-formed email address' },
-      {
-        field: 'password',
-        message: 'length must be between 8 and 128 characters',
-      },
-    ]);
+    expect(formErrors.fieldErrors).toEqual([EMAIL_ERROR, PASSWORD_ERROR]);
   });
 
   it('shows only the first message for a field that fails two rules', () => {
     const formErrors = mapProblemToFormErrors({
-      problem: {
-        title: 'Validation failed',
-        status: 400,
-        detail: 'Request validation failed',
-        errors: [
-          { field: 'password', message: 'must not be blank' },
-          {
-            field: 'password',
-            message: 'length must be between 8 and 128 characters',
-          },
-        ],
-      },
+      problem: failValidation([
+        { field: 'password', message: 'must not be blank' },
+        PASSWORD_ERROR,
+      ]),
       fields: REGISTER_FIELDS,
     });
 
@@ -84,43 +62,25 @@ describe('mapProblemToFormErrors', () => {
 
   it('shows an error for a field the form lacks as a form-level message', () => {
     const formErrors = mapProblemToFormErrors({
-      problem: {
-        title: 'Validation failed',
-        status: 400,
-        detail: 'Request validation failed',
-        errors: [
-          {
-            field: 'password',
-            message: 'length must be between 8 and 128 characters',
-          },
-          { field: 'displayName', message: 'must not be blank' },
-        ],
-      },
+      problem: failValidation([
+        PASSWORD_ERROR,
+        { field: 'displayName', message: 'must not be blank' },
+      ]),
       fields: REGISTER_FIELDS,
     });
 
     expect(formErrors).toEqual({
-      fieldErrors: [
-        {
-          field: 'password',
-          message: 'length must be between 8 and 128 characters',
-        },
-      ],
+      fieldErrors: [PASSWORD_ERROR],
       formError: 'displayName must not be blank',
     });
   });
 
   it('keeps every error for fields the form lacks in the form-level message', () => {
     const formErrors = mapProblemToFormErrors({
-      problem: {
-        title: 'Validation failed',
-        status: 400,
-        detail: 'Request validation failed',
-        errors: [
-          { field: 'displayName', message: 'must not be blank' },
-          { field: 'locale', message: 'must not be null' },
-        ],
-      },
+      problem: failValidation([
+        { field: 'displayName', message: 'must not be blank' },
+        { field: 'locale', message: 'must not be null' },
+      ]),
       fields: REGISTER_FIELDS,
     });
 
