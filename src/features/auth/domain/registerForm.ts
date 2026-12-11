@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // The backend's own limits; 72 is as much of a password as bcrypt reads.
 const EMAIL_MAX_LENGTH = 255;
-const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
 
 export const REGISTER_FIELDS = ['email', 'password'] as const;
@@ -36,5 +36,3 @@ export const registerFormSchema = z
   );
 
 export type RegisterFormValues = z.infer<typeof registerFormSchema>;
-
-export const PASSWORD_HINT = `At least ${PASSWORD_MIN_LENGTH} characters.`;

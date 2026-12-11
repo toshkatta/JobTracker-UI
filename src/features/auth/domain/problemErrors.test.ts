@@ -28,6 +28,26 @@ describe('mapProblemToFormErrors', () => {
     });
   });
 
+  it('lists field errors in the order of the form’s fields, so the first is the first invalid field', () => {
+    const formErrors = mapProblemToFormErrors({
+      problem: {
+        title: 'Validation failed',
+        status: 400,
+        detail: 'Request validation failed',
+        errors: [
+          { field: 'password', message: 'size must be between 8 and 72' },
+          { field: 'email', message: 'must be a well-formed email address' },
+        ],
+      },
+      fields: REGISTER_FIELDS,
+    });
+
+    expect(formErrors.fieldErrors).toEqual([
+      { field: 'email', message: 'must be a well-formed email address' },
+      { field: 'password', message: 'size must be between 8 and 72' },
+    ]);
+  });
+
   it('shows only the first message for a field that fails two rules', () => {
     const formErrors = mapProblemToFormErrors({
       problem: {
@@ -67,6 +87,25 @@ describe('mapProblemToFormErrors', () => {
       ],
       formError: 'displayName must not be blank',
     });
+  });
+
+  it('keeps every error for fields the form lacks in the form-level message', () => {
+    const formErrors = mapProblemToFormErrors({
+      problem: {
+        title: 'Validation failed',
+        status: 400,
+        detail: 'Request validation failed',
+        errors: [
+          { field: 'displayName', message: 'must not be blank' },
+          { field: 'locale', message: 'must not be null' },
+        ],
+      },
+      fields: REGISTER_FIELDS,
+    });
+
+    expect(formErrors.formError).toBe(
+      'displayName must not be blank; locale must not be null',
+    );
   });
 
   it('shows the detail of a 400 without errors as a form-level message', () => {

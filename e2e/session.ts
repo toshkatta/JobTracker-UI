@@ -21,7 +21,7 @@ export async function logIn({ page, email }: { page: Page; email: string }) {
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 
-// An address no account uses yet.
+// An address no User has registered yet.
 export function newUserEmail() {
   return `e2e-${randomUUID()}@example.com`;
 }

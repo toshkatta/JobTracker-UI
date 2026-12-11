@@ -133,9 +133,9 @@ it('shows the backend’s field errors next to their fields, the first one per f
         status: 400,
         detail: 'Request validation failed',
         errors: [
-          { field: 'email', message: 'must be a well-formed email address' },
           { field: 'password', message: 'must not be blank' },
           { field: 'password', message: 'size must be between 8 and 72' },
+          { field: 'email', message: 'must be a well-formed email address' },
         ],
       }),
     ],
@@ -143,9 +143,11 @@ it('shows the backend’s field errors next to their fields, the first one per f
 
   await registerThroughForm({ screen });
 
+  const email = screen.getByRole('textbox', { name: 'Email' });
   await expect
-    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .element(email)
     .toHaveAccessibleDescription('must be a well-formed email address');
+  await expect.element(email).toHaveFocus();
   await expect
     .element(screen.getByLabelText('Password', { exact: true }))
     .toHaveAccessibleDescription('must not be blank At least 8 characters.');
@@ -197,33 +199,52 @@ function response503() {
   return new Response(null, { status: 503 });
 }
 
-it('sends the visitor to log in, keeping the return path, when the account is created but the login fails', async () => {
-  const screen = await renderRoute({
-    url: `/register?returnPath=${encodeURIComponent('/logout')}`,
-    handlers: [
-      acceptsRegister,
-      http.post('/api/auth/web/login', ({ response }) =>
-        response.untyped(response503()),
+it.each([
+  ['fails', () => response503()],
+  ['gets no answer', () => Response.error()],
+  [
+    'is refused',
+    () =>
+      Response.json(
+        {
+          title: 'Authentication failed',
+          status: 401,
+          detail: 'Invalid email or password',
+        },
+        { status: 401, headers: problemHeaders },
       ),
-    ],
-  });
+  ],
+])(
+  'sends the visitor to log in, keeping the return path, when the account is created but the login %s',
+  async (_case, makeResponse) => {
+    const returnPath = '/?status=interview';
+    const screen = await renderRoute({
+      url: `/register?returnPath=${encodeURIComponent(returnPath)}`,
+      handlers: [
+        acceptsRegister,
+        http.post('/api/auth/web/login', ({ response }) =>
+          response.untyped(makeResponse()),
+        ),
+      ],
+    });
 
-  await registerThroughForm({ screen });
+    await registerThroughForm({ screen });
 
-  await expect
-    .element(
-      screen.getByText('Your account was created. Log in to continue.', {
-        exact: true,
-      }),
-    )
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
-    .toBeVisible();
-  expect(screen.router.state.location.href).toBe(
-    `/login?returnPath=${encodeURIComponent('/logout')}`,
-  );
-});
+    await expect
+      .element(
+        screen.getByText('Your account was created. Log in to continue.', {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+      .toBeVisible();
+    expect(screen.router.state.location.href).toBe(
+      `/login?returnPath=${encodeURIComponent(returnPath)}`,
+    );
+  },
+);
 
 it('shows the password rule as a hint under the password field', async () => {
   const screen = await renderRoute({ url: '/register' });

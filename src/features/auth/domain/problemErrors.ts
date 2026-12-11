@@ -17,12 +17,17 @@ export function mapProblemToFormErrors<Field extends string>({
   fields: readonly Field[];
 }): FormErrors<Field> {
   const errors = firstErrorPerField(problem.errors ?? []);
-  const isOnFormField = isErrorOn(fields);
   return {
-    fieldErrors: errors.filter(isOnFormField),
-    formError: getFormError({
+    // In the form's order, so the first is the field to focus.
+    fieldErrors: fields.flatMap((field) => {
+      const error = errors.find((fieldError) => fieldError.field === field);
+      return error === undefined ? [] : [{ field, message: error.message }];
+    }),
+    formError: describeFormError({
       detail: problem.detail,
-      unknownFieldErrors: errors.filter((error) => !isOnFormField(error)),
+      unknownFieldErrors: errors.filter(
+        (error) => !fields.some((field) => field === error.field),
+      ),
       hasFieldErrors: errors.length > 0,
     }),
   };
@@ -36,14 +41,9 @@ function firstErrorPerField(errors: FieldError[]) {
   );
 }
 
-function isErrorOn<Field extends string>(fields: readonly Field[]) {
-  return (error: FieldError): error is FieldError & { field: Field } =>
-    fields.some((field) => field === error.field);
-}
-
 // A 400 with no field errors, such as malformed JSON, says what went wrong only
 // in its detail.
-function getFormError({
+function describeFormError({
   detail,
   unknownFieldErrors,
   hasFieldErrors,
@@ -55,8 +55,9 @@ function getFormError({
   if (!hasFieldErrors) {
     return detail;
   }
-  const [unknownFieldError] = unknownFieldErrors;
-  return unknownFieldError === undefined
+  return unknownFieldErrors.length === 0
     ? undefined
-    : `${unknownFieldError.field} ${unknownFieldError.message}`;
+    : unknownFieldErrors
+        .map(({ field, message }) => `${field} ${message}`)
+        .join('; ');
 }

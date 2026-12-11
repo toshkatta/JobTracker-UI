@@ -15,7 +15,7 @@
 - [x] The login and register pages link to each other, keeping the return path
 - [x] Unit tests cover the error-mapping function, including a repeated field and a 400 without `errors`
 - [x] Route-level browser tests (MSW) cover: success with automatic login; 409 on the email field; backend field errors on their fields; a too-short password caught without a request; confirmation mismatch; return path honoured
-- [x] Playwright e2e: register a fresh **User**, see their email in the header, reload and stay logged in, log out, a protected URL redirects to login
+- [x] Playwright e2e: register a fresh **User**, see their email in the header, reload and stay logged in, log out, a protected URL redirects to login; a second test logs in with an account created through the register page
 
 ## Comments
 

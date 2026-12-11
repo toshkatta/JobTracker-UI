@@ -16,7 +16,7 @@ import {
   type Problem,
 } from '../domain/problemErrors.ts';
 import {
-  PASSWORD_HINT,
+  PASSWORD_MIN_LENGTH,
   REGISTER_FIELDS,
   registerFormSchema,
   type RegisterFormValues,
@@ -50,7 +50,6 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
     await showRegisterOutcome[result.outcome]();
   }
 
-  // Root errors last until the next submit.
   const showRegisterOutcome = {
     loggedIn: () => goToReturnPath(returnPath),
     emailTaken: () => {
@@ -62,11 +61,12 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
         { shouldFocus: true },
       );
     },
-    // The account exists, so registering again would only be refused.
+    // The User now exists, so registering again would only be refused.
     registeredButNotLoggedIn: async () => {
       notify.info('Your account was created. Log in to continue.');
       await navigate({ to: '/login', search: { returnPath } });
     },
+    // A root error lasts until the next submit.
     failed: () => {
       setError('root', {
         message:
@@ -83,8 +83,8 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       problem,
       fields: REGISTER_FIELDS,
     });
-    fieldErrors.forEach(({ field, message }) => {
-      setError(field, { message });
+    fieldErrors.forEach(({ field, message }, index) => {
+      setError(field, { message }, { shouldFocus: index === 0 });
     });
     if (formError !== undefined) {
       setError('root', { message: formError });
@@ -107,7 +107,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       <PasswordField
         {...register('password')}
         label="Password"
-        hint={PASSWORD_HINT}
+        hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         autoComplete="new-password"
         error={errors.password?.message}
       />
