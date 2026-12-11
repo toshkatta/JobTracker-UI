@@ -12,6 +12,33 @@ import {
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
+// Answers a request only once the test allows it.
+function holdsAnswer() {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  return { answerAllowed, allowAnswer };
+}
+
+function holdsRefresh() {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const handler = http.post('/api/auth/web/refresh', async ({ response }) => {
+    await answerAllowed;
+    return response(200).json(LOGIN_ANSWER);
+  });
+  return { handler, allowAnswer };
+}
+
+function holdsCurrentUser() {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const handler = http.get('/api/users/me', async ({ response }) => {
+    await answerAllowed;
+    return response(200).json(CURRENT_USER);
+  });
+  return { handler, allowAnswer };
+}
+
 it('sends an anonymous visitor to home to the login page', async () => {
   const screen = await renderRoute({ url: '/' });
 
@@ -66,18 +93,6 @@ it('lands on the requested page, logged in, when the app starts with a valid ses
   expect(screen.router.state.location.pathname).toBe('/');
 });
 
-function holdsRefresh() {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
-  const handler = http.post('/api/auth/web/refresh', async ({ response }) => {
-    await answerAllowed;
-    return response(200).json(LOGIN_ANSWER);
-  });
-  return { handler, allowAnswer };
-}
-
 it('shows nothing from the protected page, nor the login page, until the session is checked', async () => {
   const refresh = holdsRefresh();
   const screen = await renderRoute({
@@ -123,19 +138,10 @@ it('shows the spinner only once checking the session takes longer than its delay
 });
 
 it('shows the spinner, and nothing from the page, while a page load waits for the signed-in User', async () => {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
+  const currentUser = holdsCurrentUser();
   const screen = await renderRoute({
     url: '/',
-    handlers: [
-      answersRefresh,
-      http.get('/api/users/me', async ({ response }) => {
-        await answerAllowed;
-        return response(200).json(CURRENT_USER);
-      }),
-    ],
+    handlers: [answersRefresh, currentUser.handler],
   });
   const banner = screen.getByRole('banner');
   const spinner = screen.getByRole('status', {
@@ -147,7 +153,7 @@ it('shows the spinner, and nothing from the page, while a page load waits for th
   await expect.element(spinner).toBeVisible();
   expect(banner.query()).toBeNull();
 
-  allowAnswer();
+  currentUser.allowAnswer();
 
   await expect
     .element(banner.getByText(`Signed in as ${USER_EMAIL}`))
