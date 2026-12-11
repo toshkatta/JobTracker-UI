@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogout,
@@ -120,10 +121,7 @@ it("shows the next User who logs in their own email, not the previous User's", a
 });
 
 it('disables the logout button and marks it busy while logging out', async () => {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
+  const { answerAllowed, allowAnswer } = holdsAnswer();
   const screen = await renderRoute({
     url: '/',
     handlers: [
