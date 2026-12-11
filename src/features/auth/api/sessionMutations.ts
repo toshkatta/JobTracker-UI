@@ -8,7 +8,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { apiClient } from '@/shared/api/client.ts';
 
 import type { LoginFormValues } from '../domain/loginForm.ts';
-import { clearSession, startSession } from './session.ts';
+import { runUnderSessionLock } from './otherTabs.ts';
+import { logOutOfSession, startSession } from './session.ts';
 
 export type LoginOutcome = 'loggedIn' | 'invalidCredentials' | 'failed';
 
@@ -26,7 +27,7 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
   }
   const { data, response } = answer;
   if (response.status === 200 && data !== undefined) {
-    startSession({ accessToken: data.accessToken });
+    startSession({ accessToken: data.accessToken, obtainedBy: 'loggedIn' });
     return 'loggedIn';
   }
   if (response.status === 401) {
@@ -37,12 +38,22 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
 
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';
 
-// There is one session, so a logout in progress is shared: every logout
-// control reads it through this key, wherever the logout started.
+// Until the server has revoked the refresh cookie, the next page load would
+// log the User back in, so a failed logout keeps the session.
+async function endSessionOnServer(): Promise<'loggedOut' | 'failed'> {
+  const answer = await apiClient
+    .POST('/api/auth/web/logout')
+    .catch(() => undefined);
+  if (answer?.response.status !== 204) {
+    return 'failed';
+  }
+  logOutOfSession();
+  return 'loggedOut';
+}
+
+// Shared, so every logout control shows a logout in progress.
 const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
 
-// Ends the session on the server and in the app, then shows the plain login
-// page: an explicit logout has no page to return to.
 export function useLogOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -50,18 +61,13 @@ export function useLogOut() {
   const { mutateAsync } = useMutation({
     mutationKey: LOG_OUT_MUTATION_KEY,
     mutationFn: async (): Promise<LogoutOutcome> => {
-      // Until the server has revoked the refresh cookie, the next page load
-      // would log the User back in, so a failed logout keeps the session.
-      const answer = await apiClient
-        .POST('/api/auth/web/logout')
-        .catch(() => undefined);
-      if (answer?.response.status !== 204) {
+      // A refresh still running in another tab would finish after the
+      // logout and share a token that logs every tab back in.
+      if ((await runUnderSessionLock(endSessionOnServer)) === 'failed') {
         return 'failed';
       }
-      clearSession();
       await navigate({ to: '/login' });
-      // Only once the protected pages are gone, so none of them refetches
-      // what is cleared. Nothing of this User's may reach the next one.
+      // After the protected pages are gone, so none refetches what's cleared.
       queryClient.clear();
       return 'loggedOut';
     },

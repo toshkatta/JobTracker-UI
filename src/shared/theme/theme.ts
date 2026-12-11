@@ -5,7 +5,7 @@ import { THEME_STORAGE_KEY } from './themeScript.ts';
 // index.html script has set it: the stored choice and data-theme on <html>.
 
 // The theme on <html>, which the index.html script set before the app started.
-export function readTheme(): Theme {
+export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import {
   chooseTheme,
-  readTheme,
+  getTheme,
   subscribeToTheme,
 } from '@/shared/theme/theme.ts';
 
@@ -12,7 +12,7 @@ import { Moon, Sun } from './icons.ts';
 // Switches between the light and the dark theme. It shows and is named for
 // the theme it switches to.
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeToTheme, readTheme);
+  const theme = useSyncExternalStore(subscribeToTheme, getTheme);
 
   return theme === 'light' ? (
     <Button

@@ -1,0 +1,84 @@
+import type { QueryClient } from '@tanstack/react-query';
+import type { RegisteredRouter } from '@tanstack/react-router';
+import { useEffect } from 'react';
+
+import { notify } from '@/shared/ui/notify.ts';
+
+import {
+  HOME_PATH,
+  loginSearchFor,
+  loginSearchSchema,
+} from '../domain/returnPath.ts';
+import {
+  getLastUserId,
+  subscribeToSessionEvents,
+  type SessionEvent,
+} from './session.ts';
+import { userQueries } from './userQueries.ts';
+
+type FollowSessionEventsOptions = {
+  router: RegisteredRouter;
+  queryClient: QueryClient;
+};
+
+// Takes the router rather than reading it from context, so it listens before
+// the first page loads: a refresh can fail while that page's loader waits.
+export function useFollowSessionEvents({
+  router,
+  queryClient,
+}: FollowSessionEventsOptions) {
+  useEffect(() => {
+    async function sendToLogin({ toast }: { toast: string }) {
+      notify.info(toast);
+      await router.navigate({
+        to: '/login',
+        search: loginSearchFor(router.state.location.href),
+        // The session is gone, so unsaved changes can't be saved anyway.
+        ignoreBlocker: true,
+      });
+      // After the protected pages are gone, so none refetches what's cleared.
+      queryClient.clear();
+    }
+
+    // One User per browser: the shared refresh cookie now belongs to whoever
+    // logged in. A User the tab can't confirm is treated as someone else.
+    async function followLoginInAnotherTab() {
+      const previousUserId = getLastUserId();
+      const user = await queryClient
+        .fetchQuery({ ...userQueries.current(), staleTime: 0 })
+        .catch(() => undefined);
+      const isOnLoginPage = router.matchRoute({ to: '/login' }) !== false;
+      if (user !== undefined && user.id === previousUserId) {
+        if (isOnLoginPage) {
+          const { returnPath } = loginSearchSchema.parse(
+            router.state.location.search,
+          );
+          await router.navigate({ href: returnPath ?? HOME_PATH });
+        }
+        return;
+      }
+      await router.navigate({
+        href: HOME_PATH,
+        ignoreBlocker: true,
+      });
+      // After the previous User's pages are gone, so none refetches.
+      queryClient.clear();
+      if (user !== undefined) {
+        queryClient.setQueryData(userQueries.current().queryKey, user);
+        notify.info(`You logged in as ${user.email} in another tab.`);
+      }
+    }
+
+    const followUpByEvent = {
+      expired: () =>
+        sendToLogin({ toast: 'Your session expired. Log in again.' }),
+      loggedOutInAnotherTab: () =>
+        sendToLogin({ toast: 'You were logged out in another tab.' }),
+      loggedInInAnotherTab: followLoginInAnotherTab,
+    } satisfies Record<SessionEvent, () => Promise<void>>;
+
+    return subscribeToSessionEvents((event) => {
+      void followUpByEvent[event]();
+    });
+  }, [router, queryClient]);
+}
