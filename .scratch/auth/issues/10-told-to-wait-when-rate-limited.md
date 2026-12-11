@@ -23,4 +23,6 @@ The `TooManyRequests` response (with `Retry-After` typed as a number) and its `T
 
 Decided with the **User** on 2026-12-11: show the wait from `Retry-After` and disable the button until it passes, rather than a message alone (pressing early only gets another 429) or a generic "try again later". Refresh and logout are never limited by the backend, so the session code needs no change.
 
-Implementing, 2026-12-12: the route test for register's automatic login refused with a 429 passed before the change, because any automatic login that isn't a success already counted as failed (ticket 07); it stays as a guard on that behaviour. A `Retry-After` of `0` counts as no usable wait: "Try again later." with the button enabled.
+Implementing, 2026-12-12: the route test for register's automatic login refused with a 429 passed before the change, because any automatic login that isn't a success already counted as failed (ticket 07); it stays as a guard on that behaviour. A `Retry-After` of `0` counts as no usable wait: "Try again later." with the button enabled; confirmed with the **User** on 2026-12-12.
+
+Decided with the **User** on 2026-12-12: the form-level message is a `role="alert"`, which a screen reader re-reads whenever its text changes, so the ticking wait sits in an `aria-live="off"` span. The message is read out once when it appears, and the current wait is still there to read on demand.

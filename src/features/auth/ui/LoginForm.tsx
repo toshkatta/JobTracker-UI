@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form';
 
 import { Button } from '@/shared/ui/Button.tsx';
 import { Form } from '@/shared/ui/Form.tsx';
-import { FormError } from '@/shared/ui/FormError.tsx';
 import { Mail } from '@/shared/ui/icons.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
 import { useLogIn, type LoginOutcome } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
+import { AuthFormError } from './AuthFormError.tsx';
 import { useGoToReturnPath } from './useGoToReturnPath.ts';
 import { useRateLimitWait } from './useRateLimitWait.ts';
 
@@ -29,10 +29,9 @@ export function LoginForm({ returnPath }: LoginFormProps) {
     resolver: zodResolver(loginFormSchema),
     defaultValues: { email: '', password: '' },
   });
-  const { waitMessage, isWaiting, showRateLimit } = useRateLimitWait({
+  const { wait, isWaiting, showRateLimit } = useRateLimitWait({
     showFormError: (message) => setError('root', { message }),
   });
-  const formError = waitMessage ?? errors.root?.message;
 
   async function submitLogin(values: LoginFormValues) {
     const result = await logIn(values);
@@ -61,7 +60,7 @@ export function LoginForm({ returnPath }: LoginFormProps) {
 
   return (
     <Form onSubmit={handleSubmit(submitLogin)}>
-      {formError !== undefined && <FormError>{formError}</FormError>}
+      <AuthFormError wait={wait} message={errors.root?.message} />
       <TextField
         {...register('email')}
         label="Email"

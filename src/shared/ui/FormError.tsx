@@ -12,7 +12,8 @@ export function FormError({ children }: FormErrorProps) {
   return (
     <p role="alert" className={styles.formError}>
       <CircleAlert aria-hidden className={styles.icon} />
-      {children}
+      {/* One flex item, so a message with markup inside still wraps as text. */}
+      <span>{children}</span>
     </p>
   );
 }

@@ -156,6 +156,10 @@ it('says how long to wait, keeping what was typed, and disables the button when 
   await expect
     .element(screen.getByRole('button', { name: 'Log in' }))
     .toBeDisabled();
+  // Announced with the message when it appears, not again on every tick.
+  await expect
+    .element(screen.getByRole('alert').getByText('42 seconds', { exact: true }))
+    .toHaveAttribute('aria-live', 'off');
   await expect
     .element(screen.getByRole('textbox', { name: 'Email' }))
     .toHaveValue(USER_EMAIL);

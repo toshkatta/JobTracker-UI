@@ -42,10 +42,10 @@ export function useRateLimitWait({
     waitEndsAt === undefined
       ? undefined
       : Math.ceil((waitEndsAt - now) / MS_PER_SECOND);
-  const waitMessage =
+  const wait =
     remainingSeconds === undefined || remainingSeconds <= 0
       ? undefined
-      : `Too many attempts. Try again in ${formatWait(remainingSeconds)}.`;
+      : formatWait(remainingSeconds);
 
-  return { waitMessage, isWaiting: waitMessage !== undefined, showRateLimit };
+  return { wait, isWaiting: wait !== undefined, showRateLimit };
 }
