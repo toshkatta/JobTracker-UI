@@ -11,6 +11,8 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 **Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
 
+Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They replace his advice in four places: functions and unions instead of classes and polymorphism; outcome unions instead of exceptions for results a caller must handle; `undefined` for absent values, with TypeScript's null checks making callers handle it (so no rule against returning it); and functions that aim to be small with no length limit, "does one thing" being the test.
+
 ## Structure
 
 - **Features follow ADR 0001.** Code lives in `features/<name>/{domain,api,ui}`. Imports flow only `ui → api → domain`, and features reach each other only through their `index.ts`. `routes/` holds thin route modules that compose features.
@@ -22,8 +24,10 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 ## Functional style
 
+- **Entry points first (the stepdown rule).** A module reads top-down: what it exports comes first, and each helper sits below the first function that calls it. Helpers are `function` declarations, which are hoisted, so they can be called above their definition; a `const` arrow function called before its line while the module loads throws.
 - **`domain` is pure.** No requests, no storage, no reading the clock: a function that needs "now" takes it as an input. Pure code is tested without setup and can't surprise its callers.
 - **Effects live at the edges**: requests in `api`, user actions in event handlers, and each browser API in the one shared module that owns it (session, theme, `notify`). Nothing else performs effects.
+- **Lookup objects over branching chains.** Choosing a value or a behaviour by a key (an event, an outcome, a **Status**) is an object with one entry per case, checked with `satisfies Record<Key, …>` so the compiler flags a missing or misspelled case, never a `switch` or an `if … else if` chain. A plain `if` for one or two conditions stays an `if`.
 - **No mutation.** Functions return new values and never change their arguments or shared data. No classes.
 - **One argument.** A function takes at most one positional argument. When it needs more inputs, it takes one object with named fields (`formatDate({ date, timeZone })`), the same way components take props. Callbacks whose shape a library fixes, such as `.map((item, index) => …)`, are exempt.
 - **No `useEffect` for derived state, data fetching, or anything an event handler can do.** Compute derived values during render, fetch with TanStack Query, and act in the handler. An effect only syncs with something outside React.
@@ -54,6 +58,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 - **The generated types are the contract.** Responses are used as generated, with no runtime parsing and no hand-written copies of API types.
 - **Every request goes through the shared client**, never `fetch` directly.
+- **Expected results are returned, not thrown.** A request whose outcome the caller must act on returns a union of outcomes (`'loggedIn' | 'invalidCredentials' | 'failed'`), so the compiler checks every case is handled. Throw only for failures no caller can recover from (an error boundary shows them) and where TanStack Query or Router expects a throw: a `queryFn` that fails, a `redirect()`.
 - **Error handling branches on `response.status`**, never on whether `error` is set or on its title (except where a spec says to read the problem title, as with the two 404s on **Note** requests).
 - **Queries and mutations live in the feature's `api`**, never inline in a component, in two files per resource:
   - `<resource>Queries.ts` exports one object: an `all()` key that every key of the resource starts with, and one [`queryOptions`](https://tanstack.com/query/latest/docs/framework/react/guides/query-options) function per way of reading it (`jobApplicationQueries.list(params)`, `jobApplicationQueries.detail(id)`). Components and route loaders use these, so the same data always has the same key.
