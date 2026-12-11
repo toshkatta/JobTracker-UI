@@ -4,6 +4,9 @@ import type { ComponentPropsWithRef } from 'react';
 import type { Icon } from './icons.ts';
 import styles from './StandaloneLink.module.css';
 
+// A router link on its own, outside running text, such as "Back to the list".
+export const StandaloneLink = createLink(StandaloneLinkAnchor);
+
 type StandaloneLinkAnchorProps = ComponentPropsWithRef<'a'> & {
   icon?: Icon;
 };
@@ -22,6 +25,3 @@ function StandaloneLinkAnchor({
     </a>
   );
 }
-
-// A router link on its own, outside running text, such as "Back to the list".
-export const StandaloneLink = createLink(StandaloneLinkAnchor);

@@ -38,19 +38,6 @@ async function logIn(credentials: LoginFormValues): Promise<LoginOutcome> {
 
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';
 
-// Until the server has revoked the refresh cookie, the next page load would
-// log the User back in, so a failed logout keeps the session.
-async function endSessionOnServer(): Promise<'loggedOut' | 'failed'> {
-  const answer = await apiClient
-    .POST('/api/auth/web/logout')
-    .catch(() => undefined);
-  if (answer?.response.status !== 204) {
-    return 'failed';
-  }
-  logOutOfSession();
-  return 'loggedOut';
-}
-
 // Shared, so every logout control shows a logout in progress.
 const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
 
@@ -83,4 +70,17 @@ export function useLogOut() {
   }
 
   return { logOut, isLoggingOut };
+}
+
+// Until the server has revoked the refresh cookie, the next page load would
+// log the User back in, so a failed logout keeps the session.
+async function endSessionOnServer(): Promise<'loggedOut' | 'failed'> {
+  const answer = await apiClient
+    .POST('/api/auth/web/logout')
+    .catch(() => undefined);
+  if (answer?.response.status !== 204) {
+    return 'failed';
+  }
+  logOutOfSession();
+  return 'loggedOut';
 }
