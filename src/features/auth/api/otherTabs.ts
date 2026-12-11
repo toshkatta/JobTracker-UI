@@ -39,8 +39,8 @@ export function listenToOtherTabs(onMessage: (message: TabMessage) => void) {
   };
 }
 
-// Runs the work once no other tab, and nothing else in this one, is
+// Runs the task once no other tab, and nothing else in this one, is
 // refreshing or logging out.
-export function runUnderSessionLock<T>(work: () => Promise<T>) {
-  return navigator.locks.request(SESSION_LOCK_NAME, work);
+export function runUnderSessionLock<T>(task: () => Promise<T>) {
+  return navigator.locks.request(SESSION_LOCK_NAME, task);
 }
