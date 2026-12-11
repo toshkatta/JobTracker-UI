@@ -416,7 +416,7 @@ export interface components {
             email: string;
             /**
              * Format: password
-             * @description A strong password between 8 and 72 characters
+             * @description A strong password between 8 and 128 characters
              * @example correct-horse-battery
              */
             password: string;
@@ -565,6 +565,17 @@ export interface components {
             /** @constant */
             detail?: "Invalid refresh token";
         };
+        TooManyRequestsProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 429;
+            /** @constant */
+            title?: "Too Many Requests";
+            /** @constant */
+            detail?: "Too many attempts. Wait the number of seconds in the Retry-After header, then try again.";
+        };
         UnauthorizedProblem: components["schemas"]["Problem"] & {
             /**
              * Format: int32
@@ -598,9 +609,20 @@ export interface components {
             /** @example Acceptable representations: [application/json, application/*+json]. */
             detail?: string;
         };
+        InternalServerErrorProblem: components["schemas"]["Problem"] & {
+            /**
+             * Format: int32
+             * @constant
+             */
+            status?: 500;
+            /** @constant */
+            title?: "Internal Server Error";
+            /** @constant */
+            detail?: "An unexpected error occurred";
+        };
     };
     responses: {
-        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, an invalid id and an unknown sort field return a problem without `errors`. For an invalid id or sort field, the detail names the rejected value. */
+        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, a malformed URL (such as a `;` or `//` in the path), an invalid id and an unknown sort field return a problem without `errors`. For an invalid id or sort field, the detail names the rejected value. */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
@@ -665,6 +687,17 @@ export interface components {
                 "application/problem+json": components["schemas"]["InvalidRefreshCookieProblem"];
             };
         };
+        /** @description Too many attempts from this client address. Wait the number of seconds in Retry-After, then try again. */
+        TooManyRequests: {
+            headers: {
+                /** @description Whole seconds until the next request from this address is accepted */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["TooManyRequestsProblem"];
+            };
+        };
         /** @description Missing, invalid or expired access token. On /users/me, a valid token whose user no longer exists gets the same title, with a detail naming the user and without the WWW-Authenticate header. Either way, send the user to the login screen. */
         Unauthorized: {
             headers: {
@@ -694,6 +727,15 @@ export interface components {
             };
             content: {
                 "application/problem+json": components["schemas"]["NotAcceptableProblem"];
+            };
+        };
+        /** @description The server failed to handle the request. Nothing about the request was wrong; retrying later may work. */
+        InternalServerError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["InternalServerErrorProblem"];
             };
         };
     };
@@ -730,6 +772,8 @@ export interface operations {
             401: components["responses"]["InvalidCredentials"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     logout: {
@@ -754,6 +798,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     refresh: {
@@ -782,6 +827,7 @@ export interface operations {
             401: components["responses"]["InvalidRefreshToken"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     register: {
@@ -810,6 +856,8 @@ export interface operations {
             406: components["responses"]["NotAcceptable"];
             409: components["responses"]["EmailConflict"];
             415: components["responses"]["UnsupportedMediaType"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     login_1: {
@@ -840,6 +888,8 @@ export interface operations {
             401: components["responses"]["InvalidCredentials"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     logout_1: {
@@ -863,6 +913,8 @@ export interface operations {
                 };
                 content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     refresh_1: {
@@ -888,8 +940,10 @@ export interface operations {
                     "application/json": components["schemas"]["WebTokenResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["InvalidRefreshCookie"];
             406: components["responses"]["NotAcceptable"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     me: {
@@ -910,8 +964,10 @@ export interface operations {
                     "application/json": components["schemas"]["UserResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             406: components["responses"]["NotAcceptable"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     list: {
@@ -944,6 +1000,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             406: components["responses"]["NotAcceptable"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     create: {
@@ -974,6 +1031,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     get: {
@@ -1001,6 +1059,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     replace: {
@@ -1033,6 +1092,7 @@ export interface operations {
             404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     delete: {
@@ -1057,6 +1117,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["JobApplicationNotFound"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     list_1: {
@@ -1084,6 +1145,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     create_1: {
@@ -1116,6 +1178,7 @@ export interface operations {
             404: components["responses"]["JobApplicationNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     edit: {
@@ -1150,6 +1213,7 @@ export interface operations {
             404: components["responses"]["NoteNotFound"];
             406: components["responses"]["NotAcceptable"];
             415: components["responses"]["UnsupportedMediaType"];
+            500: components["responses"]["InternalServerError"];
         };
     };
     delete_1: {
@@ -1176,6 +1240,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NoteNotFound"];
+            500: components["responses"]["InternalServerError"];
         };
     };
 }
