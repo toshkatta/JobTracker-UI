@@ -1,7 +1,7 @@
 import type { ApiMiddleware } from '@/shared/api/client.ts';
 
 import { refreshSession } from './refreshSession.ts';
-import { expireSession, readSession } from './session.ts';
+import { expireSession, readAccessToken, readSession } from './session.ts';
 
 // The backend makes these public and ignores the header on them, so the token
 // goes only to the routes that read it.
@@ -97,9 +97,4 @@ async function findRetryToken({ refusedToken }: { refusedToken: string }) {
     expireSession();
   }
   return undefined;
-}
-
-function readAccessToken() {
-  const session = readSession();
-  return session.status === 'authenticated' ? session.accessToken : undefined;
 }

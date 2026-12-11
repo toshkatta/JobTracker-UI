@@ -1,6 +1,7 @@
 import { apiClient } from '@/shared/api/client.ts';
 
-import { startSession } from './session.ts';
+import { whileHoldingRefreshLock } from './otherTabs.ts';
+import { readAccessToken, startSession } from './session.ts';
 
 // Refused: the refresh cookie is no longer valid. Unanswered: the request got
 // no answer at all, so the cookie may still be good.
@@ -11,12 +12,25 @@ let refreshInFlight: Promise<RefreshOutcome> | undefined;
 // Asks the backend for a new access token with the refresh cookie. Each
 // Refresh Token works once, and presenting a spent one is Token Reuse, which
 // logs the User out everywhere: so every caller in this tab shares the
-// refresh already in flight.
+// refresh already in flight, and only one tab refreshes at a time.
 export function refreshSession() {
-  refreshInFlight ??= requestRefresh().finally(() => {
+  refreshInFlight ??= refreshInTurn().finally(() => {
     refreshInFlight = undefined;
   });
   return refreshInFlight;
+}
+
+async function refreshInTurn(): Promise<RefreshOutcome> {
+  const staleToken = readAccessToken();
+  return whileHoldingRefreshLock(async () => {
+    // The tab that refreshed while this one waited shared its new token, and
+    // its refresh spent the Refresh Token this one would have presented.
+    const currentToken = readAccessToken();
+    if (currentToken !== undefined && currentToken !== staleToken) {
+      return 'refreshed';
+    }
+    return requestRefresh();
+  });
 }
 
 async function requestRefresh(): Promise<RefreshOutcome> {

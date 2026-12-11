@@ -1,7 +1,7 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type RegisteredRouter } from '@tanstack/react-router';
 
-import { useSendToLoginOnExpiry } from '@/features/auth/index.ts';
+import { useFollowSessionEvents } from '@/features/auth/index.ts';
 import { Toaster } from '@/shared/ui/Toaster.tsx';
 import { TooltipProvider } from '@/shared/ui/TooltipProvider.tsx';
 
@@ -15,7 +15,7 @@ type AppProvidersProps = {
 // The provider tree the app runs in. Tests render routes through it too, with
 // their own query client and router, so the two can't drift apart.
 export function AppProviders({ queryClient, router }: AppProvidersProps) {
-  useSendToLoginOnExpiry({ router, queryClient });
+  useFollowSessionEvents({ router, queryClient });
 
   return (
     <QueryClientProvider client={queryClient}>

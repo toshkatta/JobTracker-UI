@@ -8,7 +8,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { apiClient } from '@/shared/api/client.ts';
 
 import type { LoginFormValues } from '../domain/loginForm.ts';
-import { clearSession, startSession } from './session.ts';
+import { logOutOfSession, startSession } from './session.ts';
 
 export type LoginOutcome = 'loggedIn' | 'invalidCredentials' | 'failed';
 
@@ -58,7 +58,7 @@ export function useLogOut() {
       if (answer?.response.status !== 204) {
         return 'failed';
       }
-      clearSession();
+      logOutOfSession();
       await navigate({ to: '/login' });
       // Only once the protected pages are gone, so none of them refetches
       // what is cleared. Nothing of this User's may reach the next one.
