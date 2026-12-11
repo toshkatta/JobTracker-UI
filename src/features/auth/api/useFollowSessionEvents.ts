@@ -80,19 +80,16 @@ export function useFollowSessionEvents({
       }
     }
 
-    function followSessionEvent(event: SessionEvent) {
-      switch (event) {
-        case 'expired':
-          return sendToLogin({ toast: 'Your session expired. Log in again.' });
-        case 'loggedOutInAnotherTab':
-          return sendToLogin({ toast: 'You were logged out in another tab.' });
-        case 'loggedInInAnotherTab':
-          return followLoginInAnotherTab();
-      }
-    }
+    const followUpByEvent = {
+      expired: () =>
+        sendToLogin({ toast: 'Your session expired. Log in again.' }),
+      loggedOutInAnotherTab: () =>
+        sendToLogin({ toast: 'You were logged out in another tab.' }),
+      loggedInInAnotherTab: followLoginInAnotherTab,
+    } satisfies Record<SessionEvent, () => Promise<void>>;
 
     return subscribeToSessionEvents((event) => {
-      void followSessionEvent(event);
+      void followUpByEvent[event]();
     });
   }, [router, queryClient]);
 }
