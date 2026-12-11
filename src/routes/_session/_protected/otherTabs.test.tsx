@@ -49,7 +49,7 @@ it('waits for a refresh in another tab and uses the token it shares instead of r
     .toBeVisible();
   expect(refresh.counts.refreshes).toBe(0);
 
-  otherTab.shareAccessToken(ACCESS_TOKEN);
+  await otherTab.shareAccessToken(ACCESS_TOKEN);
   releaseSessionLock();
 
   await expect
@@ -81,11 +81,13 @@ it('waits for a refresh another tab started after its token expired, and retries
     ],
   });
 
+  // The other tab holds the lock, and this one is queued behind it.
+  await expect.poll(() => releaseSessionLock).toBeDefined();
   await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
   // Only the start-up refresh.
   expect(refresh.counts.refreshes).toBe(1);
 
-  otherTab.shareAccessToken(ACCESS_TOKEN);
+  await otherTab.shareAccessToken(ACCESS_TOKEN);
   releaseSessionLock?.();
 
   await expect
@@ -135,7 +137,7 @@ it('ends the session and says why when the User logs out in another tab', async 
     .getByText(`Signed in as ${USER_EMAIL}`);
   await expect.element(signedIn).toBeVisible();
 
-  otherTab.logOut();
+  await otherTab.logOut();
 
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
@@ -162,7 +164,7 @@ it('logs in and returns to the page it was on when the User logs in in another t
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
 
-  otherTab.shareAccessToken(ACCESS_TOKEN);
+  await otherTab.shareAccessToken(ACCESS_TOKEN);
 
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
@@ -196,7 +198,7 @@ it('waits for a refresh in another tab before logging out', async () => {
   await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
   expect(logoutRequestCount).toBe(0);
 
-  otherTab.shareAccessToken(ACCESS_TOKEN);
+  await otherTab.shareAccessToken(ACCESS_TOKEN);
   releaseSessionLock();
 
   await expect

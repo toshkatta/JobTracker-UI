@@ -38,11 +38,6 @@ export default defineConfig((configEnv) =>
               name: 'browser',
               setupFiles: ['src/test/setupBrowser.ts'],
               include: ['src/**/*.test.tsx'],
-              // Test files run in pages of one origin, which share Web Locks
-              // and BroadcastChannels as the app's tabs do: side by side, each
-              // file's app would take the others' refresh lock and adopt their
-              // tokens.
-              fileParallelism: false,
               browser: {
                 enabled: true,
                 headless: true,

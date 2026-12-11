@@ -22,8 +22,22 @@ export function openOtherTab() {
     channel.close();
   });
 
-  function send(message: TabMessage) {
+  // Resolves once the rendered app has the message. Nothing orders a
+  // channel message against a lock being granted, so a test that released the
+  // lock straight after posting could have the app take it before the message
+  // arrived. A channel delivers to its receivers in the order they were
+  // created, in tasks of one queue (HTML spec, BroadcastChannel postMessage),
+  // so once a receiver opened after the app's has it, the app has it too.
+  async function send(message: TabMessage) {
+    const echo = new BroadcastChannel(SESSION_CHANNEL_NAME);
+    const delivered = new Promise<void>((resolve) => {
+      echo.addEventListener('message', () => {
+        resolve();
+      });
+    });
     channel.postMessage(message);
+    await delivered;
+    echo.close();
   }
 
   return {
@@ -46,12 +60,9 @@ export function openOtherTab() {
             }),
         );
       }),
-    shareAccessToken: (accessToken: string) => {
-      send({ type: 'accessToken', accessToken });
-    },
-    logOut: () => {
-      send({ type: 'logout' });
-    },
+    shareAccessToken: (accessToken: string) =>
+      send({ type: 'accessToken', accessToken }),
+    logOut: () => send({ type: 'logout' }),
   };
 }
 

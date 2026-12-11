@@ -23,8 +23,11 @@ export function refreshSession() {
 async function refreshInTurn(): Promise<RefreshOutcome> {
   const staleToken = readAccessToken();
   return runUnderSessionLock(async () => {
-    // The tab that refreshed while this one waited shared its new token, and
-    // its refresh spent the Refresh Token this one would have presented.
+    // The tab that refreshed while this one waited shared its new token, so
+    // there is nothing to refresh. The lock is what prevents Token Reuse: a
+    // refresh starts only once the one before it has stored its rotated
+    // cookie. So when the token arrives after the lock does (nothing orders
+    // the two), the extra refresh presents a valid cookie and is harmless.
     const currentToken = readAccessToken();
     if (currentToken !== undefined && currentToken !== staleToken) {
       return 'refreshed';
