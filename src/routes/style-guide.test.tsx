@@ -30,6 +30,11 @@ async function reloadStyleGuide() {
   return renderStyleGuide();
 }
 
+function sizeOf(element: Element) {
+  const { width, height } = element.getBoundingClientRect();
+  return { width, height };
+}
+
 it('shows the style guide', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
 
@@ -123,11 +128,6 @@ it('keeps the width of every kind of button while it loads', async () => {
   await expect.element(buttons[2]).toHaveAttribute('aria-busy', 'true');
   expect(buttons.map((button) => sizeOf(button.element()))).toEqual(idleSizes);
 });
-
-function sizeOf(element: Element) {
-  const { width, height } = element.getBoundingClientRect();
-  return { width, height };
-}
 
 it('shows a delayed spinner only after its delay', async () => {
   const screen = await renderRoute({ url: '/style-guide' });

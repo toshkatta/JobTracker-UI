@@ -32,6 +32,47 @@ function countsRefreshes({ accessToken = ACCESS_TOKEN } = {}) {
   return { handler, counts };
 }
 
+const SAME_USER_LOGIN_TOKEN = 'access-token-from-login-in-another-tab';
+const OTHER_USER_TOKEN = 'access-token-for-other-user';
+const OTHER_USER = {
+  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2f',
+  email: 'other-user@example.com',
+};
+
+const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
+  const authorization = request.headers.get('Authorization');
+  if (authorization === `Bearer ${OTHER_USER_TOKEN}`) {
+    return response(200).json(OTHER_USER);
+  }
+  if (authorization === `Bearer ${SAME_USER_LOGIN_TOKEN}`) {
+    return response(200).json(CURRENT_USER);
+  }
+  return undefined;
+});
+
+async function renderLoggedOutByOtherTab({
+  handlers = [],
+}: { handlers?: Parameters<typeof renderRoute>[0]['handlers'] } = {}) {
+  const otherTab = openOtherTab();
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [
+      ...handlers,
+      answersRefresh,
+      answersEachUser,
+      answersCurrentUser,
+    ],
+  });
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  await otherTab.logOut();
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  return { screen, otherTab };
+}
+
 it('waits for a refresh in another tab and uses the token it shares instead of refreshing', async () => {
   const otherTab = openOtherTab();
   const releaseSessionLock = await otherTab.holdSessionLock();
@@ -202,47 +243,6 @@ it('tells the other tabs when the User logs in', async () => {
     .poll(() => otherTab.receivedTokens({ type: 'loggedIn' }))
     .toEqual([ACCESS_TOKEN]);
 });
-
-const SAME_USER_LOGIN_TOKEN = 'access-token-from-login-in-another-tab';
-const OTHER_USER_TOKEN = 'access-token-for-other-user';
-const OTHER_USER = {
-  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2f',
-  email: 'other-user@example.com',
-};
-
-const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
-  const authorization = request.headers.get('Authorization');
-  if (authorization === `Bearer ${OTHER_USER_TOKEN}`) {
-    return response(200).json(OTHER_USER);
-  }
-  if (authorization === `Bearer ${SAME_USER_LOGIN_TOKEN}`) {
-    return response(200).json(CURRENT_USER);
-  }
-  return undefined;
-});
-
-async function renderLoggedOutByOtherTab({
-  handlers = [],
-}: { handlers?: Parameters<typeof renderRoute>[0]['handlers'] } = {}) {
-  const otherTab = openOtherTab();
-  const screen = await renderRoute({
-    url: '/?status=interview',
-    handlers: [
-      ...handlers,
-      answersRefresh,
-      answersEachUser,
-      answersCurrentUser,
-    ],
-  });
-  await expect
-    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
-    .toBeVisible();
-  await otherTab.logOut();
-  await expect
-    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
-    .toBeVisible();
-  return { screen, otherTab };
-}
 
 it('logs in and returns to the page it was on when the User logs in again in another tab', async () => {
   const { screen, otherTab } = await renderLoggedOutByOtherTab();
