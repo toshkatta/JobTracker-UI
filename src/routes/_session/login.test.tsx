@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
@@ -173,10 +174,7 @@ it('asks for a valid email address, and sends nothing, when the email is malform
 });
 
 it('disables the submit button and marks it busy while logging in', async () => {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
+  const { answerAllowed, allowAnswer } = holdsAnswer();
   const screen = await renderRoute({
     url: '/login',
     handlers: [
@@ -203,10 +201,7 @@ it('disables the submit button and marks it busy while logging in', async () => 
 });
 
 it('stays on login, busy, until the signed-in User is known', async () => {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
+  const { answerAllowed, allowAnswer } = holdsAnswer();
   let isCurrentUserRequested = false;
   const screen = await renderRoute({
     url: '/login',

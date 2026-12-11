@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
@@ -346,10 +347,7 @@ it('says the passwords don’t match, and sends nothing, when the confirmation d
 });
 
 it('disables the submit button and marks it busy while registering', async () => {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
+  const { answerAllowed, allowAnswer } = holdsAnswer();
   const screen = await renderRoute({
     url: '/register',
     handlers: [

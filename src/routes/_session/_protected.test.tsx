@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   acceptsLogin,
@@ -11,15 +12,6 @@ import {
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
-
-// Answers a request only once the test allows it.
-function holdsAnswer() {
-  let allowAnswer = () => {};
-  const answerAllowed = new Promise<void>((resolve) => {
-    allowAnswer = resolve;
-  });
-  return { answerAllowed, allowAnswer };
-}
 
 function holdsRefresh() {
   const { answerAllowed, allowAnswer } = holdsAnswer();
