@@ -22,6 +22,7 @@ import {
   type RegisterFormValues,
 } from '../domain/registerForm.ts';
 import { useGoToReturnPath } from './useGoToReturnPath.ts';
+import { useRateLimitWait } from './useRateLimitWait.ts';
 
 type RegisterFormProps = {
   returnPath?: string;
@@ -40,11 +41,19 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
     resolver: zodResolver(registerFormSchema),
     defaultValues: { email: '', password: '', passwordConfirmation: '' },
   });
+  const { waitMessage, isWaiting, showRateLimit } = useRateLimitWait({
+    showFormError: (message) => setError('root', { message }),
+  });
+  const formError = waitMessage ?? errors.root?.message;
 
   async function submitRegistration(values: RegisterFormValues) {
     const result = await registerAndLogIn(values);
     if (result.outcome === 'rejected') {
       showBackendErrors(result.problem);
+      return;
+    }
+    if (result.outcome === 'rateLimited') {
+      showRateLimit(result.retryAfterSeconds);
       return;
     }
     await showRegisterOutcome[result.outcome]();
@@ -73,7 +82,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       });
     },
   } satisfies Record<
-    Exclude<RegisterOutcome['outcome'], 'rejected'>,
+    Exclude<RegisterOutcome['outcome'], 'rejected' | 'rateLimited'>,
     () => unknown
   >;
 
@@ -92,9 +101,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
 
   return (
     <Form onSubmit={handleSubmit(submitRegistration)}>
-      {errors.root?.message !== undefined && (
-        <FormError>{errors.root.message}</FormError>
-      )}
+      {formError !== undefined && <FormError>{formError}</FormError>}
       <TextField
         {...register('email')}
         label="Email"
@@ -121,6 +128,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
         variant="primary"
         isFullWidth
         isLoading={isSubmitting}
+        disabled={isWaiting}
       >
         Create account
       </Button>
