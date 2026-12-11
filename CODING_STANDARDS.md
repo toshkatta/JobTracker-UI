@@ -77,7 +77,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 ## Forms and feedback
 
-- **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through the shared error-mapping function.
+- **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through `mapProblemToFormErrors` in `features/auth/domain/problemErrors.ts`, which moves to `shared/` when a second feature needs it.
 - **Toasts only through `notify`.**
 - **Every button that sends a request is the shared `Button` with `isLoading`.**
 
