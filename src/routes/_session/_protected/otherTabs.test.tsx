@@ -21,12 +21,8 @@ import {
 } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
-// The test plays another tab of the app, through the same Web Lock and
-// BroadcastChannel a real one uses. Each Refresh Token works once, so two
-// tabs refreshing at the same moment would be Token Reuse, which logs the
-// User out everywhere.
+// The test plays the other tab.
 
-// Answers every refresh with the given access token, and counts them.
 function countsRefreshes({ accessToken = ACCESS_TOKEN } = {}) {
   const counts = { refreshes: 0 };
   const handler = http.post('/api/auth/web/refresh', ({ response }) => {
@@ -45,7 +41,7 @@ it('waits for a refresh in another tab and uses the token it shares instead of r
     handlers: [refresh.handler, answersCurrentUser],
   });
 
-  // Still waiting for the other tab, long enough to show the spinner.
+  // Waiting long enough to show the spinner.
   await expect
     .element(screen.getByRole('status', { name: 'Checking your session' }))
     .toBeVisible();
@@ -73,8 +69,7 @@ it('waits for a refresh another tab started after its token expired, and retries
         if (request.headers.get('Authorization') === `Bearer ${ACCESS_TOKEN}`) {
           return response(200).json(CURRENT_USER);
         }
-        // The other tab's token expired at the same moment, and it started
-        // refreshing first.
+        // The other tab's token expired too, and it started refreshing first.
         releaseSessionLock = await otherTab.holdSessionLock();
         return response(401).json(ACCESS_TOKEN_REFUSAL, {
           headers: accessTokenRefusalHeaders,
@@ -83,7 +78,7 @@ it('waits for a refresh another tab started after its token expired, and retries
     ],
   });
 
-  // The other tab holds the lock, and this one is queued behind it.
+  // The other tab holds the lock, and this one waits behind it.
   await expect.poll(() => releaseSessionLock).toBeDefined();
   await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
   // Only the start-up refresh.
@@ -208,8 +203,6 @@ it('tells the other tabs when the User logs in', async () => {
     .toEqual([ACCESS_TOKEN]);
 });
 
-// The token a login in another tab hands out: the User's own, or another
-// User's.
 const SAME_USER_LOGIN_TOKEN = 'access-token-from-login-in-another-tab';
 const OTHER_USER_TOKEN = 'access-token-for-other-user';
 const OTHER_USER = {
@@ -217,8 +210,6 @@ const OTHER_USER = {
   email: 'other-user@example.com',
 };
 
-// The current User for whichever of the three tokens the request carries,
-// as the backend answers it; any other token is refused.
 const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
   const authorization = request.headers.get('Authorization');
   if (authorization === `Bearer ${OTHER_USER_TOKEN}`) {
@@ -230,8 +221,6 @@ const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
   return undefined;
 });
 
-// Renders the page logged in, then plays a logout in another tab, which
-// leaves this tab on the login page with the page as its return path.
 async function renderLoggedOutByOtherTab({
   handlers = [],
 }: { handlers?: Parameters<typeof renderRoute>[0]['handlers'] } = {}) {

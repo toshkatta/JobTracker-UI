@@ -1,16 +1,12 @@
 import { listenToOtherTabs, tellOtherTabs } from './otherTabs.ts';
 
-// The one module that holds the session in the browser (ADR 0002). The access
-// token lives only here, in memory, so a reload drops it until the start-up
-// refresh renews it, or another tab shares the one it holds.
+// The access token lives only here, in memory (ADR 0002).
 
 type Session =
   | { status: 'loading' }
   | { status: 'anonymous' }
   | { status: 'authenticated'; accessToken: string };
 
-// What happened to the session other than the User logging in or out in this
-// tab, so the User is taken to the page that follows from it.
 export type SessionEvent =
   'expired' | 'loggedOutInAnotherTab' | 'loggedInInAnotherTab';
 
@@ -18,17 +14,16 @@ const LOADING: Session = { status: 'loading' };
 const ANONYMOUS: Session = { status: 'anonymous' };
 
 let session: Session = LOADING;
-// The User this tab last had a session for, kept past a logout: a login in
-// another tab is followed back to the page it was on only for the same User.
+// Kept past a logout, to tell whether a login in another tab is the same User.
 let lastUserId: string | undefined;
 const listeners = new Set<() => void>();
 const eventListeners = new Set<(event: SessionEvent) => void>();
 
-export function readSession() {
+export function getSession() {
   return session;
 }
 
-export function readAccessToken() {
+export function getAccessToken() {
   return session.status === 'authenticated' ? session.accessToken : undefined;
 }
 
@@ -48,8 +43,7 @@ export function subscribeToSessionEvents(
   };
 }
 
-// Starts the session with a token this tab obtained, and shares it: the
-// Refresh Token that bought it is spent, so the other tabs need it too.
+// The other tabs need the token: the Refresh Token that bought it is spent.
 export function startSession({
   accessToken,
   obtainedBy,
@@ -61,11 +55,11 @@ export function startSession({
   tellOtherTabs({ type: obtainedBy, accessToken });
 }
 
-export function rememberUser({ id }: { id: string }) {
+export function setLastUserId({ id }: { id: string }) {
   lastUserId = id;
 }
 
-export function readLastUserId() {
+export function getLastUserId() {
   return lastUserId;
 }
 
@@ -73,15 +67,12 @@ export function clearSession() {
   replaceSession(ANONYMOUS);
 }
 
-// Ends the session after its User logged out in this tab, and in every other
-// tab with it: the server has revoked the refresh cookie they all share.
 export function logOutOfSession() {
   replaceSession(ANONYMOUS);
   tellOtherTabs({ type: 'logout' });
 }
 
-// Ends a session that couldn't be renewed. The other tabs find out on their
-// own next request, so none leaves its page before the User looks at it.
+// Not shared: each other tab finds out on its own next request.
 export function expireSession() {
   replaceSession(ANONYMOUS);
   announceSessionEvent('expired');
@@ -89,9 +80,7 @@ export function expireSession() {
 
 listenToOtherTabs((message) => {
   if (message.type === 'loggedIn' || message.type === 'refreshed') {
-    // A tab still starting up has no User yet, and one whose session another
-    // tab refreshed keeps the same User; the rest must find out whose
-    // session they now have.
+    // A tab starting up has no User yet, and a refresh keeps the User.
     const shouldFollow =
       session.status === 'anonymous' ||
       (session.status === 'authenticated' && message.type === 'loggedIn');
@@ -115,8 +104,7 @@ function announceSessionEvent(event: SessionEvent) {
   });
 }
 
-// Back to the state of a freshly loaded page. Only route tests need it: every
-// test file shares this module's memory, as they share the page.
+// Only for route tests, which share this module's memory.
 export function resetSession() {
   lastUserId = undefined;
   replaceSession(LOADING);

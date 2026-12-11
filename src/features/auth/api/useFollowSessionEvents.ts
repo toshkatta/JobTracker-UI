@@ -10,7 +10,7 @@ import {
   loginSearchSchema,
 } from '../domain/returnPath.ts';
 import {
-  readLastUserId,
+  getLastUserId,
   subscribeToSessionEvents,
   type SessionEvent,
 } from './session.ts';
@@ -21,13 +21,8 @@ type FollowSessionEventsOptions = {
   queryClient: QueryClient;
 };
 
-// Takes the User where a session event leads: to log in when their session
-// can't be renewed or they logged out in another tab, with the page they were
-// on as the return path; back to that page, or home for a different User,
-// when someone logs in in another tab.
-// It takes the router rather than reading it from context, so the provider
-// tree can listen before the first page loads: a refresh can fail while that
-// page's loader is still waiting.
+// Takes the router rather than reading it from context, so it listens before
+// the first page loads: a refresh can fail while that page's loader waits.
 export function useFollowSessionEvents({
   router,
   queryClient,
@@ -38,21 +33,17 @@ export function useFollowSessionEvents({
       await router.navigate({
         to: '/login',
         search: loginSearchFor(router.state.location.href),
-        // A forced navigation: the session has ended, so unsaved changes
-        // can't be saved anyway.
+        // The session is gone, so unsaved changes can't be saved anyway.
         ignoreBlocker: true,
       });
-      // Only once the protected pages are gone, so none of them refetches
-      // what is cleared. Nothing of this User's may reach the next one.
+      // After the protected pages are gone, so none refetches what's cleared.
       queryClient.clear();
     }
 
-    // One User per browser: the refresh cookie all tabs share now belongs to
-    // whoever logged in. The same User is taken back to the page they were
-    // on; anyone else, or a User the tab can't confirm because the request
-    // got no answer, starts at home with nothing of the previous User's.
+    // One User per browser: the shared refresh cookie now belongs to whoever
+    // logged in. A User the tab can't confirm is treated as someone else.
     async function followLoginInAnotherTab() {
-      const previousUserId = readLastUserId();
+      const previousUserId = getLastUserId();
       const user = await queryClient
         .fetchQuery({ ...userQueries.current(), staleTime: 0 })
         .catch(() => undefined);
@@ -68,11 +59,9 @@ export function useFollowSessionEvents({
       }
       await router.navigate({
         href: HOME_PATH,
-        // A forced navigation: the page belongs to a session that is gone.
         ignoreBlocker: true,
       });
-      // Only once the previous User's pages are gone, so none of them
-      // refetches what is cleared.
+      // After the previous User's pages are gone, so none refetches.
       queryClient.clear();
       if (user !== undefined) {
         queryClient.setQueryData(userQueries.current().queryKey, user);

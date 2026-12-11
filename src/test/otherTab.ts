@@ -4,16 +4,12 @@ import {
   type TabMessage,
 } from '@/features/auth/api/otherTabs.ts';
 
-// What the test does when it plays another tab of the app, released after
-// each test so a failed one can't leave the lock held or the channel open.
+// Released after each test, so a failed one can't leave the lock held.
 const cleanUps = new Set<() => void>();
 
-// Plays another tab of the app: it holds the same Web Lock and talks on the
-// same BroadcastChannel as a real one, so the rendered app can't tell the
-// difference.
+// The same lock and channel a real tab uses, so the app can't tell.
 export function openOtherTab() {
   const channel = new BroadcastChannel(SESSION_CHANNEL_NAME);
-  // Everything the rendered app told the other tabs.
   const receivedMessages: TabMessage[] = [];
   channel.addEventListener('message', (event: MessageEvent<TabMessage>) => {
     receivedMessages.push(event.data);
@@ -22,12 +18,9 @@ export function openOtherTab() {
     channel.close();
   });
 
-  // Resolves once the rendered app has the message. Nothing orders a
-  // channel message against a lock being granted, so a test that released the
-  // lock straight after posting could have the app take it before the message
-  // arrived. A channel delivers to its receivers in the order they were
-  // created, in tasks of one queue (HTML spec, BroadcastChannel postMessage),
-  // so once a receiver opened after the app's has it, the app has it too.
+  // Resolves once the app has the message, since nothing orders a message
+  // before a lock grant. A channel delivers in the order its receivers were
+  // created (HTML spec), so once a newer receiver has it, the app has too.
   async function send(message: TabMessage) {
     const echo = new BroadcastChannel(SESSION_CHANNEL_NAME);
     const delivered = new Promise<void>((resolve) => {
@@ -41,15 +34,13 @@ export function openOtherTab() {
   }
 
   return {
-    // The tokens the rendered app shared after logging in, or refreshing.
     receivedTokens: ({ type }: { type: 'loggedIn' | 'refreshed' }) =>
       receivedMessages.flatMap((message) =>
         message.type === type ? [message.accessToken] : [],
       ),
     hasReceivedLogout: () =>
       receivedMessages.some((message) => message.type === 'logout'),
-    // Takes the session lock, as a tab does while it refreshes or logs out,
-    // and resolves once it holds it with the function that releases it.
+    // Resolves with the release function once it holds the lock.
     holdSessionLock: () =>
       new Promise<() => void>((resolveHeld) => {
         void navigator.locks.request(
@@ -63,15 +54,12 @@ export function openOtherTab() {
       }),
     shareRefreshedToken: (accessToken: string) =>
       send({ type: 'refreshed', accessToken }),
-    // As when the User, or someone else, logs in in the other tab.
     shareLogin: (accessToken: string) =>
       send({ type: 'loggedIn', accessToken }),
     logOut: () => send({ type: 'logout' }),
   };
 }
 
-// Whether something, such as the rendered app, is queued for the session
-// lock behind the tab that holds it.
 export async function isAnyoneWaitingForSessionLock() {
   const { pending = [] } = await navigator.locks.query();
   return pending.some(({ name }) => name === SESSION_LOCK_NAME);

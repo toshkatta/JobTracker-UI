@@ -51,12 +51,9 @@ async function endSessionOnServer(): Promise<'loggedOut' | 'failed'> {
   return 'loggedOut';
 }
 
-// There is one session, so a logout in progress is shared: every logout
-// control reads it through this key, wherever the logout started.
+// Shared, so every logout control shows a logout in progress.
 const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
 
-// Ends the session on the server and in the app, then shows the plain login
-// page: an explicit logout has no page to return to.
 export function useLogOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -70,8 +67,7 @@ export function useLogOut() {
         return 'failed';
       }
       await navigate({ to: '/login' });
-      // Only once the protected pages are gone, so none of them refetches
-      // what is cleared. Nothing of this User's may reach the next one.
+      // After the protected pages are gone, so none refetches what's cleared.
       queryClient.clear();
       return 'loggedOut';
     },

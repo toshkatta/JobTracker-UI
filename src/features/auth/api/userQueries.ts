@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/shared/api/client.ts';
 
-import { rememberUser } from './session.ts';
+import { setLastUserId } from './session.ts';
 
 export const userQueries = {
   all: () => ['users'] as const,
@@ -22,6 +22,6 @@ async function fetchCurrentUser() {
       `The current user request failed with status ${response.status}`,
     );
   }
-  rememberUser({ id: data.id });
+  setLastUserId({ id: data.id });
   return data;
 }
