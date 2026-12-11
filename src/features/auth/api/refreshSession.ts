@@ -7,9 +7,8 @@ export type RefreshOutcome = 'refreshed' | 'refused' | 'unanswered';
 
 let refreshInFlight: Promise<RefreshOutcome> | undefined;
 
-// Each Refresh Token works once, and presenting a spent one is Token Reuse,
-// which logs the User out everywhere: callers in this tab share one refresh,
-// and tabs take turns.
+// Each Refresh Token works once; presenting a spent one is Token Reuse, which
+// logs the User out everywhere: this tab shares one refresh; tabs take turns.
 export function refreshSession() {
   refreshInFlight ??= refreshInTurn().finally(() => {
     refreshInFlight = undefined;
@@ -20,9 +19,8 @@ export function refreshSession() {
 async function refreshInTurn(): Promise<RefreshOutcome> {
   const staleToken = getAccessToken();
   return runUnderSessionLock(async () => {
-    // Another tab refreshed while this one waited. Nothing orders its token
-    // message before the lock; if the lock wins, the extra refresh is
-    // harmless, since that tab stored its rotated cookie first.
+    // Another tab refreshed while this one waited. If the lock beat its token,
+    // the extra refresh is harmless: that tab stored its rotated cookie first.
     const currentToken = getAccessToken();
     if (currentToken !== undefined && currentToken !== staleToken) {
       return 'refreshed';

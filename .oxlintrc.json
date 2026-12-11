@@ -38,6 +38,15 @@
   },
   "overrides": [
     {
+      "files": ["src/**"],
+      "rules": {
+        "jobtracker/comment-length": "error",
+        "jobtracker/getter-prefix": "error",
+        "jobtracker/no-branching-chains": "error",
+        "jobtracker/stepdown": "error"
+      }
+    },
+    {
       "files": [
         "*.config.js",
         "*.config.ts",

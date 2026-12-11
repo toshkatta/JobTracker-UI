@@ -36,9 +36,8 @@ export function forgetRenderedRoutes() {
   renderedQueryClients.clear();
 }
 
-// Each render is an app start, with its own query cache, router and start-up
-// refresh. Retries are off, so a failing request fails the test at once. The
-// router loads once rendered, as the app's does, so a test sees what shows.
+// Each render is an app start, with its own cache, router and start-up refresh.
+// Retries are off, so a failing request fails the test at once.
 export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
   worker.use(...handlers);
   forgetSessionStartUp();
@@ -54,6 +53,7 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [url] }),
   });
+  // The router loads once rendered, as the app's does.
   const screen = await render(
     <AppProviders queryClient={queryClient} router={router} />,
   );

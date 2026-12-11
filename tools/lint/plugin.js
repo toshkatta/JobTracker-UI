@@ -1,11 +1,19 @@
 // The repo's own oxlint rules, each enforcing a line of CODING_STANDARDS.md.
 import { booleanPrefix } from './booleanPrefix.js';
+import { commentLength } from './commentLength.js';
+import { getterPrefix } from './getterPrefix.js';
+import { noBranchingChains } from './noBranchingChains.js';
 import { oneExportedComponent } from './oneExportedComponent.js';
+import { stepdown } from './stepdown.js';
 
 export default {
   meta: { name: 'jobtracker' },
   rules: {
     'boolean-prefix': booleanPrefix,
+    'comment-length': commentLength,
+    'getter-prefix': getterPrefix,
+    'no-branching-chains': noBranchingChains,
     'one-exported-component': oneExportedComponent,
+    stepdown,
   },
 };
