@@ -86,3 +86,5 @@ npm run test:e2e
 ```
 
 Playwright starts the dev server on `http://localhost:5173`, or reuses one already running there. Before any test runs, it asks the backend's `GET /actuator/health` and stops with a clear message if the backend isn't up.
+
+Each test registers a fresh **User**, and the backend limits registrations and logins per address (10 registrations an hour, 10 logins a minute), so a few runs within an hour start failing with `429`. On your own machine, raise the limits as the backend README's "Running a client's end-to-end tests" says: uncomment `LOGIN_RATE_LIMIT` and `REGISTER_RATE_LIMIT` in the backend's `.env` and restart it.
