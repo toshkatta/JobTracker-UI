@@ -29,6 +29,13 @@ Every request the app sends, whether a **User** action or the app itself (a refr
 - **Writing a ticket**: name the failure outcome next to the request. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
 - **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, ask the **User** before choosing one, and record the answer in the ticket and the spec.
 
+## Required tests
+
+Every test a ticket requires names the page or action that produces it, so the test can drive the app to it.
+
+- **Writing a ticket**: when no page can produce a required test yet, the ticket says how the test produces it instead, or which later ticket owns it.
+- **Implementing a ticket**: check each required test has its producer before writing code; when one has none, ask the **User** how to produce it, and record the answer in the ticket.
+
 ## Decisions that change a written rule
 
 A ticket's decision can go against a rule already written down: in `CODING_STANDARDS.md`, `docs/ui-behaviour.md`, the design spec, an ADR or the glossary.
