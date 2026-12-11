@@ -66,7 +66,6 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       notify.info('Your account was created. Log in to continue.');
       await navigate({ to: '/login', search: { returnPath } });
     },
-    // A root error lasts until the next submit.
     failed: () => {
       setError('root', {
         message:

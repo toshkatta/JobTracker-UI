@@ -39,6 +39,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **Functions are `verbNoun` and say what they do**, not what calls them: `saveNote`, `openEditModal`, `formatSalary`. So no `handleSubmit` or `handleClick`. Event props keep React's `onX` (`onSave`), because they name the event.
 - **A function that returns a stored or current value starts with `get`** (`getSession`, `getTheme`), and its setter with `set`. `read`, `load` and the like sound like actions that return nothing.
 - **Values are nouns named for what they hold**, in the spec's word when it has one: `returnPath`, never `returnTo`.
+- **A name follows every use.** A change that reuses a thing beyond what its name says renames it in the same change; a ticket naming the thing to reuse doesn't fix its name (`loginSearchSchema` became `returnPathSearchSchema` once register used it).
 - **Components are PascalCase nouns. Hooks are `useX`.**
 - **Booleans start with `is`, `has`, `can` or `should`**: `isImportant`, `hasUnsavedChanges`, `canSubmit`, `shouldRetry`.
 - **No magic values.** A value with meaning gets a named constant next to its owner: page size, the spinner delay, the **Note** length limit, storage keys, lock and channel names, query keys, the backend's problem titles when app code reads them. Error bodies in test fixtures write their titles as literals instead: the generated schema fixes each one, so a wrong title fails type checking where it is written (see Tests). Text the **User** reads (labels, toast messages) stays inline where it's used.
@@ -76,7 +77,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 ## Forms and feedback
 
-- **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through the shared error-mapping function.
+- **Forms use React Hook Form with a Zod schema** that mirrors every backend rule, on the shared form behaviour. Backend field errors go through `mapProblemToFormErrors` in `features/auth/domain/problemErrors.ts`, which moves to `shared/` when a second feature needs it.
 - **Toasts only through `notify`.**
 - **Every button that sends a request is the shared `Button` with `isLoading`.**
 
@@ -102,3 +103,4 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 ## Comments
 
 - **Comments are a necessary evil** (*Clean Code*, ch. 4), and **code explains itself through names.** A comment is only for what the code can't say: the reason for a non-obvious choice, a constraint, a gotcha (such as the accepted backend sort behaviour). If a comment restates the code, or says what a well-named function does, rename something or delete it. Keep a comment short: one or two lines.
+- **A review accounts for every comment.** It quotes each comment the diff adds or moves, and each one beside changed code, and names what that comment says that the code can't: the reason, the constraint or the gotcha. A comment with no answer is a finding.
