@@ -9,6 +9,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- A ticket knows the backend only through what it publishes: its API docs (and the `schema.d.ts` generated from them), what the running API answers, and its README. It never names the backend's classes, files, settings, tests or tickets; a change the ticket waits for is written as the API behaviour it needs ("the API counts password length in characters")
 
 ## Done, blockers and reopening
 
