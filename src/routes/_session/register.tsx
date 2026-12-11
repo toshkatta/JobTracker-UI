@@ -2,12 +2,12 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import {
   isLoggedIn,
-  loginSearchSchema,
   RegisterPage,
+  returnPathSearchSchema,
 } from '@/features/auth/index.ts';
 
 export const Route = createFileRoute('/_session/register')({
-  validateSearch: loginSearchSchema,
+  validateSearch: returnPathSearchSchema,
   beforeLoad: () => {
     if (isLoggedIn()) {
       throw redirect({ to: '/' });

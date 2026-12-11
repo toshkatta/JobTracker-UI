@@ -16,13 +16,14 @@ export function isSafeReturnPath(path: string) {
   );
 }
 
-// An unsafe return path is dropped, so login goes home instead.
-export const loginSearchSchema = z.object({
+// The search of login and register. An unsafe return path is dropped, so the
+// User goes home instead.
+export const returnPathSearchSchema = z.object({
   returnPath: z.string().refine(isSafeReturnPath).optional().catch(undefined),
 });
 
-type LoginSearch = z.infer<typeof loginSearchSchema>;
+type ReturnPathSearch = z.infer<typeof returnPathSearchSchema>;
 
-export function loginSearchFor(requestedHref: string): LoginSearch {
+export function loginSearchFor(requestedHref: string): ReturnPathSearch {
   return requestedHref === HOME_PATH ? {} : { returnPath: requestedHref };
 }
