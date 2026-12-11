@@ -15,3 +15,5 @@
 ## Comments
 
 Decided with the **User** on 2026-12-11, following NIST SP 800-63B Revision 4 within the scope of a portfolio project: no blocklist, the minimum stays 8, rate limiting is for later. The backend ticket records the reasons.
+
+**2026-12-11, unblocked.** Backend `password-standard/01` merged as PR #17 in the backend repo, so only 07 (done) remains. The backend has since added rate limiting too; showing its 429 is ticket 10.
