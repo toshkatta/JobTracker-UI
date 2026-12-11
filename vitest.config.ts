@@ -49,6 +49,9 @@ export default defineConfig((configEnv) =>
                 }),
                 instances: [{ browser: 'chromium' }],
                 commands: { emulateColorScheme },
+                // A locator that finds nothing prints the page's ARIA tree,
+                // which is what role queries match against, without the HTML.
+                locators: { errorFormat: 'aria' },
               },
             },
           },
