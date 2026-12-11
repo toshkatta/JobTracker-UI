@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+import { newUserEmail, register } from './session.ts';
+
+test('a visitor who registers lands logged in, stays so across a reload, and after logging out a protected URL sends them to login', async ({
+  page,
+}) => {
+  const email = newUserEmail();
+  const signedIn = page.getByRole('banner').getByText(`Signed in as ${email}`);
+
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await register({ page, email });
+
+  await expect(page).toHaveURL('/');
+  await expect(signedIn).toBeVisible();
+
+  await page.reload();
+  await expect(signedIn).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/login');
+  await page.goto('/');
+
+  await expect(page).toHaveURL('/login');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Log in' }),
+  ).toBeVisible();
+});

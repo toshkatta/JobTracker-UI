@@ -6,4 +6,5 @@ export { userQueries } from './api/userQueries.ts';
 export { useFollowSessionEvents } from './api/useFollowSessionEvents.ts';
 export { useSession } from './api/useSession.ts';
 export { LoginPage } from './ui/LoginPage.tsx';
+export { RegisterPage } from './ui/RegisterPage.tsx';
 export { ProtectedLayout } from './ui/ProtectedLayout.tsx';

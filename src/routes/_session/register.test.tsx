@@ -1,0 +1,389 @@
+import { expect, it } from 'vitest';
+
+import type { components } from '@/shared/api/schema.d.ts';
+import { http } from '@/test/http.ts';
+import {
+  acceptsLogin,
+  answersCurrentUser,
+  answersRefresh,
+  CURRENT_USER,
+  LOGIN_ANSWER,
+  problemHeaders,
+  USER_EMAIL,
+  USER_PASSWORD,
+} from '@/test/logIn.ts';
+import {
+  acceptsRegister,
+  fillInRegisterForm,
+  registerThroughForm,
+} from '@/test/register.ts';
+import { renderRoute } from '@/test/renderRoute.tsx';
+
+function countsRegisterRequests() {
+  const counts = { registers: 0 };
+  const handler = http.post('/api/auth/register', ({ response }) => {
+    counts.registers += 1;
+    return response(201).json(CURRENT_USER);
+  });
+  return { handler, counts };
+}
+
+function answersRegisterWith400(
+  problem: components['schemas']['BadRequestProblem'],
+) {
+  return http.post('/api/auth/register', ({ response }) =>
+    response(400).json(problem, { headers: problemHeaders }),
+  );
+}
+
+const GENERAL_FAILURE =
+  "Something went wrong and your account wasn't created. Try again in a moment.";
+
+it('registers, logs in with the same credentials and lands on home with the new email in the header', async () => {
+  const requestBodies: { path: string; body: unknown }[] = [];
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', async ({ request, response }) => {
+        requestBodies.push({ path: 'register', body: await request.json() });
+        return response(201).json(CURRENT_USER);
+      }),
+      http.post('/api/auth/web/login', async ({ request, response }) => {
+        requestBodies.push({ path: 'login', body: await request.json() });
+        return response(200).json(LOGIN_ANSWER);
+      }),
+      answersCurrentUser,
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+  const credentials = { email: USER_EMAIL, password: USER_PASSWORD };
+  expect(requestBodies).toEqual([
+    { path: 'register', body: credentials },
+    { path: 'login', body: credentials },
+  ]);
+});
+
+it('lands on the page the visitor asked for after registering', async () => {
+  const screen = await renderRoute({
+    url: `/register?returnPath=${encodeURIComponent('/?status=interview')}`,
+    handlers: [acceptsRegister, acceptsLogin, answersCurrentUser],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?status=interview');
+});
+
+it('sends a logged-in User who opens the register page to home', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [answersRefresh, answersCurrentUser],
+  });
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe('/');
+});
+
+it('says on the email field that an account already exists when the email is taken', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', ({ response }) =>
+        response(409).json(
+          {
+            title: 'Email already registered',
+            status: 409,
+            detail: `Email ${USER_EMAIL} is already registered`,
+          },
+          { headers: problemHeaders },
+        ),
+      ),
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  await expect
+    .element(email)
+    .toHaveAccessibleDescription(
+      'An account with this email already exists. Log in instead.',
+    );
+  await expect.element(email).toHaveFocus();
+  expect(screen.router.state.location.pathname).toBe('/register');
+});
+
+it('shows the backend’s field errors next to their fields, the first one per field', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      answersRegisterWith400({
+        title: 'Validation failed',
+        status: 400,
+        detail: 'Request validation failed',
+        errors: [
+          { field: 'email', message: 'must be a well-formed email address' },
+          { field: 'password', message: 'must not be blank' },
+          { field: 'password', message: 'size must be between 8 and 72' },
+        ],
+      }),
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveAccessibleDescription('must be a well-formed email address');
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveAccessibleDescription('must not be blank At least 8 characters.');
+});
+
+it('shows a backend 400 without field errors as a form-level message', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      answersRegisterWith400({
+        title: 'Bad Request',
+        status: 400,
+        detail: 'Failed to read request',
+      }),
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Failed to read request');
+});
+
+it.each([
+  ['fails', () => response503()],
+  ['is unreachable', () => Response.error()],
+])(
+  'shows a general message when the server %s',
+  async (_case, makeResponse) => {
+    const screen = await renderRoute({
+      url: '/register',
+      handlers: [
+        http.post('/api/auth/register', ({ response }) =>
+          response.untyped(makeResponse()),
+        ),
+      ],
+    });
+
+    await registerThroughForm({ screen });
+
+    await expect
+      .element(screen.getByRole('alert'))
+      .toHaveTextContent(GENERAL_FAILURE);
+  },
+);
+
+function response503() {
+  return new Response(null, { status: 503 });
+}
+
+it('sends the visitor to log in, keeping the return path, when the account is created but the login fails', async () => {
+  const screen = await renderRoute({
+    url: `/register?returnPath=${encodeURIComponent('/logout')}`,
+    handlers: [
+      acceptsRegister,
+      http.post('/api/auth/web/login', ({ response }) =>
+        response.untyped(response503()),
+      ),
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(
+      screen.getByText('Your account was created. Log in to continue.', {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe(
+    `/login?returnPath=${encodeURIComponent('/logout')}`,
+  );
+});
+
+it('shows the password rule as a hint under the password field', async () => {
+  const screen = await renderRoute({ url: '/register' });
+
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveAccessibleDescription('At least 8 characters.');
+});
+
+it('asks for every field, and sends nothing, when they are empty', async () => {
+  const { handler, counts } = countsRegisterRequests();
+  const screen = await renderRoute({ url: '/register', handlers: [handler] });
+
+  await screen.getByRole('button', { name: 'Create account' }).click();
+
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  await expect.element(email).toHaveAccessibleDescription('Enter your email.');
+  await expect.element(email).toHaveFocus();
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveAccessibleDescription('Enter a password. At least 8 characters.');
+  await expect
+    .element(screen.getByLabelText('Confirm password', { exact: true }))
+    .toHaveAccessibleDescription('Enter your password again.');
+  expect(counts.registers).toBe(0);
+});
+
+it('asks for a valid email address, and sends nothing, when the email is malformed', async () => {
+  const { handler, counts } = countsRegisterRequests();
+  const screen = await renderRoute({ url: '/register', handlers: [handler] });
+
+  await fillInRegisterForm({ screen, email: 'user@' });
+  await screen.getByRole('button', { name: 'Create account' }).click();
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveAccessibleDescription('Enter a valid email address.');
+  expect(counts.registers).toBe(0);
+});
+
+it('refuses an email longer than 255 characters, and sends nothing', async () => {
+  const { handler, counts } = countsRegisterRequests();
+  const screen = await renderRoute({ url: '/register', handlers: [handler] });
+
+  await fillInRegisterForm({
+    screen,
+    email: `${'a'.repeat(244)}@example.com`,
+  });
+  await screen.getByRole('button', { name: 'Create account' }).click();
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveAccessibleDescription(
+      'Use an email address of at most 255 characters.',
+    );
+  expect(counts.registers).toBe(0);
+});
+
+it.each([
+  ['shorter than 8', 'a'.repeat(7), 'Use at least 8 characters.'],
+  ['longer than 72', 'a'.repeat(73), 'Use at most 72 characters.'],
+])(
+  'refuses a password %s characters, and sends nothing',
+  async (_case, password, message) => {
+    const { handler, counts } = countsRegisterRequests();
+    const screen = await renderRoute({
+      url: '/register',
+      handlers: [handler],
+    });
+
+    await fillInRegisterForm({ screen, password });
+    await screen.getByRole('button', { name: 'Create account' }).click();
+
+    await expect
+      .element(screen.getByLabelText('Password', { exact: true }))
+      .toHaveAccessibleDescription(`${message} At least 8 characters.`);
+    expect(counts.registers).toBe(0);
+  },
+);
+
+it('says the passwords don’t match, and sends nothing, when the confirmation differs', async () => {
+  const { handler, counts } = countsRegisterRequests();
+  const screen = await renderRoute({ url: '/register', handlers: [handler] });
+
+  await fillInRegisterForm({
+    screen,
+    passwordConfirmation: `${USER_PASSWORD}x`,
+  });
+  await screen.getByRole('button', { name: 'Create account' }).click();
+
+  const confirmation = screen.getByLabelText('Confirm password', {
+    exact: true,
+  });
+  await expect
+    .element(confirmation)
+    .toHaveAccessibleDescription("The passwords don't match.");
+  await expect.element(confirmation).toHaveFocus();
+  expect(counts.registers).toBe(0);
+});
+
+it('disables the submit button and marks it busy while registering', async () => {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', async ({ response }) => {
+        await answerAllowed;
+        return response(201).json(CURRENT_USER);
+      }),
+      acceptsLogin,
+      answersCurrentUser,
+    ],
+  });
+
+  await registerThroughForm({ screen });
+  const submit = screen.getByRole('button', { name: 'Create account' });
+
+  await expect.element(submit).toBeDisabled();
+  await expect.element(submit).toHaveAttribute('aria-busy', 'true');
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+});
+
+it('links to the login page, keeping the return path', async () => {
+  const returnPath = '/?status=interview';
+  const screen = await renderRoute({
+    url: `/register?returnPath=${encodeURIComponent(returnPath)}`,
+  });
+
+  await screen.getByRole('link', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe(
+    `/login?returnPath=${encodeURIComponent(returnPath)}`,
+  );
+});
+
+it('is linked from the login page, keeping the return path', async () => {
+  const returnPath = '/?status=interview';
+  const screen = await renderRoute({
+    url: `/login?returnPath=${encodeURIComponent(returnPath)}`,
+  });
+
+  await screen.getByRole('link', { name: 'Create an account' }).click();
+
+  await expect
+    .element(
+      screen.getByRole('heading', { level: 1, name: 'Create an account' }),
+    )
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe(
+    `/register?returnPath=${encodeURIComponent(returnPath)}`,
+  );
+});

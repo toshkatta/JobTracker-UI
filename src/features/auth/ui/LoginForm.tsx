@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/shared/ui/Button.tsx';
@@ -11,7 +10,7 @@ import { TextField } from '@/shared/ui/TextField.tsx';
 
 import { useLogIn } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
-import { HOME_PATH } from '../domain/returnPath.ts';
+import { useGoToReturnPath } from './useGoToReturnPath.ts';
 
 type LoginFormProps = {
   returnPath?: string;
@@ -19,9 +18,7 @@ type LoginFormProps = {
 
 export function LoginForm({ returnPath }: LoginFormProps) {
   const { mutateAsync: logIn } = useLogIn();
-  // `from` does nothing at run time when navigating by href; the router's
-  // types need it to let `to` be left out.
-  const navigate = useNavigate({ from: '/login' });
+  const goToReturnPath = useGoToReturnPath();
   const {
     register,
     handleSubmit,
@@ -35,7 +32,7 @@ export function LoginForm({ returnPath }: LoginFormProps) {
   async function submitLogin(values: LoginFormValues) {
     const outcome = await logIn(values);
     if (outcome === 'loggedIn') {
-      await navigate({ href: returnPath ?? HOME_PATH });
+      await goToReturnPath(returnPath);
       return;
     }
     // A root error lasts until the next submit.

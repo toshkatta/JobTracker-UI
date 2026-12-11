@@ -8,6 +8,8 @@ type CardPageProps = {
   description: ReactNode;
   // Controls in the page's top-right corner, such as the theme toggle.
   corner?: ReactNode;
+  // A line under the content, such as a link to the page's counterpart.
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -15,6 +17,7 @@ export function CardPage({
   title,
   description,
   corner,
+  footer,
   children,
 }: CardPageProps) {
   return (
@@ -27,6 +30,7 @@ export function CardPage({
           <p className={styles.description}>{description}</p>
         </div>
         {children}
+        {footer !== undefined && <p className={styles.footer}>{footer}</p>}
       </main>
     </div>
   );
