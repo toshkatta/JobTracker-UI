@@ -1,8 +1,8 @@
 # 09: Count password length in characters, up to 128
 
-**What to build:** The register form mirrors the backend's new password rule once the backend counts length in Unicode code points, 8 to 128, after NFC normalization (backend ticket `password-standard/01`, in the backend repo). Today the form allows 8 to 72 and counts with Zod's `.min`/`.max`, which count UTF-16 units, so an emoji counts as two and a password like 37 × `é` passes the form but fails the backend. See the parent spec, `.scratch/auth/spec.md` ("Forms"), and ticket 07 (Register).
+**What to build:** The register form mirrors the backend's new password rule now that the API counts length in Unicode code points, 8 to 128, after NFC normalization. Today the form allows 8 to 72 and counts with Zod's `.min`/`.max`, which count UTF-16 units, so an emoji counts as two and a password like 37 × `é` passes the form but fails the backend. See the parent spec, `.scratch/auth/spec.md` ("Forms"), and ticket 07 (Register).
 
-**Blocked by:** 07 (Register), and backend `password-standard/01` (Hash passwords with Argon2id and count their length in characters), merged in the backend repo
+**Blocked by:** 07 (Register), and the API counting password length in characters, up to 128
 
 **Status:** ready-for-agent
 
@@ -14,6 +14,6 @@
 
 ## Comments
 
-Decided with the **User** on 2026-12-11, following NIST SP 800-63B Revision 4 within the scope of a portfolio project: no blocklist, the minimum stays 8, rate limiting is for later. The backend ticket records the reasons.
+Decided with the **User** on 2026-12-11, following NIST SP 800-63B Revision 4 within the scope of a portfolio project: no blocklist, the minimum stays 8, rate limiting is for later.
 
-**2026-12-11, unblocked.** Backend `password-standard/01` merged as PR #17 in the backend repo, so only 07 (done) remains. The backend has since added rate limiting too; showing its 429 is ticket 10.
+**2026-12-11, unblocked.** The API now accepts 8 to 128 characters (its docs say so), so only 07 (done) remains. The API has since started answering `429` on login and register; showing it is ticket 10.

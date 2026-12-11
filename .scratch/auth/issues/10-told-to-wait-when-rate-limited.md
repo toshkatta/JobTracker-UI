@@ -1,6 +1,6 @@
 # 10: Told how long to wait when login or register is rate-limited
 
-**What to build:** The backend now limits login and registration per client address (backend `rate-limiting` spec, PRs #29 to #34 in the backend repo): login and web login share 10 requests a minute, registration has 10 an hour, and a refused request gets `429` `problem+json` titled "Too Many Requests" with a `Retry-After` header in whole seconds. Today both forms treat a 429 like a 5xx and say "Something went wrong… Try again in a moment.", so a **User** who mistyped their password a few times keeps trying and keeps being refused without knowing why. Instead the form says how long to wait and keeps its submit button disabled until then. See the parent spec, `.scratch/auth/spec.md` ("Server errors on forms").
+**What to build:** The API now limits login and registration per client address: login and web login share 10 requests a minute, registration has 10 an hour, and a refused request gets `429` `problem+json` titled "Too Many Requests" with a `Retry-After` header in whole seconds. Today both forms treat a 429 like a 5xx and say "Something went wrong… Try again in a moment.", so a **User** who mistyped their password a few times keeps trying and keeps being refused without knowing why. Instead the form says how long to wait and keeps its submit button disabled until then. See the parent spec, `.scratch/auth/spec.md` ("Server errors on forms").
 
 **Blocked by:** 07 (Register)
 

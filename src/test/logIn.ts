@@ -26,7 +26,7 @@ export const ACCESS_TOKEN_REFUSAL = {
   detail: 'Missing, invalid or expired access token',
 } satisfies components['schemas']['UnauthorizedProblem'];
 
-// Spring's Bearer challenge, naming the error when a token was sent.
+// The API's Bearer challenge, naming the error when a token was sent.
 export const accessTokenRefusalHeaders = {
   ...problemHeaders,
   'WWW-Authenticate':
