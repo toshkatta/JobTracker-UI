@@ -5,6 +5,7 @@ import {
   acceptsLogin,
   answersCurrentUser,
   answersRefresh,
+  CURRENT_USER,
   LOGIN_ANSWER,
   logInThroughForm,
   USER_EMAIL,
@@ -119,4 +120,37 @@ it('shows the spinner only once checking the session takes longer than its delay
 
   await expect.element(spinner).not.toBeInTheDocument();
   await expect.element(screen.getByRole('banner')).toBeVisible();
+});
+
+it('shows the spinner, and nothing from the page, while a page load waits for the signed-in User', async () => {
+  let allowAnswer = () => {};
+  const answerAllowed = new Promise<void>((resolve) => {
+    allowAnswer = resolve;
+  });
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      http.get('/api/users/me', async ({ response }) => {
+        await answerAllowed;
+        return response(200).json(CURRENT_USER);
+      }),
+    ],
+  });
+  const banner = screen.getByRole('banner');
+  const spinner = screen.getByRole('status', {
+    name: 'Checking your session',
+  });
+
+  // Before the spinner's delay, and again once it shows.
+  expect(banner.query()).toBeNull();
+  await expect.element(spinner).toBeVisible();
+  expect(banner.query()).toBeNull();
+
+  allowAnswer();
+
+  await expect
+    .element(banner.getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  await expect.element(spinner).not.toBeInTheDocument();
 });

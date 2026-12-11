@@ -4,12 +4,12 @@
 
 **Blocked by:** 02 (Stay logged in across reloads)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] On a page load, a protected page waiting for the signed-in **User** shows the shared page spinner once the wait passes about 300 ms, with nothing from the page (header included) before then
-- [ ] After a login, the login page stays visible and busy until the **User** is known, with no spinner page in between (the existing test `stays on login, busy, until the signed-in User is known` keeps passing)
-- [ ] Route-level browser tests (MSW): start with a valid session and a slow `/api/users/me` shows the spinner, then the page with the email in the header
-- [ ] Checked with `npm run screenshot -- / --login --hold /api/users/me` in both themes
+- [x] On a page load, a protected page waiting for the signed-in **User** shows the shared page spinner once the wait passes about 300 ms, with nothing from the page (header included) before then
+- [x] After a login, the login page stays visible and busy until the **User** is known, with no spinner page in between (the existing test `stays on login, busy, until the signed-in User is known` keeps passing)
+- [x] Route-level browser tests (MSW): start with a valid session and a slow `/api/users/me` shows the spinner, then the page with the email in the header
+- [x] Checked with `npm run screenshot -- / --login --hold /api/users/me` in both themes
 
 ## Comments
 
