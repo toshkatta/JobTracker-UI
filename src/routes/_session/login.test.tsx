@@ -1,6 +1,7 @@
-import { expect, it, onTestFinished, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
+import { fakeClock } from '@/test/fakeClock.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -169,11 +170,7 @@ it('says how long to wait, keeping what was typed, and disables the button when 
 });
 
 it('counts the wait down and enables the button again when it ends', async () => {
-  // Only the clock the countdown reads; the test's own polling keeps real timers.
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  const clock = fakeClock();
   const screen = await renderRoute({
     url: '/login',
     handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '61' })],
@@ -185,12 +182,12 @@ it('counts the wait down and enables the button again when it ends', async () =>
     .element(screen.getByRole('alert'))
     .toHaveTextContent('Too many attempts. Try again in 2 minutes.');
 
-  vi.advanceTimersByTime(2000);
+  clock.advance(2000);
   await expect
     .element(screen.getByRole('alert'))
     .toHaveTextContent('Too many attempts. Try again in 59 seconds.');
 
-  vi.advanceTimersByTime(59_000);
+  clock.advance(59_000);
   await expect.element(screen.getByRole('alert')).not.toBeInTheDocument();
   await expect
     .element(screen.getByRole('button', { name: 'Log in' }))

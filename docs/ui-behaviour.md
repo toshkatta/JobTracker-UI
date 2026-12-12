@@ -21,6 +21,7 @@ App-wide rules for every modal, form, toast and loading state. Build each once i
 
 - Enter submits the form from any single-line field: validation runs first, and data is sent only if everything is valid. In a multi-line field Enter inserts a new line and Ctrl/Cmd+Enter submits. A select isn't a single-line field: Enter opens its list and picks an option.
 - On a failed validation, focus moves to the first invalid field and its error is announced.
+- A form error is read out once, when it appears. A part that changes while it shows, such as a countdown, sits in an `aria-live="off"` span, so the change isn't read out again on every tick but can still be read on demand.
 - While submitting, the submit button is disabled and shows progress, and the form can't be closed.
 - A form that creates or edits data has unsaved changes when its values differ from the ones it opened with (typing and then undoing doesn't count). Leaving it with unsaved changes asks first, by any route: Escape, close button, back button, an in-app link, or a programmatic navigation. The in-app cases show the discard confirmation ("Discard changes?" with "Keep editing" and "Discard"). Reloading or closing the tab uses the browser's own prompt.
 - Login and register forms don't have the unsaved-changes guard.
