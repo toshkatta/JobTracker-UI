@@ -10,12 +10,18 @@
 // unanswered while the page loads, to check a loading state such as a delayed
 // spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
 // `--fail <api-path>` answers every request to that API path with a 503, to
-// check an error state. `--click <role>:<name>` presses an element once the
+// check an error state. `--answer <api-path>=<status>[,<header>:<value>]...`
+// answers every request to that API path with that status and a problem+json
+// body, repeatable, to check how a form shows one answer:
+// `--answer /api/auth/web/login=429,Retry-After:42`. `--fill <label>=<value>`
+// types into the field with that label once the page has loaded, repeatable
+// and before any click. `--click <role>:<name>` presses an element once the
 // page has loaded, repeatable and in order, to check what a press shows, such
 // as a toast: `npm run screenshot -- / --login --fail /api/auth/web/logout
 // --click "button:Log out"`. `--reduced-motion` captures with
 // prefers-reduced-motion set.
 import { mkdir, rm } from 'node:fs/promises';
+import { STATUS_CODES } from 'node:http';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -25,7 +31,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--click <role>:<name>]... [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -49,6 +55,8 @@ const { values, positionals } = parseArgs({
     login: { type: 'boolean', default: false },
     hold: { type: 'string' },
     fail: { type: 'string' },
+    answer: { type: 'string', multiple: true, default: [] },
+    fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
     'reduced-motion': { type: 'boolean', default: false },
   },
@@ -56,12 +64,16 @@ const { values, positionals } = parseArgs({
 const [path] = positionals;
 const state = readState(values);
 const clicks = values.click.map(readTarget);
+const answers = values.answer.map(readAnswer);
+const fills = values.fill.map(readFill);
 if (
   path === undefined ||
   !path.startsWith('/') ||
   state === null ||
   clicks.includes(null) ||
-  [values.hold, values.fail].some(
+  answers.includes(null) ||
+  fills.includes(null) ||
+  [values.hold, values.fail, ...answers.map((answer) => answer?.apiPath)].some(
     (apiPath) => apiPath !== undefined && !apiPath.startsWith('/api/'),
   )
 ) {
@@ -94,6 +106,43 @@ function readTarget(target) {
     role: target.slice(0, separator),
     name: target.slice(separator + 1),
   };
+}
+
+// The path, status and headers from `/api/auth/web/login=429,Retry-After:42`;
+// null when the status isn't an HTTP status or a header has no name.
+function readAnswer(answer) {
+  const separator = answer.indexOf('=');
+  if (separator < 1) {
+    return null;
+  }
+  const [status, ...headers] = answer.slice(separator + 1).split(',');
+  const parsedHeaders = headers.map(readHeader);
+  if (STATUS_CODES[status] === undefined || parsedHeaders.includes(null)) {
+    return null;
+  }
+  return {
+    apiPath: answer.slice(0, separator),
+    status: Number(status),
+    headers: Object.fromEntries(parsedHeaders),
+  };
+}
+
+// The name and value from `Retry-After:42`; null when there is no name.
+function readHeader(header) {
+  const separator = header.indexOf(':');
+  return separator < 1
+    ? null
+    : [header.slice(0, separator), header.slice(separator + 1)];
+}
+
+// The label and value from `Email=dev@example.com`; null when there is no
+// label.
+function readFill(fill) {
+  const separator = fill.indexOf('=');
+  if (separator < 1) {
+    return null;
+  }
+  return { label: fill.slice(0, separator), value: fill.slice(separator + 1) };
 }
 
 function slug(text) {
@@ -157,6 +206,22 @@ async function openPage(page) {
       (route) => route.fulfill({ status: 503 }),
     );
   }
+  for (const { apiPath, status, headers } of answers) {
+    await page.route(
+      (url) => url.pathname === apiPath,
+      (route) =>
+        route.fulfill({
+          status,
+          headers: { 'Content-Type': 'application/problem+json', ...headers },
+          // The app branches on the status, never on the title.
+          body: JSON.stringify({
+            title: STATUS_CODES[status],
+            status,
+            detail: 'Answered by npm run screenshot',
+          }),
+        }),
+    );
+  }
   await page.goto(new URL(path, DEV_SERVER_URL).href, {
     waitUntil: values.hold === undefined ? 'networkidle' : 'load',
   });
@@ -175,6 +240,18 @@ async function findElement(page, { role, name }, theme) {
     );
   }
   return element;
+}
+
+async function fillFields(page, theme) {
+  for (const { label, value } of fills) {
+    const field = page.getByLabel(label, { exact: true }).first();
+    if ((await field.count()) === 0) {
+      throw new ExplainedError(
+        `No field labelled "${label}" on ${path} in the ${theme} theme.`,
+      );
+    }
+    await field.fill(value);
+  }
 }
 
 // Each --click in order, each given time to show what it opens.
@@ -255,6 +332,7 @@ try {
       await logIn(page);
     }
     await openPage(page);
+    await fillFields(page, theme);
     await pressClicks(page, theme);
     const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     if (state === undefined) {
