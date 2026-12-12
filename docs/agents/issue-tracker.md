@@ -47,6 +47,7 @@ A ticket's decision can go against a rule already written down: in `CODING_STAND
 
 - **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
 - **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way, and record the answer in the ticket.
+- **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
 
 ## When a skill says "fetch the relevant ticket"
 
