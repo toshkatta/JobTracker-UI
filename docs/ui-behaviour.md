@@ -37,7 +37,7 @@ App-wide rules for every modal, form, toast and loading state. Build each once i
 - **Success**: after every create, edit or delete, naming what changed. Toggling a flag is its own feedback and gets no toast.
 - **Info**: explains a redirect the **User** didn't ask for (a page or record that doesn't exist, a session that expired or ended in another tab).
 - **Error**: a failed action with no form to show it in, for example a rolled-back optimistic update. The text says what failed and what to do next.
-- Form errors stay inline in the form, and load failures stay inline as an error state with a retry. A toast never replaces either.
+- Form errors stay inline in the form, and load failures stay inline as an error state with a retry. A toast never replaces either. The one exception: a layout that can't load the **User** has nowhere to show an error state of its own, so it falls through to the app's error screen, where "Reload the page" is the retry.
 - While a modal is open, everything that happens is reported inside the modal. Toasts fire only after it closes, because a toast outside an open `<dialog>` sits behind the backdrop and is inert.
 - Silent corrections stay silent: invalid list params falling back to defaults, an out-of-range page moved to the last page, a logged-in **User** sent from login to home.
 
