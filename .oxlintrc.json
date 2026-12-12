@@ -33,7 +33,9 @@
     "jobtracker/one-exported-component": "error",
     "jobtracker/boolean-prefix": [
       "error",
-      { "allow": ["disabled", "checked", "required", "readOnly", "multiple"] }
+      {
+        "allow": ["disabled", "checked", "required", "readOnly", "multiple"]
+      }
     ]
   },
   "overrides": [
@@ -43,7 +45,111 @@
         "jobtracker/comment-length": "error",
         "jobtracker/getter-prefix": "error",
         "jobtracker/no-branching-chains": "error",
-        "jobtracker/stepdown": "error"
+        "jobtracker/stepdown": "error",
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "location",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "localStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "sessionStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "BroadcastChannel",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "navigator",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "matchMedia",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "name": "history",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "window",
+            "property": "location",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "localStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "sessionStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "BroadcastChannel",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "navigator",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "matchMedia",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "window",
+            "property": "history",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "location",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "localStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "sessionStorage",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "BroadcastChannel",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "navigator",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "matchMedia",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          },
+          {
+            "object": "globalThis",
+            "property": "history",
+            "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
+          }
+        ]
       }
     },
     {
@@ -68,6 +174,20 @@
       "files": ["src/shared/ui/icons.ts"],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "src/shared/page/reloadPage.ts",
+        "src/shared/theme/*.ts",
+        "src/features/auth/api/otherTabs.ts",
+        "src/test/**",
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "rules": {
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off"
       }
     }
   ]
