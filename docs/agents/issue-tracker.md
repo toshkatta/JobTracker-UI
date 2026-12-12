@@ -31,8 +31,8 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Every request the app sends, whether a **User** action or the app itself (a refresh, a refetch) triggers it, has a failure outcome: what the **User** sees and what state the app keeps when the request gets no answer, and for each status that matters. "The endpoint always answers 204" leaves the case where no answer arrives at all.
 
-- **Writing a ticket**: name the failure outcome next to the request. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
-- **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, ask the **User** before choosing one, and record the answer in the ticket and the spec.
+- **Writing a ticket**: name the failure outcome next to the request. A criterion that turns an input into an outcome (parsing a header, a length limit) lists its edge values: zero, empty, and the limit itself. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
+- **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, or an edge value falls between the ticket's rules (`Retry-After: 0` is a whole number of seconds that leaves nothing to wait for), ask the **User** before choosing one, and record the answer in the ticket and the spec.
 
 ## Required tests
 
