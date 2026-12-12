@@ -31,7 +31,7 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Every request the app sends, whether a **User** action or the app itself (a refresh, a refetch) triggers it, has a failure outcome: what the **User** sees and what state the app keeps when the request gets no answer, and for each status that matters. "The endpoint always answers 204" leaves the case where no answer arrives at all.
 
-- **Writing a ticket**: name the failure outcome next to the request. A criterion that turns an input into an outcome (parsing a header, a length limit) lists its edge values: zero, empty, and the limit itself. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
+- **Writing a ticket**: name the failure outcome next to the request. A criterion that turns an input into an outcome (parsing a header, a length limit) lists its edge values: zero, empty, and the limit itself. The statuses a request can get are the `responses` of its operation in `src/shared/api/schema.d.ts` (`operations.replace`). Its limits (`maxLength`, `minimum`) are only in the OpenAPI document (`OPENAPI_URL` in the README), because the generated types drop them. When the document doesn't say what a limit counts (characters, UTF-16 units, code points), send the running API one value at the limit and one past it, and write the answer into the spec. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
 - **Implementing a ticket**: when a request's failure outcome is missing from the ticket and the spec, or an edge value falls between the ticket's rules (`Retry-After: 0` is a whole number of seconds that leaves nothing to wait for), ask the **User** before choosing one, and record the answer in the ticket and the spec.
 
 ## Required tests
@@ -47,6 +47,7 @@ A ticket's decision can go against a rule already written down: in `CODING_STAND
 
 - **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
 - **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way, and record the answer in the ticket.
+- **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
 
 ## When a skill says "fetch the relevant ticket"
 
