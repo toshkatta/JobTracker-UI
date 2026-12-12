@@ -11,7 +11,7 @@ How TanStack Router picks the fallback (checked in `@tanstack/react-router`'s `M
 ## Decisions
 
 1. **Each route has its own boundary.** The router sets `defaultErrorComponent`, so the nearest route catches the error, and a layout above it stays mounted. This is why the boundary isn't on the root route, which would replace the whole page header and all.
-2. **One router factory.** `createAppRouter({ queryClient, history? })` in `src/app/router.ts` creates the route tree, the context and `defaultErrorComponent`. The app calls it, and so does `renderRoute` (with a memory history), so the two can't drift apart. The `Register` declaration points at its return type.
+2. **One router factory.** `createAppRouter({ queryClient, history? })` in `src/app/createAppRouter.ts` (its own module, so importing it never creates the app's browser-history router) creates the route tree, the context and `defaultErrorComponent`. The app's `src/app/router.ts` calls it, and so does `renderRoute` (with a memory history), so the two can't drift apart. The `Register` declaration points at its return type.
 3. **The screen has two forms**, chosen by a React context that a layout sets around its `Outlet` (`ProtectedLayout` now, any future footer layout too):
    - **Full page** (no layout around it, such as when `_protected` can't load the **User**): `CardPage` with the theme toggle in the corner.
    - **Inside a layout**: the same card centred in the content area, without its own theme toggle, because the header has one.

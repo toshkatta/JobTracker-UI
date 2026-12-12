@@ -41,7 +41,7 @@ it('shows the error screen in place of a page that crashes, under the header', a
   await expect
     .element(screen.getByText('Home broke', { exact: true }))
     .toBeVisible();
-  // The header's theme toggle is the only one.
+  // The screen has no theme toggle of its own.
   expect(
     screen.getByRole('button', { name: /^Switch to .* theme$/ }).all(),
   ).toHaveLength(1);

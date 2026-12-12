@@ -8,7 +8,8 @@ import { useIsInsidePageLayout } from './pageLayout.ts';
 type CardPageProps = {
   title: string;
   description: ReactNode;
-  // Controls in the page's top-right corner, such as the theme toggle.
+  // Controls in the page's top-right corner, such as the theme toggle. Left out
+  // inside a layout, whose header has them.
   corner?: ReactNode;
   // A line under the content, such as a link to the page's counterpart.
   footer?: ReactNode;
@@ -24,6 +25,7 @@ export function CardPage({
 }: CardPageProps) {
   // Inside a layout, the card takes the page's place under the header.
   const isInsidePageLayout = useIsInsidePageLayout();
+  const shouldShowCorner = corner !== undefined && !isInsidePageLayout;
 
   return (
     <div
@@ -32,7 +34,7 @@ export function CardPage({
         !isInsidePageLayout && styles.fillsScreen,
       ])}
     >
-      {corner !== undefined && <div className={styles.corner}>{corner}</div>}
+      {shouldShowCorner && <div className={styles.corner}>{corner}</div>}
       <main className={styles.card}>
         <div className={styles.heading}>
           <AppMark />

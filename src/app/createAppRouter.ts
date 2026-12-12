@@ -10,8 +10,8 @@ type AppRouterOptions = {
   history?: RouterHistory;
 };
 
-// The app and the route tests both build their router here. Each route catches
-// its own errors, so a layout above a page that fails stays on screen.
+// Each route catches its own errors, so a layout above a page that fails stays
+// on screen.
 export function createAppRouter({ queryClient, history }: AppRouterOptions) {
   return createRouter({
     routeTree,
