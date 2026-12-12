@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Outlet } from '@tanstack/react-router';
 
 import { PageHeader } from '@/shared/ui/PageHeader.tsx';
+import { PageLayoutContext } from '@/shared/ui/pageLayout.ts';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
 import { userQueries } from '../api/userQueries.ts';
@@ -17,7 +18,9 @@ export function ProtectedLayout() {
         <ThemeToggle />
         <LogoutButton />
       </PageHeader>
-      <Outlet />
+      <PageLayoutContext value>
+        <Outlet />
+      </PageLayoutContext>
     </>
   );
 }

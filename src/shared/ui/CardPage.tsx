@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { AppMark } from './AppMark.tsx';
 import styles from './CardPage.module.css';
+import { joinTokens } from './joinTokens.ts';
+import { useIsInsidePageLayout } from './pageLayout.ts';
 
 type CardPageProps = {
   title: string;
@@ -20,8 +22,16 @@ export function CardPage({
   footer,
   children,
 }: CardPageProps) {
+  // Inside a layout, the card takes the page's place under the header.
+  const isInsidePageLayout = useIsInsidePageLayout();
+
   return (
-    <div className={styles.page}>
+    <div
+      className={joinTokens([
+        styles.page,
+        !isInsidePageLayout && styles.fillsScreen,
+      ])}
+    >
       {corner !== undefined && <div className={styles.corner}>{corner}</div>}
       <main className={styles.card}>
         <div className={styles.heading}>

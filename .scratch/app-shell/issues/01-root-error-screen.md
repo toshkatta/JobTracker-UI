@@ -6,7 +6,7 @@ How TanStack Router picks the fallback (checked in `@tanstack/react-router`'s `M
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Decisions
 
@@ -22,14 +22,20 @@ How TanStack Router picks the fallback (checked in `@tanstack/react-router`'s `M
 
 ## Acceptance criteria
 
-- [ ] One router factory, used by both `src/app/router.ts` and `src/test/renderRoute.tsx`, sets `defaultErrorComponent`
-- [ ] An error thrown while rendering or loading a route shows the app's error screen instead of the router's built-in fallback, in both themes. The console no longer warns that no route caught it
-- [ ] A page that throws inside `ProtectedLayout` shows the error screen inside the layout. The header stays mounted with the **User**'s email, the theme toggle and logout, and the screen has no theme toggle of its own
-- [ ] "Reload the page" reloads, and the **User** comes back logged in if the session is still valid (the start-up refresh, ticket `auth/02`)
-- [ ] "Go to the home page" shows only when the current path isn't `/`, and leads there
-- [ ] Development builds show the error message as a quiet hint, and production builds show no error details
-- [ ] Route-level browser test (MSW): with a valid session, `GET /api/users/me` answering 500 makes the protected layout's loader throw. The full-page form shows with its heading and the reload button, and no home link, because the path is `/`. This fails on today's code, which shows the router's default
-- [ ] Route-level browser test: with `HomePage` mocked to throw (decision 6), `/` shows the error screen inside the layout, with the email, theme toggle and logout still there, and logging out from it still works
+- [x] One router factory, used by both `src/app/router.ts` and `src/test/renderRoute.tsx`, sets `defaultErrorComponent`
+- [x] An error thrown while rendering or loading a route shows the app's error screen instead of the router's built-in fallback, in both themes. The console no longer warns that no route caught it
+- [x] A page that throws inside `ProtectedLayout` shows the error screen inside the layout. The header stays mounted with the **User**'s email, the theme toggle and logout, and the screen has no theme toggle of its own
+- [x] "Reload the page" reloads, and the **User** comes back logged in if the session is still valid (the start-up refresh, ticket `auth/02`): checked by hand (see Comments)
+- [ ] "Go to the home page" shows only when the current path isn't `/`, and leads there: hidden on `/` is tested; shown elsewhere is owned by `job-applications/02` (see Comments)
+- [x] Development builds show the error message as a quiet hint, and production builds show no error details
+- [x] Route-level browser test (MSW): with a valid session, `GET /api/users/me` answering 500 makes the protected layout's loader throw. The full-page form shows with its heading and the reload button, and no home link, because the path is `/`. This fails on today's code, which shows the router's default
+- [x] Route-level browser test: with `HomePage` mocked to throw (decision 6), `/` shows the error screen inside the layout, with the email, theme toggle and logout still there, and logging out from it still works
 - [x] `docs/ui-behaviour.md`, "Notifications": the load-failure rule names the protected-layout exception (decision 5)
-- [ ] `CODING_STANDARDS.md`, "Tests": the rule against reaching into components names the `vi.mock` exception for a page that must crash (decision 6)
-- [ ] Both forms checked in both themes with `npm run screenshot`: the full page with `--login --fail /api/users/me`, and the in-layout form with a temporary throw in `HomePage`, removed afterwards
+- [x] `CODING_STANDARDS.md`, "Tests": the rule against reaching into components names the `vi.mock` exception for a page that must crash (decision 6)
+- [x] Both forms checked in both themes with `npm run screenshot`: the full page with `--login --fail /api/users/me`, and the in-layout form with a temporary throw in `HomePage`, removed afterwards
+
+## Comments
+
+- **The home link shown on other paths has no test yet.** No page other than `/` can crash today. The **User** chose to leave this untested until one can: `job-applications/02` (the detail page) owns the test.
+- **Reload has no test of its own.** A test that calls `window.location.reload()` would reload the test page itself. It was checked by hand against the dev server, with `HomePage` throwing: pressing "Reload the page" reloaded, sent one start-up refresh, and came back to `/` signed in.
+- **The console still logs the caught error in development builds.** The "wasn't caught by any route" warning is gone. A development build still logs TanStack's "Error in route match: …" when a route's boundary catches an error, and React logs it too.

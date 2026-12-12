@@ -1,0 +1,13 @@
+.actions {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+
+.devHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
