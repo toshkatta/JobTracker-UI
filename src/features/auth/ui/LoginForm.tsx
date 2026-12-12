@@ -3,14 +3,15 @@ import { useForm } from 'react-hook-form';
 
 import { Button } from '@/shared/ui/Button.tsx';
 import { Form } from '@/shared/ui/Form.tsx';
-import { FormError } from '@/shared/ui/FormError.tsx';
 import { Mail } from '@/shared/ui/icons.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
-import { useLogIn } from '../api/sessionMutations.ts';
+import { useLogIn, type LoginOutcome } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
+import { AuthFormError } from './AuthFormError.tsx';
 import { useGoToReturnPath } from './useGoToReturnPath.ts';
+import { useRateLimitWait } from './useRateLimitWait.ts';
 
 type LoginFormProps = {
   returnPath?: string;
@@ -28,26 +29,38 @@ export function LoginForm({ returnPath }: LoginFormProps) {
     resolver: zodResolver(loginFormSchema),
     defaultValues: { email: '', password: '' },
   });
+  const { wait, isWaiting, showRateLimit } = useRateLimitWait({
+    showFormError: (message) => setError('root', { message }),
+  });
 
   async function submitLogin(values: LoginFormValues) {
-    const outcome = await logIn(values);
-    if (outcome === 'loggedIn') {
-      await goToReturnPath(returnPath);
+    const result = await logIn(values);
+    if (result.outcome === 'rateLimited') {
+      showRateLimit(result.retryAfterSeconds);
       return;
     }
-    setError('root', {
-      message:
-        outcome === 'invalidCredentials'
-          ? 'The email or password is incorrect.'
-          : "Something went wrong and you weren't logged in. Try again in a moment.",
-    });
+    await showLoginOutcome[result.outcome]();
   }
+
+  const showLoginOutcome = {
+    loggedIn: () => goToReturnPath(returnPath),
+    invalidCredentials: () => {
+      setError('root', { message: 'The email or password is incorrect.' });
+    },
+    failed: () => {
+      setError('root', {
+        message:
+          "Something went wrong and you weren't logged in. Try again in a moment.",
+      });
+    },
+  } satisfies Record<
+    Exclude<LoginOutcome['outcome'], 'rateLimited'>,
+    () => unknown
+  >;
 
   return (
     <Form onSubmit={handleSubmit(submitLogin)}>
-      {errors.root?.message !== undefined && (
-        <FormError>{errors.root.message}</FormError>
-      )}
+      <AuthFormError wait={wait} message={errors.root?.message} />
       <TextField
         {...register('email')}
         label="Email"
@@ -67,6 +80,7 @@ export function LoginForm({ returnPath }: LoginFormProps) {
         variant="primary"
         isFullWidth
         isLoading={isSubmitting}
+        disabled={isWaiting}
       >
         Log in
       </Button>

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
@@ -13,6 +13,11 @@ import {
   USER_EMAIL,
   USER_PASSWORD,
 } from '@/test/logIn.ts';
+import {
+  rateLimitHeaders,
+  rateLimits,
+  TOO_MANY_REQUESTS,
+} from '@/test/rateLimit.ts';
 import {
   acceptsRegister,
   fillInRegisterForm,
@@ -222,6 +227,14 @@ it.each([
         { status: 401, headers: problemHeaders },
       ),
   ],
+  [
+    'is rate-limited',
+    () =>
+      Response.json(TOO_MANY_REQUESTS, {
+        status: 429,
+        headers: rateLimitHeaders('42'),
+      }),
+  ],
 ])(
   'sends the visitor to log in, keeping the return path, when the account is created but the login %s',
   async (_case, makeResponse) => {
@@ -253,6 +266,79 @@ it.each([
     );
   },
 );
+
+it('says how long to wait, keeping what was typed, and disables the button when registrations are rate-limited', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [rateLimits({ path: '/api/auth/register', retryAfter: '359' })],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 6 minutes.');
+  await expect
+    .element(screen.getByRole('button', { name: 'Create account' }))
+    .toBeDisabled();
+  // Announced with the message when it appears, not again on every tick.
+  await expect
+    .element(screen.getByRole('alert').getByText('6 minutes', { exact: true }))
+    .toHaveAttribute('aria-live', 'off');
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveValue(USER_EMAIL);
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
+  await expect
+    .element(screen.getByLabelText('Confirm password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
+});
+
+it('counts the registration wait down and enables the button again when it ends', async () => {
+  // Only the clock the countdown reads; the test's own polling keeps real timers.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [rateLimits({ path: '/api/auth/register', retryAfter: '42' })],
+  });
+
+  await registerThroughForm({ screen });
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 42 seconds.');
+
+  vi.advanceTimersByTime(41_000);
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 1 second.');
+
+  vi.advanceTimersByTime(1000);
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('button', { name: 'Create account' }))
+    .toBeEnabled();
+});
+
+it('says to try again later, with the button enabled, when a rate-limited registration gives no wait', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [rateLimits({ path: '/api/auth/register' })],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again later.');
+  await expect
+    .element(screen.getByRole('button', { name: 'Create account' }))
+    .toBeEnabled();
+});
 
 it('shows the password rule as a hint under the password field', async () => {
   const screen = await renderRoute({ url: '/register' });

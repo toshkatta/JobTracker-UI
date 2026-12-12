@@ -9,9 +9,14 @@ import { apiClient } from '@/shared/api/client.ts';
 
 import type { LoginFormValues } from '../domain/loginForm.ts';
 import { runUnderSessionLock } from './otherTabs.ts';
+import { describeRateLimit, type RateLimited } from './rateLimit.ts';
 import { logOutOfSession, startSession } from './session.ts';
 
-export type LoginOutcome = 'loggedIn' | 'invalidCredentials' | 'failed';
+export type LoginOutcome =
+  | { outcome: 'loggedIn' }
+  | { outcome: 'invalidCredentials' }
+  | RateLimited
+  | { outcome: 'failed' };
 
 export function useLogIn() {
   return useMutation({ mutationFn: logIn });
@@ -25,17 +30,20 @@ export async function logIn(
     .POST('/api/auth/web/login', { body: credentials })
     .catch(() => undefined);
   if (answer === undefined) {
-    return 'failed';
+    return { outcome: 'failed' };
   }
   const { data, response } = answer;
   if (response.status === 200 && data !== undefined) {
     startSession({ accessToken: data.accessToken, obtainedBy: 'loggedIn' });
-    return 'loggedIn';
+    return { outcome: 'loggedIn' };
   }
   if (response.status === 401) {
-    return 'invalidCredentials';
+    return { outcome: 'invalidCredentials' };
   }
-  return 'failed';
+  if (response.status === 429) {
+    return describeRateLimit(response);
+  }
+  return { outcome: 'failed' };
 }
 
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';

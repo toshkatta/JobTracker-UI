@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
@@ -14,7 +14,9 @@ import {
   REFRESH_REFUSAL,
   refusesLogin,
   USER_EMAIL,
+  USER_PASSWORD,
 } from '@/test/logIn.ts';
+import { rateLimits } from '@/test/rateLimit.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 it('logs in and lands on home with the signed-in email in the header', async () => {
@@ -137,6 +139,79 @@ it('shows a general message when the server is unreachable', async () => {
     .toHaveTextContent(
       "Something went wrong and you weren't logged in. Try again in a moment.",
     );
+});
+
+it('says how long to wait, keeping what was typed, and disables the button when logins are rate-limited', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '42' })],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 42 seconds.');
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toBeDisabled();
+  // Announced with the message when it appears, not again on every tick.
+  await expect
+    .element(screen.getByRole('alert').getByText('42 seconds', { exact: true }))
+    .toHaveAttribute('aria-live', 'off');
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveValue(USER_EMAIL);
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
+});
+
+it('counts the wait down and enables the button again when it ends', async () => {
+  // Only the clock the countdown reads; the test's own polling keeps real timers.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '61' })],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 2 minutes.');
+
+  vi.advanceTimersByTime(2000);
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again in 59 seconds.');
+
+  vi.advanceTimersByTime(59_000);
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toBeEnabled();
+});
+
+it('says to try again later, with the button enabled, when a rate-limited login gives no wait', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [rateLimits({ path: '/api/auth/web/login' })],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('button', { name: 'Log in' }).click();
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Too many attempts. Try again later.');
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toBeEnabled();
 });
 
 it('asks for both fields, and sends nothing, when they are empty', async () => {
