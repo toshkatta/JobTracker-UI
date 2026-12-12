@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 
 import { AppMark } from './AppMark.tsx';
 import styles from './CardPage.module.css';
+import { joinTokens } from './joinTokens.ts';
+import { useIsInsidePageLayout } from './pageLayout.ts';
 
 type CardPageProps = {
   title: string;
   description: ReactNode;
-  // Controls in the page's top-right corner, such as the theme toggle.
+  // Controls in the page's top-right corner, such as the theme toggle. Left out
+  // inside a layout, whose header has them.
   corner?: ReactNode;
   // A line under the content, such as a link to the page's counterpart.
   footer?: ReactNode;
@@ -20,9 +23,18 @@ export function CardPage({
   footer,
   children,
 }: CardPageProps) {
+  // Inside a layout, the card takes the page's place under the header.
+  const isInsidePageLayout = useIsInsidePageLayout();
+  const shouldShowCorner = corner !== undefined && !isInsidePageLayout;
+
   return (
-    <div className={styles.page}>
-      {corner !== undefined && <div className={styles.corner}>{corner}</div>}
+    <div
+      className={joinTokens([
+        styles.page,
+        !isInsidePageLayout && styles.fillsScreen,
+      ])}
+    >
+      {shouldShowCorner && <div className={styles.corner}>{corner}</div>}
       <main className={styles.card}>
         <div className={styles.heading}>
           <AppMark />

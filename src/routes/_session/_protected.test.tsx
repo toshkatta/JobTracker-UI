@@ -152,3 +152,28 @@ it('shows the spinner, and nothing from the page, while a page load waits for th
     .toBeVisible();
   await expect.element(spinner).not.toBeInTheDocument();
 });
+
+it('shows the error screen, with no home link, when the signed-in User fails to load on home', async () => {
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      http.get('/api/users/me', ({ response }) =>
+        response.untyped(new Response(null, { status: 500 })),
+      ),
+    ],
+  });
+
+  await expect
+    .element(
+      screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
+    )
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: 'Reload the page' }))
+    .toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Go to the home page' }).query(),
+  ).toBeNull();
+  expect(screen.getByRole('banner').query()).toBeNull();
+});

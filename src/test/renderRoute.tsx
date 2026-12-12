@@ -1,10 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter } from '@tanstack/react-router';
+import { createMemoryHistory } from '@tanstack/react-router';
 import type { RequestHandler } from 'msw';
 import { render } from 'vitest-browser-react';
 
 import { AppProviders } from '@/app/AppProviders.tsx';
-import { routeTree } from '@/app/routeTree.gen.ts';
+import { createAppRouter } from '@/app/createAppRouter.ts';
 import {
   forgetSessionStartUp,
   isSessionSettling,
@@ -48,9 +48,8 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
     },
   });
   renderedQueryClients.add(queryClient);
-  const router = createRouter({
-    routeTree,
-    context: { queryClient },
+  const router = createAppRouter({
+    queryClient,
     history: createMemoryHistory({ initialEntries: [url] }),
   });
   // The router loads once rendered, as the app's does.
