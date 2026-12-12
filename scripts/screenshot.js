@@ -18,8 +18,11 @@
 // and before any click. `--click <role>:<name>` presses an element once the
 // page has loaded, repeatable and in order, to check what a press shows, such
 // as a toast: `npm run screenshot -- / --login --fail /api/auth/web/logout
-// --click "button:Log out"`. `--reduced-motion` captures with
-// prefers-reduced-motion set.
+// --click "button:Log out"`. `--wait-for-load` waits for the page the last
+// --click loads, such as a reload, and captures that: `npm run screenshot -- /
+// --login --fail /api/users/me --click "button:Reload the page"
+// --wait-for-load`. Routes from --hold, --fail and --answer still apply after
+// it. `--reduced-motion` captures with prefers-reduced-motion set.
 import { mkdir, rm } from 'node:fs/promises';
 import { STATUS_CODES } from 'node:http';
 import { resolve } from 'node:path';
@@ -31,7 +34,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -58,6 +61,7 @@ const { values, positionals } = parseArgs({
     answer: { type: 'string', multiple: true, default: [] },
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
+    'wait-for-load': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
   },
 });
@@ -71,6 +75,7 @@ if (
   !path.startsWith('/') ||
   state === null ||
   clicks.includes(null) ||
+  (values['wait-for-load'] && clicks.length === 0) ||
   answers.includes(null) ||
   fills.includes(null) ||
   [values.hold, values.fail, ...answers.map((answer) => answer?.apiPath)].some(
@@ -254,10 +259,18 @@ async function fillFields(page, theme) {
   }
 }
 
-// Each --click in order, each given time to show what it opens.
+// Each --click in order, each given time to show what it opens. With
+// --wait-for-load, the last one also waits for the page it loads to settle.
 async function pressClicks(page, theme) {
-  for (const click of clicks) {
+  for (const [index, click] of clicks.entries()) {
+    const isLoadingClick =
+      values['wait-for-load'] && index === clicks.length - 1;
+    const loaded = isLoadingClick ? page.waitForEvent('load') : undefined;
     await (await findElement(page, click, theme)).click();
+    if (loaded !== undefined) {
+      await loaded;
+      await page.waitForLoadState('networkidle');
+    }
     await page.waitForTimeout(SETTLE_MS);
   }
 }
