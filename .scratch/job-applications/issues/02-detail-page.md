@@ -13,6 +13,6 @@
 - [ ] While loading, the shared spinner appears after about 300 ms
 - [ ] A 404 removes the detail query, replaces the URL with the default list view and shows the info toast "Couldn't find that job application. It may have been deleted.", skipping the unsaved-changes guard; other errors show an inline error state with retry
 - [ ] `$id` is validated as a UUID in the route's params; anything else redirects the same way without calling the API (the backend answers a malformed id with 400, not 404)
-- [ ] A URL that matches no route redirects home, replacing the URL, with the info toast "That page doesn't exist." (after login, for a logged-out visitor)
+- [ ] A URL that matches no route redirects home as `docs/ui-behaviour.md`, "Routing" says: replacing the URL, with the info toast "That page doesn't exist." (after login, for a logged-out visitor)
 - [ ] With the detail page mocked to throw in `pageCrash.test.tsx` (`CODING_STANDARDS.md`, "Tests"), the error screen shows inside the layout with "Go to the home page", and the link leads home (`app-shell/01` left this untested)
 - [ ] Route-level browser tests (MSW) cover: opening from the list; all fields shown; deep link to a detail URL; delayed spinner; a 404 redirects to the list with the toast and back doesn't return to it; a malformed id does the same and sends no request; an unknown URL redirects home with its toast; error then retry

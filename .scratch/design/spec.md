@@ -171,7 +171,7 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 
 ### Style guide page
 
-- A `/style-guide` route, available only in development builds (in a production build it falls through to the not-found handling), shows every colour token, the type scale, the radii and each building block in all its states. It uses the theme toggle, so both themes can be checked on one page. It is the place to review the design, and the seam the browser tests use for the building blocks.
+- A `/style-guide` route, available only in development builds (in a production build it is an unknown URL: `docs/ui-behaviour.md`, "Routing"), shows every colour token, the type scale, the radii and each building block in all its states. It uses the theme toggle, so both themes can be checked on one page. It is the place to review the design, and the seam the browser tests use for the building blocks.
 
 ## Testing Decisions
 

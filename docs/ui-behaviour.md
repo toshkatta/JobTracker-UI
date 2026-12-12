@@ -1,6 +1,6 @@
 # UI behaviour
 
-App-wide rules for every modal, form, toast and loading state. Build each once in the shared UI and reuse it; don't reimplement per feature.
+App-wide rules for every modal, form, toast, loading state and route. Build each once in the shared UI and reuse it; don't reimplement per feature.
 
 ## Modals and forms
 
@@ -48,3 +48,8 @@ App-wide rules for every modal, form, toast and loading state. Build each once i
 - Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton cards on its first load instead.
 - Data already on screen stays visible while new data loads, slightly dimmed, with `aria-busy` on its container.
 - With `prefers-reduced-motion`, the spinner pulses gently instead of spinning.
+
+## Routing
+
+- A URL that matches no route redirects home, replacing the URL, with the info toast "That page doesn't exist." A logged-out visitor goes through login first and gets the toast on arrival. This covers `/style-guide` in a production build. Built in `job-applications/02`.
+- An error thrown while rendering or loading a route shows the app's error screen in place of that route only, so a layout above it, such as the header, stays with its state. A layout that fails itself is replaced by the full-screen form.

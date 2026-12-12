@@ -2,7 +2,7 @@
 
 ## UI behaviour
 
-Building or changing a modal, form, toast or loading state: follow `docs/ui-behaviour.md`.
+Building or changing a modal, form, toast, loading state, or what a route does on an unknown URL or an error: follow `docs/ui-behaviour.md`.
 
 ## Styling
 
