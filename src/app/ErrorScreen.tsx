@@ -8,7 +8,6 @@ import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
 import styles from './ErrorScreen.module.css';
 
-// The last resort for an error no route handles.
 export function ErrorScreen({ error }: ErrorComponentProps) {
   const isOnHome = useLocation({
     select: (location) => location.pathname === '/',
@@ -36,7 +35,6 @@ export function ErrorScreen({ error }: ErrorComponentProps) {
   );
 }
 
-// Anything can be thrown, not only an Error.
 function describeError(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
