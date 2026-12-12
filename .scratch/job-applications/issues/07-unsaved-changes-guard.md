@@ -13,5 +13,9 @@
 - [ ] With unsaved changes, reload or closing the tab triggers the browser's native prompt
 - [ ] A successful save never triggers the guard; login and register don't use it
 - [ ] Forced navigations skip the guard: the session ended, or the **Job Application** being edited no longer exists (the not-found redirect)
-- [ ] Route-level browser tests (MSW) cover each way out with and without changes, "Keep editing", Escape in the confirmation, "Discard", and change-then-revert counting as unchanged
+- [ ] Route-level browser tests (MSW) cover each way out a modal form has, with and without changes (Escape, the close button, the browser back button), "Keep editing", Escape in the confirmation, "Discard", and change-then-revert counting as unchanged
 - [ ] Playwright e2e: with unsaved changes, reloading shows the browser's native prompt
+
+## Comments
+
+- **Two ways out have no producer here.** While a modal is open the page behind it is inert, so no in-app link can be pressed, and the only navigations the app makes on its own with a form open are forced ones, which skip the guard. The router's navigation blocker still covers both. `notes/02` tests the in-app link, because its composer sits on the page; a programmatic navigation that should ask first has no producer yet.

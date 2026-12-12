@@ -10,6 +10,8 @@
 - [ ] Saving sends the whole record with PUT; an untouched **Applied On** is sent back exactly as received; updates the detail query and invalidates list queries; closes the modal, replacing its history entry
 - [ ] Saving with no unsaved changes closes the modal without a request (the backend would move `updatedAt` on any PUT)
 - [ ] `dialog=edit` on a missing **Job Application** redirects to the list with the "couldn't find" toast, like the detail page
+- [ ] A save answered with 404 (deleted while being edited) closes the modal and runs the same redirect, skipping the unsaved-changes guard
+- [ ] Other failed saves show the form's failure texts from ticket 05 and keep the modal open
 - [ ] After a successful save, once the modal has closed, the success toast "Saved changes to {position} at {company}"; saving unchanged shows no toast
-- [ ] Route-level browser tests (MSW) cover: prefilled values; untouched **Applied On** sent back unchanged; saving unchanged sends no request; changing **Status** from **Rejected** to **Applied** succeeds; detail and list show the change, with the toast after the modal closes; backend field errors on their fields; back closes the modal
+- [ ] Route-level browser tests (MSW) cover: prefilled values; untouched **Applied On** sent back unchanged; saving unchanged sends no request; changing **Status** from **Rejected** to **Applied** succeeds; detail and list show the change, with the toast after the modal closes; backend field errors on their fields; a 500 shows the form-level text; a save answered with 404 lands on the list with the "couldn't find" toast and no discard confirmation; back closes the modal
 - [ ] Playwright e2e: edit a **Job Application**'s **Status** against the real backend and see it updated

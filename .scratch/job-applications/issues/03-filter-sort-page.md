@@ -13,9 +13,9 @@
 - [ ] Accepted backend behaviour, noted in the UI code: **Status** sorts alphabetically by code; unset salaries come first when sorting salary descending
 - [ ] First, previous, next and last paging with "page X of Y"
 - [ ] A page past the last one replaces the URL with the last page; with no results (`totalPages: 0`) the URL is left alone
-- [ ] Previous cards stay visible, dimmed, with `aria-busy` on the grid while the next page loads
+- [ ] Previous cards stay visible, dimmed, with `aria-busy` on the grid while the next page loads; if that load fails, the list's error state and retry replace them and the URL keeps the new view; a failed background refetch of the view on screen changes nothing (spec, "List data")
 - [ ] Invalid params and out-of-range pages are corrected without a toast
 - [ ] Filtered-empty state with a clear-filter action
 - [ ] The detail page's back link restores the list view the **User** came from, falling back to the default view
-- [ ] Route-level browser tests (MSW) cover: filter, sort and page each update the URL and the request (asserting the single `field,dir` sort value and the status code sent for a slug); sorting by last updated starts ascending; the direction toggle flips the order and its name; no page replacement when there are no results; a deep link renders that view; back restores the previous view; invalid params fall back; out-of-range page; filtered-empty; detail back link restores filter, sort and page
+- [ ] Route-level browser tests (MSW) cover: filter, sort and page each update the URL and the request (asserting the single `field,dir` sort value and the status code sent for a slug); sorting by last updated starts ascending; the direction toggle flips the order and its name; no page replacement when there are no results; a deep link renders that view; back restores the previous view; invalid params fall back; out-of-range page; filtered-empty; detail back link restores filter, sort and page; moving to page 2 when its request answers 500 shows the error state in place of page 1's cards, with `page=2` still in the URL, and "Try again" loads page 2
 - [ ] Playwright e2e: filter by a **Status** against the real backend and find a matching **Job Application**
