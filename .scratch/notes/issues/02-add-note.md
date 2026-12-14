@@ -7,9 +7,9 @@
 **Status:** ready-for-agent
 
 - [ ] An inline composer using the shared form behaviour: multi-line content and an important checkbox, both labelled
-- [ ] Form schema: content required, not only whitespace, at most 2000 characters; unit tested
+- [ ] Form schema: content required, not only whitespace, at most 2000 characters counted in Unicode code points as the API counts them (an emoji counts as 1); unit tested at the edge values: 2000 characters accepted and 2001 rejected, 2000 emoji accepted and 2001 rejected
 - [ ] Ctrl/Cmd+Enter submits; Enter inserts a new line; the submit is the shared `Button`, loading while saving
-- [ ] A remaining-characters counter appears as the limit nears and is announced politely
+- [ ] A remaining-characters counter, counting code points like the schema, appears as the limit nears and is announced politely
 - [ ] On success the form resets, the created **Note** from the response is appended to the cached **Notes** (no optimistic update) so it appears last, and the success toast "Note added" shows
 - [ ] Backend field errors mapped with the auth error-mapping function (backend text shown as-is); other failures, including a 400 without `errors`, show a form-level message; a "Job application not found" 404 runs the not-found redirect, skipping the unsaved-changes guard
 - [ ] The shared unsaved-changes guard applies: leaving the page with text in the composer opens the discard confirmation (in-app) or the browser prompt (reload/close)
