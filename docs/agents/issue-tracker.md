@@ -15,13 +15,26 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 A local file has nothing that closes it, so its `Status:` line does the job:
 
-- **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` in the last commit of that branch, `<feature-slug>/<NN>-<slug>`. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record. `npm run check:ticket` checks both, and CI runs it on every pull request.
+- **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` on that branch, `<feature-slug>/<NN>-<slug>`, before opening its pull request. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record. `npm run check:ticket` checks both, and CI runs it on every pull request.
 - **Blocked by**: list tickets in the same feature by number (`03`) and tickets in another feature as `<feature-slug>/NN` (`design/06`), each followed by its title in parentheses. A ticket is unblocked when every ticket it lists is `done`.
 - **Reopening**: when the **User** changes their mind about something done, set the ticket's `Status:` back to `needs-triage`, or `ready-for-agent` if the change is already clear, and append what changed and why under `## Comments`. Reopen its spec the same way. A change too big to fit the old ticket becomes a new ticket instead, and the old one stays `done`.
 
 ## Opening the pull request
 
+A ticket branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
+
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
+
+## Merging the pull request
+
+The agent merges a pull request only when the **User** says they are done reviewing that one. Every ticket pull request lands on `main` as a merge commit with a single commit beside it:
+
+1. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket.
+2. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
+3. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`); `gh pr merge` does not wait for them. A red check goes back to the **User**.
+4. `gh pr merge <N> --merge --delete-branch`, then pull `main` and delete the local branch.
+
+A `retro/…` or `plan/…` branch merges the same way, minus the squash: it keeps one commit per change.
 
 ## When a skill says "publish to the issue tracker"
 
