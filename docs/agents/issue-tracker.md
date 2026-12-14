@@ -21,20 +21,18 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 
 ## Opening the pull request
 
-A ticket branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
+A branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
 
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
 ## Merging the pull request
 
-The agent merges a pull request only when the **User** says they are done reviewing that one. Every ticket pull request lands on `main` as a merge commit with a single commit beside it:
+The agent merges a pull request only when the **User** says they are done reviewing that one. Every pull request, a `retro/…` or `plan/…` one included, lands on `main` as a merge commit with a single commit beside it:
 
-1. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket.
+1. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket, or after the pull request when there is no ticket.
 2. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
 3. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`); `gh pr merge` does not wait for them. A red check goes back to the **User**.
 4. `gh pr merge <N> --merge --delete-branch`, then pull `main` and delete the local branch.
-
-A `retro/…` or `plan/…` branch merges the same way, minus the squash: it keeps one commit per change.
 
 ## When a skill says "publish to the issue tracker"
 
