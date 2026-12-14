@@ -74,6 +74,11 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       notify.info('Your account was created. Log in to continue.');
       await navigate({ to: '/login', search: { returnPath } });
     },
+    unreachable: () => {
+      setError('root', {
+        message: "Can't reach the server. Check your connection.",
+      });
+    },
     failed: () => {
       setError('root', {
         message:

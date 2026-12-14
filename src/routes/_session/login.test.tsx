@@ -122,7 +122,7 @@ it('shows a general message when the server fails', async () => {
     );
 });
 
-it('shows a general message when the server is unreachable', async () => {
+it("says the server can't be reached, keeping what was typed, when no answer arrives", async () => {
   const screen = await renderRoute({
     url: '/login',
     handlers: [
@@ -137,9 +137,13 @@ it('shows a general message when the server is unreachable', async () => {
 
   await expect
     .element(screen.getByRole('alert'))
-    .toHaveTextContent(
-      "Something went wrong and you weren't logged in. Try again in a moment.",
-    );
+    .toHaveTextContent("Can't reach the server. Check your connection.");
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveValue(USER_EMAIL);
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
 });
 
 it('says how long to wait, keeping what was typed, and disables the button when logins are rate-limited', async () => {

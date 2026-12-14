@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Login with no answer shows the form-level message "Can't reach the server. Check your connection."; the fields keep what was typed
-- [ ] Register with no answer shows the same message; a 5xx keeps the general message on both forms
-- [ ] Register's automatic login with no answer still counts as a failed automatic login (spec, "Register flow"): the login page with the "Your account was created" toast, unchanged
-- [ ] Route-level browser tests (MSW, `Response.error()`): `login.test.tsx`'s "shows a general message when the server is unreachable" and `register.test.tsx`'s "is unreachable" case expect the new text; a 500 on each form still shows the general message. Both fail on today's code
+- [x] Login with no answer shows the form-level message "Can't reach the server. Check your connection."; the fields keep what was typed
+- [x] Register with no answer shows the same message; a 5xx keeps the general message on both forms
+- [x] Register's automatic login with no answer still counts as a failed automatic login (spec, "Register flow"): the login page with the "Your account was created" toast, unchanged
+- [x] Route-level browser tests (MSW, `Response.error()`): `login.test.tsx`'s "shows a general message when the server is unreachable" and `register.test.tsx`'s "is unreachable" case expect the new text; a 500 on each form still shows the general message. Both fail on today's code

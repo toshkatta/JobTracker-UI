@@ -190,28 +190,48 @@ it('shows a backend 400 without field errors as a form-level message', async () 
     .toHaveTextContent('Failed to read request');
 });
 
-it.each([
-  ['fails', () => response503()],
-  ['is unreachable', () => Response.error()],
-])(
-  'shows a general message when the server %s',
-  async (_case, makeResponse) => {
-    const screen = await renderRoute({
-      url: '/register',
-      handlers: [
-        http.post('/api/auth/register', ({ response }) =>
-          response.untyped(makeResponse()),
-        ),
-      ],
-    });
+it('shows a general message when the server fails', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', ({ response }) =>
+        response.untyped(response503()),
+      ),
+    ],
+  });
 
-    await registerThroughForm({ screen });
+  await registerThroughForm({ screen });
 
-    await expect
-      .element(screen.getByRole('alert'))
-      .toHaveTextContent(GENERAL_FAILURE);
-  },
-);
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent(GENERAL_FAILURE);
+});
+
+it("says the server can't be reached, keeping what was typed, when no answer arrives", async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      http.post('/api/auth/register', ({ response }) =>
+        response.untyped(Response.error()),
+      ),
+    ],
+  });
+
+  await registerThroughForm({ screen });
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent("Can't reach the server. Check your connection.");
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Email' }))
+    .toHaveValue(USER_EMAIL);
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
+  await expect
+    .element(screen.getByLabelText('Confirm password', { exact: true }))
+    .toHaveValue(USER_PASSWORD);
+});
 
 it.each([
   ['fails', () => response503()],

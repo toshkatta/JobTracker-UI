@@ -47,6 +47,11 @@ export function LoginForm({ returnPath }: LoginFormProps) {
     invalidCredentials: () => {
       setError('root', { message: 'The email or password is incorrect.' });
     },
+    unreachable: () => {
+      setError('root', {
+        message: "Can't reach the server. Check your connection.",
+      });
+    },
     failed: () => {
       setError('root', {
         message:
