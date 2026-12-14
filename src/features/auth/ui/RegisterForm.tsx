@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Form } from '@/shared/ui/Form.tsx';
 import { Mail } from '@/shared/ui/icons.ts';
+import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { notify } from '@/shared/ui/notify.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
@@ -76,7 +77,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
     },
     unreachable: () => {
       setError('root', {
-        message: "Can't reach the server. Check your connection.",
+        message: CANT_REACH_SERVER,
       });
     },
     failed: () => {
