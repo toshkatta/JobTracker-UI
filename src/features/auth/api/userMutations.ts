@@ -13,6 +13,7 @@ export type RegisterOutcome =
   | { outcome: 'rejected'; problem: Problem }
   | RateLimited
   | { outcome: 'registeredButNotLoggedIn' }
+  | { outcome: 'unreachable' }
   | { outcome: 'failed' };
 
 export function useRegister() {
@@ -29,7 +30,7 @@ async function registerAndLogIn({
     .POST('/api/auth/register', { body: credentials })
     .catch(() => undefined);
   if (answer === undefined) {
-    return { outcome: 'failed' };
+    return { outcome: 'unreachable' };
   }
   const { error, response } = answer;
   if (response.status === 201) {

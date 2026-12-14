@@ -16,6 +16,7 @@ export type LoginOutcome =
   | { outcome: 'loggedIn' }
   | { outcome: 'invalidCredentials' }
   | RateLimited
+  | { outcome: 'unreachable' }
   | { outcome: 'failed' };
 
 export function useLogIn() {
@@ -30,7 +31,7 @@ export async function logIn(
     .POST('/api/auth/web/login', { body: credentials })
     .catch(() => undefined);
   if (answer === undefined) {
-    return { outcome: 'failed' };
+    return { outcome: 'unreachable' };
   }
   const { data, response } = answer;
   if (response.status === 200 && data !== undefined) {
