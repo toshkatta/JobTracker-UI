@@ -5,9 +5,10 @@ import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
 import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
-import styles from './StyleGuidePage.module.css';
 import { ThemeSection } from './ThemeSection.tsx';
 import { ToastSection } from './ToastSection.tsx';
+
+import styles from './StyleGuidePage.module.css';
 
 // The token names this page shows, in the order of the token stylesheet.
 const COLOR_TOKENS = [

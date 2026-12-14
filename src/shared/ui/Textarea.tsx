@@ -1,8 +1,9 @@
 import type { ComponentPropsWithRef } from 'react';
 
-import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
 import { joinTokens } from './joinTokens.ts';
+
+import fieldStyles from './Field.module.css';
 import styles from './Textarea.module.css';
 
 // Room for a few lines before the textarea needs resizing.

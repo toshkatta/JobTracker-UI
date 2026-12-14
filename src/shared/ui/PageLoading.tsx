@@ -1,5 +1,6 @@
-import styles from './PageLoading.module.css';
 import { Spinner } from './Spinner.tsx';
+
+import styles from './PageLoading.module.css';
 
 type PageLoadingProps = {
   // What is loading, announced to screen readers.

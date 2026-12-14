@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
-import styles from './FormError.module.css';
 import { CircleAlert } from './icons.ts';
+
+import styles from './FormError.module.css';
 
 type FormErrorProps = {
   children: ReactNode;

@@ -1,9 +1,10 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
 import type { Icon } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
+
+import fieldStyles from './Field.module.css';
 import styles from './TextField.module.css';
 
 type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children'> &

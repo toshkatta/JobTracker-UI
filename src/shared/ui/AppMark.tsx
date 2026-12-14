@@ -1,5 +1,6 @@
-import styles from './AppMark.module.css';
 import { BriefcaseBusiness } from './icons.ts';
+
+import styles from './AppMark.module.css';
 
 type AppMarkProps = {
   // Large on the login and register cards, small beside the app name.

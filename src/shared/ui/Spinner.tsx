@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { LoaderCircle } from './icons.ts';
+
 import styles from './Spinner.module.css';
 
 // Long enough that a fast response never flashes the spinner.

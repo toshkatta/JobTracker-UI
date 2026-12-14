@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import styles from './Checkbox.module.css';
 import { joinTokens } from './joinTokens.ts';
+
+import styles from './Checkbox.module.css';
 
 type CheckboxProps = Omit<
   ComponentPropsWithRef<'input'>,
