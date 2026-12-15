@@ -2,11 +2,13 @@
 // first time, deletes its Job Applications (their Notes go with them), and
 // creates them again. Run it before each demo. It talks to the API through
 // the dev server, as the app does (ADR 0003), so both must be running.
-import { DEMO_JOB_APPLICATIONS } from './demoData.js';
+import {
+  DEMO_EMAIL,
+  DEMO_JOB_APPLICATIONS,
+  DEMO_PASSWORD,
+} from './demoData.js';
 
 const DEV_SERVER_URL = 'http://localhost:5173';
-const DEMO_EMAIL = 'demo@example.com';
-const DEMO_PASSWORD = 'correct-horse-battery';
 
 const PAGE_SIZE = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;

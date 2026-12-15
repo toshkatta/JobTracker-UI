@@ -58,6 +58,7 @@ A ticket's decision can go against a rule already written down: in `CODING_STAND
 
 - **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
 - **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way, and record the answer in the ticket. The ticket's own acceptance criteria count: meeting one other than as worded (a check in `beforeLoad` where it says "in the route's params") is a question for the **User** before coding.
+- **Recording a decision**: each decision in a ticket's `## Comments` quotes the **User**'s answer, or is written as an open question for them. A choice the ticket and spec leave to the implementer is recorded as one ("the spec leaves the URL form open; chose …"); a note that explains a departure from the wording is still a question, as `job-applications/03`'s two sort params were.
 - **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
 
 ## When a skill says "fetch the relevant ticket"

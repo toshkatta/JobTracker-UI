@@ -29,7 +29,7 @@ curl -X POST http://localhost:5173/api/auth/register \
 
 ### Demo data
 
-`npm run seed:demo` resets the demo account, `demo@example.com` with the password `correct-horse-battery`, to a known set of job applications at real companies and their notes: every status, a salary of 0 and unset ones, long text that wraps, important and edited notes, and job applications without notes. It registers the account the first time, then deletes its job applications and creates them again, with dates counted back from today, so run it before each demo. It needs the dev server and the backend running. The data is in `scripts/demoData.js`.
+`npm run seed:demo` resets the demo account, `demo@example.com` with the password `correct-horse-battery`, to a known set of job applications at real companies and their notes: every status, a salary of 0 and unset ones, long text that wraps, important and edited notes, and job applications without notes. It registers the account the first time, then deletes its job applications and creates them again, with dates counted back from today, so run it before each demo. It needs the dev server and the backend running. The data is in `scripts/demoData.js`. `npm run screenshot -- <path> --demo` captures a page logged in as it.
 
 ## Talking to the API
 

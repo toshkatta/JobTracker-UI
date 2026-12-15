@@ -1,3 +1,8 @@
+// The demo account, which `npm run seed:demo` resets and
+// `npm run screenshot -- --demo` logs in as.
+export const DEMO_EMAIL = 'demo@example.com';
+export const DEMO_PASSWORD = 'correct-horse-battery';
+
 // The demo User's Job Applications and their Notes, for `npm run seed:demo`.
 // Each covers something a demo shows: every Status, a salary of 0 and unset
 // ones, a title long enough to wrap, a company applied to twice (a sort tie),
