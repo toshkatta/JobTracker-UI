@@ -1,3 +1,4 @@
+import { AmountSection } from './AmountSection.tsx';
 import { BadgeSection } from './BadgeSection.tsx';
 import { ButtonSection } from './ButtonSection.tsx';
 import { CardSection } from './CardSection.tsx';
@@ -5,6 +6,7 @@ import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
 import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
+import { StateSection } from './StateSection.tsx';
 import { ThemeSection } from './ThemeSection.tsx';
 import { ToastSection } from './ToastSection.tsx';
 
@@ -66,6 +68,8 @@ export function StyleGuidePage() {
       <FieldSection />
       <CardSection />
       <SkeletonSection />
+      <AmountSection />
+      <StateSection />
       <ToastSection />
     </main>
   );

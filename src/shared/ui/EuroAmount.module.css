@@ -1,0 +1,39 @@
+.amount {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.icon {
+  flex-shrink: 0;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Digits of equal width, so amounts line up. */
+.digits {
+  font-variant-numeric: tabular-nums;
+}
+
+.missing {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+  font-style: italic;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+
+  /* The standard visually-hidden pattern: a 1px box, not a design size. */
+  /* stylelint-disable jobtracker/unit-allowed-list */
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  /* stylelint-enable jobtracker/unit-allowed-list */
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

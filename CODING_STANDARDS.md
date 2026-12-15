@@ -7,6 +7,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - CSS conventions, raw colours, raw size units (except rem in a width media query, a breakpoint) and easing keywords outside the token stylesheet (stylelint)
 - boolean names without an `is`/`has`/`can`/`should` prefix, wherever the code shows the value is a boolean (a local oxlint rule in `tools/lint/`)
 - a second exported component in one file (a local oxlint rule in `tools/lint/`)
+- in `src/`, importing a package that isn't used directly outside its wrapper module, a test tool outside tests, or a package `.oxlintrc.json` doesn't place yet (a local oxlint rule in `tools/lint/`)
 - in test files, setup or a helper below the first test (a local oxlint rule in `tools/lint/`)
 - in `src/`, local oxlint rules in `tools/lint/` also catch: a helper above its first caller in a module that exports; a `switch` or `else if`; a `read…` or `load…` function that returns a value; a comment longer than two lines
 - type errors (TypeScript)
@@ -54,9 +55,10 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 ## Libraries
 
 - **Wrap leaf libraries and browser APIs; use frameworks directly.** A wrapper means a switch rewrites one module, not every caller.
-  - **Wrapped**: Sonner (`notify`), react-datepicker (the shared date-time field), date-fns (the domain formatters), Lucide (one shared icons module that re-exports the icons in use), `openapi-fetch` and `openapi-react-query` (the shared API client), and `localStorage`, Web Locks and `BroadcastChannel` (the module that owns each).
+  - **Wrapped**: Sonner (`notify`), react-datepicker (the shared date-time field), date-fns (the app's one set of date functions, `shared/time/instants.ts`), Lucide (one shared icons module that re-exports the icons in use), Base UI (the shared select and tooltip), `openapi-fetch` and `openapi-react-query` (the shared API client), and `localStorage`, Web Locks and `BroadcastChannel` (the module that owns each).
   - **Used directly**: React, TanStack Router, TanStack Query, React Hook Form and Zod. They shape the app's structure, so leaving one would be a rewrite anyway, and a wrapper would hide their docs.
 - A feature never imports a wrapped library itself.
+- **A new package is placed before it's used**: in `.oxlintrc.json` (`jobtracker/wrapped-libraries`), as used directly, as wrapped with the one module that may import it, or as a test tool. Until then, importing it fails the lint.
 
 ## API and data
 
@@ -74,7 +76,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 - **Parse API instants with `new Date(iso)`, and compare times, never raw strings.** The backend sends up to microsecond precision, so equal moments can have different strings.
 - **Send instants with `toISOString()`.**
-- **Format only through the domain formatters**, never with `toLocaleString` or an inline date-fns call: one fixed format everywhere, in the viewer's time zone.
+- **Parse and format only through `shared/time/instants.ts`**, never with `toLocaleString` or an inline date-fns call: one fixed format everywhere, in the viewer's time zone.
 
 ## Forms and feedback
 

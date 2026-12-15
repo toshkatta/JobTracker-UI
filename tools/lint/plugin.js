@@ -6,6 +6,7 @@ import { noBranchingChains } from './noBranchingChains.js';
 import { oneExportedComponent } from './oneExportedComponent.js';
 import { setupAboveTests } from './setupAboveTests.js';
 import { stepdown } from './stepdown.js';
+import { wrappedLibraries } from './wrappedLibraries.js';
 
 export default {
   meta: { name: 'jobtracker' },
@@ -17,5 +18,6 @@ export default {
     'one-exported-component': oneExportedComponent,
     'setup-above-tests': setupAboveTests,
     stepdown,
+    'wrapped-libraries': wrappedLibraries,
   },
 };

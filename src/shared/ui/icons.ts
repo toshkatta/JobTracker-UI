@@ -10,6 +10,7 @@ export {
   CircleCheck,
   CircleX,
   Clock,
+  Euro,
   Eye,
   EyeOff,
   Gift,

@@ -10,8 +10,8 @@ import { renderRoute } from '@/test/renderRoute.tsx';
 
 // Only a bug crashes a page inside the layout, and no API answer can cause
 // one, so this file makes home throw (CODING_STANDARDS.md, "Tests").
-vi.mock('@/features/home/index.ts', () => ({
-  HomePage: () => {
+vi.mock('@/features/job-applications/index.ts', () => ({
+  JobApplicationListPage: () => {
     throw new Error('Home broke');
   },
 }));

@@ -163,6 +163,11 @@ Each is a small React component with a CSS Module. Features compose them and add
 - **Checkbox**: a styled native checkbox with its label, for the important flag.
 - **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`), an optional icon and a label.
 - **Card**: the bordered surface. A link variant makes the whole card one link, with the pine hover border and the focus outline.
+- **Card grid**: a semantic list of cards in 1, 2 or 3 columns at the layout breakpoints, the cards in a row sharing one height; `aria-busy` while it loads.
+- **Summary card**: a card with a title, a muted subtitle, something in the top-right corner (a badge) and labelled values, one per row, label muted on the left and value on the right. Long text wraps. Its skeleton has the same shape.
+- **Euro amount**: an already formatted amount with tabular digits after a decorative `Euro` icon, with a visually hidden "€" for screen readers; a missing amount shows muted text instead, never 0.
+- **Empty state**: an icon, a sentence and an action, centred in a dashed outline.
+- **Error message**: a red-toned message with a `CircleAlert` icon, announced when it appears. Forms use it for their form-level error; a load error uses it above a "Try again" button that shows progress while retrying.
 - **Theme toggle**: as described under Themes.
 
 Modal, confirmation, toast and date-time field styling follow the rules above, but each is built by the feature spec that first needs its behaviour (modal and date picker in job-applications, toaster in auth), using these tokens:
