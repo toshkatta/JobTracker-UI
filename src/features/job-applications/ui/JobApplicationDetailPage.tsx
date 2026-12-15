@@ -16,6 +16,7 @@ import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { JobApplicationDetails } from './JobApplicationDetails.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
 import { forgetMissingJobApplication } from './jobApplicationRoute.ts';
+import { useReturnListSearch } from './useReturnListSearch.ts';
 
 type JobApplicationDetailPageProps = {
   id: string;
@@ -27,6 +28,7 @@ export function JobApplicationDetailPage({
   id,
 }: JobApplicationDetailPageProps) {
   const router = useRouter();
+  const listSearch = useReturnListSearch();
   const { data, error, isFetching } = useQuery({
     ...jobApplicationQueries.detail(id),
     // The loader has just asked; asking again on mount would only repeat it.
@@ -47,7 +49,7 @@ export function JobApplicationDetailPage({
 
   return (
     <PageContent>
-      <StandaloneLink to="/" icon={ArrowLeft}>
+      <StandaloneLink to="/" search={listSearch} icon={ArrowLeft}>
         Back to the list
       </StandaloneLink>
       {data !== undefined && (

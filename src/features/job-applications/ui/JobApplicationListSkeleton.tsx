@@ -11,7 +11,7 @@ const CARD_DETAIL_COUNT = 3;
 
 export function JobApplicationListSkeleton() {
   return (
-    <CardGrid label={JOB_APPLICATION_LIST_LABEL} isBusy>
+    <CardGrid label={JOB_APPLICATION_LIST_LABEL} state="loading">
       {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
         <li key={index} aria-hidden>
           <SummaryCardSkeleton detailCount={CARD_DETAIL_COUNT} />

@@ -52,9 +52,13 @@
   --icon-size-md: 1.25rem;
   --icon-size-lg: 2rem;
 
-  /* Disabled controls; the low point of the reduced-motion spinner pulse */
+  /*
+   * Disabled controls; the low point of the reduced-motion spinner pulse;
+   * data on screen while the next loads
+   */
   --opacity-disabled: 50%;
   --opacity-pulse: 40%;
+  --opacity-stale: 60%;
 
   /* Motion */
   --duration-fast: 150ms;
@@ -68,11 +72,15 @@
   --ease-linear: linear;
   --backdrop-blur: 4px;
 
-  /* Layout: the page width; the narrowest column of a card or field grid */
+  /*
+   * Layout: the page width; the narrowest column of a card or field grid; a
+   * field in a toolbar
+   */
   --content-max-width: 75rem;
   --toast-width: 36rem;
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;
+  --toolbar-field-width: 12rem;
 
   /* The widest the login and register cards grow */
   --card-page-max-width: 25rem;

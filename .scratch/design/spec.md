@@ -163,7 +163,11 @@ Each is a small React component with a CSS Module. Features compose them and add
 - **Checkbox**: a styled native checkbox with its label, for the important flag.
 - **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`), an optional icon and a label.
 - **Card**: the bordered surface. A link variant makes the whole card one link, with the pine hover border and the focus outline.
-- **Card grid**: a semantic list of cards in 1, 2 or 3 columns at the layout breakpoints, the cards in a row sharing one height; `aria-busy` while it loads.
+- **Card grid**: a semantic list of cards in 1, 2 or 3 columns at the layout breakpoints, the cards in a row sharing one height; `aria-busy` while it loads. While the next cards load, the cards on screen stay, dimmed (`--opacity-stale`), with `aria-busy`.
+- **Toolbar and control group**: a row of controls above the content they shape, wrapping on narrow screens. A control group is a field (`--toolbar-field-width` wide) with icon-only buttons beside it, lined up with its control rather than its label, such as "Sort by" and its direction toggle. Added in `job-applications/03`.
+- **Applied filters**: a line under the toolbar, shown while any filter is in force, naming each one as a pill ("Status: Interview") and ending with a ghost "Clear filters" button. Choosing a filter adds this line instead of a button beside the field, so the controls never move. Added in `job-applications/03`.
+- **Page title note**: the line under a page's title, such as the count, dims (`--opacity-stale`) while it belongs to the content on screen and the next is loading.
+- **Pagination**: a navigation landmark with icon-only first, previous, next and last buttons around a muted "Page X of Y" in tabular digits. First and previous are disabled on the first page, next and last on the last. Added in `job-applications/03`.
 - **Summary card**: a card with a title, a muted subtitle, something in the top-right corner (a badge) and labelled values, one per row, label muted on the left and value on the right. Long text wraps. Its skeleton has the same shape.
 - **Euro amount**: an already formatted amount with tabular digits after a decorative `Euro` icon, with a visually hidden "€" for screen readers; a missing amount shows muted text instead, never 0.
 - **Empty state**: an icon, a sentence and an action, centred in a dashed outline.

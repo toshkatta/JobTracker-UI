@@ -4,6 +4,7 @@
   list-style: none;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 /* The design's 640px and 1024px breakpoints. */
@@ -22,4 +23,8 @@
 /* Each card fills its item, so the cards in a row share one height. */
 .grid > li {
   display: grid;
+}
+
+.reloading {
+  opacity: var(--opacity-stale);
 }

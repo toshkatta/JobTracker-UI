@@ -4,3 +4,4 @@ export {
   fetchJobApplicationOrLeave,
   leaveMalformedJobApplicationId,
 } from './ui/jobApplicationRoute.ts';
+export { listSearchSchema, toListView } from './domain/listSearch.ts';

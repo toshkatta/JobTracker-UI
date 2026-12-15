@@ -1,0 +1,9 @@
+.group {
+  display: flex;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.field {
+  inline-size: var(--toolbar-field-width);
+}

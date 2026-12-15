@@ -24,18 +24,21 @@ export const SERVER_ERROR = {
   detail: 'An unexpected error occurred',
 } satisfies components['schemas']['InternalServerErrorProblem'];
 
+// `number` is the API's page, counted from 0.
 export function pageOf({
   content,
   totalElements = content.length,
+  number = 0,
 }: {
   content: JobApplication[];
   totalElements?: number;
+  number?: number;
 }) {
   return {
     content,
     page: {
       size: PAGE_SIZE,
-      number: 0,
+      number,
       totalElements,
       totalPages: Math.ceil(totalElements / PAGE_SIZE),
     },
