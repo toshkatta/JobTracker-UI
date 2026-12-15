@@ -1,18 +1,18 @@
 /* The same layout as SummaryCard, so nothing moves once content arrives. */
 .summary {
-  composes: summary from './SummaryCard.module.css';
+  composes: summary from './Summary.module.css';
 }
 
 .top {
-  composes: top from './SummaryCard.module.css';
+  composes: top from './Summary.module.css';
 }
 
 .heading {
-  composes: heading from './SummaryCard.module.css';
+  composes: heading from './Summary.module.css';
   flex-grow: 1;
   padding-block: calc((var(--line-height-lg) - var(--line-height-md)) / 2);
 }
 
 .details {
-  composes: details from './SummaryCard.module.css';
+  composes: details from './Summary.module.css';
 }

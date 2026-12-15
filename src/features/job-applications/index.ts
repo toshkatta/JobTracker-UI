@@ -1,1 +1,6 @@
+export { JobApplicationDetailPage } from './ui/JobApplicationDetailPage.tsx';
 export { JobApplicationListPage } from './ui/JobApplicationListPage.tsx';
+export {
+  fetchJobApplicationOrLeave,
+  leaveMalformedJobApplicationId,
+} from './ui/jobApplicationRoute.ts';

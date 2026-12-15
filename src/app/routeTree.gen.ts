@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './../routes/__root'
 import { Route as SessionRouteImport } from './../routes/_session'
 import { Route as StyleGuideRouteImport } from './../routes/style-guide'
+import { Route as SessionSplatRouteImport } from './../routes/_session/$'
 import { Route as SessionProtectedRouteImport } from './../routes/_session/_protected'
 import { Route as SessionLoginRouteImport } from './../routes/_session/login'
 import { Route as SessionRegisterRouteImport } from './../routes/_session/register'
 import { Route as SessionProtectedIndexRouteImport } from './../routes/_session/_protected/index'
+import { Route as SessionProtectedJobApplicationsIdRouteImport } from './../routes/_session/_protected/job-applications/$id'
 
 const SessionRoute = SessionRouteImport.update({
   id: '/_session',
@@ -24,6 +26,11 @@ const StyleGuideRoute = StyleGuideRouteImport.update({
   id: '/style-guide',
   path: '/style-guide',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SessionSplatRoute = SessionSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => SessionRoute,
 } as any)
 const SessionProtectedRoute = SessionProtectedRouteImport.update({
   id: '/_protected',
@@ -44,41 +51,67 @@ const SessionProtectedIndexRoute = SessionProtectedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SessionProtectedRoute,
 } as any)
+const SessionProtectedJobApplicationsIdRoute =
+  SessionProtectedJobApplicationsIdRouteImport.update({
+    id: '/job-applications/$id',
+    path: '/job-applications/$id',
+    getParentRoute: () => SessionProtectedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
+  '/$': typeof SessionSplatRoute
   '/login': typeof SessionLoginRoute
   '/register': typeof SessionRegisterRoute
+  '/job-applications/$id': typeof SessionProtectedJobApplicationsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SessionProtectedIndexRoute
   '/style-guide': typeof StyleGuideRoute
+  '/$': typeof SessionSplatRoute
   '/login': typeof SessionLoginRoute
   '/register': typeof SessionRegisterRoute
+  '/job-applications/$id': typeof SessionProtectedJobApplicationsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_session': typeof SessionRouteWithChildren
   '/style-guide': typeof StyleGuideRoute
+  '/_session/$': typeof SessionSplatRoute
   '/_session/_protected': typeof SessionProtectedRouteWithChildren
   '/_session/login': typeof SessionLoginRoute
   '/_session/register': typeof SessionRegisterRoute
   '/_session/_protected/': typeof SessionProtectedIndexRoute
+  '/_session/_protected/job-applications/$id': typeof SessionProtectedJobApplicationsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/style-guide' | '/login' | '/register'
+  fullPaths:
+    | '/'
+    | '/style-guide'
+    | '/$'
+    | '/login'
+    | '/register'
+    | '/job-applications/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/style-guide' | '/login' | '/register'
+  to:
+    | '/'
+    | '/style-guide'
+    | '/$'
+    | '/login'
+    | '/register'
+    | '/job-applications/$id'
   id:
     | '__root__'
     | '/_session'
     | '/style-guide'
+    | '/_session/$'
     | '/_session/_protected'
     | '/_session/login'
     | '/_session/register'
     | '/_session/_protected/'
+    | '/_session/_protected/job-applications/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -101,6 +134,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/style-guide'
       preLoaderRoute: typeof StyleGuideRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_session/$': {
+      id: '/_session/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SessionSplatRouteImport
+      parentRoute: typeof SessionRoute
     }
     '/_session/_protected': {
       id: '/_session/_protected'
@@ -130,27 +170,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionProtectedIndexRouteImport
       parentRoute: typeof SessionProtectedRoute
     }
+    '/_session/_protected/job-applications/$id': {
+      id: '/_session/_protected/job-applications/$id'
+      path: '/job-applications/$id'
+      fullPath: '/job-applications/$id'
+      preLoaderRoute: typeof SessionProtectedJobApplicationsIdRouteImport
+      parentRoute: typeof SessionProtectedRoute
+    }
   }
 }
 
 interface SessionProtectedRouteChildren {
   SessionProtectedIndexRoute: typeof SessionProtectedIndexRoute
+  SessionProtectedJobApplicationsIdRoute: typeof SessionProtectedJobApplicationsIdRoute
 }
 
 const SessionProtectedRouteChildren: SessionProtectedRouteChildren = {
   SessionProtectedIndexRoute: SessionProtectedIndexRoute,
+  SessionProtectedJobApplicationsIdRoute:
+    SessionProtectedJobApplicationsIdRoute,
 }
 
 const SessionProtectedRouteWithChildren =
   SessionProtectedRoute._addFileChildren(SessionProtectedRouteChildren)
 
 interface SessionRouteChildren {
+  SessionSplatRoute: typeof SessionSplatRoute
   SessionProtectedRoute: typeof SessionProtectedRouteWithChildren
   SessionLoginRoute: typeof SessionLoginRoute
   SessionRegisterRoute: typeof SessionRegisterRoute
 }
 
 const SessionRouteChildren: SessionRouteChildren = {
+  SessionSplatRoute: SessionSplatRoute,
   SessionProtectedRoute: SessionProtectedRouteWithChildren,
   SessionLoginRoute: SessionLoginRoute,
   SessionRegisterRoute: SessionRegisterRoute,

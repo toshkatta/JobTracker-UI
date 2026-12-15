@@ -21,6 +21,11 @@ export const jobApplicationQueries = {
       queryKey: [...jobApplicationQueries.all(), 'list'] as const,
       queryFn: fetchJobApplicationPage,
     }),
+  detail: (id: string) =>
+    queryOptions({
+      queryKey: [...jobApplicationQueries.all(), 'detail', id] as const,
+      queryFn: () => fetchJobApplication(id),
+    }),
 };
 
 async function fetchJobApplicationPage() {
@@ -47,6 +52,33 @@ async function fetchJobApplicationPage() {
     throw createRequestFailure({
       reason: 'failed',
       description: `The job applications request failed with status ${response.status}`,
+    });
+  }
+  return data;
+}
+
+async function fetchJobApplication(id: string) {
+  // The request rejects only when no answer arrives at all.
+  const answer = await apiClient
+    .GET('/api/job-applications/{id}', { params: { path: { id } } })
+    .catch(() => undefined);
+  if (answer === undefined) {
+    throw createRequestFailure({
+      reason: 'unreachable',
+      description: `The request for job application ${id} got no answer`,
+    });
+  }
+  const { data, response } = answer;
+  if (response.status === 404) {
+    throw createRequestFailure({
+      reason: 'notFound',
+      description: `Job application ${id} was not found`,
+    });
+  }
+  if (response.status !== 200 || data === undefined) {
+    throw createRequestFailure({
+      reason: 'failed',
+      description: `The request for job application ${id} failed with status ${response.status}`,
     });
   }
   return data;

@@ -8,7 +8,7 @@ import { closeOtherTabs } from './otherTab.ts';
 import {
   forgetRenderedRoutes,
   isAnyRenderedRouteFetching,
-} from './renderRoute.tsx';
+} from './renderedRoutes.ts';
 import { worker } from './worker.ts';
 
 // The app's global styles, as main.tsx loads them, so components lay out in

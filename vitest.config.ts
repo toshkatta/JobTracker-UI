@@ -12,6 +12,9 @@ const emulateColorScheme: BrowserCommand<[scheme: 'light' | 'dark' | null]> = (
   scheme,
 ) => page.emulateMedia({ colorScheme: scheme });
 
+// UTC+2 in winter, the season of the test fixtures.
+const BROWSER_TIME_ZONE = 'Europe/Sofia';
+
 export default defineConfig((configEnv) =>
   mergeConfig(
     viteConfig(configEnv),
@@ -57,6 +60,9 @@ export default defineConfig((configEnv) =>
                 // uses its own Chromium.
                 provider: playwright({
                   launchOptions: { channel: process.env.TEST_BROWSER_CHANNEL },
+                  // One zone on every machine, so a time on screen is a known
+                  // literal; not UTC, so it proves the API's UTC is converted.
+                  contextOptions: { timezoneId: BROWSER_TIME_ZONE },
                 }),
                 instances: [{ browser: 'chromium' }],
                 commands: { emulateColorScheme },

@@ -1,0 +1,21 @@
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.main {
+  min-inline-size: 0;
+}
+
+/* The design's 1024px breakpoint. */
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .panel {
+    position: sticky;
+    inset-block-start: var(--space-6);
+  }
+}

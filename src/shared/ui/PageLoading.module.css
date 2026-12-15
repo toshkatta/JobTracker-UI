@@ -3,3 +3,9 @@
   place-items: center;
   min-block-size: 100dvh;
 }
+
+.content {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-16);
+}
