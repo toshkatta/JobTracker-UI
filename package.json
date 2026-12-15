@@ -23,6 +23,7 @@
     "test:e2e": "playwright test",
     "check:ticket": "node scripts/checkTicketStatus.js",
     "screenshot": "node scripts/screenshot.js",
+    "seed:demo": "node scripts/seedDemo.js",
     "gen:api": "node scripts/genApi.js",
     "check:api": "node scripts/genApi.js --check"
   },

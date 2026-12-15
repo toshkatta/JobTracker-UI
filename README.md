@@ -27,6 +27,10 @@ curl -X POST http://localhost:5173/api/auth/register \
   -d '{"email":"dev@example.com","password":"correct-horse-battery"}'
 ```
 
+### Demo data
+
+`npm run seed:demo` resets the demo account, `demo@example.com` with the password `correct-horse-battery`, to a known set of job applications at real companies and their notes: every status, a salary of 0 and unset ones, long text that wraps, important and edited notes, and job applications without notes. It registers the account the first time, then deletes its job applications and creates them again, with dates counted back from today, so run it before each demo. It needs the dev server and the backend running. The data is in `scripts/demoData.js`.
+
 ## Talking to the API
 
 The app calls the API on its own origin: every request goes to `/api/...`, and the Vite dev server proxies `/api` to the backend (ADR 0003, so no CORS). Cookie paths and domains pass through unchanged. With the backend running, the home page shows what `GET /api/users/me` answered (status 401 until you're signed in).
