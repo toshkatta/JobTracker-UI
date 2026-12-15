@@ -31,6 +31,15 @@ export default defineConfig((configEnv) =>
           },
           {
             extends: true,
+            // The repo's own lint rules, on code they should pass and flag.
+            test: {
+              name: 'lint',
+              environment: 'node',
+              include: ['tools/lint/**/*.test.js'],
+            },
+          },
+          {
+            extends: true,
             // Serves MSW's service worker script to the test browser, so it
             // never has to be copied into the app's public folder.
             plugins: [msw({ mode: 'worker-only' })],

@@ -3,6 +3,7 @@ import { booleanPrefix } from './booleanPrefix.js';
 import { commentLength } from './commentLength.js';
 import { getterPrefix } from './getterPrefix.js';
 import { noBranchingChains } from './noBranchingChains.js';
+import { noInvisibleCharacters } from './noInvisibleCharacters.js';
 import { oneExportedComponent } from './oneExportedComponent.js';
 import { setupAboveTests } from './setupAboveTests.js';
 import { stepdown } from './stepdown.js';
@@ -15,6 +16,7 @@ export default {
     'comment-length': commentLength,
     'getter-prefix': getterPrefix,
     'no-branching-chains': noBranchingChains,
+    'no-invisible-characters': noInvisibleCharacters,
     'one-exported-component': oneExportedComponent,
     'setup-above-tests': setupAboveTests,
     stepdown,
