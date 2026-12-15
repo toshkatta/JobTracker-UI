@@ -122,6 +122,30 @@ it('leads back to the list', async () => {
   expect(screen.router.state.location.href).toBe('/');
 });
 
+it('leads back to the list view the User came from, with its filter, sort and page', async () => {
+  const listHref = '/?status=interview&sort=company&page=2';
+  const screen = await renderAt({
+    url: listHref,
+    handlers: [
+      answersAcme,
+      answersJobApplications(
+        pageOf({ content: [ACME], totalElements: 13, number: 1 }),
+      ),
+    ],
+  });
+  await screen.getByRole('link', { name: /^Acme/ }).click();
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Acme' }))
+    .toBeVisible();
+
+  await screen.getByRole('link', { name: 'Back to the list' }).click();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 2, name: 'Acme' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe(listHref);
+});
+
 it('shows the spinner once the Job Application takes about 300 ms to load, then the page', async () => {
   const { answerAllowed, allowAnswer } = holdsAnswer();
   let hasRequestArrived = false;

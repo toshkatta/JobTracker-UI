@@ -53,6 +53,24 @@ export function CardSection() {
           />
         </li>
       </CardGrid>
+      <h3>Card grid while the next cards load</h3>
+      <p className={pageStyles.label}>
+        The cards on screen stay, dimmed, with the list busy.
+      </p>
+      <CardGrid label="Reloading summary cards" state="reloading">
+        <li>
+          <SummaryCard
+            link={{ to: '/style-guide', hash: 'cards' }}
+            title="Acme"
+            subtitle="Backend Engineer"
+            corner={<Badge tone="blue" icon={Info} label="Blue" />}
+            details={[
+              { label: 'First label', value: '2 Dec 2026' },
+              { label: 'Second label', value: '9 Dec 2026' },
+            ]}
+          />
+        </li>
+      </CardGrid>
     </section>
   );
 }

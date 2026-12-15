@@ -40,3 +40,19 @@ export async function register({
   await page.getByLabel('Confirm password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
 }
+
+// For setting up data through the API before the test drives the page.
+export async function getAccessToken({
+  request,
+  email,
+}: {
+  request: APIRequestContext;
+  email: string;
+}): Promise<string> {
+  const login = await request.post('/api/auth/login', {
+    data: { email, password: PASSWORD },
+  });
+  expect(login.status()).toBe(200);
+  const body: { accessToken: string } = await login.json();
+  return body.accessToken;
+}

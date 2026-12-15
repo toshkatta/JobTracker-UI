@@ -2,10 +2,16 @@
 // readers unless it's given a name, so icons beside text are decorative.
 export type { LucideIcon as Icon } from 'lucide-react';
 export {
+  ArrowDownWideNarrow,
   ArrowLeft,
+  ArrowUpNarrowWide,
   BriefcaseBusiness,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   CircleAlert,
   CircleCheck,
   CircleX,
@@ -13,6 +19,7 @@ export {
   Euro,
   Eye,
   EyeOff,
+  FunnelX,
   Gift,
   Info,
   LoaderCircle,

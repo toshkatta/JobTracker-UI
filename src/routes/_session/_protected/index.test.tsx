@@ -15,6 +15,9 @@ import {
   problemHeaders,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { switchBackToTab } from '@/test/tabFocus.ts';
+
+type AppRouter = Awaited<ReturnType<typeof renderRoute>>['router'];
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 
@@ -56,6 +59,67 @@ function withStatus({
   };
 }
 
+// Answers every list request with `page`, and keeps each request's query.
+function recordsListRequests(page: ReturnType<typeof pageOf>) {
+  const requests: URLSearchParams[] = [];
+  const handler = http.get('/api/job-applications', ({ request, response }) => {
+    requests.push(new URL(request.url).searchParams);
+    return response(200).json(page);
+  });
+  return { requests, handler };
+}
+
+const PAGED_TOTAL = 30;
+
+// The API page `query` asks for, out of 30, holding one card named for it.
+function pageAskedFor(query: URLSearchParams) {
+  const number = Number(query.get('page'));
+  return {
+    number,
+    page: pageOf({
+      content: [{ ...ACME, company: `Company on page ${number + 1}` }],
+      totalElements: PAGED_TOTAL,
+      number,
+    }),
+  };
+}
+
+// Answers each page asked for, and keeps each request's query.
+function recordsPagedRequests() {
+  const requests: URLSearchParams[] = [];
+  const handler = http.get('/api/job-applications', ({ request, response }) => {
+    const query = new URL(request.url).searchParams;
+    requests.push(query);
+    return response(200).json(pageAskedFor(query).page);
+  });
+  return { requests, handler };
+}
+
+// Resolves with the URL the next navigation, such as going back, lands on.
+function nextResolvedHref(screen: { router: AppRouter }) {
+  return new Promise<string>((resolve) => {
+    const unsubscribe = screen.router.subscribe('onResolved', (event) => {
+      unsubscribe();
+      resolve(event.toLocation.href);
+    });
+  });
+}
+
+function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
+  return screen
+    .getByRole('region', { name: /^Notifications/ })
+    .getByRole('listitem');
+}
+
+// The empty state's own, after the one ending the applied-filters line.
+function getEmptyStateClearButton(
+  screen: Awaited<ReturnType<typeof renderRoute>>,
+) {
+  return screen
+    .getByRole('button', { name: 'Clear filters', exact: true })
+    .last();
+}
+
 async function renderHome(
   handlers: Parameters<typeof renderRoute>[0]['handlers'],
 ) {
@@ -78,6 +142,34 @@ it('asks for the first page of 12, newest Applied On first', async () => {
   expect(requests[0]?.get('page')).toBe('0');
   expect(requests[0]?.get('size')).toBe('12');
   expect(requests[0]?.getAll('sort')).toEqual(['appliedOn,desc']);
+});
+
+it('opens the view a link holds, asking the API for the Status as its code and the sort as one value', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 13, number: 1 }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview&sort=salary&direction=desc&page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect
+    .element(screen.getByRole('navigation', { name: 'Pages' }))
+    .toHaveTextContent('Page 2 of 2');
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Status' }))
+    .toHaveTextContent('Interview');
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Sort by' }))
+    .toHaveTextContent('Salary');
+  await expect
+    .element(screen.getByRole('button', { name: 'Sort ascending' }))
+    .toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]?.get('status')).toBe('INTERVIEW');
+  expect(requests[0]?.getAll('sort')).toEqual(['salary,desc']);
+  expect(requests[0]?.get('page')).toBe('1');
+  expect(requests[0]?.get('size')).toBe('12');
 });
 
 it('shows each Job Application as a card, in the order the API sends them, with the total', async () => {
@@ -261,5 +353,389 @@ it("says the server can't be reached when the list request gets no answer", asyn
     .toBeVisible();
   await expect
     .element(screen.getByRole('button', { name: 'Try again' }))
+    .toBeVisible();
+});
+
+it('filters by one Status from page 1, and asks the API for its code', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await screen.getByRole('combobox', { name: 'Status' }).click();
+  await screen.getByRole('option', { name: 'Interview' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?status=interview');
+  expect(requests[1]?.get('status')).toBe('INTERVIEW');
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Status' }))
+    .toHaveTextContent('Interview');
+});
+
+it('lists the applied filters under the controls, and clears them in one action', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const appliedFilters = screen.getByRole('region', {
+    name: 'Applied filters',
+  });
+  await expect
+    .element(appliedFilters.getByRole('listitem'))
+    .toHaveTextContent('Status: Interview');
+
+  await appliedFilters.getByRole('button', { name: 'Clear filters' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests[1]?.has('status')).toBe(false);
+  expect(appliedFilters.all()).toHaveLength(0);
+});
+
+it('sorts by last updated from page 1, stalest first', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await screen.getByRole('combobox', { name: 'Sort by' }).click();
+  await screen.getByRole('option', { name: 'Last updated' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?sort=updatedAt');
+  expect(requests[1]?.getAll('sort')).toEqual(['updatedAt,asc']);
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Sort by' }))
+    .toHaveTextContent('Last updated');
+});
+
+it('reverses the sort from page 1, and names the toggle for what pressing it does', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Sort by' }))
+    .toHaveTextContent('Applied On');
+
+  await screen.getByRole('button', { name: 'Sort ascending' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?direction=asc');
+  expect(requests[1]?.getAll('sort')).toEqual(['appliedOn,asc']);
+  expect(requests[1]?.get('page')).toBe('0');
+
+  await screen.getByRole('button', { name: 'Sort descending' }).click();
+
+  await expect.poll(() => requests).toHaveLength(3);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests[2]?.getAll('sort')).toEqual(['appliedOn,desc']);
+});
+
+it('moves to the first, previous, next and last page, saying which page of how many is shown', async () => {
+  const { requests, handler } = recordsPagedRequests();
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const pages = screen.getByRole('navigation', { name: 'Pages' });
+  const first = pages.getByRole('button', { name: 'First page' });
+  const previous = pages.getByRole('button', { name: 'Previous page' });
+  const next = pages.getByRole('button', { name: 'Next page' });
+  const last = pages.getByRole('button', { name: 'Last page' });
+
+  await expect.element(pages).toHaveTextContent('Page 1 of 3');
+  await expect.element(first).toBeDisabled();
+  await expect.element(previous).toBeDisabled();
+
+  await next.click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?page=2');
+  expect(requests.at(-1)?.get('page')).toBe('1');
+  await expect.element(pages).toHaveTextContent('Page 2 of 3');
+
+  await last.click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 3' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?page=3');
+  await expect.element(pages).toHaveTextContent('Page 3 of 3');
+  await expect.element(next).toBeDisabled();
+  await expect.element(last).toBeDisabled();
+
+  await previous.click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?page=2');
+
+  await first.click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 1' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+});
+
+it('moves a link past the last page to the last page, in place of the link and without a toast', async () => {
+  const { requests, handler } = recordsPagedRequests();
+  const screen = await renderRoute({
+    url: '/?status=interview&page=9',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 3' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/?status=interview&page=3');
+  expect(requests.at(-1)?.get('page')).toBe('2');
+  expect(getToasts(screen).all()).toHaveLength(0);
+  expect(screen.router.history.length).toBe(1);
+});
+
+it('leaves a link past the last page alone when nothing matches', async () => {
+  const { requests, handler } = recordsListRequests(pageOf({ content: [] }));
+  const screen = await renderRoute({
+    url: '/?status=offer&page=9',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect
+    .element(
+      screen.getByText('None of your job applications are at Offer.', {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(screen.router.state.location.href).toBe('/?status=offer&page=9');
+});
+
+it('shows the default view for a link with nonsense in it, cleaning the URL without a toast', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=pending&sort=createdAt&direction=up&page=abc',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests).toHaveLength(1);
+  expect(requests[0]?.has('status')).toBe(false);
+  expect(requests[0]?.getAll('sort')).toEqual(['appliedOn,desc']);
+  expect(requests[0]?.get('page')).toBe('0');
+  expect(getToasts(screen).all()).toHaveLength(0);
+});
+
+it('goes back to the previous view with the back button', async () => {
+  const { handler } = recordsPagedRequests();
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await screen.getByRole('button', { name: 'Next page' }).click();
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+
+  const backResolved = nextResolvedHref(screen);
+  screen.router.history.back();
+
+  expect(await backResolved).toBe('/?status=interview');
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 1' }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Status' }))
+    .toHaveTextContent('Interview');
+});
+
+it("keeps the previous page's cards and count, dimmed and busy, while the next page loads", async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.get('/api/job-applications', async ({ request, response }) => {
+        const { number, page } = pageAskedFor(
+          new URL(request.url).searchParams,
+        );
+        if (number > 0) {
+          await answerAllowed;
+        }
+        return response(200).json(page);
+      }),
+    ],
+  });
+  const list = screen.getByRole('list', { name: 'Job applications' });
+  const count = screen.getByText('30 job applications', { exact: true });
+  await expect
+    .element(list.getByRole('heading', { name: 'Company on page 1' }))
+    .toBeVisible();
+
+  await screen.getByRole('button', { name: 'Next page' }).click();
+
+  await expect.element(list).toHaveAttribute('aria-busy', 'true');
+  await expect
+    .element(list.getByRole('heading', { name: 'Company on page 1' }))
+    .toBeVisible();
+  await expect
+    .poll(() => Number(getComputedStyle(list.element()).opacity))
+    .toBeLessThan(1);
+  await expect
+    .poll(() => Number(getComputedStyle(count.element()).opacity))
+    .toBeLessThan(1);
+  expect(screen.router.state.location.href).toBe('/?page=2');
+
+  allowAnswer();
+
+  await expect
+    .element(list.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+  await expect.element(list).not.toHaveAttribute('aria-busy');
+});
+
+it('shows the error state in place of the previous page\'s cards when the next page fails, and loads it on "Try again"', async () => {
+  let pageTwoRequestCount = 0;
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.get('/api/job-applications', ({ request, response }) => {
+        const { number, page } = pageAskedFor(
+          new URL(request.url).searchParams,
+        );
+        if (number > 0) {
+          pageTwoRequestCount += 1;
+          if (pageTwoRequestCount === 1) {
+            return response(500).json(SERVER_ERROR, {
+              headers: problemHeaders,
+            });
+          }
+        }
+        return response(200).json(page);
+      }),
+    ],
+  });
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 1' }))
+    .toBeVisible();
+
+  await screen.getByRole('button', { name: 'Next page' }).click();
+
+  const failure = screen.getByText("Couldn't load your job applications.", {
+    exact: true,
+  });
+  await expect.element(failure).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Company on page 1' }).all(),
+  ).toHaveLength(0);
+  expect(screen.router.state.location.href).toBe('/?page=2');
+
+  await screen.getByRole('button', { name: 'Try again' }).click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+  expect(failure.all()).toHaveLength(0);
+});
+
+it('keeps the cards on screen when refetching them on switching back to the tab fails', async () => {
+  let requestCount = 0;
+  const screen = await renderHome([
+    http.get('/api/job-applications', ({ response }) => {
+      requestCount += 1;
+      return requestCount === 1
+        ? response(200).json(pageOf({ content: [ACME] }))
+        : response(500).json(SERVER_ERROR, { headers: problemHeaders });
+    }),
+  ]);
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+
+  switchBackToTab();
+
+  await expect.poll(() => requestCount).toBe(2);
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+  expect(
+    screen
+      .getByText("Couldn't load your job applications.", { exact: true })
+      .all(),
+  ).toHaveLength(0);
+});
+
+it('says when no Job Application is at the filtered Status, and clears the filter from there, loading the rest without claiming there are none', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderRoute({
+    url: '/?status=offer',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.get('/api/job-applications', async ({ request, response }) => {
+        if (new URL(request.url).searchParams.has('status')) {
+          return response(200).json(pageOf({ content: [] }));
+        }
+        await answerAllowed;
+        return response(200).json(pageOf({ content: [ACME] }));
+      }),
+    ],
+  });
+  const noneAtOffer = screen.getByText(
+    'None of your job applications are at Offer.',
+    { exact: true },
+  );
+  await expect.element(noneAtOffer).toBeVisible();
+
+  await getEmptyStateClearButton(screen).click();
+
+  await expect
+    .element(screen.getByRole('list', { name: 'Job applications' }))
+    .toHaveAttribute('aria-busy', 'true');
+  expect(noneAtOffer.all()).toHaveLength(0);
+  expect(
+    screen
+      .getByText("You haven't added any job applications yet.", {
+        exact: true,
+      })
+      .all(),
+  ).toHaveLength(0);
+  expect(screen.router.state.location.href).toBe('/');
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
     .toBeVisible();
 });

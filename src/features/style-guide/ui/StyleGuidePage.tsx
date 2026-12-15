@@ -4,6 +4,7 @@ import { ButtonSection } from './ButtonSection.tsx';
 import { CardSection } from './CardSection.tsx';
 import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
+import { ListControlSection } from './ListControlSection.tsx';
 import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import { StateSection } from './StateSection.tsx';
@@ -67,6 +68,7 @@ export function StyleGuidePage() {
       <SpinnerSection />
       <FieldSection />
       <CardSection />
+      <ListControlSection />
       <SkeletonSection />
       <AmountSection />
       <StateSection />
