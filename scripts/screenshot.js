@@ -6,7 +6,9 @@
 // button:Delete`. The images go to .screenshots/, which is emptied first;
 // delete it once the check is done. `--login` logs in as the local dev
 // account first, for a page only a logged-in User can see: `npm run screenshot
-// -- / --login`. `--hold <api-path>` leaves every request to that API path
+// -- / --login`. `--demo` logs in as the demo account instead, whose Job
+// Applications `npm run seed:demo` fills, for a page that needs data, such as
+// the list with several pages: `npm run screenshot -- /?page=2 --demo`. `--hold <api-path>` leaves every request to that API path
 // unanswered while the page loads, to check a loading state such as a delayed
 // spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
 // `--fail <api-path>` answers every request to that API path with a 503, to
@@ -35,17 +37,22 @@ import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
+import { DEMO_EMAIL, DEMO_PASSWORD } from './demoData.js';
+
 const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
 // throwaway Users.
-const DEV_EMAIL = 'dev@example.com';
-const DEV_PASSWORD = 'correct-horse-battery';
+const DEV_ACCOUNT = {
+  email: 'dev@example.com',
+  password: 'correct-horse-battery',
+};
+const DEMO_ACCOUNT = { email: DEMO_EMAIL, password: DEMO_PASSWORD };
 
 // Longer than any open delay (a tooltip's is 100 ms), so whatever the state
 // opens has started before the capture waits for its animations to end.
@@ -65,6 +72,7 @@ const { values, positionals } = parseArgs({
     hover: { type: 'string' },
     focus: { type: 'string' },
     login: { type: 'boolean', default: false },
+    demo: { type: 'boolean', default: false },
     hold: { type: 'string' },
     fail: { type: 'string' },
     'no-answer': { type: 'string' },
@@ -82,8 +90,15 @@ const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
 const fills = values.fill.map(readFill);
 const viewport = readViewport(values.width);
+// Who --login or --demo logs in as; undefined for a logged-out capture.
+const account = values.demo
+  ? DEMO_ACCOUNT
+  : values.login
+    ? DEV_ACCOUNT
+    : undefined;
 if (
   path === undefined ||
+  (values.login && values.demo) ||
   !path.startsWith('/') ||
   state === null ||
   clicks.includes(null) ||
@@ -193,13 +208,13 @@ class ExplainedError extends Error {}
 async function ensureDevAccount(request) {
   const response = await request
     .post(new URL('/api/auth/register', DEV_SERVER_URL).href, {
-      data: { email: DEV_EMAIL, password: DEV_PASSWORD },
+      data: DEV_ACCOUNT,
     })
     .catch(() => undefined);
   if (response?.status() !== 201 && response?.status() !== 409) {
     const answer = response ? `status ${response.status()}` : 'no answer';
     throw new ExplainedError(
-      `--login couldn't register ${DEV_EMAIL} (${answer}); is the backend running?`,
+      `--login couldn't register ${DEV_ACCOUNT.email} (${answer}); is the backend running?`,
     );
   }
 }
@@ -210,15 +225,19 @@ async function logIn(page) {
   await page.goto(new URL('/login', DEV_SERVER_URL).href, {
     waitUntil: 'networkidle',
   });
-  await page.getByRole('textbox', { name: 'Email' }).fill(DEV_EMAIL);
-  await page.getByLabel('Password', { exact: true }).fill(DEV_PASSWORD);
+  await page.getByRole('textbox', { name: 'Email' }).fill(account.email);
+  await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Log in' }).click();
   await page
     .getByRole('banner')
-    .getByText(`Signed in as ${DEV_EMAIL}`, { exact: true })
+    .getByText(`Signed in as ${account.email}`, { exact: true })
     .waitFor()
     .catch(() => {
-      throw new ExplainedError(`--login couldn't log in as ${DEV_EMAIL}.`);
+      throw new ExplainedError(
+        account === DEMO_ACCOUNT
+          ? `--demo couldn't log in as ${account.email}; run npm run seed:demo first.`
+          : `--login couldn't log in as ${account.email}.`,
+      );
     });
 }
 
@@ -268,7 +287,7 @@ async function openPage(page) {
     await page.waitForLoadState('networkidle');
   }
   if (
-    values.login ||
+    account !== undefined ||
     values.hold !== undefined ||
     values.fail !== undefined ||
     values['no-answer'] !== undefined
@@ -384,7 +403,7 @@ try {
       viewport,
     });
     const page = await context.newPage();
-    if (values.login) {
+    if (account !== undefined) {
       await logIn(page);
     }
     await openPage(page);

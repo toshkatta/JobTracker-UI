@@ -19,6 +19,10 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 
 Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They replace his advice in four places: functions and unions instead of classes and polymorphism; outcome unions instead of exceptions for results a caller must handle; `undefined` for absent values, with TypeScript's null checks making callers handle it (so no rule against returning it); and functions that aim to be small with no length limit, "does one thing" being the test.
 
+## Tickets
+
+- **A departure from a ticket's or the spec's wording carries the User's answer.** A decision in the ticket's `## Comments` that changes what the ticket or spec says, with no quoted answer from the **User**, is a finding (`docs/agents/issue-tracker.md`, "Recording a decision").
+
 ## Structure
 
 - **Features follow ADR 0001.** Code lives in `features/<name>/{domain,api,ui}`. Imports flow only `ui → api → domain`, and features reach each other only through their `index.ts`. `routes/` holds thin route modules that compose features.
@@ -107,6 +111,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.
 - **Each new behaviour has a test that fails without the change.**
 - **A test that something stays hidden waits out the delay that would show it**, then checks: twice the spinner's or tooltip's delay, as `shows no tooltip for a disabled icon-only button` does. Checked any sooner, a spinner or tooltip that shows up late still passes.
+- **A test waits on what only the answer can render** before it checks what that answer settles: a card, the empty state's message. What the URL alone renders, such as a control or the applied-filters line, is on screen before any answer arrives, so waiting on it proves nothing and fails at random (`leaves a link past the last page alone when nothing matches`, in `job-applications/03`).
 - **A test that something appears after a delay bounds both sides**: absent when the wait starts, then present within twice the delay, counted from the request reaching the API, not from the render, which also waits for the session. Checking only that it appears passes with any delay; timing from the render fails at random.
 - **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
 
