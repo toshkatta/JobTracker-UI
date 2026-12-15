@@ -20,6 +20,7 @@
     "import/no-default-export": "error",
     "jsx-a11y/control-has-associated-label": "error",
     "jobtracker/one-exported-component": "error",
+    "jobtracker/no-invisible-characters": "error",
     "jobtracker/boolean-prefix": [
       "error",
       {
