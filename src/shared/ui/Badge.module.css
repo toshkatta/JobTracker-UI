@@ -2,9 +2,9 @@
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
-  padding: var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--badge-border);
   border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
   background-color: var(--badge-bg);
   color: var(--badge-text);
   font-size: var(--font-size-sm);

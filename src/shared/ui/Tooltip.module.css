@@ -5,8 +5,8 @@
 .tooltip {
   --tooltip-slide: var(--space-1);
 
-  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
   background-color: var(--color-tooltip-bg);
   color: var(--color-tooltip-text);
   font-size: var(--font-size-xs);

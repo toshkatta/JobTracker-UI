@@ -1,7 +1,10 @@
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
-  plugins: ['./tools/lint/stylelint/unitAllowedList.js'],
+  plugins: [
+    './tools/lint/stylelint/unitAllowedList.js',
+    './tools/lint/stylelint/boxModelOrder.js',
+  ],
   rules: {
     // CSS Module classes are camelCase so components can read them as styles.pageTitle.
     'selector-class-pattern': [
@@ -36,6 +39,8 @@ export default {
       ['focus'],
       { message: 'Use :focus-visible, so a mouse click shows no focus ring' },
     ],
+    // Margin, then border, then padding: the box from the outside in.
+    'jobtracker/box-model-order': true,
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
