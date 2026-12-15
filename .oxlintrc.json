@@ -18,17 +18,6 @@
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "import/no-default-export": "error",
-    "no-restricted-imports": [
-      "error",
-      {
-        "paths": [
-          {
-            "name": "lucide-react",
-            "message": "Import icons from @/shared/ui/icons.ts, the one module that wraps Lucide."
-          }
-        ]
-      }
-    ],
     "jsx-a11y/control-has-associated-label": "error",
     "jobtracker/one-exported-component": "error",
     "jobtracker/boolean-prefix": [
@@ -149,6 +138,42 @@
             "property": "history",
             "message": "Use the shared module that owns this browser API (CODING_STANDARDS.md, \"Effects live at the edges\"), or add one."
           }
+        ],
+        "jobtracker/wrapped-libraries": [
+          "error",
+          {
+            "direct": [
+              "react",
+              "react-dom",
+              "@tanstack/react-router",
+              "@tanstack/react-query",
+              "react-hook-form",
+              "@hookform/resolvers",
+              "zod",
+              "@fontsource-variable/inter"
+            ],
+            "wrapped": {
+              "date-fns": ["src/shared/time/instants.ts"],
+              "sonner": [
+                "src/shared/ui/notify.ts",
+                "src/shared/ui/Toaster.tsx"
+              ],
+              "lucide-react": ["src/shared/ui/icons.ts"],
+              "openapi-fetch": ["src/shared/api/client.ts"],
+              "openapi-react-query": ["src/shared/api/client.ts"],
+              "@base-ui/react": [
+                "src/shared/ui/Select.tsx",
+                "src/shared/ui/Tooltip.tsx",
+                "src/shared/ui/TooltipProvider.tsx"
+              ]
+            },
+            "testTools": [
+              "vitest",
+              "vitest-browser-react",
+              "msw",
+              "openapi-msw"
+            ]
+          }
         ]
       }
     },
@@ -169,12 +194,6 @@
       ],
       "rules": {
         "import/no-default-export": "off"
-      }
-    },
-    {
-      "files": ["src/shared/ui/icons.ts"],
-      "rules": {
-        "no-restricted-imports": "off"
       }
     },
     {

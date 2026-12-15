@@ -1,0 +1,15 @@
+.emptyState {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding: var(--space-12) var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.icon {
+  inline-size: var(--icon-size-lg);
+  block-size: var(--icon-size-lg);
+  color: var(--color-text-muted);
+}

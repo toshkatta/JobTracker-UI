@@ -1,4 +1,4 @@
-import { FormError } from '@/shared/ui/FormError.tsx';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage.tsx';
 
 type AuthFormErrorProps = {
   // The time left while the API refuses this form's requests.
@@ -9,12 +9,14 @@ type AuthFormErrorProps = {
 export function AuthFormError({ wait, message }: AuthFormErrorProps) {
   if (wait !== undefined) {
     return (
-      <FormError>
+      <ErrorMessage>
         Too many attempts. Try again in{' '}
         {/* Read out with the message when it appears, not again on every tick. */}
         <span aria-live="off">{wait}</span>.
-      </FormError>
+      </ErrorMessage>
     );
   }
-  return message === undefined ? undefined : <FormError>{message}</FormError>;
+  return message === undefined ? undefined : (
+    <ErrorMessage>{message}</ErrorMessage>
+  );
 }

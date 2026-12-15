@@ -1,5 +1,9 @@
+import { Badge } from '@/shared/ui/Badge.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
+import { CardGrid } from '@/shared/ui/CardGrid.tsx';
+import { Info } from '@/shared/ui/icons.ts';
 import { LinkCard } from '@/shared/ui/LinkCard.tsx';
+import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 
 import styles from './CardSection.module.css';
 import pageStyles from './StyleGuidePage.module.css';
@@ -18,6 +22,35 @@ export function CardSection() {
           <p className={styles.text}>Acme</p>
         </LinkCard>
       </div>
+      <h3>Summary cards in a card grid</h3>
+      <p className={pageStyles.label}>
+        1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, and the
+        cards in a row share one height.
+      </p>
+      <CardGrid label="Summary cards">
+        <li>
+          <SummaryCard
+            title="Acme"
+            subtitle="Backend Engineer"
+            corner={<Badge tone="blue" icon={Info} label="Blue" />}
+            details={[
+              { label: 'First label', value: '2 Dec 2026' },
+              { label: 'Second label', value: '9 Dec 2026' },
+            ]}
+          />
+        </li>
+        <li>
+          <SummaryCard
+            title="A title long enough to wrap onto a second line"
+            subtitle="A subtitle that is also long enough to wrap onto more lines"
+            corner={<Badge tone="neutral" icon={Info} label="Neutral" />}
+            details={[
+              { label: 'First label', value: '2 Dec 2026' },
+              { label: 'Second label', value: '9 Dec 2026' },
+            ]}
+          />
+        </li>
+      </CardGrid>
     </section>
   );
 }

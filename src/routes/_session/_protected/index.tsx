@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { HomePage } from '@/features/home/index.ts';
+import { JobApplicationListPage } from '@/features/job-applications/index.ts';
 
 export const Route = createFileRoute('/_session/_protected/')({
-  component: HomePage,
+  component: JobApplicationListPage,
 });
