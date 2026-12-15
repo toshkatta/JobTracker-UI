@@ -1,4 +1,4 @@
-import { expect, it, onTestFinished } from 'vitest';
+import { expect, it } from 'vitest';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
@@ -124,8 +124,6 @@ it('leads back to the list', async () => {
 
 it('shows the spinner once the Job Application takes about 300 ms to load, then the page', async () => {
   const { answerAllowed, allowAnswer } = holdsAnswer();
-  // Released even when the test fails, so its request can't outlive it.
-  onTestFinished(allowAnswer);
   let hasRequestArrived = false;
   const screen = await renderAt({
     url: ACME_PATH,

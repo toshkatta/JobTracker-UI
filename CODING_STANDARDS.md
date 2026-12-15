@@ -72,6 +72,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
   - `<resource>Queries.ts` exports one object: an `all()` key that every key of the resource starts with, and one [`queryOptions`](https://tanstack.com/query/latest/docs/framework/react/guides/query-options) function per way of reading it (`jobApplicationQueries.list(params)`, `jobApplicationQueries.detail(id)`). Components and route loaders use these, so the same data always has the same key.
   - `<resource>Mutations.ts` exports one hook per change (`useCreateJobApplication`, `useDeleteJobApplication`). After it succeeds, it [invalidates](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations) through the factory's keys (`jobApplicationQueries.all()`), never through a key written out by hand.
   - A feature with a single query may keep one query-options constant with a named key.
+- **A loader that redirects on an answer awaits a fresh one** ([`fetchQuery`](https://tanstack.com/query/latest/docs/reference/QueryClient#queryclientfetchquery)). [`ensureQueryData`](https://tanstack.com/query/latest/docs/reference/QueryClient#queryclientensurequerydata) returns a cached copy at once, even with `revalidateIfStale`, and the background answer it starts never reaches the loader: a record deleted since the last visit would show stale instead of redirecting.
 - **The list's `sort` is sent as one `field,dir` value.** Field and direction as separate items send a query the backend rejects.
 
 ## Time
@@ -105,6 +106,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **Every assertion traces to a requirement** in the ticket, the spec or `docs/ui-behaviour.md`. An assertion with no requirement behind it breaks on harmless changes.
 - **Each new behaviour has a test that fails without the change.**
 - **A test that something stays hidden waits out the delay that would show it**, then checks: twice the spinner's or tooltip's delay, as `shows no tooltip for a disabled icon-only button` does. Checked any sooner, a spinner or tooltip that shows up late still passes.
+- **A test that something appears after a delay bounds both sides**: absent when the wait starts, then present within twice the delay, counted from the request reaching the API, not from the render, which also waits for the session. Checking only that it appears passes with any delay; timing from the render fails at random.
 - **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
 
 ## Comments

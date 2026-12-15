@@ -11,7 +11,8 @@
 // spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
 // `--fail <api-path>` answers every request to that API path with a 503, to
 // check an error state. `--no-answer <api-path>` refuses the connection for
-// every request to that API path, as when the server can't be reached.
+// every request to that API path, as when the server can't be reached. Both
+// wait out the app's retries, so a load error state is captured, not its spinner.
 // `--answer <api-path>=<status>[,<header>:<value>]...` answers every request
 // to that API path with that status and a problem+json body, repeatable, to
 // check how a form shows one answer:
@@ -25,6 +26,8 @@
 // --login --fail /api/users/me --click "button:Reload the page"
 // --wait-for-load`. Routes from --hold, --fail, --no-answer and --answer still
 // apply after it. `--reduced-motion` captures with prefers-reduced-motion set.
+// `--width <px>` sets the window's width (default 1280), to check a layout
+// below a breakpoint: `npm run screenshot -- / --login --width 375`.
 import { mkdir, rm } from 'node:fs/promises';
 import { STATUS_CODES } from 'node:http';
 import { resolve } from 'node:path';
@@ -36,7 +39,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>]';
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -51,6 +54,10 @@ const SETTLE_MS = 1000;
 const MARGIN_PX = 160;
 // Twice the pixels, so small text in a close-up is readable.
 const CLOSE_UP_SCALE = 2;
+// The waits between TanStack Query's three default retries of a failed load
+// (1, 2 and 4 seconds); the network goes idle during them.
+const RETRY_WAITS_MS = 7000;
+const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -66,6 +73,7 @@ const { values, positionals } = parseArgs({
     click: { type: 'string', multiple: true, default: [] },
     'wait-for-load': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
+    width: { type: 'string' },
   },
 });
 const [path] = positionals;
@@ -73,6 +81,7 @@ const state = readState(values);
 const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
 const fills = values.fill.map(readFill);
+const viewport = readViewport(values.width);
 if (
   path === undefined ||
   !path.startsWith('/') ||
@@ -81,6 +90,7 @@ if (
   (values['wait-for-load'] && clicks.length === 0) ||
   answers.includes(null) ||
   fills.includes(null) ||
+  viewport === null ||
   [
     values.hold,
     values.fail,
@@ -144,6 +154,17 @@ function readHeader(header) {
   return separator < 1
     ? null
     : [header.slice(0, separator), header.slice(separator + 1)];
+}
+
+// The default window, narrowed or widened by `--width 375`; null when the
+// width isn't a whole number of pixels.
+function readViewport(width) {
+  if (width === undefined) {
+    return DEFAULT_VIEWPORT;
+  }
+  return /^[1-9][0-9]*$/.test(width)
+    ? { ...DEFAULT_VIEWPORT, width: Number(width) }
+    : null;
 }
 
 // The label and value from `Email=dev@example.com`; null when there is no
@@ -242,7 +263,16 @@ async function openPage(page) {
   await page.goto(new URL(path, DEV_SERVER_URL).href, {
     waitUntil: values.hold === undefined ? 'networkidle' : 'load',
   });
-  if (values.login || values.hold !== undefined) {
+  if (values.fail !== undefined || values['no-answer'] !== undefined) {
+    await page.waitForTimeout(RETRY_WAITS_MS);
+    await page.waitForLoadState('networkidle');
+  }
+  if (
+    values.login ||
+    values.hold !== undefined ||
+    values.fail !== undefined ||
+    values['no-answer'] !== undefined
+  ) {
     await page.waitForTimeout(SETTLE_MS);
   }
 }
@@ -351,6 +381,7 @@ try {
       colorScheme: theme,
       reducedMotion: values['reduced-motion'] ? 'reduce' : 'no-preference',
       deviceScaleFactor: state === undefined ? 1 : CLOSE_UP_SCALE,
+      viewport,
     });
     const page = await context.newPage();
     if (values.login) {
