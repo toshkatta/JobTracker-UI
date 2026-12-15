@@ -13,8 +13,7 @@
   padding: var(--space-3) var(--space-4);
 }
 
-/* The design's 640px breakpoint: a media query can't read a custom property. */
-/* stylelint-disable-next-line unit-allowed-list */
+/* The design's 640px breakpoint. */
 @media (width >= 40rem) {
   .inner {
     padding-inline: var(--space-6);

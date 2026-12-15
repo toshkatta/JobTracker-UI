@@ -1,6 +1,7 @@
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
+  plugins: ['./tools/lint/stylelint/unitAllowedList.js'],
   rules: {
     // CSS Module classes are camelCase so components can read them as styles.pageTitle.
     'selector-class-pattern': [
@@ -14,7 +15,13 @@ export default {
     // Sizes, durations and easing come from the token stylesheet too. The
     // allowed units are layout geometry with no token equivalent: grid
     // fractions, percentages, the full viewport height and rotation angles.
-    'unit-allowed-list': ['fr', '%', 'dvh', 'deg', 'turn'],
+    // A breakpoint is the exception: a media query can't read a custom
+    // property, so a width feature may use rem (the design's 640px is 40rem).
+    'unit-allowed-list': null,
+    'jobtracker/unit-allowed-list': [
+      ['fr', '%', 'dvh', 'deg', 'turn'],
+      { mediaWidthUnits: ['rem'] },
+    ],
     'declaration-property-value-disallowed-list': [
       {
         '/^(transition|animation)/': [
@@ -38,7 +45,7 @@ export default {
       rules: {
         'color-no-hex': null,
         'function-disallowed-list': null,
-        'unit-allowed-list': null,
+        'jobtracker/unit-allowed-list': null,
         'declaration-property-value-disallowed-list': null,
       },
     },

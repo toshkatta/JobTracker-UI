@@ -164,7 +164,8 @@
         "*.config.ts",
         "e2e/checkApiSchemaIsCurrent.ts",
         "e2e/checkBackendIsUp.ts",
-        "tools/lint/*.js"
+        "tools/lint/*.js",
+        "tools/lint/stylelint/*.js"
       ],
       "rules": {
         "import/no-default-export": "off"
