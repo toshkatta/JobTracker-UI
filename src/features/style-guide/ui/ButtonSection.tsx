@@ -1,8 +1,9 @@
 import { Button } from '@/shared/ui/Button.tsx';
 import { Eye, Lock, Mail, Plus, Trash2 } from '@/shared/ui/icons.ts';
 
-import styles from './ButtonSection.module.css';
 import { LoadingButtonDemo } from './LoadingButtonDemo.tsx';
+
+import styles from './ButtonSection.module.css';
 import pageStyles from './StyleGuidePage.module.css';
 
 const VARIANTS = [

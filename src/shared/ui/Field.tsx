@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from 'react';
 
-import styles from './Field.module.css';
 import { CircleAlert } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
+
+import styles from './Field.module.css';
 
 export type FieldControlProps = {
   id: string;

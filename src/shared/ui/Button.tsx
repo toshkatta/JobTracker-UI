@@ -1,10 +1,11 @@
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 
-import styles from './Button.module.css';
 import type { Icon } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { Spinner } from './Spinner.tsx';
 import { Tooltip } from './Tooltip.tsx';
+
+import styles from './Button.module.css';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 

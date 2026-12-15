@@ -2,6 +2,7 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import type { ReactElement } from 'react';
 
 import { usePopupContainer } from './popupContainer.ts';
+
 import styles from './Tooltip.module.css';
 
 // --space-1: Base UI takes the trigger-to-tooltip gap in pixels.

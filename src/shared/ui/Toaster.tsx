@@ -1,6 +1,7 @@
 import { Toaster as SonnerToaster } from 'sonner';
 
 import { CircleCheck, CircleX, Info, X } from './icons.ts';
+
 import styles from './Toaster.module.css';
 
 // docs/ui-behaviour.md, "Notifications".

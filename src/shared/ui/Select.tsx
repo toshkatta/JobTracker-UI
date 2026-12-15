@@ -1,11 +1,12 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { useState, type ReactNode, type Ref } from 'react';
 
-import fieldStyles from './Field.module.css';
 import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupContainer } from './popupContainer.ts';
+
+import fieldStyles from './Field.module.css';
 import styles from './Select.module.css';
 
 export type SelectOption<Value extends string> = {

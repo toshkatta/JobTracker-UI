@@ -7,9 +7,10 @@ export default {
     '',
     '<THIRD_PARTY_MODULES>',
     '',
-    '^@/',
+    // Stylesheets are excluded here so they reach the last group.
+    '^@/(?!.*\\.css$)',
     '',
-    '^[.]',
+    '^[.](?!.*\\.css$)',
     '',
     '\\.css$',
   ],

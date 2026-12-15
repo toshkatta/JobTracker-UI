@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { AppMark } from './AppMark.tsx';
-import styles from './CardPage.module.css';
 import { joinTokens } from './joinTokens.ts';
 import { useIsInsidePageLayout } from './pageLayout.ts';
+
+import styles from './CardPage.module.css';
 
 type CardPageProps = {
   title: string;

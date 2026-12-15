@@ -1,5 +1,6 @@
-import styles from './Badge.module.css';
 import type { Icon } from './icons.ts';
+
+import styles from './Badge.module.css';
 
 export type BadgeTone =
   'blue' | 'violet' | 'orange' | 'olive' | 'red' | 'neutral';
