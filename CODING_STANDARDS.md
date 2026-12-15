@@ -9,6 +9,8 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - a second exported component in one file (a local oxlint rule in `tools/lint/`)
 - in `src/`, importing a package that isn't used directly outside its wrapper module, a test tool outside tests, or a package `.oxlintrc.json` doesn't place yet (a local oxlint rule in `tools/lint/`)
 - in test files, setup or a helper below the first test (a local oxlint rule in `tools/lint/`)
+- a character that can't be seen in the source, such as a raw no-break space, instead of a constant from `shared/text/characters.ts` (a local oxlint rule in `tools/lint/`)
+- a disable comment that no longer disables anything (oxlint and stylelint)
 - in `src/`, local oxlint rules in `tools/lint/` also catch: a helper above its first caller in a module that exports; a `switch` or `else if`; a `read…` or `load…` function that returns a value; a comment longer than two lines
 - type errors (TypeScript)
 

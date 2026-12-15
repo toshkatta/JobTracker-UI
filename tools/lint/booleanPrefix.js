@@ -148,7 +148,7 @@ export const booleanPrefix = {
         // `const ready = count > 0`
         if (
           node.id.type === 'Identifier' &&
-          node.id.typeAnnotation === undefined &&
+          !node.id.typeAnnotation &&
           isBooleanExpression(node.init)
         ) {
           check(node.id, node.id.name);
