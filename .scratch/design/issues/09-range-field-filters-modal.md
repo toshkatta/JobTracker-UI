@@ -1,0 +1,48 @@
+# 09: A date-time range field, a "More filters" button and the filters modal's layout
+
+**What to build:** The building blocks for the list's filters that don't fit in the toolbar. A date-time range field picks a "From" and a "To" in whole hours, or a named preset instead, and never lets "To" come before "From". A "More filters" button says how many of the filters behind it are set. The filters modal lays out a short form of such fields with the same Clear, Cancel and Apply buttons as the multi-select's popover. See the parent spec, `.scratch/design/spec.md` (Date-time range field, More filters button, Filters modal), and `docs/ui-behaviour.md` ("Modals and forms").
+
+**Blocked by:** `design/08` (A multi-select filter, removable filter pills and smooth filter changes), `job-applications/04` (Delete a job application (introduces the shared modal)), `job-applications/05` (Create a job application in a modal (introduces the shared form behaviour))
+
+**Status:** ready-for-agent
+
+Decided with the **User** while planning the list's other filters (2026-12-15); their answers are quoted under `## Comments`.
+
+## Written rules this changes
+
+- `docs/ui-behaviour.md`, "Modals and forms": a form modal with unsaved changes asks before discarding them. The filters modal is the one exception and closes without asking, as the multi-select's popover does. The rule gets that line in this ticket's planning pull request.
+
+## Acceptance criteria
+
+Date-time range field (`shared/ui`, domain-free):
+
+- [ ] Two shared date-time fields side by side, labelled "From" and "To" under one group label ("Applied On"), stacking on narrow screens. Each is optional and shows the app's `d MMM yyyy, HH:mm` format in the browser's time zone
+- [ ] The time list steps in whole hours (`timeIntervals` 60), and any minute can still be typed. Neither end has a "not later than now" limit
+- [ ] The "To" picker can't pick a moment before "From" (`selectsStart`/`selectsEnd`, `minDate` and a time filter on the "From" day), and the field's own check refuses a typed one with "Must be on or after the start" under "To"; equal ends are allowed
+- [ ] An optional row of presets above the fields, as toggle buttons passed in by the feature ("Last 7 days"); one can be on at a time. Picking a preset clears both dates and marks it pressed; typing or picking a date turns the preset off; pressing the pressed preset turns it off
+- [ ] It works with React Hook Form through a `Controller`, with the shared label, hint, error and disabled states
+
+More filters button (`shared/ui`):
+
+- [ ] A secondary button with the `SlidersHorizontal` icon, "More filters", and when some of its filters are set, a count after a separator ("More filters · 2") whose accessible name is "More filters, 2 set". It sits at the end of the toolbar, after the control groups
+
+Filters modal layout:
+
+- [ ] A form modal on the shared modal and form behaviour, titled "Filters", with its fields stacked and ghost "Clear", secondary "Cancel" and primary "Apply" in its footer. Clear empties the draft's fields and applies nothing; Cancel, Escape and the close button discard the draft and close without the discard confirmation; Apply submits through the form's validation, so a range field's error keeps the modal open with focus on the field in error. Fills the screen on phones, like the other form modals
+- [ ] A popup inside it (the date picker) renders inside its `<dialog>`, and Escape closes the popup first, as `docs/ui-behaviour.md` says
+
+Style guide and design spec:
+
+- [ ] The style guide shows the range field empty, with both ends, with only one, with a preset on, with the "To" error, and disabled; the "More filters" button with no count and with one; and a filters modal with two range fields, opened from a button
+- [ ] The design spec's entries match what was built
+- [ ] Route-level browser tests on the style guide route cover: the range field's ends are named "From" and "To" in their group; the time list offers whole hours; the "To" picker greys out days before "From"; a typed "To" before "From" shows the error on Apply and keeps the modal open; equal ends are accepted; a preset turns the dates off and a date turns the preset off; the button's name carries the count; Clear empties the draft without applying; Cancel and Escape close without asking even with changes
+
+## Comments
+
+The **User**'s answers while planning the list's other filters (2026-12-15):
+
+- On the fields: "I would like date and time in a date picker with 1 hour intervals."
+- On presets: "we can add a few presets."
+- On ranges that can't work: "I think the base ui datepicker does not allow it by default but it's a good idea to check ourselves as well." (The date picker is `react-datepicker`, not Base UI; its `selectsStart`/`selectsEnd` and `minDate` block it in the picker, and the form's own check covers typing.)
+- Accepted ("yes to all of them", "the rest yes"): "More filters" opening a modal blocked by `job-applications/04`; the button showing a count; From and To both included to the minute; any minute typeable; no presets frozen to dates (they stay relative); the modal's Clear only emptying its own fields; closing with an unapplied draft without asking, as an exception to the modal rule.
+- The filters modal is in the URL (`dialog=filters`), as a modal that represents a place in the app: "we can keep the url param but also unify all modals behaviour so the current modal should also be there". Confirmations stay out: "keep the rule about modals 'that represent a place in the app'".

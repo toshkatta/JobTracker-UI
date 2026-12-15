@@ -14,7 +14,8 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 - Escape and the close button mean "try to close": the modal closes, unless it holds a form with unsaved changes, in which case the discard confirmation opens on top. Clicking the backdrop does nothing.
 - Modals can stack (a discard confirmation over a form modal). Escape acts on the topmost one only.
 - Popups opened inside a modal (a select's list, a tooltip, the date picker) render inside its `<dialog>`, because one outside would sit behind the backdrop and be inert. Escape closes the topmost popup only, not the modal under it.
-- A modal that represents a place in the app (a create or edit form) keeps its open state in the URL search params, so the back button closes it and a reload reopens it. Confirmations don't.
+- A modal that represents a place in the app (a create or edit form, the list's filters) keeps its open state in the URL search params, so the back button closes it and a reload reopens it. Confirmations don't.
+- The list's filters modal holds a draft of filters, not data: it closes without the discard confirmation, however it is closed, as the multi-select filter's popover does (decided while planning `job-applications/10`).
 - On narrow screens, form modals fill the screen.
 
 ### Forms

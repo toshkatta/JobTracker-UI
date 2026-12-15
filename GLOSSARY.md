@@ -12,6 +12,10 @@ _Avoid_: Application, job, app, opportunity
 The date and time the **User** applied for a **Job Application**, as they record it, always expressed in UTC.
 _Avoid_: Date applied, submission date, created date
 
+**Last Updated**:
+The date and time a **User** last saved a **Job Application**'s own details, even unchanged, always expressed in UTC. Adding, editing or deleting its **Notes** doesn't move it.
+_Avoid_: Modified, last activity, last touched
+
 **Status**:
 Where a **Job Application** currently stands; it can change to any other **Status** at any time.
 _Avoid_: Stage, state, phase
