@@ -31,6 +31,7 @@ export function SkeletonSection() {
         </li>
         <li>
           <SummaryCard
+            link={{ to: '/style-guide', hash: 'skeletons' }}
             title="Acme"
             subtitle="Backend Engineer"
             corner={<Badge tone="violet" icon={Info} label="Violet" />}

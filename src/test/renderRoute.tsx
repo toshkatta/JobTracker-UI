@@ -5,11 +5,9 @@ import { render } from 'vitest-browser-react';
 
 import { AppProviders } from '@/app/AppProviders.tsx';
 import { createAppRouter } from '@/app/createAppRouter.ts';
-import {
-  forgetSessionStartUp,
-  isSessionSettling,
-} from '@/features/auth/api/startUpSession.ts';
+import { forgetSessionStartUp } from '@/features/auth/api/startUpSession.ts';
 
+import { trackRenderedRoute } from './renderedRoutes.ts';
 import { worker } from './worker.ts';
 
 type RenderRouteOptions = {
@@ -17,24 +15,6 @@ type RenderRouteOptions = {
   // Built with `http` from `./http.ts`; reset after each test.
   handlers?: RequestHandler[];
 };
-
-const renderedQueryClients = new Set<QueryClient>();
-
-// Queries and mutations count a request from the moment it is sent; the
-// start-up refresh is tracked by the session.
-export function isAnyRenderedRouteFetching() {
-  return (
-    isSessionSettling() ||
-    [...renderedQueryClients].some(
-      (queryClient) =>
-        queryClient.isFetching() > 0 || queryClient.isMutating() > 0,
-    )
-  );
-}
-
-export function forgetRenderedRoutes() {
-  renderedQueryClients.clear();
-}
 
 // Each render is an app start, with its own cache, router and start-up refresh.
 // Retries are off, so a failing request fails the test at once.
@@ -47,7 +27,7 @@ export async function renderRoute({ url, handlers = [] }: RenderRouteOptions) {
       mutations: { retry: false },
     },
   });
-  renderedQueryClients.add(queryClient);
+  trackRenderedRoute(queryClient);
   const router = createAppRouter({
     queryClient,
     history: createMemoryHistory({ initialEntries: [url] }),

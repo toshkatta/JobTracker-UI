@@ -4,6 +4,12 @@ import type { components } from '@/shared/api/schema.d.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
+  ACME,
+  answersJobApplications,
+  pageOf,
+  SERVER_ERROR,
+} from '@/test/jobApplications.ts';
+import {
   answersCurrentUser,
   answersRefresh,
   problemHeaders,
@@ -12,20 +18,7 @@ import { renderRoute } from '@/test/renderRoute.tsx';
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 
-const PAGE_SIZE = 12;
-
 // Midday UTC falls on the same day in every time zone the tests run in.
-const ACME = {
-  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a01',
-  company: 'Acme',
-  position: 'Backend Developer',
-  status: 'INTERVIEW',
-  salary: 55000,
-  appliedOn: '2026-12-02T12:00:00Z',
-  createdAt: '2026-12-02T12:05:00Z',
-  updatedAt: '2026-12-09T12:30:00.123456Z',
-} satisfies JobApplication;
-
 const GLOBEX = {
   id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a02',
   company: 'Globex',
@@ -47,36 +40,6 @@ const INITECH = {
   createdAt: '2026-10-01T12:00:00Z',
   updatedAt: '2026-10-15T12:00:00Z',
 } satisfies JobApplication;
-
-const SERVER_ERROR = {
-  title: 'Internal Server Error',
-  status: 500,
-  detail: 'An unexpected error occurred',
-} satisfies components['schemas']['InternalServerErrorProblem'];
-
-function pageOf({
-  content,
-  totalElements = content.length,
-}: {
-  content: JobApplication[];
-  totalElements?: number;
-}) {
-  return {
-    content,
-    page: {
-      size: PAGE_SIZE,
-      number: 0,
-      totalElements,
-      totalPages: Math.ceil(totalElements / PAGE_SIZE),
-    },
-  };
-}
-
-function answersJobApplications(page: ReturnType<typeof pageOf>) {
-  return http.get('/api/job-applications', ({ response }) =>
-    response(200).json(page),
-  );
-}
 
 function withStatus({
   status,

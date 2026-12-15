@@ -181,7 +181,8 @@ it('underlines a standalone link only while it is hovered', async () => {
 it('makes a link card one link, named by its content and reachable with Tab', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
   const demo = screen.getByRole('region', { name: 'Cards' });
-  const link = demo.getByRole('link');
+  // The plain link card, first; the summary cards below it are links too.
+  const link = demo.getByRole('link').first();
 
   await expect.element(link).toHaveAccessibleName(/Backend Engineer/);
   await expect.element(link).toHaveAccessibleName(/Acme/);

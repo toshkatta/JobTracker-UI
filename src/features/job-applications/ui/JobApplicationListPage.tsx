@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
-import { getRequestFailureReason } from '@/shared/api/requestFailure.ts';
+import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
+import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { JobApplicationList } from './JobApplicationList.tsx';
-import { JobApplicationListError } from './JobApplicationListError.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
+import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
 import { NoJobApplications } from './NoJobApplications.tsx';
 
 const PAGE_TITLE = 'Job applications';
@@ -17,13 +17,13 @@ export function JobApplicationListPage() {
   const { data, error, isFetching, refetch } = useQuery(
     jobApplicationQueries.list(),
   );
-  // A query with no data clears its error when it refetches, so the error
-  // state keeps the one being retried until the retry settles.
-  const [retriedError, setRetriedError] = useState<Error>();
-  const shownError = error ?? (isFetching ? retriedError : undefined);
+  const { shownError, keepErrorWhileRetrying } = useShownLoadError({
+    error,
+    isFetching,
+  });
 
   function retryList() {
-    setRetriedError(error ?? undefined);
+    keepErrorWhileRetrying();
     void refetch();
   }
 
@@ -49,8 +49,9 @@ export function JobApplicationListPage() {
       {shownError === undefined ? (
         <JobApplicationListSkeleton />
       ) : (
-        <JobApplicationListError
-          reason={getRequestFailureReason(shownError)}
+        <JobApplicationLoadError
+          reason={getLoadFailureReason(shownError)}
+          failedMessage="Couldn't load your job applications."
           onRetry={retryList}
           isRetrying={isFetching}
         />

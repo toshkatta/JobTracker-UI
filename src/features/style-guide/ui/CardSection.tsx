@@ -22,7 +22,7 @@ export function CardSection() {
           <p className={styles.text}>Acme</p>
         </LinkCard>
       </div>
-      <h3>Summary cards in a card grid</h3>
+      <h3>Summary link cards in a card grid</h3>
       <p className={pageStyles.label}>
         1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, and the
         cards in a row share one height.
@@ -30,6 +30,7 @@ export function CardSection() {
       <CardGrid label="Summary cards">
         <li>
           <SummaryCard
+            link={{ to: '/style-guide', hash: 'cards' }}
             title="Acme"
             subtitle="Backend Engineer"
             corner={<Badge tone="blue" icon={Info} label="Blue" />}
@@ -41,6 +42,7 @@ export function CardSection() {
         </li>
         <li>
           <SummaryCard
+            link={{ to: '/style-guide', hash: 'cards' }}
             title="A title long enough to wrap onto a second line"
             subtitle="A subtitle that is also long enough to wrap onto more lines"
             corner={<Badge tone="neutral" icon={Info} label="Neutral" />}

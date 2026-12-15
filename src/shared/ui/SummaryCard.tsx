@@ -1,45 +1,30 @@
+import type {
+  RegisteredRouter,
+  ValidateLinkOptions,
+} from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { Card } from './Card.tsx';
+import { LinkCard } from './LinkCard.tsx';
+import { Summary, type SummaryDetail } from './Summary.tsx';
 
-import styles from './SummaryCard.module.css';
-
-type SummaryCardDetail = { label: string; value: ReactNode };
-
-type SummaryCardProps = {
+type SummaryCardProps<TLinkOptions> = {
+  // Where the card leads: the whole card is one link, named by its content.
+  link: ValidateLinkOptions<RegisteredRouter, TLinkOptions>;
   title: string;
   subtitle: string;
   // Sits in the top-right corner, such as a badge.
   corner: ReactNode;
-  // Labelled values under the title, one per row.
-  details: SummaryCardDetail[];
+  details: SummaryDetail[];
 };
 
-export function SummaryCard({
-  title,
-  subtitle,
-  corner,
-  details,
-}: SummaryCardProps) {
+// One of many: a summary in a link card, under the page's own heading.
+export function SummaryCard<TLinkOptions>({
+  link,
+  ...summary
+}: SummaryCardProps<TLinkOptions>) {
   return (
-    <Card>
-      <div className={styles.summary}>
-        <div className={styles.top}>
-          <div className={styles.heading}>
-            <h2 className={styles.title}>{title}</h2>
-            <p className={styles.subtitle}>{subtitle}</p>
-          </div>
-          <div className={styles.corner}>{corner}</div>
-        </div>
-        <dl className={styles.details}>
-          {details.map(({ label, value }) => (
-            <div key={label} className={styles.detail}>
-              <dt className={styles.label}>{label}</dt>
-              <dd className={styles.value}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </Card>
+    <LinkCard {...link}>
+      <Summary titleLevel={2} {...summary} />
+    </LinkCard>
   );
 }

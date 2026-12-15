@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
+import { http } from '@/test/http.ts';
+import { ACME } from '@/test/jobApplications.ts';
 import {
   acceptsLogout,
   answersCurrentUser,
@@ -9,10 +11,16 @@ import {
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 // Only a bug crashes a page inside the layout, and no API answer can cause
-// one, so this file makes home throw (CODING_STANDARDS.md, "Tests").
-vi.mock('@/features/job-applications/index.ts', () => ({
+// one, so this file makes home and detail throw (CODING_STANDARDS.md, "Tests").
+vi.mock('@/features/job-applications/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/features/job-applications/index.ts')
+  >()),
   JobApplicationListPage: () => {
     throw new Error('Home broke');
+  },
+  JobApplicationDetailPage: () => {
+    throw new Error('Detail broke');
   },
 }));
 
@@ -64,4 +72,37 @@ it('logs the User out from the header while a page shows the error screen', asyn
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
   expect(screen.router.state.location.pathname).toBe('/login');
+});
+
+it('offers a way home from a page that crashes away from home', async () => {
+  const screen = await renderRoute({
+    url: `/job-applications/${ACME.id}`,
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.get('/api/job-applications/{id}', ({ response }) =>
+        response(200).json(ACME),
+      ),
+    ],
+  });
+  await expect
+    .element(screen.getByText('Detail broke', { exact: true }))
+    .toBeVisible();
+  await expect
+    .element(
+      screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
+    )
+    .toBeVisible();
+  await expect
+    .element(
+      screen.getByRole('banner').getByRole('button', { name: 'Log out' }),
+    )
+    .toBeVisible();
+
+  await screen.getByRole('link', { name: 'Go to the home page' }).click();
+
+  await expect
+    .element(screen.getByText('Home broke', { exact: true }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
 });

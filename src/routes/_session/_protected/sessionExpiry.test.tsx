@@ -13,10 +13,8 @@ import {
   REFRESH_REFUSAL,
   USER_EMAIL,
 } from '@/test/logIn.ts';
-import {
-  isAnyRenderedRouteFetching,
-  renderRoute,
-} from '@/test/renderRoute.tsx';
+import { isAnyRenderedRouteFetching } from '@/test/renderedRoutes.ts';
+import { renderRoute } from '@/test/renderRoute.tsx';
 
 const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 

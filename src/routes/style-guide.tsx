@@ -1,12 +1,17 @@
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
+import { settleSession } from '@/features/auth/index.ts';
 import { StyleGuidePage } from '@/features/style-guide/index.ts';
 
-// A development tool: a production build falls through to not-found.
+import { leaveUnknownPage } from './-leaveUnknownPage.ts';
+
+// A development tool: in a production build it is an unknown page. It sits
+// outside the session layout, so it settles the session itself first.
 export const Route = createFileRoute('/style-guide')({
-  beforeLoad: () => {
+  beforeLoad: async ({ location }) => {
     if (!import.meta.env.DEV) {
-      throw notFound();
+      await settleSession();
+      leaveUnknownPage({ href: location.href });
     }
   },
   component: StyleGuidePage,

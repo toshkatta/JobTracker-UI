@@ -14,11 +14,12 @@ type JobApplicationCardProps = {
 export function JobApplicationCard({
   jobApplication,
 }: JobApplicationCardProps) {
-  const { company, position, status, salary, appliedOn, updatedAt } =
+  const { id, company, position, status, salary, appliedOn, updatedAt } =
     jobApplication;
 
   return (
     <SummaryCard
+      link={{ to: '/job-applications/$id', params: { id } }}
       title={company}
       subtitle={position}
       corner={<Badge {...statusBadges[status]} />}
