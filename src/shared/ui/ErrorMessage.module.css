@@ -2,9 +2,9 @@
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
-  padding: var(--space-3);
   border: var(--border-width) solid var(--color-tone-red-border);
   border-radius: var(--radius-md);
+  padding: var(--space-3);
   background-color: var(--color-tone-red-bg);
   color: var(--color-tone-red-text);
   font-size: var(--font-size-sm);

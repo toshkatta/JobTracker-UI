@@ -5,6 +5,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - formatting and import order (Prettier, with imports sorted into groups: Node built-ins, packages, `@/` imports, relative imports, CSS last)
 - no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
 - CSS conventions, raw colours, raw size units (except rem in a width media query, a breakpoint) and easing keywords outside the token stylesheet (stylelint)
+- box-model properties out of order: margin, then border (with `border-radius`), then padding, the box from the outside in (a local stylelint rule in `tools/lint/stylelint/`)
 - boolean names without an `is`/`has`/`can`/`should` prefix, wherever the code shows the value is a boolean (a local oxlint rule in `tools/lint/`)
 - a second exported component in one file (a local oxlint rule in `tools/lint/`)
 - in `src/`, importing a package that isn't used directly outside its wrapper module, a test tool outside tests, or a package `.oxlintrc.json` doesn't place yet (a local oxlint rule in `tools/lint/`)

@@ -21,9 +21,9 @@
   gap: var(--space-6);
   inline-size: 100%;
   max-inline-size: var(--card-page-max-width);
-  padding: var(--space-8) var(--space-6);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-xl);
+  padding: var(--space-8) var(--space-6);
   background-color: var(--color-surface);
 }
 
