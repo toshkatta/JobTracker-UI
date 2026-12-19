@@ -94,6 +94,7 @@ export function DateTimeField({
             }
             disabled={disabled}
             preventOpenOnFocus
+            popperPlacement="bottom-start"
             showPopperArrow={false}
             popperProps={{ strategy: 'fixed' }}
             autoComplete="off"

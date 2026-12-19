@@ -1,14 +1,15 @@
+/* The action sits beside the title and its note, and below them when narrow. */
 .pageTitle {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.heading {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .note {

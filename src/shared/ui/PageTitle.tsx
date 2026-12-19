@@ -22,20 +22,20 @@ export function PageTitle({
 }: PageTitleProps) {
   return (
     <div className={styles.pageTitle}>
-      <div className={styles.heading}>
+      <div className={styles.text}>
         <h1>{title}</h1>
-        {action}
+        {note !== undefined && (
+          <p
+            className={joinTokens([
+              styles.note,
+              isNoteReloading && styles.reloading,
+            ])}
+          >
+            {note}
+          </p>
+        )}
       </div>
-      {note !== undefined && (
-        <p
-          className={joinTokens([
-            styles.note,
-            isNoteReloading && styles.reloading,
-          ])}
-        >
-          {note}
-        </p>
-      )}
+      {action}
     </div>
   );
 }

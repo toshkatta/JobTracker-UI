@@ -5,9 +5,13 @@
   display: block;
 }
 
-/* Above the dialog's content, below nothing else in it. */
+/*
+ * Above the dialog's content. The library pulls an arrowless calendar up,
+ * which makes it touch the field below and doubles the gap above it.
+ */
 .popper {
   z-index: 1;
+  margin-block-start: 0;
 }
 
 /* The floating-layer look, as the select's list has. */
