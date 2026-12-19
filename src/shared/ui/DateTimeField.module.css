@@ -1,0 +1,121 @@
+/* react-datepicker's own class names, which its stylesheet uses. */
+/* stylelint-disable selector-class-pattern */
+
+.wrapper {
+  display: block;
+}
+
+/*
+ * Above the dialog's content. The library pulls an arrowless calendar up,
+ * which makes it touch the field below and doubles the gap above it.
+ */
+.popper {
+  z-index: 1;
+  margin-block-start: 0;
+}
+
+/* The floating-layer look, as the select's list has. */
+.calendar {
+  display: flex;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background-color: var(--color-floating-bg);
+  border: var(--border-width) solid var(--color-floating-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+}
+
+.calendar :global(.react-datepicker__header) {
+  padding-block-start: var(--space-3);
+  background-color: var(--color-surface-alt);
+  border-block-end: var(--border-width) solid var(--color-floating-border);
+}
+
+.calendar
+  :global(
+    .react-datepicker__header:not(.react-datepicker__header--has-time-select)
+  ) {
+  border-start-end-radius: 0;
+}
+
+.calendar :global(.react-datepicker__month-container) {
+  overflow: hidden;
+  border-start-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-lg);
+}
+
+.calendar :global(.react-datepicker__current-month),
+.calendar :global(.react-datepicker-time__header) {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.calendar :global(.react-datepicker__day-name),
+.calendar :global(.react-datepicker__day) {
+  inline-size: var(--space-8);
+  margin: var(--space-1) 0;
+  line-height: var(--space-8);
+  color: var(--color-text);
+}
+
+.calendar :global(.react-datepicker__day-name) {
+  color: var(--color-text-muted);
+}
+
+.calendar :global(.react-datepicker__day:hover),
+.calendar :global(.react-datepicker__time-list-item:hover) {
+  background-color: var(--color-floating-highlight) !important;
+  border-radius: var(--radius-md);
+}
+
+.calendar :global(.react-datepicker__day--today) {
+  font-weight: var(--font-weight-semibold);
+}
+
+.calendar :global(.react-datepicker__day--keyboard-selected) {
+  background-color: var(--color-floating-highlight);
+  border-radius: var(--radius-md);
+}
+
+.calendar :global(.react-datepicker__day--selected),
+.calendar :global(.react-datepicker__time-list-item--selected) {
+  color: var(--color-on-accent) !important;
+  background-color: var(--color-accent) !important;
+  border-radius: var(--radius-md);
+}
+
+.calendar :global(.react-datepicker__day--disabled),
+.calendar :global(.react-datepicker__day--outside-month),
+.calendar :global(.react-datepicker__time-list-item--disabled) {
+  color: var(--color-text-muted) !important;
+  opacity: var(--opacity-disabled);
+}
+
+.calendar :global(.react-datepicker__navigation-icon::before) {
+  border-color: var(--color-text-muted);
+}
+
+.calendar :global(.react-datepicker__time-container) {
+  border-inline-start: var(--border-width) solid var(--color-floating-border);
+}
+
+.calendar :global(.react-datepicker__time),
+.calendar :global(.react-datepicker__time-box) {
+  background-color: var(--color-floating-bg) !important;
+  border-end-end-radius: var(--radius-lg);
+}
+
+.calendar :global(.react-datepicker__time-list) {
+  mask-image: linear-gradient(
+    transparent,
+    var(--color-text) var(--space-4),
+    var(--color-text) calc(100% - var(--space-4)),
+    transparent
+  );
+}
+
+.calendar :global(.react-datepicker__time-list-item) {
+  color: var(--color-text);
+}

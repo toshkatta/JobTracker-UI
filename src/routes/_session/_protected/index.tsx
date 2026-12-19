@@ -13,5 +13,7 @@ export const Route = createFileRoute('/_session/_protected/')({
 
 function JobApplicationListRoute() {
   const search = Route.useSearch();
-  return <JobApplicationListPage view={toListView(search)} />;
+  return (
+    <JobApplicationListPage view={toListView(search)} dialog={search.dialog} />
+  );
 }

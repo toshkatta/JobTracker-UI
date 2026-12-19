@@ -68,6 +68,18 @@
   }
 }
 
+/* Below the 640px breakpoint, edge to edge, scrolling as one page. */
+@media (width < 40rem) {
+  .fillsNarrowScreen {
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+}
+
 .header {
   display: flex;
   gap: var(--space-3);

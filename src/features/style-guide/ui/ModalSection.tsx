@@ -2,8 +2,12 @@ import { useState } from 'react';
 
 import { Button } from '@/shared/ui/Button.tsx';
 import { Confirmation } from '@/shared/ui/Confirmation.tsx';
+import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
+import { FormModal } from '@/shared/ui/FormModal.tsx';
 import { Modal } from '@/shared/ui/Modal.tsx';
 import { Select } from '@/shared/ui/Select.tsx';
+import { Textarea } from '@/shared/ui/Textarea.tsx';
+import { TextField } from '@/shared/ui/TextField.tsx';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -15,9 +19,12 @@ const SIZES = [
 
 type Size = (typeof SIZES)[number]['value'];
 
-// A modal with a select inside, and a confirmation that opens on top of it.
+// A modal with a select inside, and a confirmation that opens on top of it;
+// and a form modal, which saves by closing.
 export function ModalSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [when, setWhen] = useState<Date | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [size, setSize] = useState<Size>('medium');
 
@@ -26,6 +33,7 @@ export function ModalSection() {
       <h2 id="modal">Modal</h2>
       <div className={styles.row}>
         <Button onClick={() => setIsModalOpen(true)}>Open modal</Button>
+        <Button onClick={() => setIsFormOpen(true)}>Open form modal</Button>
       </div>
       <Modal
         isOpen={isModalOpen}
@@ -46,6 +54,21 @@ export function ModalSection() {
           onClose={() => setIsConfirming(false)}
         />
       </Modal>
+      <FormModal
+        isOpen={isFormOpen}
+        title="Example form"
+        onRequestClose={() => setIsFormOpen(false)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setIsFormOpen(false);
+        }}
+        submitLabel="Save"
+        isSubmitting={false}
+      >
+        <TextField label="Title" />
+        <DateTimeField label="When" value={when} onChange={setWhen} />
+        <Textarea label="Description" />
+      </FormModal>
     </section>
   );
 }

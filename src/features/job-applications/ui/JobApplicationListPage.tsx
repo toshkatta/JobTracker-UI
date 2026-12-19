@@ -5,7 +5,9 @@ import { useRef } from 'react';
 import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
 import { AppliedFilters } from '@/shared/ui/AppliedFilters.tsx';
+import { Button } from '@/shared/ui/Button.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
+import { Plus } from '@/shared/ui/icons.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
@@ -17,8 +19,10 @@ import {
   startingDirections,
   toListSearch,
   toStatusBadge,
+  type ListDialog,
   type ListView,
 } from '../domain/listSearch.ts';
+import { CreateJobApplicationModal } from './CreateJobApplicationModal.tsx';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
@@ -26,15 +30,21 @@ import { NoJobApplications } from './NoJobApplications.tsx';
 import { NoMatchingJobApplications } from './NoMatchingJobApplications.tsx';
 import { SortControl } from './SortControl.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
+import { useListDialog } from './useListDialog.ts';
 
 const PAGE_TITLE = 'Job applications';
 
 type JobApplicationListPageProps = {
   view: ListView;
+  dialog: ListDialog | undefined;
 };
 
-export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
+export function JobApplicationListPage({
+  view,
+  dialog,
+}: JobApplicationListPageProps) {
   const navigate = useNavigate();
+  const { openDialog, closeDialog } = useListDialog(view);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     ...jobApplicationQueries.list(view),
@@ -104,6 +114,18 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             : undefined
         }
         isNoteReloading={isPlaceholderData}
+        action={
+          // The empty state offers its own.
+          !hasNoJobApplications && (
+            <Button
+              variant="primary"
+              icon={Plus}
+              onClick={() => openDialog('new')}
+            >
+              New job application
+            </Button>
+          )
+        }
       />
       {!hasNoJobApplications && (
         <Toolbar>
@@ -159,7 +181,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             isRetrying={isFetching}
           />
         )}
-        {hasNoJobApplications && <NoJobApplications />}
+        {hasNoJobApplications && (
+          <NoJobApplications onCreate={() => openDialog('new')} />
+        )}
         {hasNoMatches && (
           <NoMatchingJobApplications
             onClearFilters={() => {
@@ -185,6 +209,11 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         )}
       </FilteredContent>
+      <CreateJobApplicationModal
+        isOpen={dialog === 'new'}
+        onRequestClose={closeDialog}
+        listSearch={toListSearch(view)}
+      />
     </PageContent>
   );
 }
