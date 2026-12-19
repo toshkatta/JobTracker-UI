@@ -24,6 +24,13 @@ export const SERVER_ERROR = {
   detail: 'An unexpected error occurred',
 } satisfies components['schemas']['InternalServerErrorProblem'];
 
+// Also the API's answer for another User's Job Application.
+export const ACME_NOT_FOUND = {
+  title: 'Job application not found',
+  status: 404,
+  detail: `Job application ${ACME.id} not found`,
+} satisfies components['schemas']['JobApplicationNotFoundProblem'];
+
 // `number` is the API's page, counted from 0.
 export function pageOf({
   content,

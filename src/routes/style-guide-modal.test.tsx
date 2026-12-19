@@ -1,0 +1,94 @@
+import { expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import { renderRoute } from '@/test/renderRoute.tsx';
+
+async function openExampleModal() {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const opener = screen
+    .getByRole('region', { name: 'Modal' })
+    .getByRole('button', { name: 'Open modal' });
+  await opener.click();
+  const modal = screen.getByRole('dialog', { name: 'Example modal' });
+  await expect.element(modal).toBeVisible();
+  return { screen, opener, modal };
+}
+
+it('moves focus to its first field when it opens', async () => {
+  const { modal } = await openExampleModal();
+
+  await expect
+    .element(modal.getByRole('combobox', { name: 'Size' }))
+    .toHaveFocus();
+});
+
+it('closes with its close button and returns focus to the button that opened it', async () => {
+  const { opener, modal } = await openExampleModal();
+
+  await modal.getByRole('button', { name: 'Close' }).click();
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.element(opener).toHaveFocus();
+});
+
+it('opens a select list inside the modal, and Escape closes only the list', async () => {
+  const { modal } = await openExampleModal();
+  const trigger = modal.getByRole('combobox', { name: 'Size' });
+
+  await trigger.click();
+  await modal.getByRole('option', { name: 'Large' }).click();
+  await expect.element(trigger).toHaveTextContent('Large');
+  await trigger.click();
+  await expect.element(modal.getByRole('listbox')).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(modal.getByRole('listbox')).not.toBeInTheDocument();
+  await expect.element(modal).toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+});
+
+it("shows every option of a select inside the modal, uncut by the modal's edges", async () => {
+  const { modal } = await openExampleModal();
+
+  await modal.getByRole('combobox', { name: 'Size' }).click();
+
+  for (const name of ['Small', 'Medium', 'Large']) {
+    await expect
+      .element(modal.getByRole('option', { name }))
+      .toBeInViewport({ ratio: 1 });
+  }
+});
+
+it('closes only the confirmation on top when the User presses Escape', async () => {
+  const { screen, modal } = await openExampleModal();
+  const discardChanges = modal.getByRole('button', {
+    name: 'Discard changes',
+  });
+  await discardChanges.click();
+  const confirmation = screen.getByRole('dialog', {
+    name: 'Discard changes?',
+  });
+  await expect
+    .element(confirmation.getByRole('button', { name: 'Keep editing' }))
+    .toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expect.element(modal).toBeVisible();
+  await expect.element(discardChanges).toHaveFocus();
+});
+
+it('closes the confirmation at once when its action needs no waiting', async () => {
+  const { screen, opener, modal } = await openExampleModal();
+  await modal.getByRole('button', { name: 'Discard changes' }).click();
+  const confirmation = screen.getByRole('dialog', {
+    name: 'Discard changes?',
+  });
+
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.element(opener).toHaveFocus();
+});

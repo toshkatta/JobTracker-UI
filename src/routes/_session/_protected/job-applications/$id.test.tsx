@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 
-import type { components } from '@/shared/api/schema.d.ts';
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   ACME,
+  ACME_NOT_FOUND,
   answersJobApplications,
   pageOf,
   SERVER_ERROR,
@@ -30,13 +30,6 @@ const answersAcme = http.get(
 
 const NOT_FOUND_MESSAGE =
   "Couldn't find that job application. It may have been deleted.";
-
-// Also the API's answer for another User's Job Application.
-const ACME_NOT_FOUND = {
-  title: 'Job application not found',
-  status: 404,
-  detail: `Job application ${ACME.id} not found`,
-} satisfies components['schemas']['JobApplicationNotFoundProblem'];
 
 const answersAcmeNotFound = http.get(
   '/api/job-applications/{id}',

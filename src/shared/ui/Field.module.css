@@ -7,10 +7,17 @@
   opacity: var(--opacity-disabled);
 }
 
+/* Only the text is clickable, and the pointer says so. */
 .label {
+  justify-self: start;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-sm);
+  cursor: pointer;
+}
+
+.field:has(.control:disabled, .control[data-disabled]) .label {
+  cursor: default;
 }
 
 .hint,

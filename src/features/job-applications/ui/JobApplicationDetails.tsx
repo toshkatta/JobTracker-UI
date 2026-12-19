@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
+
 import { formatDateTime, parseInstant } from '@/shared/time/instants.ts';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
+import { CardActions } from '@/shared/ui/CardActions.tsx';
 import { EuroAmount } from '@/shared/ui/EuroAmount.tsx';
 import { Summary } from '@/shared/ui/Summary.tsx';
 
@@ -10,10 +13,12 @@ import { statusBadges } from '../domain/statusBadges.ts';
 
 type JobApplicationDetailsProps = {
   jobApplication: JobApplication;
+  actions: ReactNode;
 };
 
 export function JobApplicationDetails({
   jobApplication,
+  actions,
 }: JobApplicationDetailsProps) {
   const { company, position, status, salary, appliedOn, createdAt, updatedAt } =
     jobApplication;
@@ -46,6 +51,7 @@ export function JobApplicationDetails({
           },
         ]}
       />
+      <CardActions>{actions}</CardActions>
     </Card>
   );
 }

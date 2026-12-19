@@ -1,30 +1,7 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
+import { createJobApplication } from './jobApplications.ts';
 import { createUser, getAccessToken, logIn } from './session.ts';
-
-async function createJobApplication({
-  request,
-  accessToken,
-  company,
-  status,
-}: {
-  request: APIRequestContext;
-  accessToken: string;
-  company: string;
-  status: 'APPLIED' | 'INTERVIEW' | 'OFFER';
-}) {
-  const created = await request.post('/api/job-applications', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    data: {
-      company,
-      position: 'Backend Developer',
-      status,
-      salary: null,
-      appliedOn: new Date().toISOString(),
-    },
-  });
-  expect(created.status()).toBe(201);
-}
 
 test('a User filters their list by two Statuses and finds a Job Application at each', async ({
   page,

@@ -61,7 +61,7 @@
   box-shadow: var(--shadow-popup);
   color: var(--color-text);
   clip-path: inset(var(--shadow-room));
-  transition: clip-path var(--duration-fast) var(--ease-out);
+  transition: clip-path var(--duration-popup) var(--ease-out);
 }
 
 .popup[data-starting-style],
@@ -131,7 +131,7 @@
   .popup[data-side='top'][data-starting-style],
   .popup[data-side='top'][data-ending-style] {
     clip-path: none;
-    transition: opacity var(--duration-fast) var(--ease-out);
+    transition: opacity var(--duration-popup) var(--ease-out);
   }
 
   .popup[data-starting-style],

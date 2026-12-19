@@ -12,6 +12,13 @@ const emulateColorScheme: BrowserCommand<[scheme: 'light' | 'dark' | null]> = (
   scheme,
 ) => page.emulateMedia({ colorScheme: scheme });
 
+// Lets a browser test emulate the OS asking for reduced motion; `null`
+// restores the browser's own. Typed for tests in src/test/browserCommands.ts.
+const emulateReducedMotion: BrowserCommand<[motion: 'reduce' | null]> = (
+  { page },
+  motion,
+) => page.emulateMedia({ reducedMotion: motion });
+
 // UTC+2 in winter, the season of the test fixtures.
 const BROWSER_TIME_ZONE = 'Europe/Sofia';
 
@@ -65,7 +72,7 @@ export default defineConfig((configEnv) =>
                   contextOptions: { timezoneId: BROWSER_TIME_ZONE },
                 }),
                 instances: [{ browser: 'chromium' }],
-                commands: { emulateColorScheme },
+                commands: { emulateColorScheme, emulateReducedMotion },
                 // The page's full HTML, printed by default under the ARIA tree,
                 // made a failing test's output about four times longer without
                 // helping: tests query by role, so the ARIA tree is enough.

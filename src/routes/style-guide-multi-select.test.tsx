@@ -30,7 +30,10 @@ const discards = {
     await userEvent.keyboard('{Escape}');
   },
   'a click outside': async (screen: Screen) => {
-    await screen.getByRole('heading', { name: 'Style guide' }).click();
+    // The open popup covers the page, so the click lands on its cover.
+    await screen
+      .getByRole('heading', { name: 'Style guide' })
+      .click({ force: true });
   },
 };
 

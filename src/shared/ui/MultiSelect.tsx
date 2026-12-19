@@ -6,7 +6,7 @@ import { Checkbox } from './Checkbox.tsx';
 import { Field } from './Field.tsx';
 import { ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
-import { usePopupContainer } from './popupContainer.ts';
+import { usePopupPlacement } from './popupContainer.ts';
 import type { SelectOption } from './Select.tsx';
 
 import fieldStyles from './Field.module.css';
@@ -40,7 +40,7 @@ export function MultiSelect<Value extends string>({
   id,
   ref,
 }: MultiSelectProps<Value>) {
-  const container = usePopupContainer();
+  const { container, positionMethod } = usePopupPlacement();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<readonly Value[]>(value);
   const chosen = options.filter((option) => value.includes(option.value));
@@ -70,10 +70,12 @@ export function MultiSelect<Value extends string>({
     setIsOpen(false);
   }
 
+  // Modal, as the select is: the page behind can't be clicked while it's open,
+  // so a click on its label closes it instead of reopening it.
   return (
     <Field id={id} label={label}>
       {(control) => (
-        <Popover.Root open={isOpen} onOpenChange={changeOpen}>
+        <Popover.Root modal open={isOpen} onOpenChange={changeOpen}>
           <Popover.Trigger
             {...control}
             ref={ref}
@@ -91,6 +93,7 @@ export function MultiSelect<Value extends string>({
           </Popover.Trigger>
           <Popover.Portal container={container}>
             <Popover.Positioner
+              positionMethod={positionMethod}
               side="bottom"
               align="start"
               sideOffset={POPUP_OFFSET_PX}

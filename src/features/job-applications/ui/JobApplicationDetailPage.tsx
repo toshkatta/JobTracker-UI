@@ -13,6 +13,7 @@ import { SidePanelLayout } from '@/shared/ui/SidePanelLayout.tsx';
 import { StandaloneLink } from '@/shared/ui/StandaloneLink.tsx';
 
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
+import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
 import { JobApplicationDetails } from './JobApplicationDetails.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
 import { forgetMissingJobApplication } from './jobApplicationRoute.ts';
@@ -54,7 +55,12 @@ export function JobApplicationDetailPage({
       </StandaloneLink>
       {data !== undefined && (
         <SidePanelLayout
-          panel={<JobApplicationDetails jobApplication={data} />}
+          panel={
+            <JobApplicationDetails
+              jobApplication={data}
+              actions={<DeleteJobApplicationAction jobApplication={data} />}
+            />
+          }
         >
           {/* The Notes spec renders here. */}
           <section aria-label="Notes" />
