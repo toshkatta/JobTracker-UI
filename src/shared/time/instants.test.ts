@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formatDate, formatDateTime, parseInstant } from './instants.ts';
+import {
+  formatDate,
+  formatDateTime,
+  parseInstant,
+  roundDownToMinute,
+} from './instants.ts';
 
 // Half past eleven at night in UTC is already the next day east of it.
 const LATE_EVENING_UTC = '2026-12-02T23:30:00Z';
@@ -49,6 +54,12 @@ describe.each([
 
   it(`shows the date and time as "${dateTime}", on a 24-hour clock`, () => {
     expect(formatDateTime(parseInstant(LATE_EVENING_UTC))).toBe(dateTime);
+  });
+
+  it('rounds a moment down to the start of its minute', () => {
+    expect(
+      roundDownToMinute(parseInstant('2026-12-02T23:30:59.999Z')).toISOString(),
+    ).toBe('2026-12-02T23:30:00.000Z');
   });
 });
 
