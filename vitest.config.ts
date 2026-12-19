@@ -29,6 +29,7 @@ export default defineConfig((configEnv) =>
               include: [
                 'src/**/domain/**/*.test.ts',
                 'src/shared/**/*.test.ts',
+                'vite.config.test.ts',
               ],
             },
           },

@@ -191,6 +191,7 @@
         "*.config.ts",
         "e2e/checkApiSchemaIsCurrent.ts",
         "e2e/checkBackendIsUp.ts",
+        "e2e/pruneOldRuns.ts",
         "tools/lint/*.js",
         "tools/lint/stylelint/*.js"
       ],

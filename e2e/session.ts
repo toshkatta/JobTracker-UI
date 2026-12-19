@@ -13,8 +13,12 @@ export async function createUser({ request }: { request: APIRequestContext }) {
   return email;
 }
 
-// The page must be showing the login form.
+// Waits for the login page first: the register page has an Email field too,
+// and a fill during the navigation would land on the page being left.
 export async function logIn({ page, email }: { page: Page; email: string }) {
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Log in' }),
+  ).toBeVisible();
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
@@ -25,7 +29,7 @@ export function newUserEmail() {
   return `e2e-${randomUUID()}@example.com`;
 }
 
-// The page must be showing the register form.
+// Waits for the register page first, as logIn waits for its own.
 export async function register({
   page,
   email,
@@ -35,6 +39,9 @@ export async function register({
   email: string;
   password?: string;
 }) {
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Create an account' }),
+  ).toBeVisible();
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm password', { exact: true }).fill(password);

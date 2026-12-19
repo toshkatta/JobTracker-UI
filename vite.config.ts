@@ -6,6 +6,10 @@ import { themeScript } from './src/shared/theme/themeScript.ts';
 
 const DEFAULT_API_PROXY_TARGET = 'http://localhost:8081';
 
+// The end-to-end tests' own dev server: it never watches the files, so an edit
+// during a run can't reload a page mid-test.
+export const E2E_MODE = 'e2e';
+
 // Where the dev server proxies /api: API_PROXY_TARGET from the environment or
 // a .env file. An empty prefix reads variables without the VITE_ prefix too;
 // they stay in this config and never reach the client bundle.
@@ -27,6 +31,7 @@ function themeScriptPlugin(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   server: {
+    ...(mode === E2E_MODE && { watch: null, hmr: false }),
     // Same-origin API (ADR 0003). Cookie paths and domains are left as the
     // backend sets them.
     proxy: {
@@ -38,9 +43,14 @@ export default defineConfig(({ mode }) => ({
   },
   // Dependencies Vite would otherwise find only when a page first imports
   // them: bundling one then reloads the page, which fails the first browser
-  // test run after it is added. List each entry point a component imports.
+  // test run after it is added. List each entry point a component imports;
+  // a unit test checks Base UI's.
   optimizeDeps: {
-    include: ['@base-ui/react/select', '@base-ui/react/tooltip'],
+    include: [
+      '@base-ui/react/popover',
+      '@base-ui/react/select',
+      '@base-ui/react/tooltip',
+    ],
   },
   plugins: [
     // The router plugin must come before the React plugin.
