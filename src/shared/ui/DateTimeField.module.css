@@ -107,7 +107,6 @@
   border-end-end-radius: var(--radius-lg);
 }
 
-/* The time column fades at its top and bottom edges. */
 .calendar :global(.react-datepicker__time-list) {
   mask-image: linear-gradient(
     transparent,

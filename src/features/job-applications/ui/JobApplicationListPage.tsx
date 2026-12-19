@@ -36,7 +36,6 @@ const PAGE_TITLE = 'Job applications';
 
 type JobApplicationListPageProps = {
   view: ListView;
-  // The modal open over the list.
   dialog: ListDialog | undefined;
 };
 

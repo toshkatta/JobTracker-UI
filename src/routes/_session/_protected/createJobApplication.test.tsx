@@ -124,6 +124,11 @@ async function fillGlobex(modal: ReturnType<typeof createModal>) {
     .fill('Frontend Developer');
 }
 
+// A modal that began closing still shows while it zooms out over 300 ms.
+async function waitOutModalClose() {
+  await new Promise((resolve) => setTimeout(resolve, 600));
+}
+
 it('opens the create modal from the list, with dialog=new in the URL and the company focused', async () => {
   const screen = await renderList();
   await expect
@@ -345,6 +350,7 @@ it('closes only the calendar on Escape, keeping the modal open', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(times).not.toBeInTheDocument();
+  await waitOutModalClose();
   await expect.element(modal).toBeVisible();
 });
 
@@ -448,6 +454,7 @@ it('shows the submit button loading and refuses to close while saving', async ()
     .toBeDisabled();
   await userEvent.keyboard('{Escape}');
   await modal.getByRole('button', { name: 'Close' }).click();
+  await waitOutModalClose();
   await expect.element(modal).toBeVisible();
   expect(screen.router.state.location.search).toEqual({ dialog: 'new' });
 
@@ -475,6 +482,23 @@ it('opens the calendar with ↓, and Escape on a day closes only the calendar', 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(times).not.toBeInTheDocument();
+  await waitOutModalClose();
   await expect.element(modal).toBeVisible();
   await expect.element(appliedOn).toHaveFocus();
+});
+
+it('refuses a typed Applied On on a later day without sending anything', async () => {
+  freezeDateAt(NOW);
+  const { requests, handler } = answersCreate();
+  const { modal } = await renderCreateModal({ handlers: [handler] });
+  await fillGlobex(modal);
+  const appliedOn = modal.getByRole('textbox', { name: 'Applied On' });
+  await appliedOn.fill('11 Dec 2026, 09:00');
+
+  await modal.getByRole('button', { name: 'Add job application' }).click();
+
+  await expect
+    .element(appliedOn)
+    .toHaveAccessibleDescription("Can't be later than now.");
+  expect(requests).toEqual([]);
 });

@@ -6,7 +6,11 @@ import {
 } from 'react';
 import DatePicker from 'react-datepicker';
 
-import { DATE_TIME_FORMAT } from '@/shared/time/instants.ts';
+import {
+  DATE_TIME_FORMAT,
+  parseDateTime,
+  TIME_FORMAT,
+} from '@/shared/time/instants.ts';
 
 import { Field, type FieldMessages } from './Field.tsx';
 
@@ -53,6 +57,17 @@ export function DateTimeField({
     focus: () => wrapperRef.current?.querySelector('input')?.focus(),
   }));
 
+  // The picker drops a typed day it greys out, keeping the old value, so a
+  // typed date reaches the form here and its validation names the problem.
+  function passTypedDate(event?: { target: EventTarget | null }) {
+    if (event?.target instanceof HTMLInputElement) {
+      const typed = parseDateTime(event.target.value);
+      if (typed !== undefined) {
+        onChange(typed);
+      }
+    }
+  }
+
   // The calendar opens on a click or ↓, never on focus, so Enter in the closed
   // field submits the form instead of opening it.
   function openOnArrowDown(event: KeyboardEvent<HTMLElement>) {
@@ -79,11 +94,12 @@ export function DateTimeField({
             popperClassName={styles.popper}
             selected={value}
             onChange={onChange}
+            onChangeRaw={passTypedDate}
             onBlur={onBlur}
             onKeyDown={openOnArrowDown}
             dateFormat={DATE_TIME_FORMAT}
             showTimeSelect
-            timeFormat="HH:mm"
+            timeFormat={TIME_FORMAT}
             timeIntervals={TIME_STEP_MINUTES}
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? undefined : new Date()}

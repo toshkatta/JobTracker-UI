@@ -14,17 +14,14 @@ import { Select } from '@/shared/ui/Select.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 import { ToneIcon } from '@/shared/ui/ToneIcon.tsx';
 
+import { STATUSES } from '../domain/jobApplication.ts';
 import {
   createJobApplicationFormSchema,
   JOB_APPLICATION_FIELDS,
   type JobApplicationFormValues,
   type JobApplicationRequest,
 } from '../domain/jobApplicationForm.ts';
-import {
-  STATUS_SLUGS,
-  toStatusBadge,
-  toStatusCode,
-} from '../domain/listSearch.ts';
+import { statusBadges } from '../domain/statusBadges.ts';
 
 // What saving ended with. Saved: the modal closes, then `afterClose` runs.
 // Otherwise it stays open, with the errors shown, for another try.
@@ -53,10 +50,10 @@ const failureMessages = {
   failed: FAILED_MESSAGE,
 } satisfies Record<'unreachable' | 'failed', string>;
 
-const statusOptions = STATUS_SLUGS.map((slug) => {
-  const { label, tone, icon } = toStatusBadge(slug);
+const statusOptions = STATUSES.map((status) => {
+  const { label, tone, icon } = statusBadges[status];
   return {
-    value: toStatusCode(slug),
+    value: status,
     text: label,
     content: <ToneIcon tone={tone} icon={icon} />,
   };
@@ -74,7 +71,7 @@ const resolveAtSubmit: Resolver<
     options,
   );
 
-// The one form for creating and editing a Job Application, in a modal.
+// The Job Application form in a modal, for creating one; editing will share it.
 export function JobApplicationFormModal({
   isOpen,
   title,

@@ -2,22 +2,13 @@ import { z } from 'zod';
 
 import type { components } from '@/shared/api/schema.d.ts';
 
-import type { Status } from './jobApplication.ts';
+import { STATUSES, type Status } from './jobApplication.ts';
 import { formatSalary } from './salary.ts';
 
 // The API's own limits. It counts text in Unicode code points, so an emoji
 // counts as one character, where JavaScript's `length` counts two.
 const TEXT_MAX_LENGTH = 100;
 const SALARY_MAX = 2_147_483_647;
-
-const STATUSES = [
-  'APPLIED',
-  'INTERVIEW',
-  'OFFER',
-  'ACCEPTED',
-  'REJECTED',
-  'WITHDRAWN',
-] as const satisfies readonly Status[];
 
 // The fields the API names in its field errors, in the form's order.
 export const JOB_APPLICATION_FIELDS = [
@@ -26,7 +17,7 @@ export const JOB_APPLICATION_FIELDS = [
   'status',
   'appliedOn',
   'salary',
-] as const;
+] as const satisfies readonly (keyof JobApplicationFormValues)[];
 
 // As the fields hold them: Applied On is null while empty or unreadable, and
 // the salary is the text typed.
@@ -48,7 +39,6 @@ export function createJobApplicationFormSchema({ now }: { now: Date }) {
     company: requiredText('Enter the company.'),
     position: requiredText('Enter the position.'),
     status: z.enum(STATUSES),
-    // null while the field is empty or what was typed can't be read.
     appliedOn: z
       .date()
       .nullable()

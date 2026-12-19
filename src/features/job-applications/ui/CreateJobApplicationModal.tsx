@@ -4,10 +4,8 @@ import { useState } from 'react';
 import { roundDownToMinute } from '@/shared/time/instants.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
-import {
-  useCreateJobApplication,
-  type CreateOutcome,
-} from '../api/jobApplicationMutations.ts';
+import { useCreateJobApplication } from '../api/jobApplicationMutations.ts';
+import type { JobApplication } from '../domain/jobApplication.ts';
 import type { JobApplicationRequest } from '../domain/jobApplicationForm.ts';
 import type { ListSearch } from '../domain/listSearch.ts';
 import {
@@ -31,11 +29,7 @@ export function CreateJobApplicationModal({
   const { mutateAsync } = useCreateJobApplication();
   const openCount = useOpenCount(isOpen);
 
-  function showCreated({
-    id,
-    company,
-    position,
-  }: Extract<CreateOutcome, { outcome: 'created' }>['jobApplication']) {
+  function showCreated({ id, company, position }: JobApplication) {
     // In place of the modal's history entry, so back returns to the list.
     void navigate({
       to: '/job-applications/$id',
