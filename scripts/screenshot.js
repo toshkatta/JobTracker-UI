@@ -1,35 +1,5 @@
 // Captures a page of the running dev server in the light and the dark theme,
-// for checking a changed screen in both: `npm run screenshot -- /style-guide`.
-// `--hover <role>:<name>` or `--focus <role>:<name>` captures the area around
-// one element in that state instead, to check a tooltip, a popup, a hover
-// style or a focus ring: `npm run screenshot -- /style-guide --hover
-// button:Delete`. The images go to .screenshots/, which is emptied first;
-// delete it once the check is done. `--login` logs in as the local dev
-// account first, for a page only a logged-in User can see: `npm run screenshot
-// -- / --login`. `--demo` logs in as the demo account instead, whose Job
-// Applications `npm run seed:demo` fills, for a page that needs data, such as
-// the list with several pages: `npm run screenshot -- /?page=2 --demo`. `--hold <api-path>` leaves every request to that API path
-// unanswered while the page loads, to check a loading state such as a delayed
-// spinner or skeletons: `npm run screenshot -- / --hold /api/auth/web/refresh`.
-// `--fail <api-path>` answers every request to that API path with a 503, to
-// check an error state. `--no-answer <api-path>` refuses the connection for
-// every request to that API path, as when the server can't be reached. Both
-// wait out the app's retries, so a load error state is captured, not its spinner.
-// `--answer <api-path>=<status>[,<header>:<value>]...` answers every request
-// to that API path with that status and a problem+json body, repeatable, to
-// check how a form shows one answer:
-// `--answer /api/auth/web/login=429,Retry-After:42`. `--fill <label>=<value>`
-// types into the field with that label once the page has loaded, repeatable
-// and before any click. `--click <role>:<name>` presses an element once the
-// page has loaded, repeatable and in order, to check what a press shows, such
-// as a toast: `npm run screenshot -- / --login --fail /api/auth/web/logout
-// --click "button:Log out"`. `--wait-for-load` waits for the page the last
-// --click loads, such as a reload, and captures that: `npm run screenshot -- /
-// --login --fail /api/users/me --click "button:Reload the page"
-// --wait-for-load`. Routes from --hold, --fail, --no-answer and --answer still
-// apply after it. `--reduced-motion` captures with prefers-reduced-motion set.
-// `--width <px>` sets the window's width (default 1280), to check a layout
-// below a breakpoint: `npm run screenshot -- / --login --width 375`.
+// for checking a changed screen in both. HELP below lists every option.
 import { mkdir, rm } from 'node:fs/promises';
 import { STATUS_CODES } from 'node:http';
 import { resolve } from 'node:path';
@@ -43,7 +13,39 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--help]';
+const HELP = `${USAGE}
+
+Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
+theme into .screenshots/, emptied first. Delete it once the check is done.
+
+  --hover <role>:<name>   Capture the area around that element while hovered,
+  --focus <role>:<name>   or focused: a tooltip, a popup, a focus ring.
+  --login                 Log in as the dev account (README) first, for a page
+                          only a logged-in User can see.
+  --demo                  Log in as the demo account \`npm run seed:demo\` fills,
+                          for a page that needs data, such as the list.
+  --hold <api-path>       Leave requests to that path unanswered: a loading state.
+  --fail <api-path>       Answer them with a 503.
+  --no-answer <api-path>  Refuse their connection, as when the server can't be
+                          reached. --fail and --no-answer wait out the app's
+                          retries, so the load error state is captured.
+  --answer <api-path>=<status>[,<header>:<value>]...
+                          Answer with that status and a problem+json body, such
+                          as /api/auth/web/login=429,Retry-After:42. Repeatable.
+  --fill <label>=<value>  Type into the field with that label. Repeatable; runs
+                          before any click.
+  --click <role>:<name>   Press that element once the page has loaded, such as a
+                          button that shows a toast. Repeatable, in order.
+  --wait-for-load         Capture the page the last --click loads, such as a
+                          reload. Routes from --hold, --fail, --no-answer and
+                          --answer still apply.
+  --reduced-motion        Capture with prefers-reduced-motion set.
+  --width <px>            The window's width (default 1280), for a layout below
+                          a breakpoint.
+  --help                  Print this.
+
+Example: npm run screenshot -- / --login --fail /api/auth/web/logout --click "button:Log out"`;
 
 // The local dev account (README, "Running the app"). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
@@ -82,8 +84,13 @@ const { values, positionals } = parseArgs({
     'wait-for-load': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     width: { type: 'string' },
+    help: { type: 'boolean', default: false },
   },
 });
+if (values.help) {
+  console.log(HELP);
+  process.exit(0);
+}
 const [path] = positionals;
 const state = readState(values);
 const clicks = values.click.map(readTarget);
@@ -386,7 +393,8 @@ const fileStem =
   state === undefined
     ? pageStem
     : `${pageStem}-${state.action}-${slug(`${state.role} ${state.name}`)}`;
-const browser = await chromium.launch();
+// The installed Chrome, the browser the tests run in (vitest.config.ts).
+const browser = await chromium.launch({ channel: 'chrome' });
 try {
   if (values.login) {
     const setup = await browser.newContext();

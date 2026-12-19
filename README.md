@@ -69,14 +69,15 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 ## Tests
 
 ```sh
-npx playwright install chromium   # once, to get the browser the tests run in
 npm test
 ```
+
+The browser tests and `npm run screenshot` run in the installed Google Chrome, the same browser CI uses.
 
 There are two levels, both run by Vitest:
 
 - **Unit** (`unit` project, Node): pure functions in a feature's `domain` folder, in `*.test.ts` files beside them.
-- **Browser** (`browser` project, headless Chromium through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
+- **Browser** (`browser` project, headless Chrome through Playwright): routes rendered for real with `vitest-browser-react`, in `*.test.tsx` files. A test mounts the app's real route tree at a URL with `renderRoute` from `src/test/renderRoute.tsx`, which gives every test its own query cache (no retries) and in-memory history, then asserts on what a user sees, queried by role and accessible name.
 
 Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. An API request no handler matches fails the test; MSW answers it with a 500, so it never reaches the backend.
 
