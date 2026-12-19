@@ -457,3 +457,24 @@ it('shows the submit button loading and refuses to close while saving', async ()
     .element(screen.getByRole('heading', { level: 1, name: 'Globex' }))
     .toBeVisible();
 });
+
+it('opens the calendar with ↓, and Escape on a day closes only the calendar', async () => {
+  const { modal } = await renderCreateModal();
+  const appliedOn = modal.getByRole('textbox', { name: 'Applied On' });
+  await appliedOn.click();
+  await userEvent.keyboard('{Escape}');
+  const times = modal.getByRole('listbox', { name: 'Time' });
+  await expect.element(times).not.toBeInTheDocument();
+
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(times).toBeVisible();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(modal.getByRole('gridcell', { selected: true }))
+    .toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(times).not.toBeInTheDocument();
+  await expect.element(modal).toBeVisible();
+  await expect.element(appliedOn).toHaveFocus();
+});
