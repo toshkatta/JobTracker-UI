@@ -163,6 +163,7 @@
               "openapi-fetch": ["src/shared/api/client.ts"],
               "openapi-react-query": ["src/shared/api/client.ts"],
               "@base-ui/react": [
+                "src/shared/ui/MultiSelect.tsx",
                 "src/shared/ui/Select.tsx",
                 "src/shared/ui/Tooltip.tsx",
                 "src/shared/ui/TooltipProvider.tsx"

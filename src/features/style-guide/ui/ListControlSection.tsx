@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-import { AppliedFilters } from '@/shared/ui/AppliedFilters.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { ControlGroup } from '@/shared/ui/ControlGroup.tsx';
 import { ArrowDownWideNarrow } from '@/shared/ui/icons.ts';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
 import { Select } from '@/shared/ui/Select.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
+
+import { AppliedFiltersDemo } from './AppliedFiltersDemo.tsx';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -59,18 +60,7 @@ export function ListControlSection() {
           }
         />
       </Toolbar>
-      <h3>Applied filters</h3>
-      <p className={styles.label}>
-        A line under the controls naming each filter in force, ending with the
-        action that clears them.
-      </p>
-      <AppliedFilters
-        filters={[
-          { name: 'Size', value: 'Medium' },
-          { name: 'Colour', value: 'Pine' },
-        ]}
-        onClear={() => {}}
-      />
+      <AppliedFiltersDemo />
       <h3>Pagination</h3>
       <p className={styles.label}>
         First and previous are disabled on the first page; next and last on the

@@ -1,9 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
+import { useRef } from 'react';
 
 import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
 import { AppliedFilters } from '@/shared/ui/AppliedFilters.tsx';
+import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
@@ -14,9 +16,10 @@ import {
   FIRST_PAGE,
   startingDirections,
   toListSearch,
-  toStatusName,
+  toStatusCode,
   type ListView,
 } from '../domain/listSearch.ts';
+import { statusBadges } from '../domain/statusBadges.ts';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
@@ -33,6 +36,7 @@ type JobApplicationListPageProps = {
 
 export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const navigate = useNavigate();
+  const statusFilterRef = useRef<HTMLButtonElement>(null);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     ...jobApplicationQueries.list(view),
     // The previous view's cards stay, dimmed, until this one's arrive. If this
@@ -60,9 +64,19 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     void navigate({ to: '/', search: toListSearch(nextView) });
   }
 
-  // A new filter or sort starts over at page 1.
+  // A new sort starts over at page 1.
   function showFirstPage(changes: Partial<ListView>) {
     showView({ ...view, ...changes, page: FIRST_PAGE });
+  }
+
+  // So does a new filter, and the applied-filters line and the content under
+  // it animate to their new places.
+  function showFilteredView(changes: Partial<ListView>) {
+    void navigate({
+      to: '/',
+      search: toListSearch({ ...view, ...changes, page: FIRST_PAGE }),
+      viewTransition: true,
+    });
   }
 
   function retryList() {
@@ -94,9 +108,10 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       {!hasNoJobApplications && (
         <Toolbar>
           <StatusFilter
+            ref={statusFilterRef}
             status={view.status}
             onChange={(status) => {
-              showFirstPage({ status });
+              showFilteredView({ status });
             }}
           />
           <SortControl
@@ -113,47 +128,62 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       )}
       {view.status !== undefined && (
         <AppliedFilters
-          filters={[{ name: 'Status', value: toStatusName(view.status) }]}
+          groups={[
+            {
+              name: 'Status',
+              pills: [
+                {
+                  ...statusBadges[toStatusCode(view.status)],
+                  onRemove: () => {
+                    showFilteredView({ status: undefined });
+                  },
+                },
+              ],
+            },
+          ]}
           onClear={() => {
-            showFirstPage({ status: undefined });
+            showFilteredView({ status: undefined });
           }}
+          focusTargetWhenEmpty={statusFilterRef}
         />
       )}
-      {isLoadingFirstCards && <JobApplicationListSkeleton />}
-      {data === undefined && shownError !== undefined && (
-        <JobApplicationLoadError
-          reason={getLoadFailureReason(shownError)}
-          failedMessage="Couldn't load your job applications."
-          onRetry={retryList}
-          isRetrying={isFetching}
-        />
-      )}
-      {hasNoJobApplications && <NoJobApplications />}
-      {hasNoMatches && view.status !== undefined && (
-        <NoMatchingJobApplications
-          status={view.status}
-          onClearFilter={() => {
-            showFirstPage({ status: undefined });
-          }}
-        />
-      )}
-      {cards.length > 0 && (
-        <JobApplicationList
-          jobApplications={cards}
-          isReloading={isPlaceholderData}
-          listSearch={toListSearch(view)}
-        />
-      )}
-      {totalPages > 1 && (
-        <Pagination
-          label="Pages"
-          page={view.page}
-          pageCount={totalPages}
-          onPageChange={(page) => {
-            showView({ ...view, page });
-          }}
-        />
-      )}
+      <FilteredContent>
+        {isLoadingFirstCards && <JobApplicationListSkeleton />}
+        {data === undefined && shownError !== undefined && (
+          <JobApplicationLoadError
+            reason={getLoadFailureReason(shownError)}
+            failedMessage="Couldn't load your job applications."
+            onRetry={retryList}
+            isRetrying={isFetching}
+          />
+        )}
+        {hasNoJobApplications && <NoJobApplications />}
+        {hasNoMatches && view.status !== undefined && (
+          <NoMatchingJobApplications
+            status={view.status}
+            onClearFilter={() => {
+              showFilteredView({ status: undefined });
+            }}
+          />
+        )}
+        {cards.length > 0 && (
+          <JobApplicationList
+            jobApplications={cards}
+            isReloading={isPlaceholderData}
+            listSearch={toListSearch(view)}
+          />
+        )}
+        {totalPages > 1 && (
+          <Pagination
+            label="Pages"
+            page={view.page}
+            pageCount={totalPages}
+            onPageChange={(page) => {
+              showView({ ...view, page });
+            }}
+          />
+        )}
+      </FilteredContent>
     </PageContent>
   );
 }

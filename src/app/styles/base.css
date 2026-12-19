@@ -99,3 +99,73 @@ table {
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-muted);
 }
+
+/*
+ * Filter changes run as view transitions (the design spec's Motion): parts
+ * slide and resize to their new places, and a filter pill fades and scales in
+ * or out. A pill is the only child of its image pair when it comes or goes.
+ */
+/* stylelint-disable selector-no-unmatchable -- :only-child does match an image pair's old or new image. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-modal);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-new(*.pill):only-child {
+  animation-name: pill-in;
+}
+
+::view-transition-old(*.pill):only-child {
+  animation-name: pill-out;
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-pill-hidden));
+  }
+}
+
+@keyframes pill-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--scale-pill-hidden));
+  }
+}
+
+/* With reduced motion, everything takes its new place at once; pills fade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  ::view-transition-old(*) {
+    opacity: 0;
+  }
+
+  ::view-transition-new(*.pill):only-child {
+    animation: pill-fade-in var(--duration-modal) var(--ease-out) both;
+  }
+
+  ::view-transition-old(*.pill):only-child {
+    opacity: 1;
+    animation: pill-fade-out var(--duration-modal) var(--ease-out) both;
+  }
+}
+
+@keyframes pill-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pill-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* stylelint-enable selector-no-unmatchable */

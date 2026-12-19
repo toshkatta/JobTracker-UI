@@ -1,0 +1,5 @@
+/* Stacks its parts with the page's own gap, as if it weren't there. */
+.content {
+  display: grid;
+  gap: var(--space-6);
+}

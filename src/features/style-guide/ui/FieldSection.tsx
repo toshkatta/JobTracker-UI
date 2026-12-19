@@ -3,6 +3,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { Info, Mail } from '@/shared/ui/icons.ts';
+import { MultiSelect } from '@/shared/ui/MultiSelect.tsx';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { Select, type SelectOption } from '@/shared/ui/Select.tsx';
 import { Textarea } from '@/shared/ui/Textarea.tsx';
@@ -138,6 +139,32 @@ export function FieldSection() {
           />
         </State>
       </FieldStates>
+      <FieldStates id="multi-select" title="Multi-select">
+        <State name="None chosen">
+          <MultiSelectDemo label="Size" options={SIZES} />
+        </State>
+        <State name="One chosen">
+          <MultiSelectDemo
+            label="Size"
+            options={SIZES}
+            initialValue={['medium']}
+          />
+        </State>
+        <State name="Several chosen">
+          <MultiSelectDemo
+            label="Size"
+            options={SIZES}
+            initialValue={['small', 'large']}
+          />
+        </State>
+        <State name="With badges">
+          <MultiSelectDemo
+            label="Plan"
+            options={PLANS}
+            initialValue={['pro']}
+          />
+        </State>
+      </FieldStates>
       <FieldStates id="checkbox" title="Checkbox">
         <State name="Empty">
           <Checkbox label="Important" />
@@ -190,6 +217,40 @@ function SelectDemo<Value extends string>({
 }) {
   const [value, setValue] = useState(initialValue);
   return <Select {...props} value={value} onChange={setValue} />;
+}
+
+// Reports each Apply beside the field, so a test can see what it handed over.
+function MultiSelectDemo<Value extends string>({
+  label,
+  options,
+  initialValue = [],
+}: {
+  label: string;
+  options: readonly SelectOption<Value>[];
+  initialValue?: readonly Value[];
+}) {
+  const [value, setValue] = useState(initialValue);
+  const [applied, setApplied] = useState<string>();
+  return (
+    <>
+      <MultiSelect
+        label={label}
+        options={options}
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          setApplied(next.join(', '));
+        }}
+        placeholder={`Any ${label.toLowerCase()}`}
+        describeCount={(count) => `${count} ${label.toLowerCase()}s`}
+      />
+      {applied !== undefined && (
+        <output className={pageStyles.label}>
+          Applied: {applied === '' ? 'none' : applied}
+        </output>
+      )}
+    </>
+  );
 }
 
 function FieldStates({

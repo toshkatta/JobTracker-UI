@@ -1,29 +1,50 @@
+/*
+ * The pills, group names and the clear button flow as one line of text, so
+ * they wrap together and "Clear filters" stays at the end.
+ */
 .line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  align-items: center;
+  margin-block: calc(-1 * var(--space-1));
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.groups,
+.group,
+.pills {
+  display: inline;
   padding: 0;
   list-style: none;
 }
 
-.filter {
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-full);
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--color-surface);
+.groupName,
+.pill,
+.clear {
+  display: inline-block;
+  margin-block: var(--space-1);
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+}
+
+.groupName {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
 
-.value {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
+/* Global styles in base.css fade and scale a pill in and out by this class. */
+.pill {
+  view-transition-class: pill;
+}
+
+/* The space between groups is wider than the space between pills. */
+.group:not(:last-child) .pill:last-child {
+  margin-inline-end: var(--space-4);
+}
+
+.remove {
+  border-radius: var(--radius-full);
+  padding: 0;
+  color: inherit;
+}
+
+.remove:hover:not(:disabled) {
+  background-color: var(--badge-border);
 }
