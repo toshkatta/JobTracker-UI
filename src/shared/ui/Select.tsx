@@ -4,7 +4,7 @@ import { useState, type ReactNode, type Ref } from 'react';
 import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
-import { usePopupContainer } from './popupContainer.ts';
+import { usePopupPlacement } from './popupContainer.ts';
 
 import fieldStyles from './Field.module.css';
 import styles from './Select.module.css';
@@ -50,7 +50,7 @@ export function Select<Value extends string>({
   disabled,
   ref,
 }: SelectProps<Value>) {
-  const container = usePopupContainer();
+  const { container, positionMethod } = usePopupPlacement();
   // Focus moves into the open list, so only a blur while it's closed leaves the
   // select; otherwise opening it would mark the form field touched.
   const [isOpen, setIsOpen] = useState(false);
@@ -104,6 +104,7 @@ export function Select<Value extends string>({
           </BaseSelect.Trigger>
           <BaseSelect.Portal container={container}>
             <BaseSelect.Positioner
+              positionMethod={positionMethod}
               alignItemWithTrigger={false}
               side="bottom"
               align="start"

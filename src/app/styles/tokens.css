@@ -62,18 +62,25 @@
 
   /* Motion */
   --duration-fast: 150ms;
-  --duration-modal: 200ms;
+  --duration-popup: 300ms;
+  --duration-modal: 300ms;
   --duration-toast: 400ms;
   --duration-spin: 800ms;
   --duration-pulse: 1600ms;
   --duration-shimmer: 1600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Gentler than --ease-out, so a modal's zoom can be seen rather than snap */
+  --ease-modal: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-in-out: ease-in-out;
   --ease-linear: linear;
   --backdrop-blur: 4px;
 
   /* The size a filter pill grows from as it appears and shrinks to as it goes */
   --scale-pill-hidden: 0.8;
+
+  /* The size a modal zooms in from as it opens and out to as it closes */
+  --scale-modal-hidden: 0.9;
 
   /*
    * Layout: the page width; the narrowest column of a card or field grid; a
@@ -87,6 +94,9 @@
 
   /* The widest the login and register cards grow */
   --card-page-max-width: 25rem;
+
+  /* The widest a modal grows */
+  --modal-max-width: 30rem;
 
   /* The tallest a select's list grows before it scrolls */
   --select-list-max-height: min(20rem, 50dvh);

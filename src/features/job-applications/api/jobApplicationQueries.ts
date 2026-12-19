@@ -11,9 +11,11 @@ export const LIST_PAGE_SIZE = 12;
 
 export const jobApplicationQueries = {
   all: () => ['jobApplications'] as const,
+  // Every list view, without the detail queries.
+  lists: () => [...jobApplicationQueries.all(), 'list'] as const,
   list: (view: ListView) =>
     queryOptions({
-      queryKey: [...jobApplicationQueries.all(), 'list', view] as const,
+      queryKey: [...jobApplicationQueries.lists(), view] as const,
       queryFn: () => fetchJobApplicationPage(view),
     }),
   detail: (id: string) =>

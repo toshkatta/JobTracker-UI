@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { renderRoute } from '@/test/renderRoute.tsx';
 
@@ -79,4 +80,84 @@ it('describes a field with its hint', async () => {
     .element(field)
     .toHaveAccessibleDescription('We only use it to sign you in.');
   await expect.element(field).not.toHaveAttribute('aria-invalid');
+});
+
+it('focuses a text field from a click on its label', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const filled = screen
+    .getByRole('region', { name: 'Text field' })
+    .getByRole('group', { name: 'Filled' });
+
+  await filled.getByText('Email', { exact: true }).click();
+
+  await expect
+    .element(filled.getByRole('textbox', { name: 'Email' }))
+    .toHaveFocus();
+});
+
+it('opens a select from a click on its label', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const filled = screen
+    .getByRole('region', { name: 'Select' })
+    .getByRole('group', { name: 'Filled' });
+
+  await filled.getByText('Size', { exact: true }).click();
+
+  await expect.element(screen.getByRole('listbox')).toBeVisible();
+});
+
+it('opens a multi-select from a click on its label', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const oneChosen = screen
+    .getByRole('region', { name: 'Multi-select' })
+    .getByRole('group', { name: 'One chosen' });
+
+  await oneChosen.getByText('Size', { exact: true }).click();
+
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Size' }))
+    .toBeVisible();
+});
+
+it('does nothing on a click in the empty space beside a label', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const filled = screen
+    .getByRole('region', { name: 'Select' })
+    .getByRole('group', { name: 'Filled' });
+  const trigger = filled.getByRole('combobox', { name: 'Size' });
+  const field = trigger.element().parentElement;
+  if (field === null) {
+    throw new Error('The select has no field around it');
+  }
+
+  // The label's row, at the far end from its text.
+  await userEvent.click(field, {
+    position: { x: field.clientWidth - 2, y: 2 },
+  });
+
+  await expect.element(trigger).not.toHaveFocus();
+  expect(screen.getByRole('listbox').all()).toHaveLength(0);
+});
+
+it('closes a select and a multi-select on a second click on its label', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const selectLabel = screen
+    .getByRole('region', { name: 'Select' })
+    .getByRole('group', { name: 'Filled' })
+    .getByText('Size', { exact: true });
+  const multiSelectLabel = screen
+    .getByRole('region', { name: 'Multi-select' })
+    .getByRole('group', { name: 'One chosen' })
+    .getByText('Size', { exact: true });
+
+  await selectLabel.click();
+  await expect.element(screen.getByRole('listbox')).toBeVisible();
+  await selectLabel.click({ force: true });
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+
+  await multiSelectLabel.click();
+  const popup = screen.getByRole('dialog', { name: 'Size' });
+  await expect.element(popup).toBeVisible();
+  await multiSelectLabel.click({ force: true });
+  await expect.element(popup).not.toBeInTheDocument();
 });

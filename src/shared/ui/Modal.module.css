@@ -1,0 +1,95 @@
+/*
+ * Zooms and fades in and out, with the backdrop darkening and blurring along.
+ * `display` and `overlay` change at the end of the closing transition, so the
+ * dialog stays in the top layer while it animates out.
+ */
+.modal {
+  inline-size: min(100% - 2 * var(--space-4), var(--modal-max-width));
+  max-inline-size: none;
+  margin: auto;
+  border: var(--border-width) solid var(--color-floating-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  background-color: var(--color-floating-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-modal);
+  opacity: 0;
+  transform: scale(var(--scale-modal-hidden));
+  transition:
+    opacity var(--duration-modal) var(--ease-modal),
+    transform var(--duration-modal) var(--ease-modal),
+    overlay var(--duration-modal) var(--ease-modal) allow-discrete,
+    display var(--duration-modal) var(--ease-modal) allow-discrete;
+}
+
+.modal[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.modal::backdrop {
+  background-color: transparent;
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--duration-modal) var(--ease-modal),
+    backdrop-filter var(--duration-modal) var(--ease-modal),
+    overlay var(--duration-modal) var(--ease-modal) allow-discrete,
+    display var(--duration-modal) var(--ease-modal) allow-discrete;
+}
+
+.modal[open]::backdrop {
+  background-color: var(--color-backdrop);
+  backdrop-filter: blur(var(--backdrop-blur));
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: scale(var(--scale-modal-hidden));
+  }
+
+  .modal[open]::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+/* With reduced motion, a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .modal[open] {
+      transform: none;
+    }
+  }
+}
+
+.header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.title {
+  padding-block-start: var(--space-1);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-block-start: var(--space-2);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-6);
+  margin-block-start: var(--space-6);
+}

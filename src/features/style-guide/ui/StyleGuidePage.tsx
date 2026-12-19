@@ -5,6 +5,7 @@ import { CardSection } from './CardSection.tsx';
 import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
 import { ListControlSection } from './ListControlSection.tsx';
+import { ModalSection } from './ModalSection.tsx';
 import { SkeletonSection } from './SkeletonSection.tsx';
 import { SpinnerSection } from './SpinnerSection.tsx';
 import { StateSection } from './StateSection.tsx';
@@ -75,6 +76,7 @@ export function StyleGuidePage() {
       <AmountSection />
       <StateSection />
       <ToastSection />
+      <ModalSection />
     </main>
   );
 }
