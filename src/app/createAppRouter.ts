@@ -1,5 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRouter, type RouterHistory } from '@tanstack/react-router';
+import {
+  createRouter,
+  defaultStringifySearch,
+  type RouterHistory,
+} from '@tanstack/react-router';
 
 import { ErrorScreen } from './ErrorScreen.tsx';
 import { routeTree } from './routeTree.gen.ts';
@@ -18,7 +22,14 @@ export function createAppRouter({ queryClient, history }: AppRouterOptions) {
     context: { queryClient },
     history,
     defaultErrorComponent: ErrorScreen,
+    stringifySearch: stringifySearchWithCommas,
   });
+}
+
+// A comma needs no escaping in a query, so a list of values reads as one:
+// `?status=interview,offer`, not `?status=interview%2Coffer`. Both parse the same.
+function stringifySearchWithCommas(search: Record<string, unknown>) {
+  return defaultStringifySearch(search).replaceAll('%2C', ',');
 }
 
 declare module '@tanstack/react-router' {

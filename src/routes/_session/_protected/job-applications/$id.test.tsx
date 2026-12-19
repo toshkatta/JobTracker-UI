@@ -123,7 +123,7 @@ it('leads back to the list', async () => {
 });
 
 it('leads back to the list view the User came from, with its filter, sort and page', async () => {
-  const listHref = '/?status=interview&sort=company&page=2';
+  const listHref = '/?status=interview,offer&sort=company&page=2';
   const screen = await renderAt({
     url: listHref,
     handlers: [

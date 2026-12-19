@@ -1,0 +1,5 @@
+/* A badge's tone class sets --badge-text; the icon takes it as its colour. */
+.icon {
+  composes: icon from './Badge.module.css';
+  color: var(--badge-text);
+}

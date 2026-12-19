@@ -622,7 +622,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, a malformed URL (such as a `;` or `//` in the path), an invalid id and an unknown sort field return a problem without `errors`. For an invalid id or sort field, the detail names the rejected value. */
+        /** @description Invalid request. Body validation failures list each invalid field in `errors`; malformed JSON, a malformed URL (such as a `;` or `//` in the path), an invalid id, an unknown sort field and a query parameter that can't be read (such as an unknown status) return a problem without `errors`. For an invalid id, sort field or query parameter, the detail names the rejected value. */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
@@ -973,11 +973,31 @@ export interface operations {
     list: {
         parameters: {
             query?: {
-                /** @description Only return job applications with this status */
-                status?: "APPLIED" | "INTERVIEW" | "OFFER" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
-                /** @description Zero-based page index (0..N) */
+                /** @description Only return job applications at any of these statuses. Repeat the parameter for each (`status=INTERVIEW&status=OFFER`); a comma-separated value (`status=INTERVIEW,OFFER`) works too. Left out or empty, the list isn't filtered by status. */
+                status?: ("APPLIED" | "INTERVIEW" | "OFFER" | "ACCEPTED" | "REJECTED" | "WITHDRAWN")[];
+                /** @description Only return job applications whose company contains this text. Case is ignored, accents are not; `%` and `_` match themselves. Surrounding whitespace is ignored, but counts toward the length. Left out, empty or only whitespace, it doesn't narrow the list. */
+                company?: string;
+                /** @description Only return job applications whose position contains this text. Case is ignored, accents are not; `%` and `_` match themselves. Surrounding whitespace is ignored, but counts toward the length. Left out, empty or only whitespace, it doesn't narrow the list. */
+                position?: string;
+                /** @description Only return job applications whose company or position contains this text. Combines with `company` and `position` by AND. Case is ignored, accents are not; `%` and `_` match themselves. Surrounding whitespace is ignored, but counts toward the length. Left out, empty or only whitespace, it doesn't narrow the list. */
+                q?: string;
+                /** @description Only return job applications applied on at or after this instant (inclusive). An ISO 8601 date-time with an offset, such as `2026-12-01T00:00:00Z` or `2026-12-01T00:00:00+02:00` (send the `+` as `%2B`); a date alone, or a number, is refused. Left out, that end of the range is open. A start after its end is refused with a 400; equal ends are an empty range. */
+                appliedOnFrom?: string;
+                /** @description Only return job applications applied on before this instant (exclusive). An ISO 8601 date-time with an offset, such as `2026-12-01T00:00:00Z` or `2026-12-01T00:00:00+02:00` (send the `+` as `%2B`); a date alone, or a number, is refused. Left out, that end of the range is open. A start after its end is refused with a 400; equal ends are an empty range. */
+                appliedOnBefore?: string;
+                /** @description Only return job applications last updated at or after this instant (inclusive). An ISO 8601 date-time with an offset, such as `2026-12-01T00:00:00Z` or `2026-12-01T00:00:00+02:00` (send the `+` as `%2B`); a date alone, or a number, is refused. Left out, that end of the range is open. A start after its end is refused with a 400; equal ends are an empty range. */
+                updatedAtFrom?: string;
+                /** @description Only return job applications last updated before this instant (exclusive). An ISO 8601 date-time with an offset, such as `2026-12-01T00:00:00Z` or `2026-12-01T00:00:00+02:00` (send the `+` as `%2B`); a date alone, or a number, is refused. Left out, that end of the range is open. A start after its end is refused with a 400; equal ends are an empty range. */
+                updatedAtBefore?: string;
+                /** @description Only return job applications with a salary of at least this (inclusive). A whole number in decimal, 0 or more. With either end set, a job application without a salary never matches. Left out, that end of the range is open. `salaryMin` above `salaryMax` is refused with a 400; equal ends match that salary alone. */
+                salaryMin?: number;
+                /** @description Only return job applications with a salary of at most this (inclusive). A whole number in decimal, 0 or more. With either end set, a job application without a salary never matches. Left out, that end of the range is open. `salaryMin` above `salaryMax` is refused with a 400; equal ends match that salary alone. */
+                salaryMax?: number;
+                /** @description `true`: only job applications with at least one note flagged important. `false`: only those with none, including those with no notes. Left out or empty, the list isn't filtered by notes. Any other value is refused with a 400. */
+                hasImportantNote?: boolean;
+                /** @description Zero-based page index (0..N). A whole number in decimal, 0 or more; a page past the last one is empty. Left out or empty, the first page. Any other value is refused with a 400. */
                 page?: number;
-                /** @description The size of the page to be returned */
+                /** @description The size of the page to be returned. A whole number in decimal, 1 to 100. Left out or empty, 20. Any other value is refused with a 400. */
                 size?: number;
                 /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
                 sort?: string[];

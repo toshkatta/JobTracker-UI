@@ -11,7 +11,7 @@ import {
 
 import type { Status } from './jobApplication.ts';
 
-type StatusBadge = { label: string; tone: BadgeTone; icon: Icon };
+export type StatusBadge = { label: string; tone: BadgeTone; icon: Icon };
 
 // Each Status's glossary name, and the tone and icon the design spec gives it.
 export const statusBadges = {

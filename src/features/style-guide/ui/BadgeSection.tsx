@@ -1,18 +1,9 @@
-import { Badge, type BadgeTone } from '@/shared/ui/Badge.tsx';
+import { Badge } from '@/shared/ui/Badge.tsx';
 import { Info } from '@/shared/ui/icons.ts';
 
-import styles from './StyleGuidePage.module.css';
+import { TONES } from './tones.ts';
 
-// Tones only: the tone and icon each Status gets is the job-applications
-// domain's mapping (ADR 0001), so every badge here has the same generic icon.
-const TONES = [
-  { tone: 'blue', label: 'Blue' },
-  { tone: 'violet', label: 'Violet' },
-  { tone: 'orange', label: 'Orange' },
-  { tone: 'olive', label: 'Olive' },
-  { tone: 'red', label: 'Red' },
-  { tone: 'neutral', label: 'Neutral' },
-] as const satisfies readonly { tone: BadgeTone; label: string }[];
+import styles from './StyleGuidePage.module.css';
 
 export function BadgeSection() {
   return (
