@@ -19,6 +19,8 @@ npm run dev
 
 Open the app at `http://localhost:5173` (or whichever port Vite prints). Always use `localhost`, never a LAN IP or a custom hostname: the backend's refresh cookie is `Secure`, and browsers accept a `Secure` cookie over plain HTTP only on `localhost`. On any other host, login appears to work and the next reload logs you out.
 
+The dev server exposes its query cache to the TanStack Query devtools browser extension (Chrome, Firefox or Edge; linked from [TanStack's devtools page](https://tanstack.com/query/latest/docs/framework/react/devtools)), as `window.__TANSTACK_QUERY_CLIENT__`: every query and mutation, its cache key, data and state, in the browser's DevTools. Production builds don't expose it.
+
 To log in locally, use the dev account: `dev@example.com` with the password `correct-horse-battery`. `npm run screenshot -- <path> --login` registers it the first time it runs. Until then, create it through the API:
 
 ```sh
