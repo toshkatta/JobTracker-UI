@@ -2,10 +2,10 @@
   display: grid;
   gap: var(--space-4);
   justify-items: center;
-  border: var(--border-width) dashed var(--color-border);
-  border-radius: var(--radius-lg);
   padding: var(--space-12) var(--space-4);
   text-align: center;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .icon {

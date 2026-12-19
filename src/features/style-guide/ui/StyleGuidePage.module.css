@@ -2,8 +2,8 @@
   display: grid;
   gap: var(--space-12);
   max-inline-size: var(--content-max-width);
-  margin-inline: auto;
   padding: var(--space-8) var(--space-6);
+  margin-inline: auto;
 }
 
 .intro {
@@ -59,9 +59,9 @@
 }
 
 .label {
-  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
 }
 
 .spaceStep {
@@ -82,14 +82,14 @@
 }
 
 .shapeBox {
-  border: var(--border-width) solid var(--color-border);
   background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
 }
 
 .floatingBox {
+  background-color: var(--color-floating-bg);
   border: var(--border-width) solid var(--color-floating-border);
   border-radius: var(--radius-lg);
-  background-color: var(--color-floating-bg);
 }
 
 /* Text with an icon after it, as a filter's option shows a tone icon. */

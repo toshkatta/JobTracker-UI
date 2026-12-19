@@ -24,9 +24,9 @@
 }
 
 .groupName {
-  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
 }
 
 /* Global styles in base.css fade and scale a pill in and out by this class. */
@@ -40,9 +40,9 @@
 }
 
 .remove {
-  border-radius: var(--radius-full);
   padding: 0;
   color: inherit;
+  border-radius: var(--radius-full);
 }
 
 .remove:hover:not(:disabled) {

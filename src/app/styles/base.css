@@ -1,9 +1,9 @@
 /* Base element styles, read from the tokens. */
 
 html {
-  background-color: var(--color-bg);
-  color: var(--color-text);
   font-family: var(--font-family-sans);
+  color: var(--color-text);
+  background-color: var(--color-bg);
 }
 
 body {
@@ -92,8 +92,8 @@ table {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: var(--radius-full);
   background-color: var(--color-border);
+  border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -21,10 +21,10 @@
   gap: var(--space-6);
   inline-size: 100%;
   max-inline-size: var(--card-page-max-width);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-xl);
   padding: var(--space-8) var(--space-6);
   background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 
 .heading {
@@ -41,14 +41,14 @@
 }
 
 .description {
-  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
 }
 
 .footer {
-  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
   text-align: center;
 }

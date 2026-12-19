@@ -3,9 +3,9 @@
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent);
   color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-md);
 }
 
 .small {

@@ -29,13 +29,13 @@ More filters button (`shared/ui`):
 Filters modal layout:
 
 - [ ] A form modal on the shared modal and form behaviour, titled "Filters", with its fields stacked and ghost "Clear", secondary "Cancel" and primary "Apply" in its footer. Clear empties the draft's fields and applies nothing; Cancel, Escape and the close button discard the draft and close without the discard confirmation; Apply submits through the form's validation, so a range field's error keeps the modal open with focus on the field in error. Fills the screen on phones, like the other form modals
-- [ ] A popup inside it (the date picker) renders inside its `<dialog>`, and Escape closes the popup first, as `docs/ui-behaviour.md` says
+- [ ] A popup inside it (the date picker) renders inside its `<dialog>`, positioned against the window (fixed) so the dialog neither scrolls nor clips it, and Escape closes the popup first, as `docs/ui-behaviour.md` says
 
 Style guide and design spec:
 
 - [ ] The style guide shows the range field empty, with both ends, with only one, with a preset on, with the "To" error, and disabled; the "More filters" button with no count and with one; and a filters modal with two range fields, opened from a button
 - [ ] The design spec's entries match what was built
-- [ ] Route-level browser tests on the style guide route cover: the range field's ends are named "From" and "To" in their group; the time list offers whole hours; the "To" picker greys out days before "From"; a typed "To" before "From" shows the error on Apply and keeps the modal open; equal ends are accepted; a preset turns the dates off and a date turns the preset off; the button's name carries the count; Clear empties the draft without applying; Cancel and Escape close without asking even with changes
+- [ ] Route-level browser tests on the style guide route cover: the range field's ends are named "From" and "To" in their group; the time list offers whole hours; the "To" picker greys out days before "From"; a typed "To" before "From" shows the error on Apply and keeps the modal open; equal ends are accepted; a preset turns the dates off and a date turns the preset off; the button's name carries the count; Clear empties the draft without applying; Cancel and Escape close without asking even with changes; a calendar opened in the filters modal is fully visible (`toBeInViewport({ ratio: 1 })`)
 
 ## Comments
 

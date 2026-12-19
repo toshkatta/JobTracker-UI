@@ -25,6 +25,9 @@ theme into .screenshots/, emptied first. Delete it once the check is done.
                           only a logged-in User can see.
   --demo                  Log in as the demo account \`npm run seed:demo\` fills,
                           for a page that needs data, such as the list.
+  <api-path> is a path such as /api/job-applications, for every method, or
+  one method's, such as DELETE:/api/job-applications/<id>.
+
   --hold <api-path>       Leave requests to that path unanswered: a loading state.
   --fail <api-path>       Answer them with a 503.
   --no-answer <api-path>  Refuse their connection, as when the server can't be
@@ -39,6 +42,8 @@ theme into .screenshots/, emptied first. Delete it once the check is done.
                           before any click.
   --click <role>:<name>   Press that element once the page has loaded, such as a
                           button that shows a toast. Repeatable, in order.
+                          With a modal open, --click, --hover and --focus look
+                          inside it first.
   --wait-for-load         Capture the page the last --click loads, such as a
                           reload. Routes from --hold, --fail, --no-answer,
                           --empty and --answer still apply.
@@ -127,7 +132,11 @@ if (
     values['no-answer'],
     values.empty,
     ...answers.map((answer) => answer?.apiPath),
-  ].some((apiPath) => apiPath !== undefined && !apiPath.startsWith('/api/'))
+  ].some(
+    (apiPath) =>
+      apiPath !== undefined &&
+      !readApiRoute(apiPath).pathname.startsWith('/api/'),
+  )
 ) {
   console.error(USAGE);
   process.exit(1);
@@ -262,43 +271,35 @@ async function logIn(page) {
 // delay, so a delayed spinner has appeared.
 async function openPage(page) {
   if (values.hold !== undefined) {
-    await page.route(
-      (url) => url.pathname === values.hold,
-      () => {},
-    );
+    await routeApi(page, values.hold, () => {});
   }
   if (values.fail !== undefined) {
-    await page.route(
-      (url) => url.pathname === values.fail,
-      (route) => route.fulfill({ status: 503 }),
+    await routeApi(page, values.fail, (route) =>
+      route.fulfill({ status: 503 }),
     );
   }
   if (values['no-answer'] !== undefined) {
-    await page.route(
-      (url) => url.pathname === values['no-answer'],
-      (route) => route.abort('connectionrefused'),
+    await routeApi(page, values['no-answer'], (route) =>
+      route.abort('connectionrefused'),
     );
   }
   if (values.empty !== undefined) {
-    await page.route(
-      (url) => url.pathname === values.empty,
-      (route) => route.fulfill({ json: EMPTY_PAGE }),
+    await routeApi(page, values.empty, (route) =>
+      route.fulfill({ json: EMPTY_PAGE }),
     );
   }
   for (const { apiPath, status, headers } of answers) {
-    await page.route(
-      (url) => url.pathname === apiPath,
-      (route) =>
-        route.fulfill({
+    await routeApi(page, apiPath, (route) =>
+      route.fulfill({
+        status,
+        headers: { 'Content-Type': 'application/problem+json', ...headers },
+        // The app branches on the status, never on the title.
+        body: JSON.stringify({
+          title: STATUS_CODES[status],
           status,
-          headers: { 'Content-Type': 'application/problem+json', ...headers },
-          // The app branches on the status, never on the title.
-          body: JSON.stringify({
-            title: STATUS_CODES[status],
-            status,
-            detail: 'Answered by npm run screenshot',
-          }),
+          detail: 'Answered by npm run screenshot',
         }),
+      }),
     );
   }
   await page.goto(new URL(path, DEV_SERVER_URL).href, {
@@ -318,10 +319,39 @@ async function openPage(page) {
   }
 }
 
-// The element named by `--hover`, `--focus` or `--click`; the first if there
-// are several.
+// Routes the requests an API-path option names: `/api/x` for every method,
+// `DELETE:/api/x` for one, so a failed delete leaves the page's GET alone.
+async function routeApi(page, option, handle) {
+  const { method, pathname } = readApiRoute(option);
+  await page.route(
+    (url) => url.pathname === pathname,
+    (route) =>
+      method === undefined || route.request().method() === method
+        ? handle(route)
+        : route.fallback(),
+  );
+}
+
+function readApiRoute(option) {
+  const match = /^([A-Z]+):(.*)$/u.exec(option);
+  return match === null
+    ? { method: undefined, pathname: option }
+    : { method: match[1], pathname: match[2] };
+}
+
+// The element named by `--hover`, `--focus` or `--click`: inside the topmost
+// open modal when there is one, since the page behind it is inert; otherwise
+// the first on the page.
 async function findElement(page, { role, name }, theme) {
-  const element = page.getByRole(role, { name, exact: true }).first();
+  const inModal = page
+    .locator('dialog:modal')
+    .last()
+    .getByRole(role, { name, exact: true })
+    .first();
+  const element =
+    (await inModal.count()) > 0
+      ? inModal
+      : page.getByRole(role, { name, exact: true }).first();
   if ((await element.count()) === 0) {
     throw new ExplainedError(
       `No ${role} named "${name}" on ${path} in the ${theme} theme.`,
