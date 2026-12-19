@@ -72,6 +72,9 @@
   --ease-linear: linear;
   --backdrop-blur: 4px;
 
+  /* The size a filter pill grows from as it appears and shrinks to as it goes */
+  --scale-pill-hidden: 0.8;
+
   /*
    * Layout: the page width; the narrowest column of a card or field grid; a
    * field in a toolbar

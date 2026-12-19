@@ -13,6 +13,11 @@
   white-space: nowrap;
 }
 
+/* An action is as tall as the icon, so it sits in the end padding. */
+.withAction {
+  padding-inline-end: var(--space-1);
+}
+
 .icon {
   flex-shrink: 0;
   inline-size: var(--icon-size-sm);

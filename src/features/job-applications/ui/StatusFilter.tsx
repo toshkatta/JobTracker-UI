@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 import { ControlGroup } from '@/shared/ui/ControlGroup.tsx';
 import { Select } from '@/shared/ui/Select.tsx';
 
@@ -16,10 +18,11 @@ type StatusFilterProps = {
   // Every Status when not set.
   status: StatusSlug | undefined;
   onChange: (status: StatusSlug) => void;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 // Cleared from the applied-filters line, so choosing one moves no control.
-export function StatusFilter({ status, onChange }: StatusFilterProps) {
+export function StatusFilter({ status, onChange, ref }: StatusFilterProps) {
   return (
     <ControlGroup
       field={
@@ -29,6 +32,7 @@ export function StatusFilter({ status, onChange }: StatusFilterProps) {
           value={status ?? null}
           onChange={onChange}
           placeholder="All statuses"
+          ref={ref}
         />
       }
     />

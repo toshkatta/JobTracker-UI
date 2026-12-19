@@ -1,0 +1,50 @@
+/* The trigger and the popup look like the select's. */
+.trigger {
+  composes: trigger from './Select.module.css';
+}
+
+.value {
+  composes: value from './Select.module.css';
+}
+
+.text {
+  composes: text from './Select.module.css';
+}
+
+.chevron {
+  composes: chevron from './Select.module.css';
+}
+
+.popup {
+  composes: popup from './Select.module.css';
+}
+
+.options {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-block-size: var(--select-list-max-height);
+  padding: var(--space-1) 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  padding: var(--space-2) var(--space-3);
+  user-select: none;
+}
+
+.option:hover {
+  background-color: var(--color-floating-highlight);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Clear empties the draft; Cancel and Apply close, so they sit apart. */
+.clear {
+  margin-inline-end: auto;
+}

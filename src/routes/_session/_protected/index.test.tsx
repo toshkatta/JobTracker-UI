@@ -390,8 +390,8 @@ it('lists the applied filters under the controls, and clears them in one action'
     name: 'Applied filters',
   });
   await expect
-    .element(appliedFilters.getByRole('listitem'))
-    .toHaveTextContent('Status: Interview');
+    .element(appliedFilters.getByRole('listitem').first())
+    .toHaveTextContent('Status:Interview');
 
   await appliedFilters.getByRole('button', { name: 'Clear filters' }).click();
 
@@ -399,6 +399,31 @@ it('lists the applied filters under the controls, and clears them in one action'
   expect(screen.router.state.location.href).toBe('/');
   expect(requests[1]?.has('status')).toBe(false);
   expect(appliedFilters.all()).toHaveLength(0);
+});
+
+it("removes the Status filter with its pill's ✕, and moves focus to the Status filter", async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const appliedFilters = screen.getByRole('region', {
+    name: 'Applied filters',
+  });
+
+  await appliedFilters
+    .getByRole('button', { name: 'Remove Interview' })
+    .click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests[1]?.has('status')).toBe(false);
+  expect(appliedFilters.all()).toHaveLength(0);
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Status' }))
+    .toHaveFocus();
 });
 
 it('sorts by last updated from page 1, stalest first', async () => {
