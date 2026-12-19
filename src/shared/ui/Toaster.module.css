@@ -15,15 +15,15 @@
   gap: var(--space-2);
   align-items: center;
   inline-size: var(--width);
-  border: var(--border-width) solid var(--toast-border);
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  background:
-    linear-gradient(var(--toast-bg), var(--toast-bg)), var(--color-floating-bg);
-  box-shadow: var(--shadow-popup);
-  color: var(--color-text);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
+  color: var(--color-text);
+  background:
+    linear-gradient(var(--toast-bg), var(--toast-bg)), var(--color-floating-bg);
+  border: var(--border-width) solid var(--toast-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popup);
 }
 
 .success {
@@ -72,15 +72,15 @@
   display: flex;
   flex-shrink: 0;
   order: 1;
-  border: none;
-  border-radius: var(--radius-md);
   padding: var(--space-1);
-  background-color: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  transition-timing-function: var(--ease-out);
   transition-duration: var(--duration-fast);
   transition-property: background-color, color;
-  transition-timing-function: var(--ease-out);
 }
 
 .closeButton > svg {
@@ -89,8 +89,8 @@
 }
 
 .closeButton:hover {
-  background-color: var(--toast-border);
   color: var(--color-text);
+  background-color: var(--toast-border);
 }
 
 .closeButton:focus-visible {

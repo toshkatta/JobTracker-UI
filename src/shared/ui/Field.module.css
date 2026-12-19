@@ -51,16 +51,16 @@
  */
 .control {
   inline-size: 100%;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
-  background-color: var(--color-surface);
-  color: var(--color-text);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition-timing-function: var(--ease-out);
   transition-duration: var(--duration-fast);
   transition-property: border-color, box-shadow;
-  transition-timing-function: var(--ease-out);
 }
 
 .control::placeholder {
@@ -73,8 +73,8 @@
  * doesn't.
  */
 .control:focus-visible {
-  border-color: var(--color-accent);
   outline: var(--focus-outline-width) solid transparent;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
 }
 

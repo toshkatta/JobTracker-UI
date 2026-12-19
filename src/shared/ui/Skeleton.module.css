@@ -2,7 +2,6 @@
   --shimmer: color-mix(in srgb, var(--color-surface-alt), var(--color-text) 6%);
 
   display: block;
-  border-radius: var(--radius-md);
   background-color: var(--color-surface-alt);
   background-image: linear-gradient(
     90deg,
@@ -12,6 +11,7 @@
   );
   background-repeat: no-repeat;
   background-size: 50% 100%;
+  border-radius: var(--radius-md);
   animation: shimmer var(--duration-shimmer) var(--ease-in-out) infinite;
 }
 

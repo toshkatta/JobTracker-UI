@@ -5,17 +5,17 @@
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-sm);
   white-space: nowrap;
   cursor: pointer;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  transition-timing-function: var(--ease-out);
   transition-duration: var(--duration-fast);
   transition-property: background-color, border-color, color;
-  transition-timing-function: var(--ease-out);
 }
 
 /* Half the spinner and its gap on each side, so the label stays centred. */
@@ -48,24 +48,24 @@
 }
 
 .primary {
-  background-color: var(--color-accent);
   color: var(--color-on-accent);
+  background-color: var(--color-accent);
 }
 
 .secondary {
-  border-color: var(--color-border);
-  background-color: var(--color-surface);
   color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
 }
 
 .danger {
-  background-color: var(--color-danger);
   color: var(--color-on-danger);
+  background-color: var(--color-danger);
 }
 
 .ghost {
-  background-color: transparent;
   color: var(--color-text);
+  background-color: transparent;
 }
 
 .primary:hover:not(:disabled) {

@@ -5,16 +5,16 @@
 .tooltip {
   --tooltip-slide: var(--space-1);
 
-  border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-2);
-  background-color: var(--color-tooltip-bg);
-  color: var(--color-tooltip-text);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
+  color: var(--color-tooltip-text);
   white-space: nowrap;
+  background-color: var(--color-tooltip-bg);
+  border-radius: var(--radius-md);
+  transition-timing-function: var(--ease-out);
   transition-duration: var(--duration-fast);
   transition-property: opacity, translate;
-  transition-timing-function: var(--ease-out);
 }
 
 .tooltip[data-starting-style],

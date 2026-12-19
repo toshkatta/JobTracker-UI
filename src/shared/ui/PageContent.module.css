@@ -2,8 +2,8 @@
   display: grid;
   gap: var(--space-6);
   max-inline-size: var(--content-max-width);
-  margin-inline: auto;
   padding: var(--space-8) var(--space-4);
+  margin-inline: auto;
 }
 
 /* The design's 640px breakpoint. */

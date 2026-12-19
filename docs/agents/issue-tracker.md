@@ -27,6 +27,8 @@ Each claim under Evidence names the commit it ran on and states only what was ru
 
 A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each).
 
+To show a test fails without the change, take out only the source files (`git stash push -- <files>`), never the test with them. A run is red only when the named test runs and fails: one that reports it skipped, or finds no test, shows nothing.
+
 ## Merging the pull request
 
 The agent merges a pull request only when the **User** says they are done reviewing that one. Every pull request, a `retro/…` or `plan/…` one included, lands on `main` as a merge commit with a single commit beside it:

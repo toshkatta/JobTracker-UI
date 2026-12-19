@@ -8,8 +8,8 @@
 }
 
 .checkbox:has(:disabled) {
-  opacity: var(--opacity-disabled);
   cursor: not-allowed;
+  opacity: var(--opacity-disabled);
 }
 
 .input {

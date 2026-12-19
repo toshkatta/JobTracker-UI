@@ -17,23 +17,23 @@
 }
 
 .missing {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-regular);
   font-style: italic;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
 }
 
 .visuallyHidden {
   position: absolute;
-  overflow: hidden;
 
   /* The standard visually-hidden pattern: a 1px box, not a design size. */
   /* stylelint-disable jobtracker/unit-allowed-list */
   inline-size: 1px;
   block-size: 1px;
+  padding: 0;
   margin: -1px;
   /* stylelint-enable jobtracker/unit-allowed-list */
-  border: 0;
-  padding: 0;
-  clip-path: inset(50%);
+  overflow: hidden;
   white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
 }
