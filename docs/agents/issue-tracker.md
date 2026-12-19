@@ -25,6 +25,8 @@ A branch starts from an up-to-date `main` and takes as many commits as the work 
 
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
+A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each).
+
 ## Merging the pull request
 
 The agent merges a pull request only when the **User** says they are done reviewing that one. Every pull request, a `retro/…` or `plan/…` one included, lands on `main` as a merge commit with a single commit beside it:

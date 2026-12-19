@@ -13,7 +13,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -30,6 +30,8 @@ theme into .screenshots/, emptied first. Delete it once the check is done.
   --no-answer <api-path>  Refuse their connection, as when the server can't be
                           reached. --fail and --no-answer wait out the app's
                           retries, so the load error state is captured.
+  --empty <api-path>      Answer with a page of no results, such as a list with
+                          nothing in it, or nothing matching its filters.
   --answer <api-path>=<status>[,<header>:<value>]...
                           Answer with that status and a problem+json body, such
                           as /api/auth/web/login=429,Retry-After:42. Repeatable.
@@ -38,8 +40,8 @@ theme into .screenshots/, emptied first. Delete it once the check is done.
   --click <role>:<name>   Press that element once the page has loaded, such as a
                           button that shows a toast. Repeatable, in order.
   --wait-for-load         Capture the page the last --click loads, such as a
-                          reload. Routes from --hold, --fail, --no-answer and
-                          --answer still apply.
+                          reload. Routes from --hold, --fail, --no-answer,
+                          --empty and --answer still apply.
   --reduced-motion        Capture with prefers-reduced-motion set.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
@@ -67,6 +69,11 @@ const CLOSE_UP_SCALE = 2;
 // (1, 2 and 4 seconds); the network goes idle during them.
 const RETRY_WAITS_MS = 7000;
 const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
+// A paged answer with no results, as the API sends one.
+const EMPTY_PAGE = {
+  content: [],
+  page: { size: 12, number: 0, totalElements: 0, totalPages: 0 },
+};
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -78,6 +85,7 @@ const { values, positionals } = parseArgs({
     hold: { type: 'string' },
     fail: { type: 'string' },
     'no-answer': { type: 'string' },
+    empty: { type: 'string' },
     answer: { type: 'string', multiple: true, default: [] },
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
@@ -117,6 +125,7 @@ if (
     values.hold,
     values.fail,
     values['no-answer'],
+    values.empty,
     ...answers.map((answer) => answer?.apiPath),
   ].some((apiPath) => apiPath !== undefined && !apiPath.startsWith('/api/'))
 ) {
@@ -268,6 +277,12 @@ async function openPage(page) {
     await page.route(
       (url) => url.pathname === values['no-answer'],
       (route) => route.abort('connectionrefused'),
+    );
+  }
+  if (values.empty !== undefined) {
+    await page.route(
+      (url) => url.pathname === values.empty,
+      (route) => route.fulfill({ json: EMPTY_PAGE }),
     );
   }
   for (const { apiPath, status, headers } of answers) {

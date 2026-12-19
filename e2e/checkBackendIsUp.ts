@@ -1,4 +1,4 @@
-import { resolveApiProxyTarget } from '../vite.config.ts';
+import { E2E_MODE, resolveApiProxyTarget } from '../vite.config.ts';
 
 // Public and outside /api, so it is asked directly rather than through the proxy.
 const HEALTH_PATH = '/actuator/health';
@@ -9,7 +9,7 @@ export default async function checkBackendIsUp() {
   // Asks the same backend the dev server proxies to.
   const healthUrl = new URL(
     HEALTH_PATH,
-    resolveApiProxyTarget({ mode: 'development' }),
+    resolveApiProxyTarget({ mode: E2E_MODE }),
   );
 
   const response = await fetch(healthUrl).catch(() => undefined);

@@ -90,6 +90,8 @@ End-to-end tests drive the real app in Chromium with [Playwright](https://playwr
 npm run test:e2e
 ```
 
-Playwright starts the dev server on `http://localhost:5173`, or reuses one already running there. Before any test runs, it asks the backend's `GET /actuator/health` and stops with a clear message if the backend isn't up.
+Playwright starts its own dev server on `http://localhost:5174` (or another free port when 5174 is taken), beside yours on 5173, and stops it afterwards. It watches no files, so editing the code during a run can't reload a page mid-test. Before any test runs, it asks the backend's `GET /actuator/health` and stops with a clear message if the backend isn't up.
+
+Each run keeps a failed test's trace in its own folder under `test-results/e2e/`, named by when the run started; the newest 5 runs are kept, so a failure's trace survives a rerun. Open one with `npx playwright show-trace <folder>/trace.zip`.
 
 Each test registers a fresh **User**, and the backend limits registrations and logins per address, so a few runs within an hour start failing with `429`. Its README explains how to raise the limits on your own machine for a client's end-to-end tests.
