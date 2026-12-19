@@ -48,10 +48,16 @@ export function createJobApplicationFormSchema({ now }: { now: Date }) {
     company: requiredText('Enter the company.'),
     position: requiredText('Enter the position.'),
     status: z.enum(STATUSES),
+    // null while the field is empty or what was typed can't be read.
     appliedOn: z
-      .date({ error: 'Enter when you applied, like 2 Dec 2026, 09:30.' })
-      .max(now, { error: "Can't be later than now." })
-      .transform((appliedOn) => appliedOn.toISOString()),
+      .date()
+      .nullable()
+      .pipe(
+        z
+          .date({ error: 'Enter when you applied, like 2 Dec 2026, 09:30.' })
+          .max(now, { error: "Can't be later than now." })
+          .transform((appliedOn) => appliedOn.toISOString()),
+      ),
     salary: z
       .string()
       .trim()

@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, KeyboardEvent } from 'react';
 
 import { Field, type FieldMessages } from './Field.tsx';
 import { joinTokens } from './joinTokens.ts';
@@ -18,8 +18,18 @@ export function Textarea({
   error,
   id,
   className,
+  onKeyDown,
   ...textareaProps
 }: TextareaProps) {
+  // Enter starts a new line here, so Ctrl/Cmd+Enter submits the form.
+  function submitOnCtrlEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    onKeyDown?.(event);
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
   return (
     <Field id={id} label={label} hint={hint} error={error}>
       {(control) => (
@@ -27,6 +37,7 @@ export function Textarea({
           rows={DEFAULT_ROWS}
           {...textareaProps}
           {...control}
+          onKeyDown={submitOnCtrlEnter}
           className={joinTokens([
             fieldStyles.control,
             styles.textarea,

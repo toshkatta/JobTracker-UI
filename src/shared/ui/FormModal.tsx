@@ -1,0 +1,64 @@
+import type { FormEventHandler, ReactNode } from 'react';
+
+import { Button } from './Button.tsx';
+import { ErrorMessage } from './ErrorMessage.tsx';
+import { Form } from './Form.tsx';
+import { Modal } from './Modal.tsx';
+import { ModalActions } from './ModalActions.tsx';
+
+type FormModalProps = {
+  isOpen: boolean;
+  title: string;
+  // Escape, Close and Cancel only ask, and nothing closes while saving.
+  onRequestClose: () => void;
+  onClosed?: () => void;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  submitLabel: string;
+  isSubmitting: boolean;
+  // A failure that belongs to no one field.
+  formError?: string;
+  children: ReactNode;
+};
+
+// A modal holding a form, its fields first and its buttons last; it fills the
+// screen on phones.
+export function FormModal({
+  isOpen,
+  title,
+  onRequestClose,
+  onClosed,
+  onSubmit,
+  submitLabel,
+  isSubmitting,
+  formError,
+  children,
+}: FormModalProps) {
+  function requestClose() {
+    if (!isSubmitting) {
+      onRequestClose();
+    }
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      title={title}
+      onRequestClose={requestClose}
+      onClosed={onClosed}
+      shouldFillNarrowScreen
+    >
+      <Form onSubmit={onSubmit}>
+        {formError !== undefined && <ErrorMessage>{formError}</ErrorMessage>}
+        {children}
+        <ModalActions>
+          <Button onClick={requestClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            {submitLabel}
+          </Button>
+        </ModalActions>
+      </Form>
+    </Modal>
+  );
+}

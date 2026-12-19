@@ -1,0 +1,185 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
+
+import {
+  mapProblemToFormErrors,
+  type Problem,
+} from '@/shared/api/problemErrors.ts';
+import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
+import { FormModal } from '@/shared/ui/FormModal.tsx';
+import { Euro } from '@/shared/ui/icons.ts';
+import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
+import { Select } from '@/shared/ui/Select.tsx';
+import { TextField } from '@/shared/ui/TextField.tsx';
+import { ToneIcon } from '@/shared/ui/ToneIcon.tsx';
+
+import {
+  createJobApplicationFormSchema,
+  JOB_APPLICATION_FIELDS,
+  type JobApplicationFormValues,
+  type JobApplicationRequest,
+} from '../domain/jobApplicationForm.ts';
+import {
+  STATUS_SLUGS,
+  toStatusBadge,
+  toStatusCode,
+} from '../domain/listSearch.ts';
+
+// What saving ended with. Saved: the modal closes, then `afterClose` runs.
+// Otherwise it stays open, with the errors shown, for another try.
+export type FormSaveResult =
+  | { outcome: 'saved'; afterClose: () => void }
+  | { outcome: 'rejected'; problem: Problem }
+  | { outcome: 'unreachable' }
+  | { outcome: 'failed' };
+
+type JobApplicationFormModalProps = {
+  isOpen: boolean;
+  title: string;
+  submitLabel: string;
+  // Read once, when the form opens.
+  getDefaultValues: () => JobApplicationFormValues;
+  save: (request: JobApplicationRequest) => Promise<FormSaveResult>;
+  onRequestClose: () => void;
+};
+
+const FAILED_MESSAGE = "Couldn't save the job application. Try again.";
+
+// No answer: it may have been saved anyway, so another try may add a second
+// one, which the spec accepts.
+const failureMessages = {
+  unreachable: CANT_REACH_SERVER,
+  failed: FAILED_MESSAGE,
+} satisfies Record<'unreachable' | 'failed', string>;
+
+const statusOptions = STATUS_SLUGS.map((slug) => {
+  const { label, tone, icon } = toStatusBadge(slug);
+  return {
+    value: toStatusCode(slug),
+    text: label,
+    content: <ToneIcon tone={tone} icon={icon} />,
+  };
+});
+
+// Applied On can't be later than the moment the form is submitted.
+const resolveAtSubmit: Resolver<
+  JobApplicationFormValues,
+  unknown,
+  JobApplicationRequest
+> = (values, context, options) =>
+  zodResolver(createJobApplicationFormSchema({ now: new Date() }))(
+    values,
+    context,
+    options,
+  );
+
+// The one form for creating and editing a Job Application, in a modal.
+export function JobApplicationFormModal({
+  isOpen,
+  title,
+  submitLabel,
+  getDefaultValues,
+  save,
+  onRequestClose,
+}: JobApplicationFormModalProps) {
+  const [afterClose, setAfterClose] = useState<() => void>();
+  const [defaultValues] = useState(getDefaultValues);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: resolveAtSubmit, defaultValues });
+
+  async function saveJobApplication(request: JobApplicationRequest) {
+    // A request that throws, rather than answering, can be tried again.
+    const result = await save(request).catch((): FormSaveResult => ({
+      outcome: 'failed',
+    }));
+    if (result.outcome === 'saved') {
+      setAfterClose(() => result.afterClose);
+      return;
+    }
+    if (result.outcome === 'rejected') {
+      showBackendErrors(result.problem);
+      return;
+    }
+    setError('root', { message: failureMessages[result.outcome] });
+  }
+
+  // A 400 that names no field the form has, such as a value the API couldn't
+  // read, gets the form's own message rather than the API's.
+  function showBackendErrors(problem: Problem) {
+    const { fieldErrors } = mapProblemToFormErrors({
+      problem,
+      fields: JOB_APPLICATION_FIELDS,
+    });
+    if (fieldErrors.length === 0) {
+      setError('root', { message: FAILED_MESSAGE });
+    }
+    fieldErrors.forEach(({ field, message }, index) => {
+      setError(field, { message }, { shouldFocus: index === 0 });
+    });
+  }
+
+  return (
+    <FormModal
+      isOpen={isOpen && afterClose === undefined}
+      title={title}
+      onRequestClose={onRequestClose}
+      onClosed={afterClose}
+      onSubmit={handleSubmit(saveJobApplication)}
+      submitLabel={submitLabel}
+      isSubmitting={isSubmitting}
+      formError={errors.root?.message}
+    >
+      <TextField
+        {...register('company')}
+        label="Company"
+        autoComplete="off"
+        error={errors.company?.message}
+      />
+      <TextField
+        {...register('position')}
+        label="Position"
+        autoComplete="off"
+        error={errors.position?.message}
+      />
+      <Controller
+        control={control}
+        name="status"
+        render={({ field }) => (
+          <Select
+            {...field}
+            label="Status"
+            options={statusOptions}
+            error={errors.status?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="appliedOn"
+        render={({ field }) => (
+          <DateTimeField
+            {...field}
+            label="Applied On"
+            canBeLaterThanNow={false}
+            error={errors.appliedOn?.message}
+          />
+        )}
+      />
+      <TextField
+        {...register('salary')}
+        label="Salary"
+        hint="Optional, in whole euros."
+        icon={Euro}
+        inputMode="numeric"
+        autoComplete="off"
+        error={errors.salary?.message}
+      />
+    </FormModal>
+  );
+}

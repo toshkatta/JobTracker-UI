@@ -3,6 +3,14 @@
   gap: var(--space-1);
 }
 
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
 .note {
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);

@@ -147,6 +147,17 @@ describe('the search the route keeps in the URL', () => {
       }),
     ).toEqual({ sort: 'company' });
   });
+
+  it('keeps the create modal open beside the view, with dialog=new', () => {
+    expect(listSearchSchema.parse({ sort: 'company', dialog: 'new' })).toEqual({
+      sort: 'company',
+      dialog: 'new',
+    });
+  });
+
+  it('drops a dialog the list has no modal for', () => {
+    expect(listSearchSchema.parse({ dialog: 'bogus' })).toEqual({});
+  });
 });
 
 describe('toListSearch', () => {

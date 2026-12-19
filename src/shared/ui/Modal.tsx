@@ -12,6 +12,7 @@ import {
 
 import { Button } from './Button.tsx';
 import { X } from './icons.ts';
+import { joinTokens } from './joinTokens.ts';
 import { PopupContainerContext } from './popupContainer.ts';
 import { lockPageScroll } from './scrollLock.ts';
 
@@ -40,6 +41,8 @@ type ModalProps = {
   // Takes focus when the modal opens; otherwise the content's first focusable
   // element does, such as a form's first field, rather than the close button.
   initialFocusRef?: RefObject<HTMLElement | null>;
+  // On narrow screens, as form modals do, so their fields have room.
+  shouldFillNarrowScreen?: boolean;
   children: ReactNode;
 };
 
@@ -52,6 +55,7 @@ export function Modal({
   onRequestClose,
   onClosed,
   initialFocusRef,
+  shouldFillNarrowScreen = false,
   children,
 }: ModalProps) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
@@ -107,7 +111,10 @@ export function Modal({
   return (
     <dialog
       ref={setDialog}
-      className={styles.modal}
+      className={joinTokens([
+        styles.modal,
+        shouldFillNarrowScreen && styles.fillsNarrowScreen,
+      ])}
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
       onKeyDown={requestCloseOnEscape}

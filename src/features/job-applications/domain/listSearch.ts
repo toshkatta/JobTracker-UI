@@ -57,6 +57,12 @@ const statusCodes = {
   withdrawn: 'WITHDRAWN',
 } satisfies Record<StatusSlug, Status>;
 
+// The modal open over the list, a place in the app, so back closes it and a
+// reload reopens it: `new` is the create form.
+const LIST_DIALOGS = ['new'] as const;
+
+export type ListDialog = (typeof LIST_DIALOGS)[number];
+
 // Which Job Applications the list shows, and how.
 export type ListView = {
   // In lifecycle order, each once; every Status when empty.
@@ -83,8 +89,12 @@ export const listSearchSchema = z
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
     page: z.int().min(FIRST_PAGE).optional().catch(undefined),
+    dialog: z.enum(LIST_DIALOGS).optional().catch(undefined),
   })
-  .transform((search) => toListSearch(toListView(search)));
+  .transform(({ dialog, ...search }) => ({
+    ...toListSearch(toListView(search)),
+    dialog,
+  }));
 
 export function toListView({
   status,
