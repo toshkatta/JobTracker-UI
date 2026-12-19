@@ -17,7 +17,9 @@ import {
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 
-type AppRouter = Awaited<ReturnType<typeof renderRoute>>['router'];
+type Screen = Awaited<ReturnType<typeof renderRoute>>;
+
+type AppRouter = Screen['router'];
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 
@@ -105,19 +107,37 @@ function nextResolvedHref(screen: { router: AppRouter }) {
   });
 }
 
-function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
+function getToasts(screen: Screen) {
   return screen
     .getByRole('region', { name: /^Notifications/ })
     .getByRole('listitem');
 }
 
 // The empty state's own, after the one ending the applied-filters line.
-function getEmptyStateClearButton(
-  screen: Awaited<ReturnType<typeof renderRoute>>,
-) {
+function getEmptyStateClearButton(screen: Screen) {
   return screen
     .getByRole('button', { name: 'Clear filters', exact: true })
     .last();
+}
+
+function getStatusFilter(screen: Screen) {
+  return screen.getByRole('button', { name: 'Status', exact: true });
+}
+
+// Leaves the draft unapplied, so a test can apply, cancel or look first.
+async function tickStatuses({
+  screen,
+  names,
+}: {
+  screen: Screen;
+  names: readonly string[];
+}) {
+  await getStatusFilter(screen).click();
+  const popup = screen.getByRole('dialog', { name: 'Status' });
+  for (const name of names) {
+    await popup.getByRole('checkbox', { name }).click();
+  }
+  return popup;
 }
 
 async function renderHome(
@@ -156,9 +176,7 @@ it('opens the view a link holds, asking the API for the Status as its code and t
   await expect
     .element(screen.getByRole('navigation', { name: 'Pages' }))
     .toHaveTextContent('Page 2 of 2');
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Status' }))
-    .toHaveTextContent('Interview');
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('Interview');
   await expect
     .element(screen.getByRole('combobox', { name: 'Sort by' }))
     .toHaveTextContent('Salary');
@@ -166,7 +184,7 @@ it('opens the view a link holds, asking the API for the Status as its code and t
     .element(screen.getByRole('button', { name: 'Sort ascending' }))
     .toBeVisible();
   expect(requests).toHaveLength(1);
-  expect(requests[0]?.get('status')).toBe('INTERVIEW');
+  expect(requests[0]?.getAll('status')).toEqual(['INTERVIEW']);
   expect(requests[0]?.getAll('sort')).toEqual(['salary,desc']);
   expect(requests[0]?.get('page')).toBe('1');
   expect(requests[0]?.get('size')).toBe('12');
@@ -366,16 +384,145 @@ it('filters by one Status from page 1, and asks the API for its code', async () 
   });
   await expect.poll(() => requests).toHaveLength(1);
 
-  await screen.getByRole('combobox', { name: 'Status' }).click();
-  await screen.getByRole('option', { name: 'Interview' }).click();
+  const popup = await tickStatuses({ screen, names: ['Interview'] });
+  await popup.getByRole('button', { name: 'Apply' }).click();
 
   await expect.poll(() => requests).toHaveLength(2);
   expect(screen.router.state.location.href).toBe('/?status=interview');
-  expect(requests[1]?.get('status')).toBe('INTERVIEW');
+  expect(requests[1]?.getAll('status')).toEqual(['INTERVIEW']);
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('Interview');
+});
+
+it('filters by several Statuses on Apply, from page 1, asking the API for each code, as one step back', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  // Ticked out of lifecycle order, the URL still has one form.
+  const popup = await tickStatuses({ screen, names: ['Offer', 'Interview'] });
+  await popup.getByRole('button', { name: 'Apply' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?status=interview,offer');
+  expect(requests[1]?.getAll('status')).toEqual(['INTERVIEW', 'OFFER']);
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('2 statuses');
+
+  const backResolved = nextResolvedHref(screen);
+  screen.router.history.back();
+
+  expect(await backResolved).toBe('/?page=2');
+});
+
+it('changes neither the URL nor the request while Statuses are only ticked', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await tickStatuses({ screen, names: ['Interview', 'Offer'] });
+
+  await expect
+    .element(getStatusFilter(screen))
+    .toHaveTextContent('All statuses');
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests).toHaveLength(1);
+});
+
+it('opens a link with several Statuses: the count on the filter, a pill each in lifecycle order, and each code in the request', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=withdrawn,interview',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const appliedFilters = screen.getByRole('region', {
+    name: 'Applied filters',
+  });
+
+  await expect
+    .element(appliedFilters.getByRole('listitem').first())
+    .toHaveTextContent('Status:InterviewWithdrawn');
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('2 statuses');
+  expect(screen.router.state.location.href).toBe(
+    '/?status=interview,withdrawn',
+  );
+  await expect.poll(() => requests).toHaveLength(1);
+  expect(requests[0]?.getAll('status')).toEqual(['INTERVIEW', 'WITHDRAWN']);
+});
+
+it('drops an unknown Status from a link silently, keeping the others', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview,pending,offer',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('2 statuses');
+  expect(screen.router.state.location.href).toBe('/?status=interview,offer');
+  await expect.poll(() => requests).toHaveLength(1);
+  expect(requests[0]?.getAll('status')).toEqual(['INTERVIEW', 'OFFER']);
+  expect(getToasts(screen).all()).toHaveLength(0);
+});
+
+it("removes only its own Status with a pill's ✕, from page 1", async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview,offer,rejected&page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const appliedFilters = screen.getByRole('region', {
+    name: 'Applied filters',
+  });
+
+  await appliedFilters.getByRole('button', { name: 'Remove Offer' }).click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?status=interview,rejected');
+  expect(requests[1]?.getAll('status')).toEqual(['INTERVIEW', 'REJECTED']);
   expect(requests[1]?.get('page')).toBe('0');
   await expect
-    .element(screen.getByRole('combobox', { name: 'Status' }))
-    .toHaveTextContent('Interview');
+    .element(appliedFilters.getByRole('listitem').first())
+    .toHaveTextContent('Status:InterviewRejected');
+});
+
+it("removes the Statuses one pill's ✕ at a time, and moves focus to the Status filter once none is left", async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview,offer',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const appliedFilters = screen.getByRole('region', {
+    name: 'Applied filters',
+  });
+
+  await appliedFilters
+    .getByRole('button', { name: 'Remove Interview' })
+    .click();
+  await expect
+    .element(appliedFilters.getByRole('button', { name: 'Remove Offer' }))
+    .toHaveFocus();
+  await appliedFilters.getByRole('button', { name: 'Remove Offer' }).click();
+
+  await expect.poll(() => requests).toHaveLength(3);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests[2]?.has('status')).toBe(false);
+  expect(appliedFilters.all()).toHaveLength(0);
+  await expect.element(getStatusFilter(screen)).toHaveFocus();
 });
 
 it('lists the applied filters under the controls, and clears them in one action', async () => {
@@ -421,9 +568,7 @@ it("removes the Status filter with its pill's ✕, and moves focus to the Status
   expect(screen.router.state.location.href).toBe('/');
   expect(requests[1]?.has('status')).toBe(false);
   expect(appliedFilters.all()).toHaveLength(0);
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Status' }))
-    .toHaveFocus();
+  await expect.element(getStatusFilter(screen)).toHaveFocus();
 });
 
 it('sorts by last updated from page 1, stalest first', async () => {
@@ -550,7 +695,7 @@ it('leaves a link past the last page alone when nothing matches', async () => {
 
   await expect
     .element(
-      screen.getByText('None of your job applications are at Offer.', {
+      screen.getByText('None of your job applications match these filters.', {
         exact: true,
       }),
     )
@@ -597,9 +742,7 @@ it('goes back to the previous view with the back button', async () => {
   await expect
     .element(screen.getByRole('heading', { name: 'Company on page 1' }))
     .toBeVisible();
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Status' }))
-    .toHaveTextContent('Interview');
+  await expect.element(getStatusFilter(screen)).toHaveTextContent('Interview');
 });
 
 it("keeps the previous page's cards and count, dimmed and busy, while the next page loads", async () => {
@@ -721,10 +864,10 @@ it('keeps the cards on screen when refetching them on switching back to the tab 
   ).toHaveLength(0);
 });
 
-it('says when no Job Application is at the filtered Status, and clears the filter from there, loading the rest without claiming there are none', async () => {
+it('says when no Job Application matches the filtered Statuses, and clears the filters from there, loading the rest without claiming there are none', async () => {
   const { answerAllowed, allowAnswer } = holdsAnswer();
   const screen = await renderRoute({
-    url: '/?status=offer',
+    url: '/?status=offer,accepted',
     handlers: [
       answersRefresh,
       answersCurrentUser,
@@ -737,18 +880,18 @@ it('says when no Job Application is at the filtered Status, and clears the filte
       }),
     ],
   });
-  const noneAtOffer = screen.getByText(
-    'None of your job applications are at Offer.',
+  const noneMatch = screen.getByText(
+    'None of your job applications match these filters.',
     { exact: true },
   );
-  await expect.element(noneAtOffer).toBeVisible();
+  await expect.element(noneMatch).toBeVisible();
 
   await getEmptyStateClearButton(screen).click();
 
   await expect
     .element(screen.getByRole('list', { name: 'Job applications' }))
     .toHaveAttribute('aria-busy', 'true');
-  expect(noneAtOffer.all()).toHaveLength(0);
+  expect(noneMatch.all()).toHaveLength(0);
   expect(
     screen
       .getByText("You haven't added any job applications yet.", {

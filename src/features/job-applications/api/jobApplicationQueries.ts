@@ -24,7 +24,7 @@ export const jobApplicationQueries = {
 };
 
 async function fetchJobApplicationPage({
-  status,
+  statuses,
   sort,
   direction,
   page,
@@ -34,7 +34,8 @@ async function fetchJobApplicationPage({
     .GET('/api/job-applications', {
       params: {
         query: {
-          status: status === undefined ? undefined : toStatusCode(status),
+          // One `status` per code: `status=INTERVIEW&status=OFFER`.
+          status: statuses.map(toStatusCode),
           page: toApiPage(page),
           size: LIST_PAGE_SIZE,
           // One `field,dir` value: separate items would send

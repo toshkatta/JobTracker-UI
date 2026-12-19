@@ -16,10 +16,9 @@ import {
   FIRST_PAGE,
   startingDirections,
   toListSearch,
-  toStatusCode,
+  toStatusBadge,
   type ListView,
 } from '../domain/listSearch.ts';
-import { statusBadges } from '../domain/statusBadges.ts';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
@@ -54,8 +53,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const isPastLastPage =
     answer !== undefined && totalPages > 0 && view.page > totalPages;
   const isEmpty = answer?.page.totalElements === 0;
-  const hasNoJobApplications = isEmpty && view.status === undefined;
-  const hasNoMatches = isEmpty && view.status !== undefined;
+  const isFiltered = view.statuses.length > 0;
+  const hasNoJobApplications = isEmpty && !isFiltered;
+  const hasNoMatches = isEmpty && isFiltered;
   const cards = data?.content ?? [];
   const isLoadingFirstCards =
     shownError === undefined && answer === undefined && cards.length === 0;
@@ -109,9 +109,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
         <Toolbar>
           <StatusFilter
             ref={statusFilterRef}
-            status={view.status}
-            onChange={(status) => {
-              showFilteredView({ status });
+            statuses={view.statuses}
+            onChange={(statuses) => {
+              showFilteredView({ statuses });
             }}
           />
           <SortControl
@@ -126,23 +126,25 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         </Toolbar>
       )}
-      {view.status !== undefined && (
+      {isFiltered && (
         <AppliedFilters
           groups={[
             {
               name: 'Status',
-              pills: [
-                {
-                  ...statusBadges[toStatusCode(view.status)],
-                  onRemove: () => {
-                    showFilteredView({ status: undefined });
-                  },
+              pills: view.statuses.map((status) => ({
+                ...toStatusBadge(status),
+                onRemove: () => {
+                  showFilteredView({
+                    statuses: view.statuses.filter(
+                      (chosen) => chosen !== status,
+                    ),
+                  });
                 },
-              ],
+              })),
             },
           ]}
           onClear={() => {
-            showFilteredView({ status: undefined });
+            showFilteredView({ statuses: [] });
           }}
           focusTargetWhenEmpty={statusFilterRef}
         />
@@ -158,11 +160,10 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         )}
         {hasNoJobApplications && <NoJobApplications />}
-        {hasNoMatches && view.status !== undefined && (
+        {hasNoMatches && (
           <NoMatchingJobApplications
-            status={view.status}
-            onClearFilter={() => {
-              showFilteredView({ status: undefined });
+            onClearFilters={() => {
+              showFilteredView({ statuses: [] });
             }}
           />
         )}

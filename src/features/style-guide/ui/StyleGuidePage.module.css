@@ -91,3 +91,10 @@
   border-radius: var(--radius-lg);
   background-color: var(--color-floating-bg);
 }
+
+/* Text with an icon after it, as a filter's option shows a tone icon. */
+.withIcon {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}

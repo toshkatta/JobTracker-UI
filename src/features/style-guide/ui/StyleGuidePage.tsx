@@ -10,6 +10,7 @@ import { SpinnerSection } from './SpinnerSection.tsx';
 import { StateSection } from './StateSection.tsx';
 import { ThemeSection } from './ThemeSection.tsx';
 import { ToastSection } from './ToastSection.tsx';
+import { ToneIconSection } from './ToneIconSection.tsx';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -59,6 +60,7 @@ export function StyleGuidePage() {
       <ThemeSection />
       <ColourSection />
       <BadgeSection />
+      <ToneIconSection />
       <TypeSection />
       <LinkSection />
       <SpacingSection />

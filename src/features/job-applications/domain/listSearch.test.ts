@@ -16,22 +16,62 @@ function viewOf(search: Record<string, unknown>) {
 describe('the view a link opens', () => {
   it('is the default view for an empty search: every Status, newest Applied On first, page 1', () => {
     expect(viewOf({})).toEqual({
+      statuses: [],
       sort: 'appliedOn',
       direction: 'desc',
       page: 1,
     });
   });
 
-  it('keeps a Status slug', () => {
+  it('keeps a Status slug, as the links before several Statuses wrote it', () => {
     expect(viewOf({ status: 'interview' })).toMatchObject({
-      status: 'interview',
+      statuses: ['interview'],
     });
   });
 
-  it.each(['bogus', 'INTERVIEW', 'Interview', '', 3])(
-    'shows every Status for a status of %j, which is no slug',
+  it('keeps several Status slugs, in lifecycle order whatever order the link has', () => {
+    expect(viewOf({ status: 'withdrawn,offer,applied' })).toMatchObject({
+      statuses: ['applied', 'offer', 'withdrawn'],
+    });
+  });
+
+  it('keeps all six Statuses as six, never as every Status', () => {
+    expect(
+      viewOf({ status: 'applied,interview,offer,accepted,rejected,withdrawn' }),
+    ).toMatchObject({
+      statuses: [
+        'applied',
+        'interview',
+        'offer',
+        'accepted',
+        'rejected',
+        'withdrawn',
+      ],
+    });
+  });
+
+  it('counts a Status given twice once', () => {
+    expect(viewOf({ status: 'offer,interview,offer' })).toMatchObject({
+      statuses: ['interview', 'offer'],
+    });
+  });
+
+  it('drops an unknown slug and keeps the rest', () => {
+    expect(viewOf({ status: 'interview,pending,OFFER,offer' })).toMatchObject({
+      statuses: ['interview', 'offer'],
+    });
+  });
+
+  it('skips empty parts', () => {
+    expect(viewOf({ status: 'interview,,offer' })).toMatchObject({
+      statuses: ['interview', 'offer'],
+    });
+  });
+
+  it.each(['bogus', 'INTERVIEW', 'Interview', '', ',', 'bogus,pending', 3])(
+    'shows every Status for a status of %j, which holds no slug',
     (status) => {
-      expect(viewOf({ status }).status).toBeUndefined();
+      expect(viewOf({ status }).statuses).toEqual([]);
     },
   );
 
@@ -84,6 +124,19 @@ describe('the view a link opens', () => {
 });
 
 describe('the search the route keeps in the URL', () => {
+  it.each(['', ',', 'bogus'])(
+    'leaves out a status of %j, which holds no slug',
+    (status) => {
+      expect(listSearchSchema.parse({ status })).toEqual({});
+    },
+  );
+
+  it('writes the Statuses as one value in lifecycle order, each once, so a view has one URL', () => {
+    expect(
+      listSearchSchema.parse({ status: 'offer,bogus,,interview,offer' }),
+    ).toEqual({ status: 'interview,offer' });
+  });
+
   it('drops what is not part of a view and what is the default', () => {
     expect(
       listSearchSchema.parse({
@@ -99,14 +152,19 @@ describe('the search the route keeps in the URL', () => {
 describe('toListSearch', () => {
   it('leaves the default view with an empty search, a clean URL', () => {
     expect(
-      toListSearch({ sort: 'appliedOn', direction: 'desc', page: 1 }),
+      toListSearch({
+        statuses: [],
+        sort: 'appliedOn',
+        direction: 'desc',
+        page: 1,
+      }),
     ).toEqual({});
   });
 
   it('keeps a Status filter and a page past the first', () => {
     expect(
       toListSearch({
-        status: 'offer',
+        statuses: ['offer'],
         sort: 'appliedOn',
         direction: 'desc',
         page: 2,
@@ -114,21 +172,42 @@ describe('toListSearch', () => {
     ).toEqual({ status: 'offer', page: 2 });
   });
 
+  it('joins several Statuses with commas', () => {
+    expect(
+      toListSearch({
+        statuses: ['interview', 'offer'],
+        sort: 'appliedOn',
+        direction: 'desc',
+        page: 1,
+      }),
+    ).toEqual({ status: 'interview,offer' });
+  });
+
   it('leaves out the direction a field starts in', () => {
     expect(
-      toListSearch({ sort: 'updatedAt', direction: 'asc', page: 1 }),
+      toListSearch({
+        statuses: [],
+        sort: 'updatedAt',
+        direction: 'asc',
+        page: 1,
+      }),
     ).toEqual({ sort: 'updatedAt' });
   });
 
   it('keeps a direction the field does not start in', () => {
     expect(
-      toListSearch({ sort: 'appliedOn', direction: 'asc', page: 1 }),
+      toListSearch({
+        statuses: [],
+        sort: 'appliedOn',
+        direction: 'asc',
+        page: 1,
+      }),
     ).toEqual({ direction: 'asc' });
   });
 
   it('gives a search that opens the same view', () => {
     const view = {
-      status: 'rejected',
+      statuses: ['interview', 'rejected'],
       sort: 'salary',
       direction: 'desc',
       page: 4,

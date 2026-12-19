@@ -11,7 +11,7 @@ async function createJobApplication({
   request: APIRequestContext;
   accessToken: string;
   company: string;
-  status: 'APPLIED' | 'INTERVIEW';
+  status: 'APPLIED' | 'INTERVIEW' | 'OFFER';
 }) {
   const created = await request.post('/api/job-applications', {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -26,7 +26,7 @@ async function createJobApplication({
   expect(created.status()).toBe(201);
 }
 
-test('a User filters their list by a Status and finds the Job Application at it', async ({
+test('a User filters their list by two Statuses and finds a Job Application at each', async ({
   page,
   request,
 }) => {
@@ -41,6 +41,12 @@ test('a User filters their list by a Status and finds the Job Application at it'
   await createJobApplication({
     request,
     accessToken,
+    company: 'Offering Co',
+    status: 'OFFER',
+  });
+  await createJobApplication({
+    request,
+    accessToken,
     company: 'Applied Co',
     status: 'APPLIED',
   });
@@ -50,12 +56,18 @@ test('a User filters their list by a Status and finds the Job Application at it'
   const list = page.getByRole('list', { name: 'Job applications' });
   await expect(list.getByRole('heading', { name: 'Applied Co' })).toBeVisible();
 
-  await page.getByRole('combobox', { name: 'Status' }).click();
-  await page.getByRole('option', { name: 'Interview' }).click();
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
+  const popup = page.getByRole('dialog', { name: 'Status' });
+  await popup.getByRole('checkbox', { name: 'Offer' }).check();
+  await popup.getByRole('checkbox', { name: 'Interview' }).check();
+  await popup.getByRole('button', { name: 'Apply' }).click();
 
-  await expect(page).toHaveURL('/?status=interview');
+  await expect(page).toHaveURL('/?status=interview,offer');
   await expect(
     list.getByRole('heading', { name: 'Interviewing Co' }),
+  ).toBeVisible();
+  await expect(
+    list.getByRole('heading', { name: 'Offering Co' }),
   ).toBeVisible();
   await expect(list.getByRole('heading', { name: 'Applied Co' })).toBeHidden();
 });
