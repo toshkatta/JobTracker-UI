@@ -37,7 +37,7 @@ Motion:
 - [x] Each pill and the "Clear filters" button get a `view-transition-name` unique on the page, even with two lines on one page (the style guide), and so do the line and the content below it. An added pill fades and scales in, a removed one fades and scales out, the rest slide to their places, and the line and the content below grow, shrink or wrap smoothly, over `--duration-modal` with the shared ease-out
 - [x] With `prefers-reduced-motion`, nothing moves or scales: the pills fade and everything else changes at once
 - [x] A browser without view transitions changes at once, as today, with no error
-- [ ] Checked by eye on the list in Chrome and Firefox, with reduced motion off and on: adding the first filter, adding one more, removing one in the middle of a wrapped line, removing the last, and "Clear filters". A test can't see motion, so this check stands in for one; the ticket records that it was done
+- [x] Checked by eye on the list in Chrome and Firefox, with reduced motion off and on: adding the first filter, adding one more, removing one in the middle of a wrapped line, removing the last, and "Clear filters". A test can't see motion, so this check stands in for one; the ticket records that it was done
 
 The list today (job-applications feature):
 
@@ -70,3 +70,4 @@ While implementing (2026-12-16):
 - Asked whether the style guide's "open" multi-select should render already open, the **User** chose "Press to open": the states are shown closed and open by pressing a trigger, as the `Select`'s are.
 - The check by eye in Chrome and Firefox is the **User**'s, in review: a test can't see motion, and neither can the agent. Its criterion stays unticked until they record it here.
 
+- 2026-12-19, after merge: the **User** did the check by eye: "it's ok, just tick the box, I checked". Since `retro/design-08`, local runs and CI both test in the installed Chrome, so the "Upgrade Playwright" choice above no longer decides which browser runs the tests.

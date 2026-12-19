@@ -55,11 +55,10 @@ export default defineConfig((configEnv) =>
               browser: {
                 enabled: true,
                 headless: true,
-                // CI sets TEST_BROWSER_CHANNEL to `chrome`, the Chrome already on
-                // GitHub's runner, so it installs no browser. Unset, Playwright
-                // uses its own Chromium.
+                // The installed Chrome, here and on GitHub's runner, so local runs
+                // and CI test the same browser and neither downloads one.
                 provider: playwright({
-                  launchOptions: { channel: process.env.TEST_BROWSER_CHANNEL },
+                  launchOptions: { channel: 'chrome' },
                   // One zone on every machine, so a time on screen is a known
                   // literal; not UTC, so it proves the API's UTC is converted.
                   contextOptions: { timezoneId: BROWSER_TIME_ZONE },
