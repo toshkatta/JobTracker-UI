@@ -25,6 +25,8 @@ A branch starts from an up-to-date `main` and takes as many commits as the work 
 
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
+A claim about how the app behaves, anywhere in a pull request, a ticket or a question to the **User**, is run before it is stated: a test, a screenshot, or watching the page. One that is only read from the code says so ("from reading the code, the toast seems to show before the modal closes"). In `job-applications/06` a gap read from the code went into the pull request as fact, and the **User** chose a fix for it; run, the gap wasn't there.
+
 A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each).
 
 To show a test fails without the change, take out only the source files (`git stash push -- <files>`), never the test with them. A run is red only when the named test runs and fails: one that reports it skipped, or finds no test, shows nothing.
