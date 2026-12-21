@@ -101,7 +101,7 @@ async function renderList({
   return screen;
 }
 
-function createModal(screen: Awaited<ReturnType<typeof renderRoute>>) {
+function getCreateModal(screen: Awaited<ReturnType<typeof renderRoute>>) {
   return screen.getByRole('dialog', { name: 'New job application' });
 }
 
@@ -113,12 +113,12 @@ async function renderCreateModal({
     handlers: [...handlers, answersAcmeList],
   });
   await screen.getByRole('button', { name: 'New job application' }).click();
-  const modal = createModal(screen);
+  const modal = getCreateModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal };
 }
 
-async function fillGlobex(modal: ReturnType<typeof createModal>) {
+async function fillGlobex(modal: ReturnType<typeof getCreateModal>) {
   await modal.getByRole('textbox', { name: 'Company' }).fill('Globex');
   await modal
     .getByRole('textbox', { name: 'Position' })
@@ -133,7 +133,7 @@ it('opens the create modal from the list, with the company focused and the URL l
 
   await screen.getByRole('button', { name: 'New job application' }).click();
 
-  const modal = createModal(screen);
+  const modal = getCreateModal(screen);
   await expect.element(modal).toBeVisible();
   expect(screen.router.state.location.href).toBe('/');
   await expect
@@ -148,7 +148,7 @@ it('opens the create modal from the empty list', async () => {
 
   await screen.getByRole('button', { name: 'New job application' }).click();
 
-  await expect.element(createModal(screen)).toBeVisible();
+  await expect.element(getCreateModal(screen)).toBeVisible();
 });
 
 it.for(['Escape', 'Close'])(
@@ -157,7 +157,7 @@ it.for(['Escape', 'Close'])(
     const screen = await renderList({ url: '/?sort=company' });
     const opener = screen.getByRole('button', { name: 'New job application' });
     await opener.click();
-    const modal = createModal(screen);
+    const modal = getCreateModal(screen);
     await expect.element(modal).toBeVisible();
 
     await (way === 'Escape'
@@ -247,7 +247,7 @@ it("returns to the list on back from the new Job Application's page", async () =
       screen.getByRole('heading', { level: 1, name: 'Job applications' }),
     )
     .toBeVisible();
-  await expect.element(createModal(screen)).not.toBeInTheDocument();
+  await expect.element(getCreateModal(screen)).not.toBeInTheDocument();
 });
 
 it('sends a picked date and time as the same moment in UTC', async () => {

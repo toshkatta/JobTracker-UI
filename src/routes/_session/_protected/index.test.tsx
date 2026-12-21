@@ -14,12 +14,11 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
+import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
-
-type AppRouter = Screen['router'];
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 
@@ -95,16 +94,6 @@ function recordsPagedRequests() {
     return response(200).json(pageAskedFor(query).page);
   });
   return { requests, handler };
-}
-
-// Resolves with the URL the next navigation, such as going back, lands on.
-function nextResolvedHref(screen: { router: AppRouter }) {
-  return new Promise<string>((resolve) => {
-    const unsubscribe = screen.router.subscribe('onResolved', (event) => {
-      unsubscribe();
-      resolve(event.toLocation.href);
-    });
-  });
 }
 
 function getToasts(screen: Screen) {
@@ -414,10 +403,10 @@ it('filters by several Statuses on Apply, from page 1, asking the API for each c
   expect(requests[1]?.get('page')).toBe('0');
   await expect.element(getStatusFilter(screen)).toHaveTextContent('2 statuses');
 
-  const backResolved = nextResolvedHref(screen);
+  const backResolved = nextResolvedLocation(screen.router);
   screen.router.history.back();
 
-  expect(await backResolved).toBe('/?page=2');
+  expect((await backResolved).href).toBe('/?page=2');
 });
 
 it('changes neither the URL nor the request while Statuses are only ticked', async () => {
@@ -735,10 +724,10 @@ it('goes back to the previous view with the back button', async () => {
     .element(screen.getByRole('heading', { name: 'Company on page 2' }))
     .toBeVisible();
 
-  const backResolved = nextResolvedHref(screen);
+  const backResolved = nextResolvedLocation(screen.router);
   screen.router.history.back();
 
-  expect(await backResolved).toBe('/?status=interview');
+  expect((await backResolved).href).toBe('/?status=interview');
   await expect
     .element(screen.getByRole('heading', { name: 'Company on page 1' }))
     .toBeVisible();

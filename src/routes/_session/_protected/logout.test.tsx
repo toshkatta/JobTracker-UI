@@ -9,6 +9,7 @@ import {
   fillInLoginForm,
   USER_EMAIL,
 } from '@/test/logIn.ts';
+import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 it('ends the session on the server and lands on the login page', async () => {
@@ -63,15 +64,10 @@ it('sends the User back to login when they go back to the protected page', async
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
 
-  const backResolved = new Promise<string>((resolve) => {
-    const unsubscribe = screen.router.subscribe('onResolved', (event) => {
-      unsubscribe();
-      resolve(event.toLocation.pathname);
-    });
-  });
+  const backResolved = nextResolvedLocation(screen.router);
   screen.router.history.back();
 
-  expect(await backResolved).toBe('/login');
+  expect((await backResolved).pathname).toBe('/login');
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();

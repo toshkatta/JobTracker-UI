@@ -15,6 +15,7 @@ import {
   problemHeaders,
 } from '@/test/logIn.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
+import { nextResolvedLocation } from '@/test/navigation.ts';
 import { openOtherTab } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
@@ -27,11 +28,11 @@ const answersAcme = http.get('/api/job-applications/{id}', ({ response }) =>
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
-function createModal(screen: Screen) {
+function getCreateModal(screen: Screen) {
   return screen.getByRole('dialog', { name: 'New job application' });
 }
 
-function discardConfirmation(screen: Screen) {
+function getDiscardConfirmation(screen: Screen) {
   return screen.getByRole('dialog', { name: 'Discard changes?' });
 }
 
@@ -42,12 +43,12 @@ async function renderCreateModalFromList() {
   });
   const opener = screen.getByRole('button', { name: 'New job application' });
   await opener.click();
-  const modal = createModal(screen);
+  const modal = getCreateModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal, opener };
 }
 
-function editModal(screen: Screen) {
+function getEditModal(screen: Screen) {
   return screen.getByRole('dialog', { name: 'Edit job application' });
 }
 
@@ -66,18 +67,9 @@ async function renderEditModalFromList() {
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal };
-}
-
-function waitForNavigation(screen: Screen) {
-  return new Promise<void>((resolve) => {
-    const unsubscribe = screen.router.subscribe('onResolved', () => {
-      unsubscribe();
-      resolve();
-    });
-  });
 }
 
 const LIST_HEADING = { level: 1, name: 'Job applications' } as const;
@@ -89,7 +81,7 @@ it('asks "Discard changes?" on Escape with unsaved changes, focusing "Keep editi
 
   await userEvent.keyboard('{Escape}');
 
-  const confirmation = discardConfirmation(screen);
+  const confirmation = getDiscardConfirmation(screen);
   const keepEditing = confirmation.getByRole('button', {
     name: 'Keep editing',
   });
@@ -107,7 +99,7 @@ it('asks on the close button with unsaved changes, and Escape in the confirmatio
 
   await modal.getByRole('button', { name: 'Close' }).click();
 
-  const confirmation = discardConfirmation(screen);
+  const confirmation = getDiscardConfirmation(screen);
   await expect
     .element(confirmation.getByRole('button', { name: 'Keep editing' }))
     .toHaveFocus();
@@ -123,7 +115,7 @@ it('asks on Cancel with unsaved changes', async () => {
 
   await modal.getByRole('button', { name: 'Cancel' }).click();
 
-  await expect.element(discardConfirmation(screen)).toBeVisible();
+  await expect.element(getDiscardConfirmation(screen)).toBeVisible();
   await expectStaysOpen(modal);
 });
 
@@ -131,7 +123,7 @@ it('closes the form on "Discard", returning focus to the button that opened it',
   const { screen, modal, opener } = await renderCreateModalFromList();
   await modal.getByRole('textbox', { name: 'Company' }).fill('Globex');
   await userEvent.keyboard('{Escape}');
-  const confirmation = discardConfirmation(screen);
+  const confirmation = getDiscardConfirmation(screen);
 
   await confirmation.getByRole('button', { name: 'Discard' }).click();
 
@@ -144,7 +136,7 @@ it('starts afresh after "Discard"', async () => {
   const { screen, modal, opener } = await renderCreateModalFromList();
   await modal.getByRole('textbox', { name: 'Company' }).fill('Globex');
   await userEvent.keyboard('{Escape}');
-  await discardConfirmation(screen)
+  await getDiscardConfirmation(screen)
     .getByRole('button', { name: 'Discard' })
     .click();
   await expect.element(modal).not.toBeInTheDocument();
@@ -152,7 +144,7 @@ it('starts afresh after "Discard"', async () => {
   await opener.click();
 
   await expect
-    .element(createModal(screen).getByRole('textbox', { name: 'Company' }))
+    .element(getCreateModal(screen).getByRole('textbox', { name: 'Company' }))
     .toHaveValue('');
 });
 
@@ -162,7 +154,7 @@ it('closes an unchanged form on Escape without asking', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(modal).not.toBeInTheDocument();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('closes an unchanged form with the close button without asking', async () => {
@@ -171,7 +163,7 @@ it('closes an unchanged form with the close button without asking', async () => 
   await modal.getByRole('button', { name: 'Close' }).click();
 
   await expect.element(modal).not.toBeInTheDocument();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('counts a field changed and changed back as unchanged', async () => {
@@ -183,7 +175,7 @@ it('counts a field changed and changed back as unchanged', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(modal).not.toBeInTheDocument();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('asks on the back button with unsaved changes, staying on the page, and "Keep editing" returns to the form as it was', async () => {
@@ -193,7 +185,7 @@ it('asks on the back button with unsaved changes, staying on the page, and "Keep
 
   screen.router.history.back();
 
-  const confirmation = discardConfirmation(screen);
+  const confirmation = getDiscardConfirmation(screen);
   await expect.element(confirmation).toBeVisible();
   expect(screen.router.state.location.pathname).toBe(
     `/job-applications/${ACME.id}`,
@@ -211,13 +203,12 @@ it('goes back on "Discard" after the back button', async () => {
   const { screen, modal } = await renderEditModalFromList();
   await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
   screen.router.history.back();
-  const confirmation = discardConfirmation(screen);
-  const navigated = waitForNavigation(screen);
+  const confirmation = getDiscardConfirmation(screen);
+  const navigated = nextResolvedLocation(screen.router);
 
   await confirmation.getByRole('button', { name: 'Discard' }).click();
 
-  await navigated;
-  expect(screen.router.state.location.href).toBe('/');
+  expect((await navigated).href).toBe('/');
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
   expect(modal.query()).toBeNull();
   expect(confirmation.query()).toBeNull();
@@ -225,14 +216,13 @@ it('goes back on "Discard" after the back button', async () => {
 
 it('goes back without asking from an unchanged form', async () => {
   const { screen } = await renderEditModalFromList();
-  const navigated = waitForNavigation(screen);
+  const navigated = nextResolvedLocation(screen.router);
 
   screen.router.history.back();
 
-  await navigated;
-  expect(screen.router.state.location.href).toBe('/');
+  expect((await navigated).href).toBe('/');
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('goes to log in without asking when the User logs out in another tab while the form has unsaved changes', async () => {
@@ -246,7 +236,7 @@ it('goes to log in without asking when the User logs out in another tab while th
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
   expect(modal.query()).toBeNull();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('leaves for the list without asking when switching back to the tab finds the Job Application being edited deleted', async () => {
@@ -265,7 +255,7 @@ it('leaves for the list without asking when switching back to the tab finds the 
     ],
   });
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
   isDeleted = true;
 
@@ -274,7 +264,7 @@ it('leaves for the list without asking when switching back to the tab finds the 
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
   expect(screen.router.state.location.href).toBe('/');
   expect(modal.query()).toBeNull();
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
 it('closes the form on "Discard" after the back button when back stays on the list', async () => {
@@ -285,17 +275,16 @@ it('closes the form on "Discard" after the back button when back stays on the li
   });
   await screen.router.navigate({ href: '/?status=interview' });
   await screen.getByRole('button', { name: 'New job application' }).click();
-  const modal = createModal(screen);
+  const modal = getCreateModal(screen);
   await modal.getByRole('textbox', { name: 'Company' }).fill('Globex');
   screen.router.history.back();
-  const navigated = waitForNavigation(screen);
+  const navigated = nextResolvedLocation(screen.router);
 
-  await discardConfirmation(screen)
+  await getDiscardConfirmation(screen)
     .getByRole('button', { name: 'Discard' })
     .click();
 
-  await navigated;
-  expect(screen.router.state.location.href).toBe('/');
+  expect((await navigated).href).toBe('/');
   await expect.element(modal).not.toBeInTheDocument();
 });
 
@@ -317,7 +306,7 @@ it('stays on the page without asking when the back button is pressed while savin
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
   const save = modal.getByRole('button', { name: 'Save changes' });
   await save.click();
@@ -326,7 +315,7 @@ it('stays on the page without asking when the back button is pressed while savin
   screen.router.history.back();
 
   await expectStaysOpen(modal);
-  expect(discardConfirmation(screen).all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
   expect(screen.router.state.location.pathname).toBe(
     `/job-applications/${ACME.id}`,
   );

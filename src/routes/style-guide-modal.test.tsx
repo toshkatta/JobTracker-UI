@@ -50,8 +50,10 @@ it('opens a select list inside the modal, and Escape closes only the list', asyn
   await trigger.click();
   await modal.getByRole('option', { name: 'Large' }).click();
   await expect.element(trigger).toHaveTextContent('Large');
+  // A click while the list animates out is lost, and that list still shows.
+  await expect.element(modal.getByRole('listbox')).not.toBeInTheDocument();
   await trigger.click();
-  await expect.element(modal.getByRole('listbox')).toBeVisible();
+  await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
   await userEvent.keyboard('{Escape}');
 
   await expect.element(modal.getByRole('listbox')).not.toBeInTheDocument();
