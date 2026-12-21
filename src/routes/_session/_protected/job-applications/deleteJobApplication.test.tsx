@@ -16,6 +16,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
+import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 const ACME_PATH = `/job-applications/${ACME.id}`;
@@ -175,7 +176,7 @@ it("shows Delete loading while deleting, and the confirmation can't be closed me
   await userEvent.keyboard('{Escape}');
   await userEvent.keyboard('{Escape}');
   await confirmation.getByRole('button', { name: 'Close' }).click();
-  await expect.element(confirmation).toBeVisible();
+  await expectStaysOpen(confirmation);
 
   allowAnswer();
 
@@ -276,7 +277,7 @@ it('stays open when the User clicks the backdrop', async () => {
     force: true,
   });
 
-  await expect.element(confirmation).toBeVisible();
+  await expectStaysOpen(confirmation);
 });
 
 it('keeps the page behind from being clicked or scrolled while the confirmation is open', async () => {

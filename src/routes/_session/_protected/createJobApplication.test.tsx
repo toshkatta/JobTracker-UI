@@ -16,6 +16,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
+import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 type Request = components['schemas']['JobApplicationRequest'];
@@ -122,11 +123,6 @@ async function fillGlobex(modal: ReturnType<typeof createModal>) {
   await modal
     .getByRole('textbox', { name: 'Position' })
     .fill('Frontend Developer');
-}
-
-// A modal that began closing still shows while it zooms out over 300 ms.
-async function waitOutModalClose() {
-  await new Promise((resolve) => setTimeout(resolve, 600));
 }
 
 it('opens the create modal from the list, with the company focused and the URL left as it was', async () => {
@@ -343,8 +339,7 @@ it('closes only the calendar on Escape, keeping the modal open', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(times).not.toBeInTheDocument();
-  await waitOutModalClose();
-  await expect.element(modal).toBeVisible();
+  await expectStaysOpen(modal);
 });
 
 it('shows the open calendar whole, its days and its times, inside the modal', async () => {
@@ -460,8 +455,7 @@ it('shows the submit button loading and refuses to close while saving', async ()
     .toBeDisabled();
   await userEvent.keyboard('{Escape}');
   await modal.getByRole('button', { name: 'Close' }).click();
-  await waitOutModalClose();
-  await expect.element(modal).toBeVisible();
+  await expectStaysOpen(modal);
   expect(screen.router.state.location.pathname).toBe('/');
 
   allowAnswer();
@@ -488,8 +482,7 @@ it('opens the calendar with ↓, and Escape on a day closes only the calendar', 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(times).not.toBeInTheDocument();
-  await waitOutModalClose();
-  await expect.element(modal).toBeVisible();
+  await expectStaysOpen(modal);
   await expect.element(appliedOn).toHaveFocus();
 });
 

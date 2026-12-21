@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 async function openExampleModal() {
@@ -54,7 +55,7 @@ it('opens a select list inside the modal, and Escape closes only the list', asyn
   await userEvent.keyboard('{Escape}');
 
   await expect.element(modal.getByRole('listbox')).not.toBeInTheDocument();
-  await expect.element(modal).toBeVisible();
+  await expectStaysOpen(modal);
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -86,7 +87,7 @@ it('closes only the confirmation on top when the User presses Escape', async () 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(confirmation).not.toBeInTheDocument();
-  await expect.element(modal).toBeVisible();
+  await expectStaysOpen(modal);
   await expect.element(discardChanges).toHaveFocus();
 });
 
