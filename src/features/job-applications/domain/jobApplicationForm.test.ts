@@ -2,8 +2,11 @@ import { expect, it } from 'vitest';
 
 import { NO_BREAK_SPACE } from '@/shared/text/characters.ts';
 
+import type { JobApplication } from './jobApplication.ts';
 import {
   createJobApplicationFormSchema,
+  keepSavedAppliedOn,
+  toJobApplicationFormValues,
   type JobApplicationFormValues,
 } from './jobApplicationForm.ts';
 
@@ -17,6 +20,18 @@ const VALID: JobApplicationFormValues = {
   status: 'APPLIED',
   appliedOn: new Date(2026, 11, 10, 9, 30),
   salary: '',
+};
+
+// Applied On with microseconds, as the API can send it.
+const SAVED: JobApplication = {
+  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a01',
+  company: 'Acme',
+  position: 'Backend Developer',
+  status: 'REJECTED',
+  salary: 55_000,
+  appliedOn: '2026-12-02T12:00:00.123456Z',
+  createdAt: '2026-12-02T12:05:00Z',
+  updatedAt: '2026-12-09T12:30:00Z',
 };
 
 function validate(changes: Partial<JobApplicationFormValues>) {
@@ -135,4 +150,47 @@ it('refuses an Applied On that is empty or could not be read', () => {
   expect(errorsOf({ appliedOn: null })).toEqual({
     appliedOn: 'Enter when you applied, like 2 Dec 2026, 09:30.',
   });
+});
+
+it('fills the form from a saved Job Application, its salary as text', () => {
+  expect(toJobApplicationFormValues(SAVED)).toEqual({
+    company: 'Acme',
+    position: 'Backend Developer',
+    status: 'REJECTED',
+    appliedOn: new Date('2026-12-02T12:00:00.123Z'),
+    salary: '55000',
+  });
+});
+
+it('fills an unset salary as an empty field', () => {
+  expect(toJobApplicationFormValues({ ...SAVED, salary: null }).salary).toBe(
+    '',
+  );
+});
+
+it('sends back the saved Applied On exactly as the API sent it when it is the same moment', () => {
+  const request = {
+    company: 'Acme',
+    position: 'Backend Developer',
+    status: 'APPLIED',
+    appliedOn: '2026-12-02T12:00:00.123Z',
+    salary: null,
+  } as const;
+
+  expect(keepSavedAppliedOn({ request, saved: SAVED })).toEqual({
+    ...request,
+    appliedOn: '2026-12-02T12:00:00.123456Z',
+  });
+});
+
+it('sends a changed Applied On as the form gives it', () => {
+  const request = {
+    company: 'Acme',
+    position: 'Backend Developer',
+    status: 'REJECTED',
+    appliedOn: '2026-12-02T12:15:00.000Z',
+    salary: 55_000,
+  } as const;
+
+  expect(keepSavedAppliedOn({ request, saved: SAVED })).toEqual(request);
 });

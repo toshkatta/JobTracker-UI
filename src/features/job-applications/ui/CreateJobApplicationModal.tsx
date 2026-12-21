@@ -1,16 +1,15 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
 
 import { roundDownToMinute } from '@/shared/time/instants.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
 import { useCreateJobApplication } from '../api/jobApplicationMutations.ts';
 import type { JobApplication } from '../domain/jobApplication.ts';
-import type { JobApplicationRequest } from '../domain/jobApplicationForm.ts';
 import type { ListSearch } from '../domain/listSearch.ts';
 import {
   JobApplicationFormModal,
   type FormSaveResult,
+  type FormSubmission,
 } from './JobApplicationFormModal.tsx';
 
 type CreateJobApplicationModalProps = {
@@ -27,7 +26,6 @@ export function CreateJobApplicationModal({
 }: CreateJobApplicationModalProps) {
   const navigate = useNavigate();
   const { mutateAsync } = useCreateJobApplication();
-  const openCount = useOpenCount(isOpen);
 
   function showCreated({ id, company, position }: JobApplication) {
     void navigate({
@@ -39,13 +37,14 @@ export function CreateJobApplicationModal({
     });
   }
 
-  async function createJobApplication(
-    request: JobApplicationRequest,
-  ): Promise<FormSaveResult> {
+  // Even unchanged: the form's starting values are a Job Application to add.
+  async function createJobApplication({
+    request,
+  }: FormSubmission): Promise<FormSaveResult> {
     const result = await mutateAsync(request);
     if (result.outcome === 'created') {
       return {
-        outcome: 'saved',
+        outcome: 'done',
         afterClose: () => showCreated(result.jobApplication),
       };
     }
@@ -54,7 +53,6 @@ export function CreateJobApplicationModal({
 
   return (
     <JobApplicationFormModal
-      key={openCount}
       isOpen={isOpen}
       title="New job application"
       submitLabel="Add job application"
@@ -70,18 +68,4 @@ export function CreateJobApplicationModal({
       onRequestClose={onRequestClose}
     />
   );
-}
-
-// How many times the modal has opened: it stays mounted while closed, so it
-// can animate out, and each opening starts a new form.
-function useOpenCount(isOpen: boolean) {
-  const [openCount, setOpenCount] = useState(0);
-  const [isOpenLastRender, setIsOpenLastRender] = useState(false);
-  if (isOpen !== isOpenLastRender) {
-    setIsOpenLastRender(isOpen);
-    if (isOpen) {
-      setOpenCount(openCount + 1);
-    }
-  }
-  return openCount;
 }

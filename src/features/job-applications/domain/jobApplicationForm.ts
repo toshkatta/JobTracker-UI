@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { parseInstant } from '@/shared/time/instants.ts';
 
-import { STATUSES, type Status } from './jobApplication.ts';
+import {
+  STATUSES,
+  type JobApplication,
+  type Status,
+} from './jobApplication.ts';
 import { formatSalary } from './salary.ts';
 
 // The API's own limits. It counts text in Unicode code points, so an emoji
@@ -59,6 +64,37 @@ export function createJobApplicationFormSchema({ now }: { now: Date }) {
         error: `Enter at most ${formatSalary(SALARY_MAX)}.`,
       }),
   }) satisfies z.ZodType<JobApplicationRequest, JobApplicationFormValues>;
+}
+
+export function toJobApplicationFormValues({
+  company,
+  position,
+  status,
+  appliedOn,
+  salary,
+}: JobApplication): JobApplicationFormValues {
+  return {
+    company,
+    position,
+    status,
+    appliedOn: parseInstant(appliedOn),
+    salary: salary === null ? '' : String(salary),
+  };
+}
+
+// A Date holds milliseconds and the API microseconds, so an Applied On the
+// User left alone goes back as the API sent it, not as the form rounded it.
+export function keepSavedAppliedOn({
+  request,
+  saved,
+}: {
+  request: JobApplicationRequest;
+  saved: JobApplication;
+}): JobApplicationRequest {
+  const isSameMoment =
+    parseInstant(request.appliedOn).getTime() ===
+    parseInstant(saved.appliedOn).getTime();
+  return isSameMoment ? { ...request, appliedOn: saved.appliedOn } : request;
 }
 
 function requiredText(emptyMessage: string) {

@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useRouter } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 import {
@@ -14,9 +14,10 @@ import { StandaloneLink } from '@/shared/ui/StandaloneLink.tsx';
 
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
+import { EditJobApplicationAction } from './EditJobApplicationAction.tsx';
 import { JobApplicationDetails } from './JobApplicationDetails.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
-import { forgetMissingJobApplication } from './jobApplicationRoute.ts';
+import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
 import { useReturnListSearch } from './useReturnListSearch.ts';
 
 type JobApplicationDetailPageProps = {
@@ -58,7 +59,12 @@ export function JobApplicationDetailPage({
           panel={
             <JobApplicationDetails
               jobApplication={data}
-              actions={<DeleteJobApplicationAction jobApplication={data} />}
+              actions={
+                <>
+                  <EditJobApplicationAction jobApplication={data} />
+                  <DeleteJobApplicationAction jobApplication={data} />
+                </>
+              }
             />
           }
         >
@@ -87,16 +93,12 @@ function useLeaveWhenFoundMissing({
   id: string;
   error: Error | null;
 }) {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const leaveMissingJobApplication = useLeaveMissingJobApplication();
   const isMissing = isNotFoundFailure(error);
 
   useEffect(() => {
-    if (!isMissing) {
-      return;
+    if (isMissing) {
+      void leaveMissingJobApplication(id);
     }
-    forgetMissingJobApplication({ queryClient, id });
-    // A forced navigation: back skips the dead link, and no blocker asks.
-    void navigate({ to: '/', replace: true, ignoreBlocker: true });
-  }, [isMissing, queryClient, id, navigate]);
+  }, [isMissing, id, leaveMissingJobApplication]);
 }
