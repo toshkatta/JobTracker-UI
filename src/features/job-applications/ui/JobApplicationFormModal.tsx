@@ -144,6 +144,7 @@ function JobApplicationForm({
       onSubmit={handleSubmit(saveJobApplication)}
       submitLabel={submitLabel}
       isSubmitting={isSubmitting}
+      hasUnsavedChanges={isDirty}
       formError={errors.root?.message}
     >
       <TextField

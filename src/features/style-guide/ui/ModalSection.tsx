@@ -64,6 +64,7 @@ export function ModalSection() {
         }}
         submitLabel="Save"
         isSubmitting={false}
+        hasUnsavedChanges={false}
       >
         <TextField label="Title" />
         <DateTimeField label="When" value={when} onChange={setWhen} />
