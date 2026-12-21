@@ -17,7 +17,7 @@ import {
 } from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import type { JobApplication } from '../domain/jobApplication.ts';
-import { forgetMissingJobApplication } from './jobApplicationRoute.ts';
+import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
 
 type DeleteJobApplicationActionProps = {
   jobApplication: JobApplication;
@@ -31,6 +31,7 @@ export function DeleteJobApplicationAction({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { mutateAsync } = useDeleteJobApplication();
+  const leaveMissingJobApplication = useLeaveMissingJobApplication();
   const [isConfirming, setIsConfirming] = useState(false);
 
   async function leaveDeletedJobApplication() {
@@ -43,12 +44,6 @@ export function DeleteJobApplicationAction({
     notify.success(`Deleted ${position} at ${company}`);
   }
 
-  async function leaveMissingJobApplication() {
-    // A forced navigation: back skips the dead link, and no blocker asks.
-    await navigate({ to: '/', replace: true, ignoreBlocker: true });
-    forgetMissingJobApplication({ queryClient, id });
-  }
-
   const confirmationResults = {
     deleted: {
       outcome: 'done',
@@ -56,7 +51,7 @@ export function DeleteJobApplicationAction({
     },
     notFound: {
       outcome: 'done',
-      afterClose: () => void leaveMissingJobApplication(),
+      afterClose: () => void leaveMissingJobApplication(id),
     },
     unreachable: { outcome: 'failed', message: CANT_REACH_SERVER },
     failed: {

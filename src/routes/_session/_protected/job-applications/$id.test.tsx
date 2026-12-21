@@ -70,12 +70,10 @@ it("shows every field of a Job Application opened by its URL, times in the viewe
   await expect
     .element(main.getByRole('heading', { level: 1, name: 'Acme' }))
     .toBeVisible();
+  // Text alone would also find the closed edit modal's fields.
   await expect
-    .element(main.getByText('Backend Developer', { exact: true }))
-    .toBeVisible();
-  await expect
-    .element(main.getByText('Interview', { exact: true }))
-    .toBeVisible();
+    .element(main)
+    .toMatchTextContent('AcmeBackend DeveloperInterview');
   await expect.element(main).toMatchTextContent('Applied On2 Dec 2026, 14:00');
   await expect.element(main).toMatchTextContent('Salary€55 000');
   await expect.element(main).toMatchTextContent('Created2 Dec 2026, 14:05');

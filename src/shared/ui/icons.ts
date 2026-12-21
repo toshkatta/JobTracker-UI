@@ -28,6 +28,7 @@ export {
   Mail,
   MessageCircle,
   Moon,
+  Pencil,
   Plus,
   Sun,
   Trash2,

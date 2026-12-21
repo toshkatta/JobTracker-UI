@@ -23,13 +23,19 @@ import {
 } from '../domain/jobApplicationForm.ts';
 import { statusBadges } from '../domain/statusBadges.ts';
 
-// What saving ended with. Saved: the modal closes, then `afterClose` runs.
+// What saving ended with. Done: the modal closes, then `afterClose` runs.
 // Otherwise it stays open, with the errors shown, for another try.
 export type FormSaveResult =
-  | { outcome: 'saved'; afterClose: () => void }
+  | { outcome: 'done'; afterClose: () => void }
   | { outcome: 'rejected'; problem: Problem }
   | { outcome: 'unreachable' }
   | { outcome: 'failed' };
+
+// Unsaved changes: the values differ from the ones the form opened with.
+export type FormSubmission = {
+  request: JobApplicationRequest;
+  hasUnsavedChanges: boolean;
+};
 
 type JobApplicationFormModalProps = {
   isOpen: boolean;
@@ -37,7 +43,7 @@ type JobApplicationFormModalProps = {
   submitLabel: string;
   // Read once, when the form opens.
   getDefaultValues: () => JobApplicationFormValues;
-  save: (request: JobApplicationRequest) => Promise<FormSaveResult>;
+  save: (submission: FormSubmission) => Promise<FormSaveResult>;
   onRequestClose: () => void;
 };
 
@@ -71,8 +77,14 @@ const resolveAtSubmit: Resolver<
     options,
   );
 
-// The Job Application form in a modal, for creating one; editing will share it.
-export function JobApplicationFormModal({
+// The Job Application form in a modal, for creating and editing one. It stays
+// mounted while closed, so it can animate out, and each opening starts afresh.
+export function JobApplicationFormModal(props: JobApplicationFormModalProps) {
+  const openCount = useOpenCount(props.isOpen);
+  return <JobApplicationForm key={openCount} {...props} />;
+}
+
+function JobApplicationForm({
   isOpen,
   title,
   submitLabel,
@@ -87,15 +99,17 @@ export function JobApplicationFormModal({
     control,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({ resolver: resolveAtSubmit, defaultValues });
 
   async function saveJobApplication(request: JobApplicationRequest) {
     // A request that throws, rather than answering, can be tried again.
-    const result = await save(request).catch((): FormSaveResult => ({
-      outcome: 'failed',
-    }));
-    if (result.outcome === 'saved') {
+    const result = await save({ request, hasUnsavedChanges: isDirty }).catch(
+      (): FormSaveResult => ({
+        outcome: 'failed',
+      }),
+    );
+    if (result.outcome === 'done') {
       setAfterClose(() => result.afterClose);
       return;
     }
@@ -179,4 +193,17 @@ export function JobApplicationFormModal({
       />
     </FormModal>
   );
+}
+
+// Keys the form, so each opening starts a new one.
+function useOpenCount(isOpen: boolean) {
+  const [openCount, setOpenCount] = useState(0);
+  const [isOpenLastRender, setIsOpenLastRender] = useState(false);
+  if (isOpen !== isOpenLastRender) {
+    setIsOpenLastRender(isOpen);
+    if (isOpen) {
+      setOpenCount(openCount + 1);
+    }
+  }
+  return openCount;
 }

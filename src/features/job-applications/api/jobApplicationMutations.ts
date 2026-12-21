@@ -48,6 +48,65 @@ async function createJobApplication(
   return { outcome: 'failed' };
 }
 
+// `notFound`: deleted elsewhere while being edited, or never the User's.
+export type EditOutcome =
+  | { outcome: 'edited'; jobApplication: JobApplication }
+  | { outcome: 'rejected'; problem: Problem }
+  | { outcome: 'notFound' }
+  | { outcome: 'unreachable' }
+  | { outcome: 'failed' };
+
+type EditRequest = { id: string; request: JobApplicationRequest };
+
+// The detail page shows the API's answer at once; every list may now place or
+// show the Job Application differently.
+export function useEditJobApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: editJobApplication,
+    onSuccess: (result) => {
+      if (result.outcome === 'edited') {
+        queryClient.setQueryData(
+          jobApplicationQueries.detail(result.jobApplication.id).queryKey,
+          result.jobApplication,
+        );
+      }
+      if (result.outcome === 'edited' || result.outcome === 'notFound') {
+        void queryClient.invalidateQueries({
+          queryKey: jobApplicationQueries.lists(),
+        });
+      }
+    },
+  });
+}
+
+async function editJobApplication({
+  id,
+  request,
+}: EditRequest): Promise<EditOutcome> {
+  // The request rejects only when no answer arrives at all.
+  const answer = await apiClient
+    .PUT('/api/job-applications/{id}', {
+      params: { path: { id } },
+      body: request,
+    })
+    .catch(() => undefined);
+  if (answer === undefined) {
+    return { outcome: 'unreachable' };
+  }
+  const { data, error, response } = answer;
+  if (response.status === 200 && data !== undefined) {
+    return { outcome: 'edited', jobApplication: data };
+  }
+  if (response.status === 400 && error !== undefined) {
+    return { outcome: 'rejected', problem: error };
+  }
+  if (response.status === 404) {
+    return { outcome: 'notFound' };
+  }
+  return { outcome: 'failed' };
+}
+
 // `notFound`: deleted elsewhere already, or never the User's.
 export type DeleteOutcome = 'deleted' | 'notFound' | 'unreachable' | 'failed';
 

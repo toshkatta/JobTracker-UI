@@ -469,8 +469,10 @@ it('opens the calendar with ↓, and Escape on a day closes only the calendar', 
   const { modal } = await renderCreateModal();
   const appliedOn = modal.getByRole('textbox', { name: 'Applied On' });
   await appliedOn.click();
-  await userEvent.keyboard('{Escape}');
   const times = modal.getByRole('listbox', { name: 'Time' });
+  // Escape before the calendar opens would close the modal instead.
+  await expect.element(times).toBeVisible();
+  await userEvent.keyboard('{Escape}');
   await expect.element(times).not.toBeInTheDocument();
 
   await userEvent.keyboard('{ArrowDown}');
