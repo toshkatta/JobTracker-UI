@@ -101,6 +101,9 @@ All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, includ
 | olive | `#F0F6E2` / `#4A6E0E` / `#D9E8B5` | `rgb(160 200 60 / 0.14)` / `#C2DE84` / `rgb(160 200 60 / 0.32)` |
 | red | `#FDECEC` / `#B42318` / `#F5C9C9` | `rgb(240 90 90 / 0.14)` / `#F7A0A0` / `rgb(240 90 90 / 0.34)` |
 | neutral | surface-alt / text-muted / border | surface-alt / text-muted / border |
+| accent | accent-soft / accent-text / focus-ring | accent-soft / accent-text / focus-ring |
+
+The accent tone marks an important **Note**. Added in `notes/01`.
 
 **Status mapping** (owned by the job-applications domain, which maps each **Status** to a tone, a Lucide icon and its glossary name):
 
@@ -171,7 +174,7 @@ Each is a small React component with a CSS Module. Features compose them and add
 - **Filters modal**: a form modal titled "Filters" with stacked fields and ghost "Clear", secondary "Cancel" and primary "Apply" in its footer; Clear empties the draft, Cancel and Escape discard it without asking, Apply validates. Fills the screen on phones. Added in `design/09`.
 - **Tooltip**: a small inverted chip (tooltip tokens, 12/16 text, 8px radius, no arrow, no border) above its trigger, flipping below when there's no room. Every enabled icon-only `Button` gets one automatically, with its label as the text; disabled and loading buttons get none. It appears on hover almost at once (after about 100 ms), at once while another tooltip is still showing, and on keyboard focus (not on click focus or touch). It hides when the pointer leaves, on blur, on press and on Escape. It is visual only (`aria-hidden`), because the button's label already names it.
 - **Checkbox**: a styled native checkbox with its label, for the important flag.
-- **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`), an optional icon, a label and an optional action at its end, such as an applied-filter pill's ✕.
+- **Badge**: a pill with a tone (`blue`, `violet`, `orange`, `olive`, `red`, `neutral`, `accent`), an optional icon, a label and an optional action at its end, such as an applied-filter pill's ✕.
 - **Tone icon**: a badge's icon on its own, in its tone's text colour, beside text that already names it, such as each **Status** option in the multi-select. Added in `job-applications/08`.
 - **Card**: the bordered surface. A link variant makes the whole card one link, with the pine hover border and the focus outline.
 - **Card actions**: a row of buttons along the bottom of a card, right-aligned and set off by a border, such as the details panel's Delete. Added in `job-applications/04`.
@@ -187,7 +190,9 @@ Each is a small React component with a CSS Module. Features compose them and add
 - **Pagination**: a navigation landmark with icon-only first, previous, next and last buttons around a muted "Page X of Y" in tabular digits. First and previous are disabled on the first page, next and last on the last. Added in `job-applications/03`.
 - **Summary card**: a card with a title, a muted subtitle, something in the top-right corner (a badge) and labelled values, one per row, label muted on the left and value on the right. Long text wraps. Its skeleton has the same shape.
 - **Euro amount**: an already formatted amount with tabular digits after a decorative `Euro` icon, with a visually hidden "€" for screen readers; a missing amount shows muted text instead, never 0.
-- **Empty state**: an icon, a sentence and an action, centred in a dashed outline.
+- **Empty state**: an icon, a sentence and an action, centred in a dashed outline. The action is left out when the place to do it is always on the page right beside the empty state, such as the new-**Note** box under the **Notes** (the **User**'s choice in `notes/01`).
+- **Section**: a titled part of a page, its heading (18/28) naming the region. On its first load a delayed page-size spinner is centred where its content goes. Added in `notes/01`.
+- **Text card and card stack**: a card with a muted caption line, an optional badge in the top-right corner and plain text that keeps its line breaks and spaces; the stack is a semantic list of cards in one column. For **Notes**. Added in `notes/01`.
 - **Error message**: a red-toned message with a `CircleAlert` icon, announced when it appears. Forms use it for their form-level error; a load error uses it above a "Try again" button that shows progress while retrying.
 - **Theme toggle**: as described under Themes.
 
@@ -222,7 +227,7 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 - A third "follow the OS" toggle state, or per-account theme settings stored on the server.
 - High-contrast themes, custom accent colours, or more than two themes.
 - Visual regression testing.
-- Illustrations for empty states. Empty states use an icon, a sentence and an action.
+- Illustrations for empty states. Empty states use an icon, a sentence and, usually, an action.
 - An icon font. Icons are inline SVG React components.
 - Any backend change.
 

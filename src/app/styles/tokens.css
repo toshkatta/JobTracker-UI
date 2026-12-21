@@ -144,10 +144,13 @@
   --color-tone-red-text: #b42318;
   --color-tone-red-border: #f5c9c9;
 
-  /* The neutral badge tone reuses the surface colours. */
+  /* The neutral badge tone reuses the surface colours, accent the accent's. */
   --color-tone-neutral-bg: var(--color-surface-alt);
   --color-tone-neutral-text: var(--color-text-muted);
   --color-tone-neutral-border: var(--color-border);
+  --color-tone-accent-bg: var(--color-accent-soft);
+  --color-tone-accent-text: var(--color-accent-text);
+  --color-tone-accent-border: var(--color-focus-ring);
 
   /* Floating layers (modals, toasts, popups): the surface and the shadow. */
   --color-floating-bg: var(--color-surface);
@@ -200,6 +203,9 @@
   --color-tone-neutral-bg: var(--color-surface-alt);
   --color-tone-neutral-text: var(--color-text-muted);
   --color-tone-neutral-border: var(--color-border);
+  --color-tone-accent-bg: var(--color-accent-soft);
+  --color-tone-accent-text: var(--color-accent-text);
+  --color-tone-accent-border: var(--color-focus-ring);
 
   /* Shadows barely show on dark; floating layers add the alt surface and a border. */
   --color-floating-bg: var(--color-surface-alt);

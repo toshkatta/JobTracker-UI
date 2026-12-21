@@ -1,0 +1,7 @@
+/* Room for the spinner from the start, so nothing moves when it appears. */
+.loading {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--icon-size-lg);
+  padding-block: var(--space-12);
+}

@@ -11,6 +11,7 @@ import { Plus } from '@/shared/ui/icons.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
+import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
 
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
@@ -24,7 +25,6 @@ import {
 import { CreateJobApplicationModal } from './CreateJobApplicationModal.tsx';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
-import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
 import { NoJobApplications } from './NoJobApplications.tsx';
 import { NoMatchingJobApplications } from './NoMatchingJobApplications.tsx';
 import { SortControl } from './SortControl.tsx';
@@ -169,7 +169,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       <FilteredContent>
         {isLoadingFirstCards && <JobApplicationListSkeleton />}
         {data === undefined && shownError !== undefined && (
-          <JobApplicationLoadError
+          <RequestLoadError
             reason={getLoadFailureReason(shownError)}
             failedMessage="Couldn't load your job applications."
             onRetry={retryList}

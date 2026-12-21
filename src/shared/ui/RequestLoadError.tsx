@@ -1,8 +1,9 @@
 import type { LoadFailureReason } from '@/shared/api/requestFailure.ts';
-import { LoadError } from '@/shared/ui/LoadError.tsx';
-import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 
-type JobApplicationLoadErrorProps = {
+import { LoadError } from './LoadError.tsx';
+import { CANT_REACH_SERVER } from './messages.ts';
+
+type RequestLoadErrorProps = {
   reason: LoadFailureReason;
   // What failed to load, in the User's words: "Couldn't load …".
   failedMessage: string;
@@ -10,12 +11,13 @@ type JobApplicationLoadErrorProps = {
   isRetrying: boolean;
 };
 
-export function JobApplicationLoadError({
+// A load error that says why the request failed: no answer, or a failure.
+export function RequestLoadError({
   reason,
   failedMessage,
   onRetry,
   isRetrying,
-}: JobApplicationLoadErrorProps) {
+}: RequestLoadErrorProps) {
   const messages = {
     unreachable: CANT_REACH_SERVER,
     failed: failedMessage,

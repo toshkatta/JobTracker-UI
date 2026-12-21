@@ -7,8 +7,9 @@ import styles from './EmptyState.module.css';
 type EmptyStateProps = {
   icon: Icon;
   message: string;
-  // What to do next, such as a button that creates the first item.
-  action: ReactNode;
+  // What to do next, such as a button that creates the first item; left out
+  // when the place to do it is right beside the empty state.
+  action?: ReactNode;
 };
 
 export function EmptyState({

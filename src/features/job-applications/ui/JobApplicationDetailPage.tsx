@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
+import { noteQueries, NotesSection } from '@/features/notes/index.ts';
 import {
   getLoadFailureReason,
   isNotFoundFailure,
@@ -9,6 +10,7 @@ import {
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
 import { ArrowLeft } from '@/shared/ui/icons.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
+import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { SidePanelLayout } from '@/shared/ui/SidePanelLayout.tsx';
 import { StandaloneLink } from '@/shared/ui/StandaloneLink.tsx';
 
@@ -16,7 +18,6 @@ import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
 import { EditJobApplicationAction } from './EditJobApplicationAction.tsx';
 import { JobApplicationDetails } from './JobApplicationDetails.tsx';
-import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
 import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
 import { useReturnListSearch } from './useReturnListSearch.ts';
 
@@ -24,8 +25,8 @@ type JobApplicationDetailPageProps = {
   id: string;
 };
 
-// The route's loader fetches the Job Application and leaves for the list when
-// the API can't find it; the page leaves too when a later refetch can't.
+// The route's loader leaves for the list when the API can't find the Job
+// Application; the page leaves too when a later answer says it's missing.
 export function JobApplicationDetailPage({
   id,
 }: JobApplicationDetailPageProps) {
@@ -37,7 +38,16 @@ export function JobApplicationDetailPage({
     refetchOnMount: false,
     retryOnMount: false,
   });
-  useLeaveWhenFoundMissing({ id, error });
+  // The section's own request, shared: its 404 means the Job Application is gone.
+  const { error: notesError } = useQuery({
+    ...noteQueries.list(id),
+    enabled: data !== undefined,
+  });
+  // One condition, so leaving and its toast happen once when both find out.
+  useLeaveWhenMissing({
+    id,
+    isMissing: isNotFoundFailure(error) || isNotFoundFailure(notesError),
+  });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
     isFetching,
@@ -68,12 +78,11 @@ export function JobApplicationDetailPage({
             />
           }
         >
-          {/* The Notes spec renders here. */}
-          <section aria-label="Notes" />
+          <NotesSection jobApplicationId={id} />
         </SidePanelLayout>
       )}
       {data === undefined && shownError !== undefined && (
-        <JobApplicationLoadError
+        <RequestLoadError
           reason={getLoadFailureReason(shownError)}
           failedMessage="Couldn't load this job application."
           onRetry={retryJobApplication}
@@ -84,17 +93,16 @@ export function JobApplicationDetailPage({
   );
 }
 
-// A background refetch, as when the User switches back to the tab, can find it
-// deleted elsewhere; only the page on screen sees that answer.
-function useLeaveWhenFoundMissing({
+// A request after the loader's, for its Notes or on switching back to the tab,
+// can find it deleted elsewhere; only the page on screen sees that answer.
+function useLeaveWhenMissing({
   id,
-  error,
+  isMissing,
 }: {
   id: string;
-  error: Error | null;
+  isMissing: boolean;
 }) {
   const leaveMissingJobApplication = useLeaveMissingJobApplication();
-  const isMissing = isNotFoundFailure(error);
 
   useEffect(() => {
     if (isMissing) {
