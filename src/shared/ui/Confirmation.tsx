@@ -3,8 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Button } from './Button.tsx';
 import { ErrorMessage } from './ErrorMessage.tsx';
 import { Modal } from './Modal.tsx';
-
-import styles from './Confirmation.module.css';
+import { ModalActions } from './ModalActions.tsx';
 
 // What an async action ended with: done, it closes the confirmation and then
 // runs `afterClose`, so a toast or a navigation comes once it has gone.
@@ -91,7 +90,7 @@ export function Confirmation({
       {actionState.phase === 'failed' && (
         <ErrorMessage>{actionState.message}</ErrorMessage>
       )}
-      <div className={styles.actions}>
+      <ModalActions>
         <Button
           ref={cancelButtonRef}
           onClick={requestClose}
@@ -106,7 +105,7 @@ export function Confirmation({
         >
           {confirmLabel}
         </Button>
-      </div>
+      </ModalActions>
     </Modal>
   );
 }

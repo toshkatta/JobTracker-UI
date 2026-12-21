@@ -2,6 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
+import {
+  mapProblemToFormErrors,
+  type Problem,
+} from '@/shared/api/problemErrors.ts';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Form } from '@/shared/ui/Form.tsx';
 import { Mail } from '@/shared/ui/icons.ts';
@@ -11,10 +15,6 @@ import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
 import { useRegister, type RegisterOutcome } from '../api/userMutations.ts';
-import {
-  mapProblemToFormErrors,
-  type Problem,
-} from '../domain/problemErrors.ts';
 import {
   PASSWORD_MIN_LENGTH,
   REGISTER_FIELDS,

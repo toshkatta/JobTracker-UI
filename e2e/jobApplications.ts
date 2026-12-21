@@ -6,11 +6,13 @@ export async function createJobApplication({
   accessToken,
   company,
   status,
+  appliedOn = new Date(),
 }: {
   request: APIRequestContext;
   accessToken: string;
   company: string;
   status: 'APPLIED' | 'INTERVIEW' | 'OFFER';
+  appliedOn?: Date;
 }) {
   const created = await request.post('/api/job-applications', {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -19,7 +21,7 @@ export async function createJobApplication({
       position: 'Backend Developer',
       status,
       salary: null,
-      appliedOn: new Date().toISOString(),
+      appliedOn: appliedOn.toISOString(),
     },
   });
   expect(created.status()).toBe(201);

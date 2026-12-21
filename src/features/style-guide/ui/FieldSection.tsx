@@ -2,6 +2,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
+import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
 import { Info, Mail } from '@/shared/ui/icons.ts';
 import { MultiSelect } from '@/shared/ui/MultiSelect.tsx';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
@@ -91,6 +92,31 @@ export function FieldSection() {
         </State>
         <State name="Disabled">
           <Textarea label="Description" defaultValue={DESCRIPTION} disabled />
+        </State>
+      </FieldStates>
+      <FieldStates id="date-time-field" title="Date-time field">
+        <State name="Empty">
+          <DateTimeDemo label="Applied On" />
+        </State>
+        <State name="Filled">
+          <DateTimeDemo label="Applied On" initialValue={APPLIED_ON} />
+        </State>
+        <State name="With hint">
+          <DateTimeDemo
+            label="Applied On"
+            initialValue={APPLIED_ON}
+            hint="Pick it or type it."
+          />
+        </State>
+        <State name="Invalid">
+          <DateTimeDemo
+            label="Applied On"
+            initialValue={APPLIED_ON}
+            error="Can't be later than now."
+          />
+        </State>
+        <State name="Disabled">
+          <DateTimeDemo label="Applied On" initialValue={APPLIED_ON} disabled />
         </State>
       </FieldStates>
       <FieldStates id="select" title="Select">
@@ -208,6 +234,18 @@ const START_TIMES = Array.from({ length: 24 }, (_, hour) => {
   const time = `${String(hour).padStart(2, '0')}:00`;
   return { value: time, text: time };
 }) satisfies readonly SelectOption<string>[];
+
+const APPLIED_ON = new Date(2026, 11, 2, 9, 30);
+
+function DateTimeDemo({
+  initialValue = null,
+  ...props
+}: Omit<ComponentProps<typeof DateTimeField>, 'value' | 'onChange'> & {
+  initialValue?: Date | null;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return <DateTimeField {...props} value={value} onChange={setValue} />;
+}
 
 function SelectDemo<Value extends string>({
   initialValue = null,

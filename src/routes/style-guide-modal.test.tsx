@@ -14,6 +14,17 @@ async function openExampleModal() {
   return { screen, opener, modal };
 }
 
+async function openExampleForm() {
+  const screen = await renderRoute({ url: '/style-guide' });
+  await screen
+    .getByRole('region', { name: 'Modal' })
+    .getByRole('button', { name: 'Open form modal' })
+    .click();
+  const form = screen.getByRole('dialog', { name: 'Example form' });
+  await expect.element(form).toBeVisible();
+  return form;
+}
+
 it('moves focus to its first field when it opens', async () => {
   const { modal } = await openExampleModal();
 
@@ -92,3 +103,26 @@ it('closes the confirmation at once when its action needs no waiting', async () 
   await expect.element(modal).not.toBeInTheDocument();
   await expect.element(opener).toHaveFocus();
 });
+
+it('starts a new line on Enter in a multi-line field, keeping the form open', async () => {
+  const form = await openExampleForm();
+  const description = form.getByRole('textbox', { name: 'Description' });
+  await description.click();
+
+  await userEvent.keyboard('First{Enter}Second');
+
+  await expect.element(description).toHaveValue('First\nSecond');
+  await expect.element(form).toBeVisible();
+});
+
+it.for(['Control', 'Meta'])(
+  'submits the form on %s+Enter in a multi-line field',
+  async (key) => {
+    const form = await openExampleForm();
+    await form.getByRole('textbox', { name: 'Description' }).click();
+
+    await userEvent.keyboard(`Notes{${key}>}{Enter}{/${key}}`);
+
+    await expect.element(form).not.toBeInTheDocument();
+  },
+);

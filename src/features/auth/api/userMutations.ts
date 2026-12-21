@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { apiClient } from '@/shared/api/client.ts';
+import type { Problem } from '@/shared/api/problemErrors.ts';
 
-import type { Problem } from '../domain/problemErrors.ts';
 import type { RegisterFormValues } from '../domain/registerForm.ts';
 import { describeRateLimit, type RateLimited } from './rateLimit.ts';
 import { logIn } from './sessionMutations.ts';

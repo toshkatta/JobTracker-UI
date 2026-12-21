@@ -155,6 +155,7 @@
             ],
             "wrapped": {
               "date-fns": ["src/shared/time/instants.ts"],
+              "react-datepicker": ["src/shared/ui/DateTimeField.tsx"],
               "sonner": [
                 "src/shared/ui/notify.ts",
                 "src/shared/ui/Toaster.tsx"
