@@ -1,9 +1,11 @@
-import { format } from 'date-fns';
+import { format, isValid, parse, startOfMinute } from 'date-fns';
 
 // One fixed format everywhere, never the browser's locale, with the month as a
 // word so day and month can't be misread.
 const DATE_FORMAT = 'd MMM yyyy';
-const DATE_TIME_FORMAT = 'd MMM yyyy, HH:mm';
+export const DATE_TIME_FORMAT = 'd MMM yyyy, HH:mm';
+// The time list of the date-time field.
+export const TIME_FORMAT = 'HH:mm';
 
 // The API sends UTC instants with up to microsecond precision; compare the
 // parsed times, never the strings.
@@ -18,4 +20,16 @@ export function formatDate(date: Date): string {
 
 export function formatDateTime(date: Date): string {
   return format(date, DATE_TIME_FORMAT);
+}
+
+// A default of "now" that a slightly fast clock can't put in the future.
+export function roundDownToMinute(date: Date): Date {
+  return startOfMinute(date);
+}
+
+// A date and time typed in the fixed format, in the viewer's time zone;
+// `undefined` when the text isn't one.
+export function parseDateTime(text: string): Date | undefined {
+  const date = parse(text, DATE_TIME_FORMAT, new Date(0));
+  return isValid(date) ? date : undefined;
 }

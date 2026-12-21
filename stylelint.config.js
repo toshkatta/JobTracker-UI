@@ -40,6 +40,12 @@ export default {
     ],
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
+    // CSS Modules' `:global` reaches a library's own classes, such as the date
+    // picker's.
+    'selector-pseudo-class-no-unknown': [
+      true,
+      { ignorePseudoClasses: ['global'] },
+    ],
   },
   overrides: [
     {

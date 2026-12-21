@@ -14,7 +14,7 @@
 - [ ] Focus moves to the close button on open and returns to "Open menu" on close; the page behind can't scroll, be clicked or take focus; Escape, the close button and a click on the backdrop close it; it isn't in the URL
 - [ ] The theme toggle keeps the drawer open; widening the window to 768px or more closes it
 - [ ] Log out keeps the drawer open with the button loading; success lands on login; failure closes the drawer, then shows "Couldn't log out. Try again."
-- [ ] `docs/ui-behaviour.md`, "Modals", names the drawer's two differences (a backdrop click closes it; it isn't in the URL) and why; the design spec adds the 768px breakpoint as the header's own and the drawer to its building blocks
+- [ ] `docs/ui-behaviour.md`, "Modals", names the drawer's difference (a backdrop click closes it) and why; the design spec adds the 768px breakpoint as the header's own and the drawer to its building blocks
 - [ ] Both themes checked with `npm run screenshot -- <path> --login --width 375`, closed and open (`--click "button:Open menu"`)
 
 ## Failure outcomes

@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
-import { useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
 import { AppliedFilters } from '@/shared/ui/AppliedFilters.tsx';
+import { Button } from '@/shared/ui/Button.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
+import { Plus } from '@/shared/ui/icons.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
@@ -19,6 +21,7 @@ import {
   toStatusBadge,
   type ListView,
 } from '../domain/listSearch.ts';
+import { CreateJobApplicationModal } from './CreateJobApplicationModal.tsx';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
 import { JobApplicationLoadError } from './JobApplicationLoadError.tsx';
@@ -35,6 +38,7 @@ type JobApplicationListPageProps = {
 
 export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const navigate = useNavigate();
+  const [isCreating, setIsCreating] = useState(false);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     ...jobApplicationQueries.list(view),
@@ -57,6 +61,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const hasNoJobApplications = isEmpty && !isFiltered;
   const hasNoMatches = isEmpty && isFiltered;
   const cards = data?.content ?? [];
+  const listSearch = useMemo(() => toListSearch(view), [view]);
   const isLoadingFirstCards =
     shownError === undefined && answer === undefined && cards.length === 0;
 
@@ -104,6 +109,18 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             : undefined
         }
         isNoteReloading={isPlaceholderData}
+        action={
+          // The empty state offers its own.
+          !hasNoJobApplications && (
+            <Button
+              variant="primary"
+              icon={Plus}
+              onClick={() => setIsCreating(true)}
+            >
+              New job application
+            </Button>
+          )
+        }
       />
       {!hasNoJobApplications && (
         <Toolbar>
@@ -159,7 +176,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             isRetrying={isFetching}
           />
         )}
-        {hasNoJobApplications && <NoJobApplications />}
+        {hasNoJobApplications && (
+          <NoJobApplications onCreate={() => setIsCreating(true)} />
+        )}
         {hasNoMatches && (
           <NoMatchingJobApplications
             onClearFilters={() => {
@@ -171,7 +190,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           <JobApplicationList
             jobApplications={cards}
             isReloading={isPlaceholderData}
-            listSearch={toListSearch(view)}
+            listSearch={listSearch}
           />
         )}
         {totalPages > 1 && (
@@ -185,6 +204,11 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         )}
       </FilteredContent>
+      <CreateJobApplicationModal
+        isOpen={isCreating}
+        onRequestClose={() => setIsCreating(false)}
+        listSearch={listSearch}
+      />
     </PageContent>
   );
 }

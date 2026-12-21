@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formatDate, formatDateTime, parseInstant } from './instants.ts';
+import {
+  formatDate,
+  formatDateTime,
+  parseDateTime,
+  parseInstant,
+  roundDownToMinute,
+} from './instants.ts';
 
 // Half past eleven at night in UTC is already the next day east of it.
 const LATE_EVENING_UTC = '2026-12-02T23:30:00Z';
@@ -50,6 +56,18 @@ describe.each([
   it(`shows the date and time as "${dateTime}", on a 24-hour clock`, () => {
     expect(formatDateTime(parseInstant(LATE_EVENING_UTC))).toBe(dateTime);
   });
+
+  it("reads a typed date and time as that moment in the viewer's time zone", () => {
+    expect(parseDateTime('3 Dec 2026, 01:30')?.getTime()).toBe(
+      new Date(2026, 11, 3, 1, 30).getTime(),
+    );
+  });
+
+  it('rounds a moment down to the start of its minute', () => {
+    expect(
+      roundDownToMinute(parseInstant('2026-12-02T23:30:59.999Z')).toISOString(),
+    ).toBe('2026-12-02T23:30:00.000Z');
+  });
 });
 
 it('writes a single-digit day without a leading zero', () => {
@@ -59,3 +77,16 @@ it('writes a single-digit day without a leading zero', () => {
 it('writes a morning hour with a leading zero', () => {
   expect(formatDateTime(new Date(2026, 0, 5, 9, 5))).toBe('5 Jan 2026, 09:05');
 });
+
+it.each([
+  '',
+  '3 Dec 2026',
+  '32 Dec 2026, 09:30',
+  '3/12/2026 09:30',
+  'tomorrow',
+])(
+  'reads nothing from %j, which is not a date and time in the fixed format',
+  (text) => {
+    expect(parseDateTime(text)).toBeUndefined();
+  },
+);

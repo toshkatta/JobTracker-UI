@@ -50,6 +50,7 @@ export default defineConfig(({ mode }) => ({
       '@base-ui/react/popover',
       '@base-ui/react/select',
       '@base-ui/react/tooltip',
+      'react-datepicker',
     ],
   },
   plugins: [

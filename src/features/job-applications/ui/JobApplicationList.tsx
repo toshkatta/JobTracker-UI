@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { CardGrid } from '@/shared/ui/CardGrid.tsx';
 
 import type { JobApplication } from '../domain/jobApplication.ts';
@@ -14,7 +16,8 @@ type JobApplicationListProps = {
   listSearch: ListSearch;
 };
 
-export function JobApplicationList({
+// Memoized: a modal opening over the list changes the page's state, not the cards.
+export const JobApplicationList = memo(function JobApplicationList({
   jobApplications,
   isReloading,
   listSearch,
@@ -34,4 +37,4 @@ export function JobApplicationList({
       ))}
     </CardGrid>
   );
-}
+});
