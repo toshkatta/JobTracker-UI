@@ -6,7 +6,7 @@ import { joinTokens } from './joinTokens.ts';
 import styles from './Badge.module.css';
 
 export type BadgeTone =
-  'blue' | 'violet' | 'orange' | 'olive' | 'red' | 'neutral';
+  'blue' | 'violet' | 'orange' | 'olive' | 'red' | 'neutral' | 'accent';
 
 type BadgeProps = {
   tone: BadgeTone;

@@ -1,0 +1,24 @@
+/* As tall as a badge, so cards with and without one line up. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: calc(
+    var(--line-height-sm) + 2 * var(--space-1) + 2 * var(--border-width)
+  );
+}
+
+.caption {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
+}
+
+/* A long word or link wraps rather than push out of the card. */
+.text {
+  margin-block-start: var(--space-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

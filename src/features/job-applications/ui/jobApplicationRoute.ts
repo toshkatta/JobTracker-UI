@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 
+import { noteQueries } from '@/features/notes/index.ts';
 import { isNotFoundFailure } from '@/shared/api/requestFailure.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
@@ -57,8 +58,17 @@ export function forgetMissingJobApplication({
   queryClient,
   id,
 }: JobApplicationRouteContext) {
+  removeJobApplicationQueries({ queryClient, id });
+  notify.info("Couldn't find that job application. It may have been deleted.");
+}
+
+// Call once the detail page is gone, which would otherwise ask for both again.
+export function removeJobApplicationQueries({
+  queryClient,
+  id,
+}: JobApplicationRouteContext) {
   queryClient.removeQueries({
     queryKey: jobApplicationQueries.detail(id).queryKey,
   });
-  notify.info("Couldn't find that job application. It may have been deleted.");
+  queryClient.removeQueries({ queryKey: noteQueries.list(id).queryKey });
 }

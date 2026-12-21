@@ -15,8 +15,8 @@ import {
   useDeleteJobApplication,
   type DeleteOutcome,
 } from '../api/jobApplicationMutations.ts';
-import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import type { JobApplication } from '../domain/jobApplication.ts';
+import { removeJobApplicationQueries } from './jobApplicationRoute.ts';
 import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
 
 type DeleteJobApplicationActionProps = {
@@ -37,10 +37,7 @@ export function DeleteJobApplicationAction({
   async function leaveDeletedJobApplication() {
     // Replaced, so back doesn't return to a Job Application that's gone.
     await navigate({ to: '/', replace: true });
-    // Only once its page is gone, which would otherwise ask for it again.
-    queryClient.removeQueries({
-      queryKey: jobApplicationQueries.detail(id).queryKey,
-    });
+    removeJobApplicationQueries({ queryClient, id });
     notify.success(`Deleted ${position} at ${company}`);
   }
 

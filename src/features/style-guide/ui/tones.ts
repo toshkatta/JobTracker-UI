@@ -9,4 +9,5 @@ export const TONES = [
   { tone: 'olive', label: 'Olive' },
   { tone: 'red', label: 'Red' },
   { tone: 'neutral', label: 'Neutral' },
+  { tone: 'accent', label: 'Accent' },
 ] as const satisfies readonly { tone: BadgeTone; label: string }[];

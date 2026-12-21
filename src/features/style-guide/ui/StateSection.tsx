@@ -3,6 +3,8 @@ import { EmptyState } from '@/shared/ui/EmptyState.tsx';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage.tsx';
 import { Info, Plus } from '@/shared/ui/icons.ts';
 import { LoadError } from '@/shared/ui/LoadError.tsx';
+import { Section } from '@/shared/ui/Section.tsx';
+import { SectionLoading } from '@/shared/ui/SectionLoading.tsx';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -20,6 +22,15 @@ export function StateSection() {
           </Button>
         }
       />
+      <h3>Empty state with its action beside it on the page</h3>
+      <EmptyState icon={Info} message="There is nothing here yet." />
+      <h3>Titled section, loading</h3>
+      <p className={styles.label}>
+        The spinner appears after about 300 ms, in room kept for it.
+      </p>
+      <Section title="A section">
+        <SectionLoading label="Loading the section" />
+      </Section>
       <h3>Error message</h3>
       <ErrorMessage>Something failed. Try again.</ErrorMessage>
       <h3>Load error</h3>

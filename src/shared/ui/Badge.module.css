@@ -59,3 +59,9 @@
   --badge-text: var(--color-tone-neutral-text);
   --badge-border: var(--color-tone-neutral-border);
 }
+
+.accent {
+  --badge-bg: var(--color-tone-accent-bg);
+  --badge-text: var(--color-tone-accent-text);
+  --badge-border: var(--color-tone-accent-border);
+}
