@@ -18,7 +18,7 @@ Date-time range field (`shared/ui`, domain-free):
 
 - [ ] Two shared date-time fields side by side, labelled "From" and "To" under one group label ("Applied On"), stacking on narrow screens. Each is optional and shows the app's `d MMM yyyy, HH:mm` format in the browser's time zone
 - [ ] The time list steps in whole hours (`timeIntervals` 60), and any minute can still be typed. Neither end has a "not later than now" limit
-- [ ] The "To" picker can't pick a moment before "From" (`selectsStart`/`selectsEnd`, `minDate` and a time filter on the "From" day), and the field's own check refuses a typed one with "Must be on or after the start" under "To"; equal ends are allowed
+- [ ] The "To" picker can't pick a moment before "From" (`selectsStart`/`selectsEnd`, `minDate` and a time filter on the "From" day), and the field's own check refuses a typed one with "Must be on or after the start" under "To"; equal ends are allowed. react-datepicker drops a typed day outside `minDate` without telling the form, so the range field builds on `DateTimeField`, which passes typed dates through (found in `job-applications/05`)
 - [ ] An optional row of presets above the fields, as toggle buttons passed in by the feature ("Last 7 days"); one can be on at a time. Picking a preset clears both dates and marks it pressed; typing or picking a date turns the preset off; pressing the pressed preset turns it off
 - [ ] It works with React Hook Form through a `Controller`, with the shared label, hint, error and disabled states
 
@@ -35,7 +35,7 @@ Style guide and design spec:
 
 - [ ] The style guide shows the range field empty, with both ends, with only one, with a preset on, with the "To" error, and disabled; the "More filters" button with no count and with one; and a filters modal with two range fields, opened from a button
 - [ ] The design spec's entries match what was built
-- [ ] Route-level browser tests on the style guide route cover: the range field's ends are named "From" and "To" in their group; the time list offers whole hours; the "To" picker greys out days before "From"; a typed "To" before "From" shows the error on Apply and keeps the modal open; equal ends are accepted; a preset turns the dates off and a date turns the preset off; the button's name carries the count; Clear empties the draft without applying; Cancel and Escape close without asking even with changes; a calendar opened in the filters modal is fully visible (`toBeInViewport({ ratio: 1 })`)
+- [ ] Route-level browser tests on the style guide route cover: the range field's ends are named "From" and "To" in their group; the time list offers whole hours; the "To" picker greys out days before "From"; a typed "To" on a day before "From" (not only an earlier time on the same day, which `minDate` lets through) shows the error on Apply and keeps the modal open; equal ends are accepted; a preset turns the dates off and a date turns the preset off; the button's name carries the count; Clear empties the draft without applying; Cancel and Escape close without asking even with changes; a calendar opened in the filters modal is fully visible (`toBeInViewport({ ratio: 1 })`)
 
 ## Comments
 

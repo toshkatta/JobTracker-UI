@@ -18,6 +18,8 @@ const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
 theme into .screenshots/, emptied first. Delete it once the check is done.
+Warns when elements still change size a second after a capture, such as a
+popup that keeps growing, which one capture can't show.
 
   --hover <role>:<name>   Capture the area around that element while hovered,
   --focus <role>:<name>   or focused: a tooltip, a popup, a focus ring.
@@ -388,6 +390,38 @@ async function pressClicks(page, theme) {
   }
 }
 
+// One capture shows one moment: a popup growing a pixel a frame looks right in
+// it (job-applications/05). Spinners and shimmers move without resizing.
+async function warnIfStillChanging(page, theme) {
+  const resized = await page.evaluate(async (watchMs) => {
+    const changed = new Set();
+    let isWatching = false;
+    const observer = new ResizeObserver((entries) => {
+      if (isWatching) {
+        entries.forEach(({ target }) => changed.add(target));
+      }
+    });
+    document.querySelectorAll('*').forEach((element) => {
+      observer.observe(element);
+    });
+    // Observing reports every element once, in the next frame.
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    isWatching = true;
+    await new Promise((resolve) => setTimeout(resolve, watchMs));
+    observer.disconnect();
+    return [...changed].map((element) =>
+      [element.tagName.toLowerCase(), ...element.classList].join('.'),
+    );
+  }, SETTLE_MS);
+  if (resized.length > 0) {
+    console.warn(
+      `Warning: in the ${theme} theme, ${resized.length} elements still changed size a second after the capture, such as ${resized.slice(0, 3).join(', ')}.`,
+    );
+  }
+}
+
 async function captureState(page, file, theme) {
   const element = await findElement(page, state, theme);
   await element.evaluate((node) => {
@@ -472,6 +506,7 @@ try {
       await captureState(page, file, theme);
     }
     console.log(file);
+    await warnIfStillChanging(page, theme);
     await context.close();
   }
 } catch (error) {
