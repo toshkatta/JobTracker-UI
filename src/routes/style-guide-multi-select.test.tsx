@@ -126,11 +126,13 @@ it.each(Object.entries(discards))(
 );
 
 it('returns focus to the trigger when Escape closes the popup', async () => {
-  const { trigger } = await renderMultiSelectState('One chosen');
+  const { screen, trigger } = await renderMultiSelectState('One chosen');
   await trigger.click();
+  await expect.element(getPopup(screen)).toBeVisible();
 
   await userEvent.keyboard('{Escape}');
 
+  await expect.element(getPopup(screen)).not.toBeInTheDocument();
   await expect.element(trigger).toHaveFocus();
 });
 

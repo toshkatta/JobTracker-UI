@@ -27,6 +27,9 @@ popup that keeps growing, which one capture can't show.
                           only a logged-in User can see.
   --demo                  Log in as the demo account \`npm run seed:demo\` fills,
                           for a page that needs data, such as the list.
+  With --login or --demo, /job-applications/first in <path> or an <api-path>
+  stands for the account's newest Job Application, so
+  --hold PUT:/api/job-applications/first holds saving it.
   <api-path> is a path such as /api/job-applications, for every method, or
   one method's, such as DELETE:/api/job-applications/<id>.
 
@@ -40,12 +43,13 @@ popup that keeps growing, which one capture can't show.
   --answer <api-path>=<status>[,<header>:<value>]...
                           Answer with that status and a problem+json body, such
                           as /api/auth/web/login=429,Retry-After:42. Repeatable.
-  --fill <label>=<value>  Type into the field with that label. Repeatable; runs
-                          before any click.
+  --fill <label>=<value>  Type into the field with that label. Repeatable.
   --click <role>:<name>   Press that element once the page has loaded, such as a
-                          button that shows a toast. Repeatable, in order.
-                          With a modal open, --click, --hover and --focus look
-                          inside it first.
+                          button that shows a toast. Repeatable.
+                          --fill and --click run in the order given, so a
+                          form in a modal a --click opens can be filled.
+                          With a modal open, --fill, --click, --hover and
+                          --focus look inside it first.
   --wait-for-load         Capture the page the last --click loads, such as a
                           reload. Routes from --hold, --fail, --no-answer,
                           --empty and --answer still apply.
@@ -76,14 +80,17 @@ const CLOSE_UP_SCALE = 2;
 // (1, 2 and 4 seconds); the network goes idle during them.
 const RETRY_WAITS_MS = 7000;
 const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
+// In <path>, stands for the account's newest Job Application.
+const FIRST_JOB_APPLICATION = '/job-applications/first';
 // A paged answer with no results, as the API sends one.
 const EMPTY_PAGE = {
   content: [],
   page: { size: 12, number: 0, totalElements: 0, totalPages: 0 },
 };
 
-const { values, positionals } = parseArgs({
+const { values, positionals, tokens } = parseArgs({
   allowPositionals: true,
+  tokens: true,
   options: {
     hover: { type: 'string' },
     focus: { type: 'string' },
@@ -106,11 +113,21 @@ if (values.help) {
   console.log(HELP);
   process.exit(0);
 }
-const [path] = positionals;
+const [givenPath] = positionals;
 const state = readState(values);
 const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
 const fills = values.fill.map(readFill);
+// Every --fill and --click, in the order given.
+const steps = tokens
+  .filter(
+    ({ kind, name }) => kind === 'option' && ['fill', 'click'].includes(name),
+  )
+  .map(({ name, value }) =>
+    name === 'fill'
+      ? { kind: 'fill', ...readFill(value) }
+      : { kind: 'click', ...readTarget(value) },
+  );
 const viewport = readViewport(values.width);
 // Who --login or --demo logs in as; undefined for a logged-out capture.
 const account = values.demo
@@ -119,9 +136,10 @@ const account = values.demo
     ? DEV_ACCOUNT
     : undefined;
 if (
-  path === undefined ||
+  givenPath === undefined ||
   (values.login && values.demo) ||
-  !path.startsWith('/') ||
+  !givenPath.startsWith('/') ||
+  (usesFirstJobApplication() && account === undefined) ||
   state === null ||
   clicks.includes(null) ||
   (values['wait-for-load'] && clicks.length === 0) ||
@@ -326,7 +344,7 @@ async function openPage(page) {
 async function routeApi(page, option, handle) {
   const { method, pathname } = readApiRoute(option);
   await page.route(
-    (url) => url.pathname === pathname,
+    (url) => url.pathname === resolveFirst(pathname),
     (route) =>
       method === undefined || route.request().method() === method
         ? handle(route)
@@ -362,32 +380,91 @@ async function findElement(page, { role, name }, theme) {
   return element;
 }
 
-async function fillFields(page, theme) {
-  for (const { label, value } of fills) {
-    const field = page.getByLabel(label, { exact: true }).first();
-    if ((await field.count()) === 0) {
-      throw new ExplainedError(
-        `No field labelled "${label}" on ${path} in the ${theme} theme.`,
-      );
-    }
-    await field.fill(value);
+async function fillField(page, { label, value }, theme) {
+  const inModal = page
+    .locator('dialog:modal')
+    .last()
+    .getByLabel(label, { exact: true })
+    .first();
+  const field =
+    (await inModal.count()) > 0
+      ? inModal
+      : page.getByLabel(label, { exact: true }).first();
+  if ((await field.count()) === 0) {
+    throw new ExplainedError(
+      `No field labelled "${label}" on ${path} in the ${theme} theme.`,
+    );
   }
+  await field.fill(value);
 }
 
-// Each --click in order, each given time to show what it opens. With
-// --wait-for-load, the last one also waits for the page it loads to settle.
-async function pressClicks(page, theme) {
-  for (const [index, click] of clicks.entries()) {
-    const isLoadingClick =
-      values['wait-for-load'] && index === clicks.length - 1;
+// Each --fill and --click in the order given, each click given time to show
+// what it opens. With --wait-for-load, the last click also waits for the page
+// it loads to settle.
+async function runSteps(page, theme) {
+  const lastClick = steps.findLastIndex(({ kind }) => kind === 'click');
+  for (const [index, step] of steps.entries()) {
+    if (step.kind === 'fill') {
+      await fillField(page, step, theme);
+      continue;
+    }
+    const isLoadingClick = values['wait-for-load'] && index === lastClick;
     const loaded = isLoadingClick ? page.waitForEvent('load') : undefined;
-    await (await findElement(page, click, theme)).click();
+    await (await findElement(page, step, theme)).click();
     if (loaded !== undefined) {
       await loaded;
       await page.waitForLoadState('networkidle');
     }
     await page.waitForTimeout(SETTLE_MS);
   }
+}
+
+// Whether <path> or an <api-path> names FIRST_JOB_APPLICATION.
+function usesFirstJobApplication() {
+  return [
+    givenPath,
+    values.hold,
+    values.fail,
+    values['no-answer'],
+    values.empty,
+    ...answers.map((answer) => answer?.apiPath),
+  ].some((option) => option?.includes(FIRST_JOB_APPLICATION));
+}
+
+// The account's newest Job Application, through the API.
+async function findFirstJobApplicationId(request) {
+  const login = await request
+    .post(new URL('/api/auth/web/login', DEV_SERVER_URL).href, {
+      data: account,
+    })
+    .catch(() => undefined);
+  if (login?.status() !== 200) {
+    throw new ExplainedError(
+      `Couldn't log in as ${account.email} to find its newest job application.`,
+    );
+  }
+  const { accessToken } = await login.json();
+  const list = await request.get(
+    new URL('/api/job-applications?size=1', DEV_SERVER_URL).href,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  const [newest] = list.ok() ? (await list.json()).content : [];
+  if (newest === undefined) {
+    throw new ExplainedError(
+      `${account.email} has no job applications; run npm run seed:demo first.`,
+    );
+  }
+  return newest.id;
+}
+
+// A path with FIRST_JOB_APPLICATION replaced by its id, once it is known.
+function resolveFirst(pathWithFirst) {
+  return firstJobApplicationId === undefined
+    ? pathWithFirst
+    : pathWithFirst.replace(
+        FIRST_JOB_APPLICATION,
+        `/job-applications/${firstJobApplicationId}`,
+      );
 }
 
 // One capture shows one moment: a popup growing a pixel a frame looks right in
@@ -465,7 +542,7 @@ await rm(OUTPUT_DIR, { recursive: true, force: true });
 await mkdir(OUTPUT_DIR);
 
 const pageStem = [
-  slug(path) || 'index',
+  slug(givenPath) || 'index',
   ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
 ].join('-');
 const fileStem =
@@ -474,10 +551,20 @@ const fileStem =
     : `${pageStem}-${state.action}-${slug(`${state.role} ${state.name}`)}`;
 // The installed Chrome, the browser the tests run in (vitest.config.ts).
 const browser = await chromium.launch({ channel: 'chrome' });
+// Found before any page opens, when an option names FIRST_JOB_APPLICATION.
+let firstJobApplicationId;
+// <path> with FIRST_JOB_APPLICATION resolved; the error messages name it.
+let path = givenPath;
 try {
-  if (values.login) {
+  if (values.login || usesFirstJobApplication()) {
     const setup = await browser.newContext();
-    await ensureDevAccount(setup.request);
+    if (values.login) {
+      await ensureDevAccount(setup.request);
+    }
+    if (usesFirstJobApplication()) {
+      firstJobApplicationId = await findFirstJobApplicationId(setup.request);
+      path = resolveFirst(givenPath);
+    }
     await setup.close();
   }
   for (const theme of THEMES) {
@@ -494,8 +581,7 @@ try {
       await logIn(page);
     }
     await openPage(page);
-    await fillFields(page, theme);
-    await pressClicks(page, theme);
+    await runSteps(page, theme);
     const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
     if (state === undefined) {
       // After a --click the viewport is captured: a click scrolls to its

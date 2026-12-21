@@ -83,6 +83,8 @@ There are two levels, both run by Vitest:
 
 Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. An API request no handler matches fails the test; MSW answers it with a 500, so it never reaches the backend.
 
+A browser test's `console.log` shows only with `--silent=false`: `npx vitest run --project browser <file> --silent=false`.
+
 ### End-to-end tests
 
 End-to-end tests drive the real app in Chromium with [Playwright](https://playwright.dev): the Vite dev server serves it and proxies `/api` to the real backend, so they need the backend running locally. They live in `e2e/`, run only on your machine, and are left out of `npm test` and CI.
