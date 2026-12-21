@@ -15,6 +15,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
+import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 
@@ -202,15 +203,10 @@ it("doesn't return to a Job Application the API didn't find when the User goes b
     .element(screen.getByText(NOT_FOUND_MESSAGE, { exact: true }))
     .toBeVisible();
 
-  const backResolved = new Promise<string>((resolve) => {
-    const unsubscribe = screen.router.subscribe('onResolved', (event) => {
-      unsubscribe();
-      resolve(event.toLocation.href);
-    });
-  });
+  const backResolved = nextResolvedLocation(screen.router);
   screen.router.history.back();
 
-  expect(await backResolved).toBe('/');
+  expect((await backResolved).href).toBe('/');
   expect(detailRequestCount).toBe(1);
 });
 
@@ -337,15 +333,10 @@ it("doesn't return to a mangled link when the User goes back", async () => {
     .element(screen.getByText(NOT_FOUND_MESSAGE, { exact: true }))
     .toBeVisible();
 
-  const backResolved = new Promise<string>((resolve) => {
-    const unsubscribe = screen.router.subscribe('onResolved', (event) => {
-      unsubscribe();
-      resolve(event.toLocation.href);
-    });
-  });
+  const backResolved = nextResolvedLocation(screen.router);
   screen.router.history.back();
 
-  expect(await backResolved).toBe('/');
+  expect((await backResolved).href).toBe('/');
   expect(
     screen.getByText(NOT_FOUND_MESSAGE, { exact: true }).all(),
   ).toHaveLength(1);

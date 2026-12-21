@@ -99,7 +99,7 @@ function answersEdit(answer: () => Response) {
 }
 
 // The toasts on screen, whether or not a modal makes them inert.
-function toasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
+function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
   return screen
     .getByRole('region', { name: /^Notifications/ })
     .getByRole('listitem');
@@ -109,14 +109,14 @@ async function chooseStatus({
   modal,
   status,
 }: {
-  modal: ReturnType<typeof editModal>;
+  modal: ReturnType<typeof getEditModal>;
   status: string;
 }) {
   await modal.getByRole('combobox', { name: 'Status' }).click();
   await modal.getByRole('option', { name: status }).click();
 }
 
-function editModal(screen: Awaited<ReturnType<typeof renderRoute>>) {
+function getEditModal(screen: Awaited<ReturnType<typeof renderRoute>>) {
   return screen.getByRole('dialog', { name: 'Edit job application' });
 }
 
@@ -125,7 +125,7 @@ async function renderEditModal({
 }: { handlers?: Parameters<typeof renderRoute>[0]['handlers'] } = {}) {
   const screen = await renderAcme({ handlers });
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal };
 }
@@ -160,12 +160,12 @@ it('saves a Status moved back from Rejected to Applied, sending Applied On as re
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await chooseStatus({ modal, status: 'Applied' });
 
   await modal.getByRole('button', { name: 'Save changes' }).click();
 
-  const toast = toasts(screen).getByText(
+  const toast = getToasts(screen).getByText(
     'Saved changes to Backend Developer at Acme',
     { exact: true },
   );
@@ -206,7 +206,7 @@ it('closes without sending anything or showing a toast when nothing changed', as
     .element(screen.getByRole('button', { name: 'Edit' }))
     .toHaveFocus();
   expect(requests).toEqual([]);
-  expect(toasts(screen).all()).toHaveLength(0);
+  expect(getToasts(screen).all()).toHaveLength(0);
 });
 
 it('opens again with the saved values after an edit', async () => {
@@ -219,7 +219,7 @@ it('opens again with the saved values after an edit', async () => {
   await screen.getByRole('button', { name: 'Edit' }).click();
 
   await expect
-    .element(editModal(screen).getByRole('textbox', { name: 'Company' }))
+    .element(getEditModal(screen).getByRole('textbox', { name: 'Company' }))
     .toHaveValue('Acme Corp');
 });
 
@@ -293,7 +293,7 @@ it('says the save failed after a 500, keeping the modal open with no toast', asy
     .element(modal.getByRole('alert'))
     .toHaveTextContent("Couldn't save the job application. Try again.");
   await expectStaysOpen(modal);
-  expect(toasts(screen).all()).toHaveLength(0);
+  expect(getToasts(screen).all()).toHaveLength(0);
 });
 
 it('sends back the Applied On the form opened with, untouched, after a refetch brings another', async () => {
@@ -311,7 +311,7 @@ it('sends back the Applied On the form opened with, untouched, after a refetch b
     ],
   });
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await chooseStatus({ modal, status: 'Applied' });
   saved = { ...REJECTED_ACME, appliedOn: '2026-12-03T12:00:00.654321Z' };
 
@@ -344,7 +344,7 @@ it('closes the edit modal before the message when switching back to the tab find
     ],
   });
   await screen.getByRole('button', { name: 'Edit' }).click();
-  const modal = editModal(screen);
+  const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   isDeleted = true;
 
@@ -352,7 +352,7 @@ it('closes the edit modal before the message when switching back to the tab find
 
   await expect
     .element(
-      toasts(screen).getByText(
+      getToasts(screen).getByText(
         "Couldn't find that job application. It may have been deleted.",
         { exact: true },
       ),

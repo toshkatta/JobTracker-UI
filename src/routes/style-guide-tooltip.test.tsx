@@ -11,7 +11,7 @@ async function renderIconOnlyButtons() {
 
 // The tooltip is aria-hidden, so it is found by its text; an icon-only
 // button's own label is its aria-label, which isn't text on the page.
-function tooltip(text: string) {
+function getTooltip(text: string) {
   return page.getByText(text, { exact: true });
 }
 
@@ -20,7 +20,7 @@ it("shows an icon-only button's label as a tooltip on hover", async () => {
 
   await buttons.getByRole('button', { name: 'Add' }).hover();
 
-  await expect.element(tooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Add')).toBeVisible();
 });
 
 it("shows an icon-only button's label as a tooltip on keyboard focus", async () => {
@@ -32,28 +32,28 @@ it("shows an icon-only button's label as a tooltip on keyboard focus", async () 
   await expect
     .element(buttons.getByRole('button', { name: 'Add' }))
     .toHaveFocus();
-  await expect.element(tooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Add')).toBeVisible();
 });
 
 it('hides the tooltip on Escape', async () => {
   const buttons = await renderIconOnlyButtons();
   await buttons.getByRole('button', { name: 'Add' }).hover();
-  await expect.element(tooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Add')).toBeVisible();
 
   await userEvent.keyboard('{Escape}');
 
-  await expect.element(tooltip('Add')).not.toBeInTheDocument();
+  await expect.element(getTooltip('Add')).not.toBeInTheDocument();
 });
 
 it('hides the tooltip when the pointer leaves the button', async () => {
   const buttons = await renderIconOnlyButtons();
   const add = buttons.getByRole('button', { name: 'Add' });
   await add.hover();
-  await expect.element(tooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Add')).toBeVisible();
 
   await add.unhover();
 
-  await expect.element(tooltip('Add')).not.toBeInTheDocument();
+  await expect.element(getTooltip('Add')).not.toBeInTheDocument();
 });
 
 it('shows no tooltip for a disabled icon-only button', async () => {
@@ -65,5 +65,5 @@ it('shows no tooltip for a disabled icon-only button', async () => {
     setTimeout(resolve, 2 * TOOLTIP_OPEN_DELAY_MS),
   );
 
-  await expect.element(tooltip('Lock')).not.toBeInTheDocument();
+  await expect.element(getTooltip('Lock')).not.toBeInTheDocument();
 });

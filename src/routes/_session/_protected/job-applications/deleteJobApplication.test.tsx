@@ -40,7 +40,7 @@ const SCROLL_DISTANCE = 200;
 const answersList = answersJobApplications(pageOf({ content: [] }));
 
 // The toasts on screen, whether or not a modal makes them inert.
-function toasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
+function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
   return screen
     .getByRole('region', { name: /^Notifications/ })
     .getByRole('listitem');
@@ -222,7 +222,7 @@ it.for([
       .element(confirmation.getByRole('alert'))
       .toHaveTextContent(message);
     await expect.element(confirmDelete).toBeEnabled();
-    expect(toasts(screen).all()).toHaveLength(0);
+    expect(getToasts(screen).all()).toHaveLength(0);
 
     await confirmDelete.click();
 
