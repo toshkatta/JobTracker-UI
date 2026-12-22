@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
 
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
+import {
+  ACME,
+  ACME_PATH,
+  answersAcme,
+  pageOf,
+} from '@/test/jobApplications.ts';
 import {
   acceptsLogin,
   acceptsLogout,
@@ -15,11 +22,14 @@ import {
   refusesRefresh,
   USER_EMAIL,
 } from '@/test/logIn.ts';
+import { getDiscardConfirmation } from '@/test/modals.ts';
+import { answersNotes } from '@/test/notes.ts';
 import {
   isAnyoneWaitingForSessionLock,
   openOtherTab,
 } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { getToasts } from '@/test/toasts.ts';
 
 // The test plays the other tab.
 
@@ -49,6 +59,25 @@ const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
   }
   return undefined;
 });
+
+// The other User's list answers only once allowed.
+function answersEachUsersList({
+  answerAllowed,
+}: {
+  answerAllowed: Promise<void>;
+}) {
+  return http.get('/api/job-applications', async ({ request, response }) => {
+    const isOtherUser =
+      request.headers.get('Authorization') === `Bearer ${OTHER_USER_TOKEN}`;
+    if (!isOtherUser) {
+      return response(200).json(pageOf({ content: [ACME] }));
+    }
+    await answerAllowed;
+    return response(200).json(
+      pageOf({ content: [{ ...ACME, company: 'Globex' }] }),
+    );
+  });
+}
 
 async function renderLoggedOutByOtherTab({
   handlers = [],
@@ -192,6 +221,32 @@ it('ends the session and says why when the User logs out in another tab', async 
   });
 });
 
+it('says why on the login page when the session ends while a modal is open', async () => {
+  const otherTab = openOtherTab();
+  const screen = await renderRoute({
+    url: ACME_PATH,
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      answersAcme,
+      answersNotes([]),
+    ],
+  });
+  await screen.getByRole('button', { name: 'Edit' }).click();
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Edit job application' }))
+    .toBeVisible();
+
+  await otherTab.logOut();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
+    .toBeVisible();
+  await expect
+    .element(getToasts(screen))
+    .toMatchTextContent('You were logged out in another tab.');
+});
+
 // Logging out while another tab refreshes would let that refresh finish after
 // the logout and share a token that logs every tab back in.
 it('waits for a refresh in another tab before logging out', async () => {
@@ -303,6 +358,41 @@ it('leaves the page it was showing when another User logs in in another tab', as
     )
     .toBeVisible();
   expect(screen.router.state.location.href).toBe('/');
+});
+
+it("closes a half-filled form and shows the other User's list when another User logs in in another tab", async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const otherTab = openOtherTab();
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersEachUser,
+      answersCurrentUser,
+      answersEachUsersList({ answerAllowed }),
+    ],
+  });
+  await expect
+    .element(screen.getByRole('link', { name: /^Acme/ }))
+    .toBeVisible();
+  await screen.getByRole('button', { name: 'New job application' }).click();
+  const modal = screen.getByRole('dialog', { name: 'New job application' });
+  await modal.getByRole('textbox', { name: 'Company' }).fill('Initech');
+
+  await otherTab.shareLogin(OTHER_USER_TOKEN);
+
+  await expect
+    .element(getToasts(screen))
+    .toMatchTextContent(`You logged in as ${OTHER_USER.email} in another tab.`);
+  expect(modal.all()).toHaveLength(0);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
+  expect(screen.getByRole('link', { name: /^Acme/ }).all()).toHaveLength(0);
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('link', { name: /^Globex/ }))
+    .toBeVisible();
 });
 
 // Unable to tell whose session it is, the tab never returns to a page that

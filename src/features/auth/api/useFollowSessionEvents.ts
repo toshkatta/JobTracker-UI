@@ -62,11 +62,23 @@ export function useFollowSessionEvents({
         ignoreBlocker: true,
       });
       // After the previous User's pages are gone, so none refetches.
-      queryClient.clear();
-      if (user !== undefined) {
-        queryClient.setQueryData(userQueries.current().queryKey, user);
-        notify.info(`You logged in as ${user.email} in another tab.`);
+      if (user === undefined) {
+        queryClient.clear();
+        return;
       }
+      resetOtherQueries();
+      notify.info(`You logged in as ${user.email} in another tab.`);
+    }
+
+    // Reset, not cleared: the new User's page may be asking already, and a
+    // cleared query would never give it an answer.
+    function resetOtherQueries() {
+      const userQuery = queryClient
+        .getQueryCache()
+        .find({ queryKey: userQueries.current().queryKey });
+      void queryClient.resetQueries({
+        predicate: (query) => query !== userQuery,
+      });
     }
 
     const followUpByEvent = {

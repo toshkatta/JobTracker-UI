@@ -14,8 +14,8 @@ export function useLeaveMissingJobApplication() {
     async (id: string) => {
       // A forced navigation: back skips the dead link, and no blocker asks.
       await navigate({ to: '/', replace: true, ignoreBlocker: true });
-      // Its toast only once any modal has gone with the page, and the
-      // queries only then, as the page would otherwise ask for them again.
+      // Only once the page has gone, which would otherwise ask for the
+      // forgotten queries again.
       forgetMissingJobApplication({ queryClient, id });
     },
     [queryClient, navigate],

@@ -18,7 +18,8 @@ export function ProtectedLayout() {
         <ThemeToggle />
         <LogoutButton />
       </PageHeader>
-      <PageLayoutContext value>
+      {/* Another User gets fresh pages, never a form the last one half filled. */}
+      <PageLayoutContext key={user.id} value>
         <Outlet />
       </PageLayoutContext>
     </>

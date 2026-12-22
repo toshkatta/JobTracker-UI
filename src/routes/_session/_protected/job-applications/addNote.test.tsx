@@ -21,7 +21,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { getDiscardConfirmation } from '@/test/modals.ts';
+import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import {
   answersNotes,
@@ -30,6 +30,7 @@ import {
   NOTES_PATH,
   RECRUITER_NOTE,
 } from '@/test/notes.ts';
+import { openOtherTab } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
@@ -99,6 +100,27 @@ function refusesNote(answer: () => Response) {
 
 function getAddButton(screen: Screen) {
   return screen.getByRole('button', { name: 'Add note' });
+}
+
+async function saveNoteBehindEditModal() {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const { screen, content } = await renderComposer({
+    handlers: [
+      answersNotes([RECRUITER_NOTE]),
+      http.post(NOTES_PATH, async ({ response }) => {
+        await answerAllowed;
+        return response(201).json(INTERVIEW_NOTE);
+      }),
+    ],
+  });
+  await content.fill(INTERVIEW_NOTE.content);
+  await getAddButton(screen).click();
+  await screen.getByRole('button', { name: 'Edit' }).click();
+  const modal = screen.getByRole('dialog', { name: 'Edit job application' });
+  await expect.element(modal).toBeVisible();
+  allowAnswer();
+  await expect.poll(() => getNoteItems(screen).all().length).toBe(2);
+  return { screen, modal };
 }
 
 it.for([
@@ -500,4 +522,49 @@ it('keeps the new Note when a refresh of the Notes asked before it was saved ans
   await expect
     .element(getNoteItems(screen).nth(1))
     .toMatchTextContent(INTERVIEW_NOTE.content);
+});
+
+it('shows "Note added" only once the edit modal opened meanwhile has closed', async () => {
+  const { screen, modal } = await saveNoteBehindEditModal();
+  await expectStaysOpen(modal);
+  expect(getToasts(screen).all()).toHaveLength(0);
+
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect.element(getToasts(screen)).toMatchTextContent('Note added');
+  expect(modal.all()).toHaveLength(0);
+});
+
+it('still holds "Note added" when the discard confirmation closes on top of the edit modal', async () => {
+  const { screen, modal } = await saveNoteBehindEditModal();
+  await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Labs');
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  const confirmation = getDiscardConfirmation(screen);
+  await confirmation.getByRole('button', { name: 'Keep editing' }).click();
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+  expect(getToasts(screen).all()).toHaveLength(0);
+
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+
+  await expect.element(getToasts(screen)).toMatchTextContent('Note added');
+  expect(modal.all()).toHaveLength(0);
+});
+
+it('shows the messages held behind the edit modal in the order they were raised', async () => {
+  const otherTab = openOtherTab();
+  const { screen, modal } = await saveNoteBehindEditModal();
+  await expectStaysOpen(modal);
+  const toasts = getToasts(screen);
+  expect(toasts.all()).toHaveLength(0);
+
+  await otherTab.logOut();
+
+  await expect.poll(() => toasts.all().length).toBe(2);
+  // The newest is on top of the stack, which lists it first.
+  await expect
+    .element(toasts.nth(0))
+    .toMatchTextContent('You were logged out in another tab.');
+  await expect.element(toasts.nth(1)).toMatchTextContent('Note added');
 });
