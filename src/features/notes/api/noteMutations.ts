@@ -1,4 +1,5 @@
 import {
+  useIsMutating,
   useMutation,
   useMutationState,
   useQueryClient,
@@ -11,6 +12,7 @@ import type { Problem } from '@/shared/api/problemErrors.ts';
 
 import type { Note } from '../domain/note.ts';
 import type { NoteRequest } from '../domain/noteForm.ts';
+import type { NoteFlag } from '../domain/shownNotes.ts';
 import { noteQueries } from './noteQueries.ts';
 
 // `jobApplicationNotFound`: deleted elsewhere, or never the User's.
@@ -63,22 +65,126 @@ async function addNote({
   return { outcome: 'failed' };
 }
 
-async function appendNote({
+type NoteChange = { queryClient: QueryClient; note: Note };
+
+function appendNote({ queryClient, note }: NoteChange) {
+  return updateSavedNotes({
+    queryClient,
+    jobApplicationId: note.jobApplicationId,
+    // A refetch asked after the Note was saved may have brought it already.
+    update: (notes) => [...notes.filter(({ id }) => id !== note.id), note],
+  });
+}
+
+async function updateSavedNotes({
   queryClient,
-  note,
+  jobApplicationId,
+  update,
 }: {
   queryClient: QueryClient;
-  note: Note;
+  jobApplicationId: string;
+  update: (notes: Note[]) => Note[];
 }) {
-  const { queryKey } = noteQueries.list(note.jobApplicationId);
-  // A refetch asked before the Note was saved would drop it on arrival.
+  const { queryKey } = noteQueries.list(jobApplicationId);
+  // A refetch asked before the change was saved would undo it on arrival.
   await queryClient.cancelQueries({ queryKey });
-  // One asked after may have brought it already.
-  queryClient.setQueryData(queryKey, (notes) =>
-    notes === undefined
-      ? undefined
-      : [...notes.filter(({ id }) => id !== note.id), note],
+  queryClient.setQueryData(queryKey, (notes) => notes && update(notes));
+}
+
+// `noteNotFound` and `jobApplicationNotFound`: as when deleting a Note.
+export type FlagNoteOutcome =
+  | { outcome: 'flagged'; note: Note }
+  | { outcome: 'noteNotFound' }
+  | { outcome: 'jobApplicationNotFound' }
+  | { outcome: 'unreachable' }
+  | { outcome: 'failed' };
+
+type FlagNoteRequest = { note: Note; isImportant: boolean };
+
+const FLAG_NOTE_MUTATION_KEY = [...noteQueries.all(), 'flag'] as const;
+
+export function useFlagNote(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: [...FLAG_NOTE_MUTATION_KEY, noteId],
+    mutationFn: flagNote,
+    // Awaited while the new flag still shows, so the old one never flashes.
+    onSuccess: async (result, { note }) => {
+      const cacheUpdates = {
+        flagged: replaceNote,
+        noteNotFound: async (change) => {
+          await removeNote(change);
+          reloadNotes(change);
+        },
+        jobApplicationNotFound: reloadNotes,
+        unreachable: () => {},
+        failed: () => {},
+      } satisfies Record<
+        FlagNoteOutcome['outcome'],
+        (change: NoteChange) => Promise<void> | void
+      >;
+      await cacheUpdates[result.outcome]({
+        queryClient,
+        note: result.outcome === 'flagged' ? result.note : note,
+      });
+    },
+  });
+}
+
+// Also true when the User left the page and came back before the answer.
+export function useIsFlagBeingSaved(noteId: string) {
+  return (
+    useIsMutating({ mutationKey: [...FLAG_NOTE_MUTATION_KEY, noteId] }) > 0
   );
+}
+
+// The flags whose request is unanswered, from any page: shown over the list
+// rather than written to it, so a reload can't bring an old one back.
+export function useFlagsBeingSaved() {
+  return useMutationState<
+    NoteFlag | undefined,
+    Mutation<FlagNoteOutcome, Error, FlagNoteRequest>
+  >({
+    filters: { mutationKey: FLAG_NOTE_MUTATION_KEY, status: 'pending' },
+    select: ({ state: { variables } }) =>
+      variables && {
+        noteId: variables.note.id,
+        isImportant: variables.isImportant,
+      },
+  });
+}
+
+async function flagNote({
+  note: { jobApplicationId, id, content },
+  isImportant,
+}: FlagNoteRequest): Promise<FlagNoteOutcome> {
+  // The request rejects only when no answer arrives at all.
+  const answer = await apiClient
+    .PUT('/api/job-applications/{jobApplicationId}/notes/{noteId}', {
+      params: { path: { jobApplicationId, noteId: id } },
+      body: { content, important: isImportant },
+    })
+    .catch(() => undefined);
+  if (answer === undefined) {
+    return { outcome: 'unreachable' };
+  }
+  const { data, error, response } = answer;
+  if (response.status === 200 && data !== undefined) {
+    return { outcome: 'flagged', note: data };
+  }
+  if (response.status === 404) {
+    return { outcome: getNotFoundOutcome(error) };
+  }
+  return { outcome: 'failed' };
+}
+
+function replaceNote({ queryClient, note }: NoteChange) {
+  return updateSavedNotes({
+    queryClient,
+    jobApplicationId: note.jobApplicationId,
+    update: (notes) =>
+      notes.map((saved) => (saved.id === note.id ? note : saved)),
+  });
 }
 
 // `noteNotFound`: deleted elsewhere already. `jobApplicationNotFound`: the
@@ -92,10 +198,10 @@ export type DeleteNoteOutcome =
 
 const DELETE_NOTE_MUTATION_KEY = [...noteQueries.all(), 'delete'] as const;
 
-export function useDeleteNote() {
+export function useDeleteNote(noteId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: DELETE_NOTE_MUTATION_KEY,
+    mutationKey: [...DELETE_NOTE_MUTATION_KEY, noteId],
     mutationFn: deleteNote,
     // Awaited while the Note is still hidden, so it never shows in between.
     onSuccess: async (outcome, note) => {
@@ -103,12 +209,8 @@ export function useDeleteNote() {
         return;
       }
       await removeNote({ queryClient, note });
-      // The reload shows what else changed. When the Job Application is gone it
-      // gets a 404 too, which sends its page, if still on screen, to the list.
       if (outcome !== 'deleted') {
-        void queryClient.invalidateQueries({
-          queryKey: noteQueries.list(note.jobApplicationId).queryKey,
-        });
+        reloadNotes({ queryClient, note });
       }
     },
   });
@@ -124,6 +226,21 @@ export function useIdsOfNotesBeingDeleted() {
     filters: { mutationKey: DELETE_NOTE_MUTATION_KEY, status: 'pending' },
     select: ({ state }) => state.variables?.id,
   });
+}
+
+// Asks at the moment of the call: by the time a request is answered, the last
+// render can be too old to know. False once a delete has failed.
+export function useDeletedNoteCheck() {
+  const mutationCache = useQueryClient().getMutationCache();
+
+  return function isDeletedOrBeingDeleted(noteId: string) {
+    return mutationCache
+      .findAll({ mutationKey: [...DELETE_NOTE_MUTATION_KEY, noteId] })
+      .some(
+        ({ state: { status, data } }) =>
+          status !== 'error' && data !== 'unreachable' && data !== 'failed',
+      );
+  };
 }
 
 async function deleteNote({
@@ -162,17 +279,17 @@ function getNotFoundOutcome(problem: Problem | undefined) {
     : 'failed';
 }
 
-async function removeNote({
-  queryClient,
-  note,
-}: {
-  queryClient: QueryClient;
-  note: Note;
-}) {
+function removeNote({ queryClient, note }: NoteChange) {
+  return updateSavedNotes({
+    queryClient,
+    jobApplicationId: note.jobApplicationId,
+    update: (notes) => notes.filter(({ id }) => id !== note.id),
+  });
+}
+
+// Shows what else changed. When the Job Application is gone it gets a 404 too,
+// which sends its page, if still on screen, to the list.
+function reloadNotes({ queryClient, note }: NoteChange) {
   const { queryKey } = noteQueries.list(note.jobApplicationId);
-  // A refetch asked before the Note was deleted would bring it back.
-  await queryClient.cancelQueries({ queryKey });
-  queryClient.setQueryData(queryKey, (notes) =>
-    notes?.filter(({ id }) => id !== note.id),
-  );
+  void queryClient.invalidateQueries({ queryKey });
 }

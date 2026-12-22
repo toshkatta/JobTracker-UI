@@ -31,7 +31,6 @@ export function Pagination({
   return (
     <nav aria-label={label} className={styles.pagination}>
       <Button
-        variant="ghost"
         icon={ChevronsLeft}
         label="First page"
         disabled={isFirst}
@@ -40,7 +39,6 @@ export function Pagination({
         }}
       />
       <Button
-        variant="ghost"
         icon={ChevronLeft}
         label="Previous page"
         disabled={isFirst}
@@ -52,7 +50,6 @@ export function Pagination({
         Page {page} of {pageCount}
       </p>
       <Button
-        variant="ghost"
         icon={ChevronRight}
         label="Next page"
         disabled={isLast}
@@ -61,7 +58,6 @@ export function Pagination({
         }}
       />
       <Button
-        variant="ghost"
         icon={ChevronsRight}
         label="Last page"
         disabled={isLast}

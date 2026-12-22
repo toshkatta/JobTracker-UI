@@ -68,3 +68,16 @@ export function answersJobApplications(page: ReturnType<typeof pageOf>) {
     response(200).json(page),
   );
 }
+
+export const GLOBEX = {
+  ...ACME,
+  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a02',
+  company: 'Globex',
+};
+export const GLOBEX_PATH = `/job-applications/${GLOBEX.id}`;
+
+export const answersAcmeAndGlobex = http.get(
+  '/api/job-applications/{id}',
+  ({ params, response }) =>
+    response(200).json(params.id === GLOBEX.id ? GLOBEX : ACME),
+);

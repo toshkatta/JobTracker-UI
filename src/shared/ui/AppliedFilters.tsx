@@ -100,7 +100,6 @@ export function AppliedFilters({
                               removeButtons.current.delete(key);
                             };
                           }}
-                          variant="ghost"
                           icon={X}
                           label={`Remove ${pill.label}`}
                           className={styles.remove}

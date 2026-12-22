@@ -1,7 +1,75 @@
+/* A flex column, as a grid's rows can't shrink below zero to take back a gap. */
 .stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  --entry-gap: var(--space-3);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--entry-gap);
   padding: 0;
   list-style: none;
+}
+
+/* One row as tall as the content, so its height can animate from and to zero. */
+.entry {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.content {
+  min-block-size: 0;
+}
+
+/* Only while it moves: it would cut off a focus ring. */
+.entering > .content,
+.leaving > .content {
+  overflow: hidden;
+}
+
+.entering {
+  animation: unfold var(--duration-popup) var(--ease-out);
+}
+
+/* Holds its last frame until the entry is taken off the page. */
+.leaving {
+  animation: fold var(--duration-popup) var(--ease-out) forwards;
+}
+
+/* The negative margin takes back the gap a folded entry leaves in the stack. */
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    margin-block-end: calc(-1 * var(--entry-gap, 0%));
+    opacity: 0;
+  }
+}
+
+@keyframes fold {
+  to {
+    grid-template-rows: 0fr;
+    margin-block-end: calc(-1 * var(--entry-gap, 0%));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering {
+    animation-name: fade-in;
+  }
+
+  .leaving {
+    animation-name: fade-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }

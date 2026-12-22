@@ -47,6 +47,18 @@
   block-size: var(--button-icon-size);
 }
 
+.accent {
+  color: var(--color-tone-accent-text);
+}
+
+.blue {
+  color: var(--color-tone-blue-text);
+}
+
+.red {
+  color: var(--color-tone-red-text);
+}
+
 .primary {
   color: var(--color-on-accent);
   background-color: var(--color-accent);

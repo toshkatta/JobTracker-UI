@@ -1,3 +1,5 @@
+import { HttpResponse } from 'msw';
+
 import type { components } from '@/shared/api/schema.d.ts';
 
 import { http } from './http.ts';
@@ -115,4 +117,11 @@ export async function fillInLoginForm({
 export async function logInThroughForm({ screen }: { screen: Screen }) {
   await fillInLoginForm({ screen });
   await screen.getByRole('button', { name: 'Log in' }).click();
+}
+
+export function answerProblem(problem: components['schemas']['Problem']) {
+  return HttpResponse.json(problem, {
+    status: problem.status,
+    headers: problemHeaders,
+  });
 }

@@ -21,7 +21,6 @@ export function PasswordField({ disabled, ...fieldProps }: PasswordFieldProps) {
       action={
         // Named for what pressing it does, so its tooltip is never wrong.
         <Button
-          variant="ghost"
           icon={isShown ? EyeOff : Eye}
           label={isShown ? 'Hide password' : 'Show password'}
           disabled={disabled}

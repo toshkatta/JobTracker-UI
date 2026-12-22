@@ -20,6 +20,7 @@ export {
   Eye,
   EyeOff,
   Flag,
+  FlagOff,
   FunnelX,
   Gift,
   Info,

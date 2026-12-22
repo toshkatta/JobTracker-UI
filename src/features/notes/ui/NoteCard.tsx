@@ -1,10 +1,13 @@
 import { formatDateTime, parseInstant } from '@/shared/time/instants.ts';
+import { Appearing } from '@/shared/ui/Appearing.tsx';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Flag, Trash2 } from '@/shared/ui/icons.ts';
 import { TextCard } from '@/shared/ui/TextCard.tsx';
 
 import type { Note } from '../domain/note.ts';
+import { isNoteUpdated } from '../domain/noteUpdate.ts';
+import { ImportantToggle } from './ImportantToggle.tsx';
 
 type NoteCardProps = {
   note: Note;
@@ -12,22 +15,40 @@ type NoteCardProps = {
 };
 
 export function NoteCard({ note, onDelete }: NoteCardProps) {
-  const { content, important, createdAt } = note;
-  const writtenAt = formatDateTime(parseInstant(createdAt));
+  const { content, important, createdAt, updatedAt } = note;
 
   return (
     <TextCard
-      caption={<time dateTime={createdAt}>{writtenAt}</time>}
+      caption={
+        <>
+          <time dateTime={createdAt}>
+            {formatDateTime(parseInstant(createdAt))}
+          </time>
+          {isNoteUpdated(note) && (
+            <>
+              {' · updated '}
+              <time dateTime={updatedAt}>
+                {formatDateTime(parseInstant(updatedAt))}
+              </time>
+            </>
+          )}
+        </>
+      }
       corner={
-        important && <Badge tone="accent" icon={Flag} label="Important" />
+        <Appearing isShown={important}>
+          <Badge tone="accent" icon={Flag} label="Important" />
+        </Appearing>
       }
       actions={
-        <Button
-          variant="ghost"
-          icon={Trash2}
-          label={`Delete note from ${writtenAt}`}
-          onClick={onDelete}
-        />
+        <>
+          <ImportantToggle note={note} />
+          <Button
+            icon={Trash2}
+            iconTone="red"
+            label="Delete note"
+            onClick={onDelete}
+          />
+        </>
       }
       text={content}
     />

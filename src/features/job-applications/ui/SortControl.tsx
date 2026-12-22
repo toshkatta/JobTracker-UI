@@ -56,7 +56,6 @@ export function SortControl({
       }
       actions={
         <Button
-          variant="ghost"
           icon={toggle.icon}
           label={toggle.label}
           onClick={() => {

@@ -1,0 +1,48 @@
+.content {
+  display: inline-flex;
+}
+
+.entering {
+  animation: enter var(--duration-popup) var(--ease-out);
+}
+
+/* Holds its last frame until the content is taken off the page. */
+.leaving {
+  animation: leave var(--duration-popup) var(--ease-out) forwards;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-pill-hidden));
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(var(--scale-pill-hidden));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering {
+    animation-name: fade-in;
+  }
+
+  .leaving {
+    animation-name: fade-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

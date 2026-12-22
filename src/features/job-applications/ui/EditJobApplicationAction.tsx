@@ -25,7 +25,7 @@ export function EditJobApplicationAction({
 
   return (
     <>
-      <Button icon={Pencil} onClick={openEditModal}>
+      <Button icon={Pencil} iconTone="blue" onClick={openEditModal}>
         Edit
       </Button>
       <EditJobApplicationModal

@@ -128,12 +128,7 @@ export function Modal({
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <Button
-            variant="ghost"
-            icon={X}
-            label="Close"
-            onClick={onRequestClose}
-          />
+          <Button icon={X} label="Close" onClick={onRequestClose} />
         </div>
         {description !== undefined && (
           <p id={descriptionId} className={styles.description}>

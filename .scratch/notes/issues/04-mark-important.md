@@ -4,10 +4,27 @@
 
 **Blocked by:** 01 (See a job application's notes), 03 (Delete a note), 07 (Hold toasts while a modal is open)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A toggle button on each **Note** exposing its pressed state and naming the **Note** it acts on
-- [ ] Clicking sends the whole **Note** with PUT: content unchanged, flag flipped
-- [ ] Optimistic: the cached **Note** flips at once (in-flight **Notes** fetches cancelled); on success it is replaced by the **Note** from the response; further clicks on that toggle are ignored until the request settles
-- [ ] Other failures flip only that **Note** back, keeping whatever changed meanwhile (decided in 03), and show the error toast "Couldn't update the note. Try again."; a 404 uses the handling from 03; no success toast
-- [ ] Route-level browser tests (MSW) cover: the request body (unchanged content, flipped flag); the new state shown before the response arrives; a second click while saving sends nothing; rollback with the error toast; no toast on success; 404 handling
+- [x] A toggle button on each **Note**, labelled for what pressing it does: "Mark as important" / "Unmark as important"
+- [x] Clicking sends the whole **Note** with PUT: content unchanged, flag flipped
+- [x] Optimistic: the new flag shows at once and until the request is answered, whatever reloads the list; on success the cached **Note** is replaced by the one from the response (in-flight **Notes** fetches cancelled); the toggle is disabled with a spinner until the request settles
+- [x] Other failures flip only that **Note** back, keeping whatever changed meanwhile (decided in 03), and show the error toast "Couldn't update the note. Try again."; a 404 uses the handling from 03; no success toast
+- [x] While the request is unanswered the page stays usable. When the **User** leaves it, the request goes on and a failure's toast shows wherever they are; a "Job application not found" answer that arrives after they left shows no toast and moves them nowhere
+- [x] Deleting a **Note** whose flag is unanswered is allowed, and only the delete's result is reported: the flag's failure shows no toast. When the delete fails, the **Note** shows again with the flag that was saved, and a flag that fails after that shows its own toast
+- [x] A pure "updated" detection function (updated later than created, comparing parsed times, never raw strings), unit tested including microsecond timestamps; such **Notes** show "updated <time>"
+- [x] Route-level browser tests (MSW) cover: the request body (unchanged content, flipped flag); the new state shown before the response arrives, and kept when the list reloads; the button disabled with a spinner while saving, so a second click sends nothing; rollback with the error toast; no toast on success; "updated" once saved; 404 handling; a failure after the **User** left the page; a **Note** deleted while its flag is saving
+
+## Comments
+
+- The ticket didn't say what happens when the **User** leaves, or deletes the **Note**, while its flag is unanswered, and it flipped the cached **Note**, which a reload of the list would undo until the answer came. Offered the three answers now in the criteria above, with "If you agree with all three, start it with `/mattpocock-skills:implement notes/04`", the **User** started it.
+- The ticket asked for a pressed state and a label naming the **Note**; the design spec says a toggle swaps its label and never uses `aria-pressed`. Asked which wins, the **User** answered "swap the label but we don't need the date, just mark the note as un/important or something like that as a message".
+- "updated <time>" was in this ticket's introduction but in 05's criteria. Asked where to build it, the **User** chose "Build it now, in 04", so the criterion moved here from 05.
+- The ticket said further clicks are ignored while the flag saves; the app-wide rule disables a button and shows a spinner while its request runs. Asked which the button should do, the **User** chose "Disable with a spinner" over ignoring clicks. The new flag still shows at once: the badge and the button's label change before the answer.
+- Left to the implementer: the answers above don't say what happens when the delete fails first and the flag after it. Both failures get their toast, as the **Note** is on screen again by then; the button is a flag icon between the important badge and Delete, crossed out while the **Note** is important (after the **User** asked "is there a crossed flag icon we can use for the unmark?"); the updated time follows the written one, "3 Dec 2026, 11:15 · updated 10 Dec 2026, 10:05".
+- Reviewing the pull request, the **User** asked for the same on the button from 03: "can we also change the delete not tooltip to just delete or delete note or something". It now reads "Delete note", without the date; the confirmation still shows the start of the **Note**.
+- The label for an important **Note** was first "Mark as not important". Reviewing the pull request, the **User** pointed out that pressing it adds no such mark, "it removes the marking and the text should relfect that so use unmark as important or something like that". It now reads "Unmark as important".
+- Reviewing the pull request, the **User** asked "can you add some animations/transitions to the icons and the important badge?". The badge now fades and scales in and out, and the toggle's icon fades and scales in as it changes; the motion itself is left to the implementer (`.scratch/design/spec.md`, "Motion"). Other buttons' icons don't animate.
+- Reviewing the pull request, the **User** chose the icons' colours: "green flag to mark it as important, white and crossed to remove it. And in general I would like some more colour on the icons - red for the delete, blue for edit, maybe change the buttons on the job application details as well". "White" is the text colour, so it is near black in the light theme. The **Job Application**'s Edit and Delete buttons colour only their icon.
+- Reviewing the pull request, the **User** asked "can you also add some animations to the elements on the right when adding and removing a note?". A **Note** now unfolds into the list and folds out of it, whatever added or removed it, and a **Note** whose delete failed unfolds back; the motion is left to the implementer (`.scratch/design/spec.md`, "Motion").
+- The style guide still showed filled icon-only buttons, which no page used. The **User** asked for them to "change the icon colour and keep the transparent background, then we can use them in the notes". The notes' buttons already looked so; now every icon-only button does, and `Button` takes no variant without a text label.
