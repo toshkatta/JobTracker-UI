@@ -8,34 +8,29 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
-  ACME_PATH,
-  answersJobApplications,
+  GLOBEX,
+  GLOBEX_PATH,
   LIST_HEADING,
-  pageOf,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
-import {
-  answersCurrentUser,
-  answersRefresh,
-  problemHeaders,
-} from '@/test/logIn.ts';
+import { answerProblem } from '@/test/logIn.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import {
-  answersNotes,
   getNoteItems,
   INTERVIEW_NOTE,
+  NOTE_NOT_FOUND,
+  NOTE_PATH,
   NOTES_PATH,
   RECRUITER_NOTE,
 } from '@/test/notes.ts';
-import { renderRoute } from '@/test/renderRoute.tsx';
+import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
+import type { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { expectNoToast, getToasts } from '@/test/toasts.ts';
 
 type Note = components['schemas']['NoteResponse'];
-type RenderRouteOptions = Parameters<typeof renderRoute>[0];
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
-const NOTE_PATH = '/api/job-applications/{jobApplicationId}/notes/{noteId}';
 const ANSWER_SETTLE_MS = 200;
 
 const OFFER_NOTE = {
@@ -46,59 +41,14 @@ const OFFER_NOTE = {
   updatedAt: '2026-12-09T10:00:00Z',
 } satisfies Note;
 
-const NOTE_NOT_FOUND = {
-  title: 'Note not found',
-  status: 404,
-  detail: `Note ${RECRUITER_NOTE.id} not found`,
-} satisfies components['schemas']['NoteNotFoundProblem'];
-
-const GLOBEX = {
-  ...ACME,
-  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a02',
-  company: 'Globex',
-};
-const GLOBEX_PATH = `/job-applications/${GLOBEX.id}`;
-
 const GONE_MESSAGE =
   "Couldn't find that job application. It may have been deleted.";
-
-const answersAcmeAndGlobex = http.get(
-  '/api/job-applications/{id}',
-  ({ params, response }) =>
-    response(200).json(params.id === GLOBEX.id ? GLOBEX : ACME),
-);
 
 const deletesNote = http.delete(NOTE_PATH, ({ response }) =>
   response(204).empty(),
 );
 
-function answerProblem(problem: components['schemas']['Problem']) {
-  return HttpResponse.json(problem, {
-    status: problem.status,
-    headers: problemHeaders,
-  });
-}
-
-async function renderAcmeNotes({
-  notes = [RECRUITER_NOTE, INTERVIEW_NOTE],
-  handlers = [],
-}: { notes?: Note[]; handlers?: RenderRouteOptions['handlers'] } = {}) {
-  const screen = await renderRoute({
-    url: ACME_PATH,
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      ...handlers,
-      answersAcmeAndGlobex,
-      answersJobApplications(pageOf({ content: [ACME] })),
-      answersNotes(notes),
-    ],
-  });
-  await expect.element(getNoteItems(screen).first()).toBeVisible();
-  return screen;
-}
-
-// Named by when the Note was written, in the test browser's time zone.
+// Found by when the Note was written, in the test browser's time zone.
 function getDeleteButton({
   screen,
   writtenAt = '3 Dec 2026, 11:15',
@@ -106,7 +56,9 @@ function getDeleteButton({
   screen: Screen;
   writtenAt?: string;
 }) {
-  return screen.getByRole('button', { name: `Delete note from ${writtenAt}` });
+  return getNoteItems(screen)
+    .filter({ hasText: writtenAt })
+    .getByRole('button', { name: 'Delete note', exact: true });
 }
 
 function getConfirmation(screen: Screen) {

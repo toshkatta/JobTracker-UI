@@ -66,7 +66,11 @@ export function DeleteJobApplicationAction({
 
   return (
     <>
-      <Button icon={Trash2} onClick={() => setIsConfirming(true)}>
+      <Button
+        icon={Trash2}
+        iconTone="red"
+        onClick={() => setIsConfirming(true)}
+      >
         Delete
       </Button>
       <Confirmation

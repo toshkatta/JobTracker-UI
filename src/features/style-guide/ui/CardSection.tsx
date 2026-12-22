@@ -1,12 +1,11 @@
 import { Badge } from '@/shared/ui/Badge.tsx';
-import { Button } from '@/shared/ui/Button.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
 import { CardGrid } from '@/shared/ui/CardGrid.tsx';
-import { CardStack } from '@/shared/ui/CardStack.tsx';
-import { Info, Mail } from '@/shared/ui/icons.ts';
+import { Info } from '@/shared/ui/icons.ts';
 import { LinkCard } from '@/shared/ui/LinkCard.tsx';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
-import { TextCard } from '@/shared/ui/TextCard.tsx';
+
+import { CardStackDemo } from './CardStackDemo.tsx';
 
 import styles from './CardSection.module.css';
 import pageStyles from './StyleGuidePage.module.css';
@@ -74,27 +73,7 @@ export function CardSection() {
           />
         </li>
       </CardGrid>
-      <h3>Text cards in a card stack</h3>
-      <p className={pageStyles.label}>
-        One column. The text keeps its line breaks and spaces, and a long word
-        wraps.
-      </p>
-      <CardStack label="Text cards">
-        <li>
-          <TextCard
-            caption="2 Dec 2026, 14:00"
-            text={'Two things to bring:\n  - the first\n  - the second'}
-          />
-        </li>
-        <li>
-          <TextCard
-            caption="9 Dec 2026, 14:30"
-            corner={<Badge tone="accent" icon={Info} label="Accent" />}
-            actions={<Button variant="ghost" icon={Mail} label="Action" />}
-            text={`A long word: ${'abcdefghij'.repeat(20)}`}
-          />
-        </li>
-      </CardStack>
+      <CardStackDemo />
     </section>
   );
 }

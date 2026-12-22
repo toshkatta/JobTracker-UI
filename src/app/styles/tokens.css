@@ -76,8 +76,11 @@
   --ease-linear: linear;
   --backdrop-blur: 4px;
 
-  /* The size a filter pill grows from as it appears and shrinks to as it goes */
+  /* The size a pill or badge grows from as it appears and shrinks to as it goes */
   --scale-pill-hidden: 0.8;
+
+  /* The size a button's icon grows from as it replaces another */
+  --scale-icon-hidden: 0.5;
 
   /* The size a modal zooms in from as it opens and out to as it closes */
   --scale-modal-hidden: 0.9;

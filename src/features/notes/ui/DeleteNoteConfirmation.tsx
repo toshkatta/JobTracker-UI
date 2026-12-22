@@ -18,7 +18,7 @@ export function DeleteNoteConfirmation({
   isOpen,
   onClose,
 }: DeleteNoteConfirmationProps) {
-  const { mutateAsync } = useDeleteNote();
+  const { mutateAsync } = useDeleteNote(note.id);
 
   const followUps = {
     deleted: () => notify.success('Note deleted'),

@@ -20,7 +20,6 @@ export function LoadingButtonDemo() {
           Delete
         </Button>
         <Button
-          variant="ghost"
           icon={Plus}
           iconSize="medium"
           label="Add"

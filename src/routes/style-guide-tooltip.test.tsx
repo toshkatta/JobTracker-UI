@@ -18,52 +18,54 @@ function getTooltip(text: string) {
 it("shows an icon-only button's label as a tooltip on hover", async () => {
   const buttons = await renderIconOnlyButtons();
 
-  await buttons.getByRole('button', { name: 'Add' }).hover();
+  await buttons.getByRole('button', { name: 'Mark' }).hover();
 
-  await expect.element(getTooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Mark')).toBeVisible();
 });
 
 it("shows an icon-only button's label as a tooltip on keyboard focus", async () => {
   const buttons = await renderIconOnlyButtons();
-  buttons.getByRole('button', { name: 'Show', exact: true }).element().focus();
+  buttons.getByRole('button', { name: 'Edit' }).element().focus();
 
   await userEvent.tab({ shift: true });
 
   await expect
-    .element(buttons.getByRole('button', { name: 'Add' }))
+    .element(buttons.getByRole('button', { name: 'Mark' }))
     .toHaveFocus();
-  await expect.element(getTooltip('Add')).toBeVisible();
+  await expect.element(getTooltip('Mark')).toBeVisible();
 });
 
 it('hides the tooltip on Escape', async () => {
   const buttons = await renderIconOnlyButtons();
-  await buttons.getByRole('button', { name: 'Add' }).hover();
-  await expect.element(getTooltip('Add')).toBeVisible();
+  await buttons.getByRole('button', { name: 'Mark' }).hover();
+  await expect.element(getTooltip('Mark')).toBeVisible();
 
   await userEvent.keyboard('{Escape}');
 
-  await expect.element(getTooltip('Add')).not.toBeInTheDocument();
+  await expect.element(getTooltip('Mark')).not.toBeInTheDocument();
 });
 
 it('hides the tooltip when the pointer leaves the button', async () => {
   const buttons = await renderIconOnlyButtons();
-  const add = buttons.getByRole('button', { name: 'Add' });
-  await add.hover();
-  await expect.element(getTooltip('Add')).toBeVisible();
+  const mark = buttons.getByRole('button', { name: 'Mark' });
+  await mark.hover();
+  await expect.element(getTooltip('Mark')).toBeVisible();
 
-  await add.unhover();
+  await mark.unhover();
 
-  await expect.element(getTooltip('Add')).not.toBeInTheDocument();
+  await expect.element(getTooltip('Mark')).not.toBeInTheDocument();
 });
 
 it('shows no tooltip for a disabled icon-only button', async () => {
   const buttons = await renderIconOnlyButtons();
 
-  await buttons.getByRole('button', { name: 'Lock' }).hover({ force: true });
+  await buttons
+    .getByRole('button', { name: "Can't delete" })
+    .hover({ force: true });
   // Twice the open delay: long enough for a tooltip to have opened.
   await new Promise((resolve) =>
     setTimeout(resolve, 2 * TOOLTIP_OPEN_DELAY_MS),
   );
 
-  await expect.element(getTooltip('Lock')).not.toBeInTheDocument();
+  await expect.element(getTooltip("Can't delete")).not.toBeInTheDocument();
 });

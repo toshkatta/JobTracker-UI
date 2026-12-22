@@ -1,5 +1,5 @@
 import { Button } from '@/shared/ui/Button.tsx';
-import { Eye, Lock, Mail, Plus, Trash2 } from '@/shared/ui/icons.ts';
+import { Flag, Mail, Pencil, Plus, Trash2 } from '@/shared/ui/icons.ts';
 
 import { LoadingButtonDemo } from './LoadingButtonDemo.tsx';
 
@@ -65,13 +65,30 @@ export function ButtonSection() {
       </div>
       <section className={pageStyles.section} aria-labelledby="icon-only">
         <h3 id="icon-only">Icon-only buttons</h3>
+        <p className={pageStyles.label}>
+          Always transparent: a tone colours the icon, not the background.
+        </p>
         <div className={pageStyles.row}>
-          <Button variant="primary" icon={Plus} label="Add" />
-          <Button variant="secondary" icon={Eye} label="Show" />
-          <Button variant="danger" icon={Trash2} label="Delete" />
-          <Button variant="ghost" icon={Mail} label="Email" />
-          <Button variant="ghost" icon={Lock} label="Lock" disabled />
-          <Button variant="secondary" icon={Eye} label="Showing" isLoading />
+          <Button icon={Mail} label="Email" />
+          <Button icon={Flag} iconTone="accent" label="Mark" />
+          <Button icon={Pencil} iconTone="blue" label="Edit" />
+          <Button icon={Trash2} iconTone="red" label="Delete" />
+          <Button icon={Trash2} iconTone="red" label="Can't delete" disabled />
+          <Button icon={Trash2} iconTone="red" label="Deleting" isLoading />
+        </div>
+      </section>
+      <section className={pageStyles.section} aria-labelledby="icon-tones">
+        <h3 id="icon-tones">Icon tones beside a label</h3>
+        <div className={pageStyles.row}>
+          <Button icon={Pencil} iconTone="blue">
+            Edit
+          </Button>
+          <Button icon={Trash2} iconTone="red">
+            Delete
+          </Button>
+          <Button icon={Trash2} iconTone="red" disabled>
+            Delete
+          </Button>
         </div>
       </section>
       <LoadingButtonDemo />

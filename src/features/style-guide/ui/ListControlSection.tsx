@@ -51,13 +51,7 @@ export function ListControlSection() {
               onChange={() => {}}
             />
           }
-          actions={
-            <Button
-              variant="ghost"
-              icon={ArrowDownWideNarrow}
-              label="Sort ascending"
-            />
-          }
+          actions={<Button icon={ArrowDownWideNarrow} label="Sort ascending" />}
         />
       </Toolbar>
       <AppliedFiltersDemo />

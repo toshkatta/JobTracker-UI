@@ -15,7 +15,6 @@ export function ThemeToggle() {
 
   return theme === 'light' ? (
     <Button
-      variant="ghost"
       icon={Moon}
       iconSize="medium"
       label="Switch to dark theme"
@@ -25,7 +24,6 @@ export function ThemeToggle() {
     />
   ) : (
     <Button
-      variant="ghost"
       icon={Sun}
       iconSize="medium"
       label="Switch to light theme"

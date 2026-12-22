@@ -1,0 +1,26 @@
+.icon {
+  display: inline-flex;
+}
+
+.swappedIn {
+  animation: swap-in var(--duration-popup) var(--ease-out);
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-icon-hidden));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swappedIn {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

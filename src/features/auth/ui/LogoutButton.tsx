@@ -18,7 +18,6 @@ export function LogoutButton() {
 
   return (
     <Button
-      variant="ghost"
       icon={LogOut}
       iconSize="medium"
       label="Log out"

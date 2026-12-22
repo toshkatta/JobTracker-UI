@@ -1,6 +1,7 @@
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 import type { Icon } from './icons.ts';
+import { IconSwap } from './IconSwap.tsx';
 import { joinTokens } from './joinTokens.ts';
 import { Spinner } from './Spinner.tsx';
 import { Tooltip } from './Tooltip.tsx';
@@ -9,33 +10,46 @@ import styles from './Button.module.css';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
-// A button shows a text label, optionally after an icon. A button with only an
-// icon must have a label instead: its accessible name and its tooltip.
+// For secondary and ghost buttons: the filled ones set their icon's colour.
+type IconTone = 'accent' | 'blue' | 'red';
+
+// A button with only an icon has a label for its accessible name and tooltip,
+// and is always a ghost: its colour goes on the icon, not behind it.
 type ButtonContent =
-  | { children: ReactNode; icon?: Icon; label?: never }
-  | { children?: never; icon: Icon; label: string };
+  | {
+      children: ReactNode;
+      icon?: Icon;
+      label?: never;
+      variant?: ButtonVariant;
+    }
+  | { children?: never; icon: Icon; label: string; variant?: never };
 
 type ButtonProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'aria-label' | 'aria-labelledby'
 > &
   ButtonContent & {
-    variant?: ButtonVariant;
     // A request is running: the button can't be pressed again.
     isLoading?: boolean;
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
+    // Colours the icon alone; the label and the spinner keep the text colour.
+    iconTone?: IconTone;
     isFullWidth?: boolean;
+    // Names the icon of a button whose icon changes, to animate each change.
+    iconName?: string;
   };
 
 export function Button({
   children,
   icon: LeadingIcon,
   label,
-  variant = 'secondary',
+  variant,
   isLoading = false,
   iconSize = 'small',
+  iconTone,
   isFullWidth = false,
+  iconName,
   disabled = false,
   type = 'button',
   className,
@@ -43,10 +57,25 @@ export function Button({
 }: ButtonProps) {
   const labelId = useId();
   const isIconOnly = children === undefined;
+  const look = isIconOnly ? 'ghost' : (variant ?? 'secondary');
   // A loading button's spinner sits beside the label. A button with no icon
   // keeps room for it all the time, so its width doesn't change.
   const shouldReserveSpinnerRoom = LeadingIcon === undefined && !isLoading;
   const isUnavailable = disabled || isLoading;
+
+  const shownIcon = isLoading ? (
+    <Spinner size={iconSize} />
+  ) : (
+    LeadingIcon !== undefined && (
+      <LeadingIcon
+        aria-hidden
+        className={joinTokens([
+          styles.icon,
+          iconTone !== undefined && styles[iconTone],
+        ])}
+      />
+    )
+  );
 
   const button = (
     <button
@@ -59,7 +88,7 @@ export function Button({
       aria-labelledby={isIconOnly ? undefined : labelId}
       className={joinTokens([
         styles.button,
-        styles[variant],
+        styles[look],
         isIconOnly && styles.iconOnly,
         iconSize === 'medium' && styles.mediumIcon,
         isFullWidth && styles.fullWidth,
@@ -67,12 +96,10 @@ export function Button({
         className,
       ])}
     >
-      {isLoading ? (
-        <Spinner size={iconSize} />
+      {iconName === undefined ? (
+        shownIcon
       ) : (
-        LeadingIcon !== undefined && (
-          <LeadingIcon aria-hidden className={styles.icon} />
-        )
+        <IconSwap name={isLoading ? 'loading' : iconName}>{shownIcon}</IconSwap>
       )}
       {!isIconOnly && <span id={labelId}>{children}</span>}
     </button>

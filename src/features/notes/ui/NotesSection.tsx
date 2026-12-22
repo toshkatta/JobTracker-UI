@@ -10,11 +10,14 @@ import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Section } from '@/shared/ui/Section.tsx';
 import { SectionLoading } from '@/shared/ui/SectionLoading.tsx';
 
-import { useIdsOfNotesBeingDeleted } from '../api/noteMutations.ts';
+import {
+  useFlagsBeingSaved,
+  useIdsOfNotesBeingDeleted,
+} from '../api/noteMutations.ts';
 import { noteQueries } from '../api/noteQueries.ts';
 import type { Note } from '../domain/note.ts';
+import { getShownNotes } from '../domain/shownNotes.ts';
 import { DeleteNoteConfirmation } from './DeleteNoteConfirmation.tsx';
-import { NoNotes } from './NoNotes.tsx';
 import { NoteComposer } from './NoteComposer.tsx';
 import { NoteList } from './NoteList.tsx';
 
@@ -36,7 +39,10 @@ export function NotesSection({
     refetch,
   } = useQuery(noteQueries.list(jobApplicationId));
   const idsBeingDeleted = useIdsOfNotesBeingDeleted();
-  const notes = savedNotes?.filter(({ id }) => !idsBeingDeleted.includes(id));
+  const flagsBeingSaved = useFlagsBeingSaved();
+  const notes =
+    savedNotes &&
+    getShownNotes({ savedNotes, idsBeingDeleted, flagsBeingSaved });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
     isFetching,
@@ -70,10 +76,7 @@ export function NotesSection({
           isRetrying={isFetching}
         />
       )}
-      {notes?.length === 0 && <NoNotes />}
-      {notes !== undefined && notes.length > 0 && (
-        <NoteList notes={notes} onDelete={askToDelete} />
-      )}
+      {notes !== undefined && <NoteList notes={notes} onDelete={askToDelete} />}
       {notes !== undefined && (
         <NoteComposer
           jobApplicationId={jobApplicationId}
