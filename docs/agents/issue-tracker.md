@@ -11,6 +11,10 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 - A ticket knows the backend only through what it publishes: its API docs (and the `schema.d.ts` generated from them), what the running API answers, and its README. It never names the backend's classes, files, settings, tests or tickets; a change the ticket waits for is written as the API behaviour it needs ("the API counts password length in characters")
 
+## Starting a ticket
+
+A ticket is implemented through `/mattpocock-skills:implement @<ticket path>`, which only the **User** can start. When they ask for a ticket any other way ("yes", "do the next one"), give them that line to type, and write the first code once the skill has loaded. In `notes/03` the agent coded on a "yes", and the **User** had the ticket redone from scratch.
+
 ## Done, blockers and reopening
 
 A local file has nothing that closes it, so its `Status:` line does the job:

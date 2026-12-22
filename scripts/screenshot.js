@@ -1,6 +1,6 @@
 // Captures a page of the running dev server in the light and the dark theme,
 // for checking a changed screen in both. HELP below lists every option.
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { STATUS_CODES } from 'node:http';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -13,7 +13,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -56,6 +56,8 @@ popup that keeps growing, which one capture can't show.
   --reduced-motion        Capture with prefers-reduced-motion set.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
+  --side-by-side          Save one image with the light theme on the left and
+                          the dark one on the right, instead of two.
   --help                  Print this.
 
 Example: npm run screenshot -- / --login --fail /api/auth/web/logout --click "button:Log out"`;
@@ -106,6 +108,7 @@ const { values, positionals, tokens } = parseArgs({
     'wait-for-load': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     width: { type: 'string' },
+    'side-by-side': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
 });
@@ -504,7 +507,7 @@ async function warnIfStillChanging(page, theme) {
   }
 }
 
-async function captureState(page, file, theme) {
+async function captureState(page, theme) {
   const element = await findElement(page, state, theme);
   await element.evaluate((node) => {
     node.scrollIntoView({ block: 'center', inline: 'center' });
@@ -532,8 +535,7 @@ async function captureState(page, file, theme) {
   const viewport = page.viewportSize();
   const x = Math.max(0, box.x - MARGIN_PX);
   const y = Math.max(0, box.y - MARGIN_PX);
-  await page.screenshot({
-    path: file,
+  return page.screenshot({
     clip: {
       x,
       y,
@@ -541,6 +543,29 @@ async function captureState(page, file, theme) {
       height: Math.min(viewport.height, box.y + box.height + MARGIN_PX) - y,
     },
   });
+}
+
+// The captures left to right in one image, at their own size, drawn by a page.
+async function joinCaptures(captures) {
+  const page = await browser.newPage();
+  const images = captures
+    .map(
+      (capture) =>
+        `<img src="data:image/png;base64,${capture.toString('base64')}">`,
+    )
+    .join('');
+  await page.setContent(
+    `<body style="margin: 0"><div style="display: inline-flex; align-items: flex-start; gap: 16px; background: gray">${images}</div></body>`,
+  );
+  const joined = await page.locator('div').screenshot();
+  await page.close();
+  return joined;
+}
+
+async function save(fileName, image) {
+  const file = resolve(OUTPUT_DIR, fileName);
+  await writeFile(file, image);
+  console.log(file);
 }
 
 await rm(OUTPUT_DIR, { recursive: true, force: true });
@@ -572,6 +597,7 @@ try {
     }
     await setup.close();
   }
+  const captures = [];
   for (const theme of THEMES) {
     // A fresh context stores no theme, so the page starts in the OS colour
     // scheme it is given.
@@ -587,18 +613,23 @@ try {
     }
     await openPage(page);
     await runSteps(page, theme);
-    const file = resolve(OUTPUT_DIR, `${fileStem}-${theme}.png`);
-    if (state === undefined) {
-      // After a --click the viewport is captured: a click scrolls to its
-      // element, and what it opens (a toast, a popup) is placed in the
-      // viewport, not at the top of a full-page capture.
-      await page.screenshot({ path: file, fullPage: clicks.length === 0 });
+    // After a --click the viewport is captured: a click scrolls to its
+    // element, and what it opens (a toast, a popup) is placed in the
+    // viewport, not at the top of a full-page capture.
+    const capture =
+      state === undefined
+        ? await page.screenshot({ fullPage: clicks.length === 0 })
+        : await captureState(page, theme);
+    if (values['side-by-side']) {
+      captures.push(capture);
     } else {
-      await captureState(page, file, theme);
+      await save(`${fileStem}-${theme}.png`, capture);
     }
-    console.log(file);
     await warnIfStillChanging(page, theme);
     await context.close();
+  }
+  if (values['side-by-side']) {
+    await save(`${fileStem}-side-by-side.png`, await joinCaptures(captures));
   }
 } catch (error) {
   if (error instanceof ExplainedError) {
