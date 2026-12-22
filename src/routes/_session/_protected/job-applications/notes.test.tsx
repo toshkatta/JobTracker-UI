@@ -7,6 +7,8 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  ACME_PATH,
+  answersAcme,
   answersJobApplications,
   pageOf,
   SERVER_ERROR,
@@ -16,17 +18,15 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { answersNotes, INTERVIEW_NOTE, RECRUITER_NOTE } from '@/test/notes.ts';
+import {
+  answersNotes,
+  getNoteItems,
+  INTERVIEW_NOTE,
+  NOTES_PATH,
+  RECRUITER_NOTE,
+} from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
-
-const ACME_PATH = `/job-applications/${ACME.id}`;
-
-const answersAcme = http.get('/api/job-applications/{id}', ({ response }) =>
-  response(200).json(ACME),
-);
-
-const NOTES_PATH = '/api/job-applications/{jobApplicationId}/notes';
 
 const NOT_FOUND_MESSAGE =
   "Couldn't find that job application. It may have been deleted.";
@@ -36,8 +36,6 @@ const answersNotesNotFound = http.get(NOTES_PATH, ({ response }) =>
 );
 
 const answersList = answersJobApplications(pageOf({ content: [] }));
-
-type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
 async function renderAcme({
   handlers = [],
@@ -52,10 +50,6 @@ async function renderAcme({
     .element(screen.getByRole('heading', { level: 1, name: 'Acme' }))
     .toBeVisible();
   return screen;
-}
-
-function getNoteItems(screen: Screen) {
-  return screen.getByRole('list', { name: 'Notes' }).getByRole('listitem');
 }
 
 it('lists the Notes in the order the API returns them, with how many there are', async () => {

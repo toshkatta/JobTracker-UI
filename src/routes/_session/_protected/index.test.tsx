@@ -18,6 +18,7 @@ import {
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
+import { getToasts } from '@/test/toasts.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
@@ -95,12 +96,6 @@ function recordsPagedRequests() {
     return response(200).json(pageAskedFor(query).page);
   });
   return { requests, handler };
-}
-
-function getToasts(screen: Screen) {
-  return screen
-    .getByRole('region', { name: /^Notifications/ })
-    .getByRole('listitem');
 }
 
 // The empty state's own, after the one ending the applied-filters line.

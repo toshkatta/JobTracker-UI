@@ -2,8 +2,12 @@ import type { components } from '@/shared/api/schema.d.ts';
 
 import { http } from './http.ts';
 import { ACME } from './jobApplications.ts';
+import type { renderRoute } from './renderRoute.tsx';
 
 type Note = components['schemas']['NoteResponse'];
+type Screen = Awaited<ReturnType<typeof renderRoute>>;
+
+export const NOTES_PATH = '/api/job-applications/{jobApplicationId}/notes';
 
 export const RECRUITER_NOTE = {
   id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f2a01',
@@ -24,8 +28,9 @@ export const INTERVIEW_NOTE = {
 } satisfies Note;
 
 export function answersNotes(notes: Note[]) {
-  return http.get(
-    '/api/job-applications/{jobApplicationId}/notes',
-    ({ response }) => response(200).json(notes),
-  );
+  return http.get(NOTES_PATH, ({ response }) => response(200).json(notes));
+}
+
+export function getNoteItems(screen: Screen) {
+  return screen.getByRole('list', { name: 'Notes' }).getByRole('listitem');
 }

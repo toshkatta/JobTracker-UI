@@ -6,6 +6,7 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  ACME_PATH,
   pageOf,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
@@ -17,6 +18,7 @@ import {
 import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
+import { getToasts } from '@/test/toasts.ts';
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 type Request = components['schemas']['JobApplicationRequest'];
@@ -27,8 +29,6 @@ const REJECTED_ACME = {
   status: 'REJECTED',
   appliedOn: '2026-12-02T12:00:00.123456Z',
 } satisfies JobApplication;
-
-const ACME_PATH = `/job-applications/${ACME.id}`;
 
 const answersJobApplicationsEmpty = http.get(
   '/api/job-applications',
@@ -96,13 +96,6 @@ function answersEdit(answer: () => Response) {
     },
   );
   return { requests, handler };
-}
-
-// The toasts on screen, whether or not a modal makes them inert.
-function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
-  return screen
-    .getByRole('region', { name: /^Notifications/ })
-    .getByRole('listitem');
 }
 
 async function chooseStatus({

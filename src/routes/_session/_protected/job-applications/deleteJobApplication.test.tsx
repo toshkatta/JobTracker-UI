@@ -8,6 +8,8 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  ACME_PATH,
+  answersAcme,
   answersJobApplications,
   pageOf,
   SERVER_ERROR,
@@ -19,18 +21,13 @@ import {
 } from '@/test/logIn.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
-
-const ACME_PATH = `/job-applications/${ACME.id}`;
+import { getToasts } from '@/test/toasts.ts';
 
 const GLOBEX = {
   ...ACME,
   id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a02',
   company: 'Globex',
 };
-
-const answersAcme = http.get('/api/job-applications/{id}', ({ response }) =>
-  response(200).json(ACME),
-);
 
 // The test browser's default viewport, and one short enough that the detail
 // page scrolls.
@@ -39,13 +36,6 @@ const SHORT_VIEWPORT_HEIGHT = 300;
 const SCROLL_DISTANCE = 200;
 
 const answersList = answersJobApplications(pageOf({ content: [] }));
-
-// The toasts on screen, whether or not a modal makes them inert.
-function getToasts(screen: Awaited<ReturnType<typeof renderRoute>>) {
-  return screen
-    .getByRole('region', { name: /^Notifications/ })
-    .getByRole('listitem');
-}
 
 async function renderAcme({
   handlers = [],
