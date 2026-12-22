@@ -8,7 +8,10 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  ACME_PATH,
+  answersAcme,
   answersJobApplications,
+  LIST_HEADING,
   pageOf,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
@@ -18,23 +21,23 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
+import { getDiscardConfirmation } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
-import { answersNotes, INTERVIEW_NOTE, RECRUITER_NOTE } from '@/test/notes.ts';
+import {
+  answersNotes,
+  getNoteItems,
+  INTERVIEW_NOTE,
+  NOTES_PATH,
+  RECRUITER_NOTE,
+} from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
+import { getToasts } from '@/test/toasts.ts';
 
 type Note = components['schemas']['NoteResponse'];
 type NoteRequest = components['schemas']['NoteRequest'];
 type RenderRouteOptions = Parameters<typeof renderRoute>[0];
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
-
-const ACME_PATH = `/job-applications/${ACME.id}`;
-
-const NOTES_PATH = '/api/job-applications/{jobApplicationId}/notes';
-
-const answersAcme = http.get('/api/job-applications/{id}', ({ response }) =>
-  response(200).json(ACME),
-);
 
 const answersList = answersJobApplications(pageOf({ content: [ACME] }));
 
@@ -86,10 +89,6 @@ function getContent(screen: Screen) {
   return screen.getByRole('textbox', { name: 'New note' });
 }
 
-function getNoteItems(screen: Screen) {
-  return screen.getByRole('list', { name: 'Notes' }).getByRole('listitem');
-}
-
 // Answers every new Note with a failure, beside one Note already there.
 function refusesNote(answer: () => Response) {
   return [
@@ -101,19 +100,6 @@ function refusesNote(answer: () => Response) {
 function getAddButton(screen: Screen) {
   return screen.getByRole('button', { name: 'Add note' });
 }
-
-function getDiscardConfirmation(screen: Screen) {
-  return screen.getByRole('dialog', { name: 'Discard changes?' });
-}
-
-// The toasts on screen, whether or not a modal makes them inert.
-function getToasts(screen: Screen) {
-  return screen
-    .getByRole('region', { name: /^Notifications/ })
-    .getByRole('listitem');
-}
-
-const LIST_HEADING = { level: 1, name: 'Job applications' } as const;
 
 it.for([
   { shortcut: 'Ctrl+Enter', keys: '{Control>}{Enter}{/Control}' },

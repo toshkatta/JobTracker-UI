@@ -6,7 +6,9 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  answersAcme,
   answersJobApplications,
+  LIST_HEADING,
   pageOf,
 } from '@/test/jobApplications.ts';
 import {
@@ -14,7 +16,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { expectStaysOpen } from '@/test/modals.ts';
+import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { openOtherTab } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -22,18 +24,10 @@ import { switchBackToTab } from '@/test/tabFocus.ts';
 
 const answersAcmeList = answersJobApplications(pageOf({ content: [ACME] }));
 
-const answersAcme = http.get('/api/job-applications/{id}', ({ response }) =>
-  response(200).json(ACME),
-);
-
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
 function getCreateModal(screen: Screen) {
   return screen.getByRole('dialog', { name: 'New job application' });
-}
-
-function getDiscardConfirmation(screen: Screen) {
-  return screen.getByRole('dialog', { name: 'Discard changes?' });
 }
 
 async function renderCreateModalFromList() {
@@ -71,8 +65,6 @@ async function renderEditModalFromList() {
   await expect.element(modal).toBeVisible();
   return { screen, modal };
 }
-
-const LIST_HEADING = { level: 1, name: 'Job applications' } as const;
 
 it('asks "Discard changes?" on Escape with unsaved changes, focusing "Keep editing", which returns to the form as it was', async () => {
   const { screen, modal } = await renderCreateModalFromList();

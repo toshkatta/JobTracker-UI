@@ -6,6 +6,7 @@ import { http } from '@/test/http.ts';
 import {
   ACME,
   ACME_NOT_FOUND,
+  ACME_PATH,
   answersJobApplications,
   pageOf,
   SERVER_ERROR,
@@ -18,8 +19,6 @@ import {
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
-
-const ACME_PATH = `/job-applications/${ACME.id}`;
 
 const answersAcme = http.get(
   '/api/job-applications/{id}',

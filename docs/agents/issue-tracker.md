@@ -27,9 +27,11 @@ Each claim under Evidence names the commit it ran on and states only what was ru
 
 A claim about how the app behaves, anywhere in a pull request, a ticket or a question to the **User**, is run before it is stated: a test, a screenshot, or watching the page. One that is only read from the code says so ("from reading the code, the toast seems to show before the modal closes"). In `job-applications/06` a gap read from the code went into the pull request as fact, and the **User** chose a fix for it; run, the gap wasn't there.
 
-A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each).
+A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each), so give an expected red run `--testTimeout=7000`.
 
 To show a test fails without the change, take out only the source files (`git stash push -- <files>`), never the test with them. A run is red only when the named test runs and fails: one that reports it skipped, or finds no test, shows nothing.
+
+For a new component, take out the line each assertion covers, not the file: without the file every test fails at its first step, which proves nothing about the assertions after it. An assertion that still passes started from the state it checks. In `notes/02`, "the box has focus after saving" passed on a save by keyboard, where focus never left the box, while the button's save lost it.
 
 ## Merging the pull request
 

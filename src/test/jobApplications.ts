@@ -18,6 +18,17 @@ export const ACME = {
   updatedAt: '2026-12-09T12:30:00.123456Z',
 } satisfies JobApplication;
 
+// Its detail page.
+export const ACME_PATH = `/job-applications/${ACME.id}`;
+
+export const answersAcme = http.get(
+  '/api/job-applications/{id}',
+  ({ response }) => response(200).json(ACME),
+);
+
+// Names the list page's heading, for `getByRole('heading', …)`.
+export const LIST_HEADING = { level: 1, name: 'Job applications' } as const;
+
 export const SERVER_ERROR = {
   title: 'Internal Server Error',
   status: 500,
