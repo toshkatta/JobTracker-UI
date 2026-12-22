@@ -87,6 +87,8 @@ Browser tests never reach a real backend. They fake the API with [MSW](https://m
 
 A browser test's `console.log` shows only with `--silent=false`: `npx vitest run --project browser <file> --silent=false`.
 
+When the browser tests fail in CI, the run keeps their screenshots for 14 days, as an artifact: `gh run download <run-id> -n failure-screenshots`. A test that fails at random may leave no other clue. The one from `unhandledRequest.test.tsx` is always there: that test is expected to fail.
+
 ### End-to-end tests
 
 End-to-end tests drive the real app in Chromium with [Playwright](https://playwright.dev): the Vite dev server serves it and proxies `/api` to the real backend, so they need the backend running locally. They live in `e2e/`, run only on your machine, and are left out of `npm test` and CI.

@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--trace-motion] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -49,16 +49,25 @@ popup that keeps growing, which one capture can't show.
   --fill <label>=<value>  Type into the field with that label. Repeatable.
   --click <role>:<name>   Press that element once the page has loaded, such as a
                           button that shows a toast. Repeatable.
-                          --fill and --click run in the order given, so a
-                          form in a modal a --click opens can be filled.
+                          --fill, --click and --scroll run in the order given,
+                          so a form in a modal a --click opens can be filled.
                           With a modal open, --fill, --click, --hover and
                           --focus look inside it first.
+  --scroll <px>           Scroll the page down and capture the window rather than
+                          the whole page: what sticks, and what scrolls under
+                          it. Stops at the page's end. Repeatable. An element
+                          reached after it must be fully in view there.
   --wait-for-load         Capture the page the last --click loads, such as a
                           reload. Routes from --hold, --fail, --no-answer,
                           --empty and --answer still apply.
   --trace-motion          Print how far what the last --click moves goes up or
                           down in each frame, and warn when it jumps rather
                           than slides. A ! marks each frame that jumped.
+  --mid-transition        Capture the view transition the last --click starts,
+                          such as a filter change, stopped halfway: what is
+                          drawn over what then, which no test can see. That
+                          --click comes last, without --hover, --focus,
+                          --wait-for-load or --trace-motion.
   --reduced-motion        Capture with prefers-reduced-motion set.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
@@ -111,7 +120,9 @@ const { values, positionals, tokens } = parseArgs({
     answer: { type: 'string', multiple: true, default: [] },
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
+    scroll: { type: 'string', multiple: true, default: [] },
     'wait-for-load': { type: 'boolean', default: false },
+    'mid-transition': { type: 'boolean', default: false },
     'trace-motion': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     width: { type: 'string' },
@@ -128,16 +139,12 @@ const state = readState(values);
 const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
 const fills = values.fill.map(readFill);
-// Every --fill and --click, in the order given.
+const scrolls = values.scroll.map(readScroll);
+const STEP_READERS = { fill: readFill, click: readTarget, scroll: readScroll };
+// Every --fill, --click and --scroll, in the order given.
 const steps = tokens
-  .filter(
-    ({ kind, name }) => kind === 'option' && ['fill', 'click'].includes(name),
-  )
-  .map(({ name, value }) =>
-    name === 'fill'
-      ? { kind: 'fill', ...readFill(value) }
-      : { kind: 'click', ...readTarget(value) },
-  );
+  .filter(({ kind, name }) => kind === 'option' && name in STEP_READERS)
+  .map(({ name, value }) => ({ kind: name, ...STEP_READERS[name](value) }));
 const viewport = readViewport(values.width);
 // Who --login or --demo logs in as; undefined for a logged-out capture.
 const account = values.demo
@@ -155,6 +162,14 @@ if (
   (values['wait-for-load'] && clicks.length === 0) ||
   (values['trace-motion'] &&
     (clicks.length === 0 || values['wait-for-load'])) ||
+  // The capture shows the transition the last click starts, held still: a trace
+  // would find nothing moving, and a page load would discard it.
+  (values['mid-transition'] &&
+    (steps.at(-1)?.kind !== 'click' ||
+      values['wait-for-load'] ||
+      values['trace-motion'] ||
+      state !== undefined)) ||
+  scrolls.includes(null) ||
   answers.includes(null) ||
   fills.includes(null) ||
   viewport === null ||
@@ -247,6 +262,11 @@ function readFill(fill) {
     return null;
   }
   return { label: fill.slice(0, separator), value: fill.slice(separator + 1) };
+}
+
+// The distance from `400`; null when it isn't a whole number of pixels.
+function readScroll(distance) {
+  return /^[1-9][0-9]*$/.test(distance) ? { distance: Number(distance) } : null;
 }
 
 function slug(text) {
@@ -437,22 +457,110 @@ async function fillField(page, { label, value }, theme) {
   await field.fill(value);
 }
 
-// Each --fill and --click in the order given, each click given time to show
-// what it opens. With --wait-for-load, the last click also waits for the page
-// it loads to settle.
+async function scrollPage(page, { distance }, theme) {
+  const moved = await page.evaluate((y) => {
+    const before = window.scrollY;
+    window.scrollBy(0, y);
+    return window.scrollY - before;
+  }, distance);
+  if (moved === 0) {
+    throw new ExplainedError(
+      `--scroll ${distance} moved nothing on ${path} in the ${theme} theme: the page is too short, already at its end, or behind a modal.`,
+    );
+  }
+  await page.waitForTimeout(SETTLE_MS);
+}
+
+// Runs what reaches an element after a --scroll, and fails when that scrolled
+// the page, as the capture then wouldn't show what was asked for.
+async function reachWithoutScrolling({ page, theme, reach }) {
+  const getScrollY = () => page.evaluate(() => window.scrollY);
+  const before = await getScrollY();
+  await reach();
+  if ((await getScrollY()) !== before) {
+    throw new ExplainedError(
+      `Reaching an element named after --scroll on ${path} scrolled the page in the ${theme} theme: it isn't fully in view there. Choose another distance or element.`,
+    );
+  }
+}
+
+// Stops the next view transition halfway. Returns the function that fails
+// when none was stopped, so a capture never shows the page at rest instead.
+async function holdNextTransition(page, theme) {
+  // Eased, a change is nearly done at half its time.
+  await page.addStyleTag({
+    content:
+      '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-timing-function: linear !important; }',
+  });
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      transition.ready
+        .then(() => {
+          const animations = document
+            .getAnimations()
+            .filter(({ effect }) =>
+              effect.pseudoElement?.startsWith('::view-transition'),
+            );
+          animations.forEach((animation) => {
+            animation.pause();
+            animation.currentTime = animation.effect.getTiming().duration / 2;
+          });
+          window.heldAnimationCount = animations.length;
+        })
+        // The browser skipped the transition: nothing was held.
+        .catch(() => {});
+      return transition;
+    };
+  });
+  return async function checkTransitionHeld() {
+    if (!(await page.evaluate(() => window.heldAnimationCount > 0))) {
+      throw new ExplainedError(
+        `The last --click on ${path} started no view transition in the ${theme} theme, or the browser skipped it, so --mid-transition had nothing to stop.`,
+      );
+    }
+  };
+}
+
+// Each step in the order given, each click given time to show what it opens.
+// With --wait-for-load, the last click also waits for the page it loads to
+// settle.
 async function runSteps(page, theme) {
   const lastClick = steps.findLastIndex(({ kind }) => kind === 'click');
+  const firstScroll = steps.findIndex(({ kind }) => kind === 'scroll');
   for (const [index, step] of steps.entries()) {
+    const isScrolled = firstScroll !== -1 && index > firstScroll;
     if (step.kind === 'fill') {
-      await fillField(page, step, theme);
+      const fill = () => fillField(page, step, theme);
+      await (isScrolled
+        ? reachWithoutScrolling({ page, theme, reach: fill })
+        : fill());
+      continue;
+    }
+    if (step.kind === 'scroll') {
+      await scrollPage(page, step, theme);
       continue;
     }
     const isLoadingClick = values['wait-for-load'] && index === lastClick;
     const loaded = isLoadingClick ? page.waitForEvent('load') : undefined;
     const element = await findElement(page, step, theme);
+    if (isScrolled) {
+      // A trial scrolls as a click does but presses nothing: what a real click
+      // does, such as a filter change, may scroll the page.
+      await reachWithoutScrolling({
+        page,
+        theme,
+        reach: () => element.click({ trial: true }),
+      });
+    }
     const endTrace =
       values['trace-motion'] && index === lastClick
         ? await startTrace(page)
+        : undefined;
+    const checkTransitionHeld =
+      values['mid-transition'] && index === lastClick
+        ? await holdNextTransition(page, theme)
         : undefined;
     await element.click();
     if (endTrace !== undefined) {
@@ -463,6 +571,7 @@ async function runSteps(page, theme) {
       await page.waitForLoadState('networkidle');
     }
     await page.waitForTimeout(SETTLE_MS);
+    await checkTransitionHeld?.();
   }
 }
 
@@ -562,15 +671,17 @@ async function warnIfStillChanging(page, theme) {
 
 async function captureState(page, theme) {
   const element = await findElement(page, state, theme);
-  await element.evaluate((node) => {
-    node.scrollIntoView({ block: 'center', inline: 'center' });
-  });
-  if (state.action === 'hover') {
-    await element.hover();
+  // A page nobody has clicked treats script focus as keyboard focus, so
+  // :focus-visible styles and focus-only popups show.
+  const reach = () =>
+    state.action === 'hover' ? element.hover() : element.focus();
+  if (scrolls.length > 0) {
+    await reachWithoutScrolling({ page, theme, reach });
   } else {
-    // A page nobody has clicked treats script focus as keyboard focus, so
-    // :focus-visible styles and focus-only popups show.
-    await element.focus();
+    await element.evaluate((node) => {
+      node.scrollIntoView({ block: 'center', inline: 'center' });
+    });
+    await reach();
   }
   await page.waitForTimeout(SETTLE_MS);
   // Spinners and shimmers loop forever; only animations that end are awaited.
@@ -627,6 +738,8 @@ await mkdir(OUTPUT_DIR);
 const pageStem = [
   slug(givenPath) || 'index',
   ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
+  ...scrolls.map(({ distance }) => `scroll-${distance}`),
+  ...(values['mid-transition'] ? ['mid-transition'] : []),
 ].join('-');
 const fileStem =
   state === undefined
@@ -671,10 +784,13 @@ try {
     checkApiPathsMatched(theme);
     // After a --click the viewport is captured: a click scrolls to its
     // element, and what it opens (a toast, a popup) is placed in the
-    // viewport, not at the top of a full-page capture.
+    // viewport, not at the top of a full-page capture. A full-page capture
+    // would undo a --scroll too.
     const capture =
       state === undefined
-        ? await page.screenshot({ fullPage: clicks.length === 0 })
+        ? await page.screenshot({
+            fullPage: clicks.length === 0 && scrolls.length === 0,
+          })
         : await captureState(page, theme);
     if (values['side-by-side']) {
       captures.push(capture);
