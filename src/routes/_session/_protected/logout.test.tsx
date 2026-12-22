@@ -6,6 +6,7 @@ import {
   acceptsLogout,
   answersCurrentUser,
   answersRefresh,
+  countsLogouts,
   fillInLoginForm,
   USER_EMAIL,
 } from '@/test/logIn.ts';
@@ -13,17 +14,10 @@ import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 it('ends the session on the server and lands on the login page', async () => {
-  let logoutRequestCount = 0;
+  const logouts = countsLogouts();
   const screen = await renderRoute({
     url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.post('/api/auth/web/logout', ({ response }) => {
-        logoutRequestCount += 1;
-        return response(204).empty();
-      }),
-    ],
+    handlers: [answersRefresh, answersCurrentUser, logouts.handler],
   });
 
   await screen.getByRole('button', { name: 'Log out' }).click();
@@ -33,7 +27,7 @@ it('ends the session on the server and lands on the login page', async () => {
     .toBeVisible();
   expect(screen.router.state.location.pathname).toBe('/login');
   expect(screen.router.state.location.searchStr).toBe('');
-  expect(logoutRequestCount).toBe(1);
+  expect(logouts.getRequestCount()).toBe(1);
 });
 
 it('takes the signed-in email off the screen', async () => {
@@ -144,17 +138,10 @@ it('disables the logout button and marks it busy while logging out', async () =>
 });
 
 it('sends one logout request when the User presses log out twice in a row', async () => {
-  let logoutRequestCount = 0;
+  const logouts = countsLogouts();
   const screen = await renderRoute({
     url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.post('/api/auth/web/logout', ({ response }) => {
-        logoutRequestCount += 1;
-        return response(204).empty();
-      }),
-    ],
+    handlers: [answersRefresh, answersCurrentUser, logouts.handler],
   });
   const logOut = screen.getByRole('button', { name: 'Log out' });
   await expect.element(logOut).toBeEnabled();
@@ -168,7 +155,7 @@ it('sends one logout request when the User presses log out twice in a row', asyn
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
-  expect(logoutRequestCount).toBe(1);
+  expect(logouts.getRequestCount()).toBe(1);
 });
 
 // A logout that never reached the server leaves the refresh cookie, so the next

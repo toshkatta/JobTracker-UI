@@ -70,6 +70,15 @@ export const acceptsLogout = http.post('/api/auth/web/logout', ({ response }) =>
   response(204).empty(),
 );
 
+export function countsLogouts() {
+  let requestCount = 0;
+  const handler = http.post('/api/auth/web/logout', ({ response }) => {
+    requestCount += 1;
+    return response(204).empty();
+  });
+  return { getRequestCount: () => requestCount, handler };
+}
+
 // Refuses any other token, as the backend does.
 export const answersCurrentUser = http.get(
   '/api/users/me',
