@@ -5,11 +5,13 @@
 .tooltip {
   --tooltip-slide: var(--space-1);
 
+  inline-size: max-content;
+  max-inline-size: var(--available-width);
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--color-tooltip-text);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   background-color: var(--color-tooltip-bg);
   border-radius: var(--radius-md);
   transition-timing-function: var(--ease-out);

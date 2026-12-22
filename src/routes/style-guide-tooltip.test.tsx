@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { TOOLTIP_OPEN_DELAY_MS } from '@/shared/ui/TooltipProvider.tsx';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { waitOutTooltipDelay } from '@/test/tooltips.ts';
 
 async function renderIconOnlyButtons() {
   const screen = await renderRoute({ url: '/style-guide' });
@@ -62,10 +62,7 @@ it('shows no tooltip for a disabled icon-only button', async () => {
   await buttons
     .getByRole('button', { name: "Can't delete" })
     .hover({ force: true });
-  // Twice the open delay: long enough for a tooltip to have opened.
-  await new Promise((resolve) =>
-    setTimeout(resolve, 2 * TOOLTIP_OPEN_DELAY_MS),
-  );
+  await waitOutTooltipDelay();
 
   await expect.element(getTooltip("Can't delete")).not.toBeInTheDocument();
 });

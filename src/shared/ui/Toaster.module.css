@@ -4,6 +4,13 @@
  */
 .toaster {
   --width: var(--toast-width) !important;
+
+  /*
+   * Named, as the page header is, so filter changes keep toasts above it.
+   * Sonner's list has no height, and a named element without one isn't drawn.
+   */
+  block-size: var(--front-toast-height);
+  view-transition-name: toaster;
 }
 
 /*

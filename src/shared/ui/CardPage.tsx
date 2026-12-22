@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { AppMark } from './AppMark.tsx';
 import { joinTokens } from './joinTokens.ts';
-import { useIsInsidePageLayout } from './pageLayout.ts';
+import { useIsInsidePageLayout } from './pageLayoutContext.ts';
 
 import styles from './CardPage.module.css';
 

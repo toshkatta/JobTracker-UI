@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw';
 import { expect, it, onTestFinished } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 
 import { holdClosing } from '@/test/animations.ts';
 import { loseConnection } from '@/test/connection.ts';
@@ -27,6 +27,7 @@ import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { getToasts } from '@/test/toasts.ts';
+import { setViewport } from '@/test/viewport.ts';
 
 const GLOBEX = {
   ...ACME,
@@ -34,9 +35,7 @@ const GLOBEX = {
   company: 'Globex',
 };
 
-// The test browser's default viewport, and one short enough that the detail
-// page scrolls.
-const VIEWPORT = { width: 414, height: 896 };
+// Short enough that the detail page scrolls.
 const SHORT_VIEWPORT_HEIGHT = 300;
 const SCROLL_DISTANCE = 200;
 
@@ -422,8 +421,7 @@ it('stays open when the User clicks the backdrop', async () => {
 });
 
 it('keeps the page behind from being clicked or scrolled while the confirmation is open', async () => {
-  await page.viewport(VIEWPORT.width, SHORT_VIEWPORT_HEIGHT);
-  onTestFinished(() => page.viewport(VIEWPORT.width, VIEWPORT.height));
+  await setViewport({ height: SHORT_VIEWPORT_HEIGHT });
   const screen = await renderAcme();
   const backLink = screen
     .getByRole('link', { name: 'Back to the list' })

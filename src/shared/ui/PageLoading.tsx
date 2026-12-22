@@ -1,4 +1,4 @@
-import { useIsInsidePageLayout } from './pageLayout.ts';
+import { useIsInsidePageLayout } from './pageLayoutContext.ts';
 import { Spinner } from './Spinner.tsx';
 
 import styles from './PageLoading.module.css';

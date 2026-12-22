@@ -4,6 +4,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { holdAnimationsAt, recordAnimations } from '@/test/animations.ts';
+import { waitTwoFrames } from '@/test/frames.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -533,9 +534,7 @@ it('shows the Notes and their badges with no animation when the page loads', asy
 
   await expectImportant(getNote({ screen, content: INTERVIEW_NOTE.content }));
   // An animation reports its start in the frame after it was added.
-  await new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(resolve));
-  });
+  await waitTwoFrames();
   expect(animations).toEqual([]);
 });
 
