@@ -28,7 +28,7 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 
 A branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
 
-Commits made after the last code review, its own fixes included, are reviewed before `gh pr create`: run step 1 of "Merging the pull request" now, so its findings reach the **User** with the pull request instead of holding up the merge after their review, as in `notes/09`. Step 1 runs again at merge for commits added during the **User**'s review.
+Commits made after the last code review, its own fixes included, are reviewed before `gh pr create`: run step 1 of "Merging the pull request" now, so its findings reach the **User** with the pull request instead of holding up the merge after their review, as in `notes/09`. A commit that only applies a review's findings, and changes nothing but comments, test titles and the names of local variables and helpers, counts as reviewed, here and at merge; the pull request names it. Step 1 runs again at merge for commits added during the **User**'s review.
 
 That step leaves out `.scratch`, so a ticket the branch adds, or whose open questions or acceptance criteria it rewrites, gets a review of its own before `gh pr create`, on a `plan/…` branch too: one read-only agent checks it against its spec, `docs/ui-behaviour.md`, this file and the code. It reports false claims about today's code or the specs, written rules the ticket changes without naming, and failure outcomes or unanswered-request cases it neither decides nor lists as open questions. In `notes/08` this found about ten gaps in a new ticket, which was reviewed only because it shared a branch with code.
 
@@ -38,7 +38,9 @@ A claim about how the app behaves, anywhere in a pull request, a ticket or a que
 
 A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each), so give an expected red run `--testTimeout=7000`.
 
-To show a test fails without the change, take out only the source files (`git stash push -- <files>`), never the test with them. A run is red only when the named test runs and fails: one that reports it skipped, or finds no test, shows nothing.
+To show a test fails without the change, take out only the source files (`git stash push -- <files>`), never the test with them. A run is red only when the named test fails at the assertion for the behaviour taken out: one that fails in a setup or cleanup step, reports the test skipped, or finds no test, shows nothing.
+
+A test that replaces a removed one goes red on every source line the removed one did: take out one line at a time, and run both. In `notes/10`, removing one line and changing another in the same run hid that nothing tested the removed one any more.
 
 For a new component, take out the line each assertion covers, not the file: without the file every test fails at its first step, which proves nothing about the assertions after it. An assertion that still passes started from the state it checks. In `notes/02`, "the box has focus after saving" passed on a save by keyboard, where focus never left the box, while the button's save lost it.
 
@@ -49,7 +51,7 @@ The agent merges a pull request only when the **User** says they are done review
 1. Review the code no reviewer has seen: when `git diff --stat <last-reviewed> HEAD -- . ':!docs' ':!.scratch' ':!*.md'` isn't empty, where `<last-reviewed>` is the commit the last code review ran on, run `mattpocock-skills:code-review` with that commit as the fixed point. Its findings go to the **User**, and the merge waits for their answer. In `notes/04` the review ran on the first commit only, and 41 files changed after it were merged unreviewed.
 2. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket, or after the pull request when there is no ticket.
 3. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
-4. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`, in the background, telling the **User** what is being waited for: GitHub can take minutes to find a runner); `gh pr merge` does not wait for them. A red check goes back to the **User**.
+4. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`, in the background, telling the **User** what is being waited for: GitHub can take minutes to find a runner, and "no checks reported" means they haven't started, so run it again); `gh pr merge` does not wait for them. A red check goes back to the **User**.
 5. `gh pr merge <N> --merge --delete-branch`, which deletes the local branch too, then pull `main` and run `git fetch --prune`.
 
 ## When a skill says "publish to the issue tracker"
