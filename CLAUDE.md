@@ -8,6 +8,10 @@ Building or changing a modal, form, toast, loading state, or what a route does o
 
 The look (tokens, both themes, the shared building blocks in `shared/ui`) is in `.scratch/design/spec.md`. The `/style-guide` page in the dev server shows all of it.
 
+## Tests
+
+Writing or debugging a test: the README's "Tests" section, which also says how to see a browser test's `console.log`.
+
 ## Before finishing work
 
 Run these and fix whatever they report; CI runs the same scripts:

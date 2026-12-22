@@ -25,7 +25,7 @@ A branch starts from an up-to-date `main` and takes as many commits as the work 
 
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
-A claim about how the app behaves, anywhere in a pull request, a ticket or a question to the **User**, is run before it is stated: a test, a screenshot, or watching the page. One that is only read from the code says so ("from reading the code, the toast seems to show before the modal closes"). In `job-applications/06` a gap read from the code went into the pull request as fact, and the **User** chose a fix for it; run, the gap wasn't there.
+A claim about how the app behaves, anywhere in a pull request, a ticket or a question to the **User**, is run before it is stated: a test, a screenshot, or watching the page. "From reading the code" is only for what neither a test nor the running page can produce; a throwaway test takes under a minute. In `notes/07` a claim labelled that way was wrong. In `job-applications/06` a gap read from the code went into the pull request as fact, and the **User** chose a fix for it; run, the gap wasn't there.
 
 A run is evidence only for the tree it started on: leave the files alone until it ends. A red run before the code is one test file, so it finishes in the foreground; a failing browser test waits out its timeout (about 15 seconds each), so give an expected red run `--testTimeout=7000`.
 
@@ -40,7 +40,7 @@ The agent merges a pull request only when the **User** says they are done review
 1. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket, or after the pull request when there is no ticket.
 2. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
 3. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`, in the background, telling the **User** what is being waited for: GitHub can take minutes to find a runner); `gh pr merge` does not wait for them. A red check goes back to the **User**.
-4. `gh pr merge <N> --merge --delete-branch`, then pull `main` and delete the local branch.
+4. `gh pr merge <N> --merge --delete-branch`, which deletes the local branch too, then pull `main` and run `git fetch --prune`.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -58,6 +58,7 @@ Every request the app sends, whether a **User** action or the app itself (a refr
 Every test a ticket requires names the page or action that produces it, so the test can drive the app to it.
 
 - **Writing a ticket**: when no page can produce a required test yet, the ticket says how the test produces it instead, or which later ticket owns it. Each new behaviour gets a required test that fails on today's code; when the ticket claims how the code behaves today ("Zod counts UTF-16 units"), run it to check.
+- **A criterion that sends the User to a page** ("lands on home") also says what happens when they are already on it, and gets a required test for that case: the page stays mounted, with its open modals, half-filled forms and data.
 - **Implementing a ticket**: check each required test has its producer before writing code; when one has none, ask the **User** how to produce it, and record the answer in the ticket. When a required test passes before the change, record why in the ticket.
 
 ## Decisions that change a written rule
