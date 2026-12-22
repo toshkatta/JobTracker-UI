@@ -1,0 +1,51 @@
+import { Confirmation } from '@/shared/ui/Confirmation.tsx';
+import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
+import { notify } from '@/shared/ui/notify.ts';
+
+import { useDeleteNote, type DeleteNoteOutcome } from '../api/noteMutations.ts';
+import type { Note } from '../domain/note.ts';
+import { getNoteExcerpt } from '../domain/noteExcerpt.ts';
+import { notifyNoteMissing } from './notifyNoteMissing.ts';
+
+type DeleteNoteConfirmationProps = {
+  note: Note;
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export function DeleteNoteConfirmation({
+  note,
+  isOpen,
+  onClose,
+}: DeleteNoteConfirmationProps) {
+  const { mutateAsync } = useDeleteNote();
+
+  const followUps = {
+    deleted: () => notify.success('Note deleted'),
+    noteNotFound: notifyNoteMissing,
+    // Its page leaves once the reloaded Notes aren't found either.
+    jobApplicationNotFound: () => {},
+    unreachable: () => notify.error(CANT_REACH_SERVER),
+    failed: () => notify.error("Couldn't delete the note. Try again."),
+  } satisfies Record<DeleteNoteOutcome, () => void>;
+
+  // Goes on when the User leaves the page, so a failure is never silent.
+  async function deleteNote() {
+    const outcome = await mutateAsync(note).catch(
+      (): DeleteNoteOutcome => 'failed',
+    );
+    followUps[outcome]();
+  }
+
+  return (
+    <Confirmation
+      isOpen={isOpen}
+      title="Delete this note?"
+      message={`“${getNoteExcerpt(note.content)}” will be deleted. This can't be undone.`}
+      cancelLabel="Cancel"
+      confirmLabel="Delete"
+      action={{ kind: 'immediate', run: () => void deleteNote() }}
+      onClose={onClose}
+    />
+  );
+}

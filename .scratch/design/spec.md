@@ -194,7 +194,7 @@ Each is a small React component with a CSS Module. Features compose them and add
 - **Euro amount**: an already formatted amount with tabular digits after a decorative `Euro` icon, with a visually hidden "€" for screen readers; a missing amount shows muted text instead, never 0.
 - **Empty state**: an icon, a sentence and an action, centred in a dashed outline. The action is left out when the place to do it is always on the page right beside the empty state, such as the new-**Note** box under the **Notes** (the **User**'s choice in `notes/01`).
 - **Section**: a titled part of a page, its heading (18/28) naming the region. On its first load a delayed page-size spinner is centred where its content goes. Added in `notes/01`.
-- **Text card and card stack**: a card with a muted caption line, an optional badge in the top-right corner and plain text that keeps its line breaks and spaces; the stack is a semantic list of cards in one column. For **Notes**. Added in `notes/01`.
+- **Text card and card stack**: a card with a muted caption line, an optional badge in the top-right corner, icon-only ghost buttons after it, and plain text that keeps its line breaks and spaces; the stack is a semantic list of cards in one column. For **Notes**. Added in `notes/01`, the buttons in `notes/03`.
 - **Error message**: a red-toned message with a `CircleAlert` icon, announced when it appears. Forms use it for their form-level error; a load error uses it above a "Try again" button that shows progress while retrying.
 - **Theme toggle**: as described under Themes.
 

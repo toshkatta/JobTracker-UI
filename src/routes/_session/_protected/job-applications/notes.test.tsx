@@ -306,7 +306,7 @@ it("doesn't show the Notes of a deleted Job Application again", async () => {
     ],
   });
   await expect.element(getNoteItems(screen)).toBeVisible();
-  await screen.getByRole('button', { name: 'Delete' }).click();
+  await screen.getByRole('button', { name: 'Delete', exact: true }).click();
   await screen
     .getByRole('dialog', { name: 'Delete this job application?' })
     .getByRole('button', { name: 'Delete' })

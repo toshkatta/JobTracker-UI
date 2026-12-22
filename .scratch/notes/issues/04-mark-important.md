@@ -8,6 +8,6 @@
 
 - [ ] A toggle button on each **Note** exposing its pressed state and naming the **Note** it acts on
 - [ ] Clicking sends the whole **Note** with PUT: content unchanged, flag flipped
-- [ ] Optimistic: the cached **Note** flips at once (in-flight **Notes** fetches cancelled, snapshot kept); on success it is replaced by the **Note** from the response; further clicks on that toggle are ignored until the request settles
-- [ ] Other failures restore the snapshot and show the error toast "Couldn't update the note. Try again."; a 404 uses the handling from 03; no success toast
+- [ ] Optimistic: the cached **Note** flips at once (in-flight **Notes** fetches cancelled); on success it is replaced by the **Note** from the response; further clicks on that toggle are ignored until the request settles
+- [ ] Other failures flip only that **Note** back, keeping whatever changed meanwhile (decided in 03), and show the error toast "Couldn't update the note. Try again."; a 404 uses the handling from 03; no success toast
 - [ ] Route-level browser tests (MSW) cover: the request body (unchanged content, flipped flag); the new state shown before the response arrives; a second click while saving sends nothing; rollback with the error toast; no toast on success; 404 handling

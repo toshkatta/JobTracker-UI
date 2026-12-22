@@ -495,7 +495,7 @@ it('leaves without asking once the Job Application is deleted, whatever is in th
     ],
   });
   await content.fill(HALF_WRITTEN_NOTE);
-  await screen.getByRole('button', { name: 'Delete' }).click();
+  await screen.getByRole('button', { name: 'Delete', exact: true }).click();
 
   await screen
     .getByRole('dialog', { name: 'Delete this job application?' })
