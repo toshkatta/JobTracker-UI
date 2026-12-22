@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { holdClosing } from '@/test/animations.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -436,13 +437,12 @@ it('opens another Note pressed while the modal is still closing after a save, an
     handlers: [handler],
   });
   await content.fill(EDITED_CONTENT);
-  const dialog = modal.element();
+  const { expectClosingHeld, finishClosing } = await holdClosing(modal);
   await save.click();
-  await expect
-    .poll(() => dialog.hasAttribute('open'), { interval: 10 })
-    .toBe(false);
+  await expectClosingHeld();
 
   await getEditButton(getNoteItems(screen).nth(0)).click();
+  finishClosing();
 
   await expect.element(content).toHaveValue(RECRUITER_NOTE.content);
   await expectStaysOpen(modal);

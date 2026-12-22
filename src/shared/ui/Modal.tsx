@@ -43,8 +43,8 @@ type ModalProps = {
   // Takes focus when the modal opens; otherwise the content's first focusable
   // element does, such as a form's first field, rather than the close button.
   initialFocusRef?: RefObject<HTMLElement | null>;
-  // Takes focus once the modal has closed when the opener is gone, as a deleted
-  // item's button is: the heading of the section it was in.
+  // Gets focus after closing if the button that opened the modal was removed
+  // meanwhile. Pass the heading of the section the button was in.
   focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
   // On narrow screens, as form modals do, so their fields have room.
   shouldFillNarrowScreen?: boolean;

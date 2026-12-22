@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { holdClosing } from '@/test/animations.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -183,16 +184,15 @@ it('leaves focus where the User moves it while the confirmation is still closing
   const screen = await renderAcmeNotes({ handlers: [deletesNote] });
   await getDeleteButton({ screen }).click();
   const confirmation = getConfirmation(screen);
-  const dialog = confirmation.element();
+  const { expectClosingHeld, finishClosing } = await holdClosing(confirmation);
   await confirmation.getByRole('button', { name: 'Delete' }).click();
-  await expect
-    .poll(() => dialog.hasAttribute('open'), { interval: 10 })
-    .toBe(false);
+  await expectClosingHeld();
   const newNote = screen.getByRole('textbox', { name: 'New note' });
 
   newNote.element().focus();
+  finishClosing();
 
-  // Held until the confirmation has closed, which is when focus would move.
+  // Shows only once the confirmation has closed, which is when focus would move.
   await expect.element(getToasts(screen)).toMatchTextContent('Note deleted');
   await expect.element(newNote).toHaveFocus();
 });

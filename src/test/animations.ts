@@ -1,3 +1,4 @@
+import { expect } from 'vitest';
 import type { Locator } from 'vitest/browser';
 
 // What a User sees move, whatever CSS properties do it.
@@ -65,4 +66,30 @@ export function holdAnimationsAt({
       .addEventListener(type, hold, { signal: listening.signal });
   });
   return () => listening.abort();
+}
+
+// Holds a modal once it starts closing, so what a test does meanwhile is never
+// too late: await `expectClosingHeld()`, act, then call `finishClosing()`.
+export async function holdClosing(modal: Locator) {
+  const dialog = modal.element();
+  // Wait for the opening to end first: the hold would freeze it too.
+  await Promise.all(dialog.getAnimations().map(({ finished }) => finished));
+  const stopHolding = holdAnimationsAt({ container: modal, ms: 50 });
+  return {
+    expectClosingHeld: () =>
+      expect
+        .poll(() => dialog.getAnimations().filter(isPaused).length)
+        .toBeGreaterThan(0),
+    finishClosing: () => {
+      stopHolding();
+      dialog
+        .getAnimations({ subtree: true })
+        .filter(isPaused)
+        .forEach((animation) => animation.finish());
+    },
+  };
+}
+
+function isPaused({ playState }: Animation) {
+  return playState === 'paused';
 }
