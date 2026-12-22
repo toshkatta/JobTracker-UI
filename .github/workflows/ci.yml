@@ -56,6 +56,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # A random failure may not happen again on a rerun, so keep its picture.
+      - name: Keep the failed tests' screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-screenshots
+          path: .vitest/attachments/failure-screenshots
+          # .vitest starts with a dot, which the action skips by default.
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
       # The router's Vite plugin rewrites the route tree whenever Vite runs, as
       # the tests just did. A difference means a route changed without the
       # tree being committed.

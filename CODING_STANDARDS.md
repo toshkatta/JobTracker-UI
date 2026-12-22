@@ -97,6 +97,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 
 - **Styles are CSS Modules that read tokens.** No raw colours, sizes, radii, shadows or durations in component CSS.
 - **Features add no visual decisions of their own.** They build screens from the shared building blocks in `shared/ui`; a look a feature needs that no building block has goes into `shared/ui` first.
+- **A change to what sits on top is checked by capture**, because no test sees what is drawn during a view transition. When a diff adds or changes a `z-index`, a sticky or fixed position, `isolation` or a `view-transition-name`, the pull request lists the `npm run screenshot` commands run for each layer it can meet: a tooltip (`--hover`), a toast, the page scrolled under it (`--scroll`) and a filter change (`--mid-transition`). In `app-shell/03`, naming the header for view transitions hid the toasts behind it, and the first fix hid them completely; every test passed both times.
 - **Icons come from the shared icons module.** An icon beside text is `aria-hidden`; an icon-only button has an accessible name.
 - **Semantic HTML first.** ARIA only when no element does the job.
 

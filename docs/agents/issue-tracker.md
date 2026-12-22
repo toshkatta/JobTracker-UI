@@ -15,6 +15,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 A ticket is implemented through `/mattpocock-skills:implement @<ticket path>`, which only the **User** can start. When they ask for a ticket any other way ("yes", "do the next one"), give them that line to type, and write the first code once the skill has loaded. In `notes/03` the agent coded on a "yes", and the **User** had the ticket redone from scratch.
 
+Before the first line of code, compare every acceptance criterion with the written rules ("Decisions that change a written rule"), and tell the **User** the result. Quote each criterion that conflicts with a rule the ticket doesn't name beside that rule, and wait for their answer before coding that criterion. With none, say "no conflicts". In `app-shell/03` the agent saw that the home link broke the design spec's filter-change rule, built it, and asked afterwards.
+
 ## Done, blockers and reopening
 
 A local file has nothing that closes it, so its `Status:` line does the job:
