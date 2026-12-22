@@ -16,6 +16,7 @@ import { joinTokens } from './joinTokens.ts';
 import { holdToasts } from './notify.ts';
 import { PopupContainerContext } from './popupContainer.ts';
 import { lockPageScroll } from './scrollLock.ts';
+import { waitForAnimations } from './waitForAnimations.ts';
 
 import styles from './Modal.module.css';
 
@@ -140,11 +141,5 @@ export function Modal({
         </div>
       </PopupContainerContext>
     </dialog>
-  );
-}
-
-function waitForAnimations(element: Element) {
-  return Promise.allSettled(
-    element.getAnimations().map((animation) => animation.finished),
   );
 }

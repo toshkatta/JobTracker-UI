@@ -8,12 +8,13 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { DEMO_EMAIL, DEMO_PASSWORD } from './demoData.js';
+import { describeMotion, startTrace } from './traceMotion.js';
 
 const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--wait-for-load] [--trace-motion] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -31,7 +32,9 @@ popup that keeps growing, which one capture can't show.
   stands for the account's newest Job Application, so
   --hold PUT:/api/job-applications/first holds saving it.
   <api-path> is a path such as /api/job-applications, for every method, or
-  one method's, such as DELETE:/api/job-applications/<id>.
+  one method's, such as DELETE:/api/job-applications/<id>. A * stands for any
+  one part, such as an id: PUT:/api/job-applications/first/notes/*. A path no
+  request matched is an error: the picture wouldn't show the state asked for.
 
   --hold <api-path>       Leave requests to that path unanswered: a loading state.
   --fail <api-path>       Answer them with a 503.
@@ -53,6 +56,9 @@ popup that keeps growing, which one capture can't show.
   --wait-for-load         Capture the page the last --click loads, such as a
                           reload. Routes from --hold, --fail, --no-answer,
                           --empty and --answer still apply.
+  --trace-motion          Print how far what the last --click moves goes up or
+                          down in each frame, and warn when it jumps rather
+                          than slides. A ! marks each frame that jumped.
   --reduced-motion        Capture with prefers-reduced-motion set.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
@@ -106,6 +112,7 @@ const { values, positionals, tokens } = parseArgs({
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
     'wait-for-load': { type: 'boolean', default: false },
+    'trace-motion': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     width: { type: 'string' },
     'side-by-side': { type: 'boolean', default: false },
@@ -146,6 +153,8 @@ if (
   state === null ||
   clicks.includes(null) ||
   (values['wait-for-load'] && clicks.length === 0) ||
+  (values['trace-motion'] &&
+    (clicks.length === 0 || values['wait-for-load'])) ||
   answers.includes(null) ||
   fills.includes(null) ||
   viewport === null ||
@@ -351,13 +360,35 @@ async function fulfillEmpty(route) {
 // `DELETE:/api/x` for one, so a failed delete leaves the page's GET alone.
 async function routeApi(page, option, handle) {
   const { method, pathname } = readApiRoute(option);
+  unmatchedApiPaths.add(option);
   await page.route(
-    (url) => url.pathname === resolveFirst(pathname),
-    (route) =>
-      method === undefined || route.request().method() === method
-        ? handle(route)
-        : route.fallback(),
+    (url) => matchesPath({ pathname: url.pathname, pattern: pathname }),
+    (route) => {
+      if (method !== undefined && route.request().method() !== method) {
+        return route.fallback();
+      }
+      unmatchedApiPaths.delete(option);
+      return handle(route);
+    },
   );
+}
+
+// Whether a request's path is the one an option names, any `*` part aside.
+function matchesPath({ pathname, pattern }) {
+  const parts = pathname.split('/');
+  const patternParts = resolveFirst(pattern).split('/');
+  return (
+    parts.length === patternParts.length &&
+    patternParts.every((part, index) => part === '*' || part === parts[index])
+  );
+}
+
+function checkApiPathsMatched(theme) {
+  if (unmatchedApiPaths.size > 0) {
+    throw new ExplainedError(
+      `No request matched ${[...unmatchedApiPaths].join(' or ')} in the ${theme} theme, so nothing was held or answered for it; any --click sent its request to the backend.`,
+    );
+  }
 }
 
 function readApiRoute(option) {
@@ -418,12 +449,34 @@ async function runSteps(page, theme) {
     }
     const isLoadingClick = values['wait-for-load'] && index === lastClick;
     const loaded = isLoadingClick ? page.waitForEvent('load') : undefined;
-    await (await findElement(page, step, theme)).click();
+    const element = await findElement(page, step, theme);
+    const endTrace =
+      values['trace-motion'] && index === lastClick
+        ? await startTrace(page)
+        : undefined;
+    await element.click();
+    if (endTrace !== undefined) {
+      printMotion({ movements: describeMotion(await endTrace()), theme });
+    }
     if (loaded !== undefined) {
       await loaded;
       await page.waitForLoadState('networkidle');
     }
     await page.waitForTimeout(SETTLE_MS);
+  }
+}
+
+function printMotion({ movements, theme }) {
+  console.log(
+    movements.length === 0
+      ? `Nothing moved up or down in the ${theme} theme.`
+      : `Moved in the ${theme} theme, in px per frame:`,
+  );
+  for (const { name, distance, steps, hasJump } of movements) {
+    console.log(`  ${name}: ${distance.toFixed(1)} in all: ${steps}`);
+    if (hasJump) {
+      console.warn('  Warning: it jumps: a ! marks each frame that did.');
+    }
   }
 }
 
@@ -583,6 +636,8 @@ const fileStem =
 const browser = await chromium.launch({ channel: 'chrome' });
 // Found before any page opens, when an option names FIRST_JOB_APPLICATION.
 let firstJobApplicationId;
+// The <api-path>s no request of the page on screen has matched yet.
+const unmatchedApiPaths = new Set();
 // <path> with FIRST_JOB_APPLICATION resolved; the error messages name it.
 let path = givenPath;
 try {
@@ -613,6 +668,7 @@ try {
     }
     await openPage(page);
     await runSteps(page, theme);
+    checkApiPathsMatched(theme);
     // After a --click the viewport is captured: a click scrolls to its
     // element, and what it opens (a toast, a popup) is placed in the
     // viewport, not at the top of a full-page capture.

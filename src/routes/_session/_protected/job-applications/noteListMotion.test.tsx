@@ -1,8 +1,10 @@
 import { expect, it, onTestFinished } from 'vitest';
 import { commands } from 'vitest/browser';
 
-import { recordAnimations } from '@/test/animations.ts';
+import { holdAnimationsAt, recordAnimations } from '@/test/animations.ts';
+import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
+import { deleteRecruiterNote } from '@/test/noteChanges.ts';
 import {
   getNoteItems,
   INTERVIEW_NOTE,
@@ -34,17 +36,6 @@ async function addInterviewNote(screen: Screen) {
   await screen.getByRole('button', { name: 'Add note' }).click();
 }
 
-async function deleteRecruiterNote(screen: Screen) {
-  await getNoteItems(screen)
-    .filter({ hasText: RECRUITER_NOTE.content })
-    .getByRole('button', { name: 'Delete note' })
-    .click();
-  await screen
-    .getByRole('dialog', { name: 'Delete this note?' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
-}
-
 it('unfolds a new Note into the list, and moves no other', async () => {
   const screen = await renderAcmeNotes({
     notes: [RECRUITER_NOTE],
@@ -59,7 +50,7 @@ it('unfolds a new Note into the list, and moves no other', async () => {
     .toEqual([
       {
         text: expect.stringContaining(INTERVIEW_NOTE.content),
-        properties: ['gridTemplateRows', 'opacity'],
+        motions: ['fade', 'fold'],
       },
     ]);
 });
@@ -76,7 +67,7 @@ it('folds a deleted Note away, then takes it off the page', async () => {
     .toEqual([
       {
         text: expect.stringContaining(RECRUITER_NOTE.content),
-        properties: ['gridTemplateRows', 'opacity'],
+        motions: ['fade', 'fold'],
       },
     ]);
   await expect
@@ -122,6 +113,37 @@ it('only fades Notes in and out with reduced motion', async () => {
   await deleteRecruiterNote(screen);
 
   await expect
-    .poll(() => animations.map(({ properties }) => properties))
-    .toEqual([['opacity'], ['opacity']]);
+    .poll(() => animations.map(({ motions }) => motions))
+    .toEqual([['fade'], ['fade']]);
+});
+
+it('unfolds a Note whose delete fails from as far as it had folded', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderAcmeNotes({
+    handlers: [
+      http.delete(NOTE_PATH, async ({ response }) => {
+        await answerAllowed;
+        return response.untyped(new Response(null, { status: 500 }));
+      }),
+    ],
+  });
+  const section = getNotesSection(screen);
+  const card = getNoteItems(screen)
+    .filter({ hasText: RECRUITER_NOTE.content })
+    .element();
+  const getHeight = () => card.getBoundingClientRect().height;
+  const fullHeight = getHeight();
+  const stopHolding = holdAnimationsAt({ container: section, ms: 50 });
+  await deleteRecruiterNote(screen);
+  await expect.poll(getHeight).toBeLessThan(fullHeight - 1);
+  const foldedHeight = getHeight();
+  expect(foldedHeight).toBeGreaterThan(1);
+  stopHolding();
+  const animations = recordAnimations(section);
+  holdAnimationsAt({ container: section, ms: 0 });
+
+  allowAnswer();
+
+  await expect.poll(() => animations).toHaveLength(1);
+  expect(getHeight()).toBeCloseTo(foldedHeight, 0);
 });

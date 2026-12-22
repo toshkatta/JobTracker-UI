@@ -6,11 +6,13 @@ import {
   updateEntries,
 } from './stackEntries.ts';
 
-const toItems = (keys: string) =>
-  [...keys].map((key) => ({ key, content: key }));
+function toItems(keys: string) {
+  return [...keys].map((key) => ({ key, content: key }));
+}
 
-const describeEntries = (entries: ReturnType<typeof toStillEntries>) =>
-  entries.map(({ key, phase }) => `${key} ${phase}`);
+function describeEntries(entries: ReturnType<typeof toStillEntries>) {
+  return entries.map(({ key, phase }) => `${key} ${phase}`);
+}
 
 it('starts with every item still', () => {
   expect(describeEntries(toStillEntries(toItems('ab')))).toEqual([

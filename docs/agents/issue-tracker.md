@@ -41,10 +41,11 @@ For a new component, take out the line each assertion covers, not the file: with
 
 The agent merges a pull request only when the **User** says they are done reviewing that one. Every pull request, a `retro/…` or `plan/…` one included, lands on `main` as a merge commit with a single commit beside it:
 
-1. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket, or after the pull request when there is no ticket.
-2. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
-3. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`, in the background, telling the **User** what is being waited for: GitHub can take minutes to find a runner); `gh pr merge` does not wait for them. A red check goes back to the **User**.
-4. `gh pr merge <N> --merge --delete-branch`, which deletes the local branch too, then pull `main` and run `git fetch --prune`.
+1. Review the code no reviewer has seen: when `git diff --stat <last-reviewed> HEAD -- . ':!docs' ':!.scratch' ':!*.md'` isn't empty, where `<last-reviewed>` is the commit the last code review ran on, run `mattpocock-skills:code-review` with that commit as the fixed point. Its findings go to the **User**, and the merge waits for their answer. In `notes/04` the review ran on the first commit only, and 41 files changed after it were merged unreviewed.
+2. Rebase onto the latest `main` if it has moved, then squash the branch into one commit named after the ticket, or after the pull request when there is no ticket.
+3. Compare the squashed commit's tree with the head the **User** reviewed (`git diff <reviewed-head> HEAD`). An empty diff means only history changed. Anything else (a rebase that changed code, a commit added after the review) goes back to the **User** before merging.
+4. Push with `--force-with-lease` and wait for every check on the squashed commit to pass (`gh pr checks <N> --watch`, in the background, telling the **User** what is being waited for: GitHub can take minutes to find a runner); `gh pr merge` does not wait for them. A red check goes back to the **User**.
+5. `gh pr merge <N> --merge --delete-branch`, which deletes the local branch too, then pull `main` and run `git fetch --prune`.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -57,6 +58,10 @@ Every request the app sends, whether a **User** action or the app itself (a refr
 - **Writing a ticket**: name the failure outcome next to the request. A criterion that turns an input into an outcome (parsing a header, a length limit) lists its edge values: zero, empty, and the limit itself. The statuses a request can get are the `responses` of its operation in `src/shared/api/schema.d.ts` (`operations.replace`). Its limits (`maxLength`, `minimum`) are only in the OpenAPI document (`OPENAPI_URL` in the README), because the generated types drop them. When the document doesn't say what a limit counts (characters, UTF-16 units, code points), send the running API one value at the limit and one past it, and write the answer into the spec. A ticket with a request whose failure outcome is still open is `needs-triage`, and its open question says so.
 - **While a request is unanswered**, the ticket says what happens when the **User** leaves the page, presses the same control again, or uses another one that stays enabled. "The same as while a form saves" is an answer. In `notes/06`, back during a slow logout asked a second time, and "Keep editing" there still lost the **Note**.
 - **Implementing a ticket**: when a request's failure outcome, or what happens while it is unanswered, is missing from the ticket and the spec, or an edge value falls between the ticket's rules (`Retry-After: 0` is a whole number of seconds that leaves nothing to wait for), ask the **User** before choosing one, and record the answer in the ticket and the spec.
+
+## New controls
+
+A ticket that adds something to press says, for each control: its label, its icon and tone, what it does while its request runs, and what moves when it is pressed. A choice the design spec already settles is named by its building block; any other is asked of the **User**, with a screenshot of a rough version when words don't settle it. In `notes/04` the label, icon, colours and motion were each decided during the pull request's review, which added seven commits.
 
 ## Required tests
 
@@ -71,8 +76,8 @@ Every test a ticket requires names the page or action that produces it, so the t
 A ticket's decision can go against a rule already written down: in `CODING_STANDARDS.md`, `docs/ui-behaviour.md`, the design spec, an ADR or the glossary.
 
 - **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
-- **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way, and record the answer in the ticket. The ticket's own acceptance criteria count: meeting one other than as worded (a check in `beforeLoad` where it says "in the route's params") is a question for the **User** before coding.
-- **Recording a decision**: each decision in a ticket's `## Comments` quotes the **User**'s answer, or is written as an open question for them. A choice the ticket and spec leave to the implementer is recorded as one ("the spec leaves the URL form open; chose …"); a note that explains a departure from the wording is still a question, as `job-applications/03`'s two sort params were.
+- **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way before coding that part, and record the answer in the ticket. Ask even when the ticket's wording is clear: a ticket that doesn't name the rule didn't decide against it. In `notes/04` the agent built the ticket's wording, wrote the exception into two docs and then asked; the **User** chose the rule. The ticket's own acceptance criteria count: meeting one other than as worded (a check in `beforeLoad` where it says "in the route's params") is a question for the **User** before coding.
+- **Recording a decision**: each decision in a ticket's `## Comments` quotes the **User**'s answer, or is written as an open question for them; an open question is for a choice no written rule covers. A choice the ticket and spec leave to the implementer is recorded as one ("the spec leaves the URL form open; chose …"); a note that explains a departure from the wording is still a question, as `job-applications/03`'s two sort params were.
 - **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
 
 ## When a skill says "fetch the relevant ticket"

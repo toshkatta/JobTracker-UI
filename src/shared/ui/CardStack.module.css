@@ -26,50 +26,36 @@
   overflow: hidden;
 }
 
-.entering {
-  animation: unfold var(--duration-popup) var(--ease-out);
+/* Transitions, so one that is interrupted turns back from where it had got to. */
+.entering,
+.leaving {
+  transition:
+    grid-template-rows var(--duration-popup) var(--ease-out),
+    margin-block-end var(--duration-popup) var(--ease-out),
+    opacity var(--duration-popup) var(--ease-out);
 }
 
-/* Holds its last frame until the entry is taken off the page. */
 .leaving {
-  animation: fold var(--duration-popup) var(--ease-out) forwards;
+  opacity: 0;
+}
+
+@starting-style {
+  .entering {
+    opacity: 0;
+  }
 }
 
 /* The negative margin takes back the gap a folded entry leaves in the stack. */
-@keyframes unfold {
-  from {
-    grid-template-rows: 0fr;
-    margin-block-end: calc(-1 * var(--entry-gap, 0%));
-    opacity: 0;
-  }
-}
-
-@keyframes fold {
-  to {
-    grid-template-rows: 0fr;
-    margin-block-end: calc(-1 * var(--entry-gap, 0%));
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .entering {
-    animation-name: fade-in;
-  }
-
+@media (prefers-reduced-motion: no-preference) {
   .leaving {
-    animation-name: fade-out;
+    grid-template-rows: 0fr;
+    margin-block-end: calc(-1 * var(--entry-gap, 0%));
   }
-}
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
+  @starting-style {
+    .entering {
+      grid-template-rows: 0fr;
+      margin-block-end: calc(-1 * var(--entry-gap, 0%));
+    }
   }
 }

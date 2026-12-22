@@ -8,21 +8,33 @@ import { Tooltip } from './Tooltip.tsx';
 
 import styles from './Button.module.css';
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
-
-// For secondary and ghost buttons: the filled ones set their icon's colour.
+// Colours the icon alone; the label and the spinner keep the text colour.
 type IconTone = 'accent' | 'blue' | 'red';
 
-// A button with only an icon has a label for its accessible name and tooltip,
-// and is always a ghost: its colour goes on the icon, not behind it.
+// With only an icon, the label is the accessible name and tooltip. A filled
+// button (primary, danger) sets its icon's colour, so it takes no tone.
 type ButtonContent =
   | {
       children: ReactNode;
       icon?: Icon;
       label?: never;
-      variant?: ButtonVariant;
+      variant?: 'secondary' | 'ghost';
+      iconTone?: IconTone;
     }
-  | { children?: never; icon: Icon; label: string; variant?: never };
+  | {
+      children: ReactNode;
+      icon?: Icon;
+      label?: never;
+      variant: 'primary' | 'danger';
+      iconTone?: never;
+    }
+  | {
+      children?: never;
+      icon: Icon;
+      label: string;
+      variant?: never;
+      iconTone?: IconTone;
+    };
 
 type ButtonProps = Omit<
   ComponentPropsWithRef<'button'>,
@@ -33,8 +45,6 @@ type ButtonProps = Omit<
     isLoading?: boolean;
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
-    // Colours the icon alone; the label and the spinner keep the text colour.
-    iconTone?: IconTone;
     isFullWidth?: boolean;
     // Names the icon of a button whose icon changes, to animate each change.
     iconName?: string;
@@ -106,7 +116,7 @@ export function Button({
   );
 
   // The tooltip is turned off rather than removed while the button can't be
-  // pressed, so the button isn't remounted and keeps its focus.
+  // pressed, so the button isn't remounted.
   return label !== undefined ? (
     <Tooltip text={label} disabled={isUnavailable}>
       {button}

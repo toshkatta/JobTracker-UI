@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
 import { joinTokens } from './joinTokens.ts';
+import { usePhaseEnd } from './usePhaseEnd.ts';
 
 import styles from './Appearing.module.css';
 
@@ -20,12 +21,17 @@ export function Appearing({ isShown, children }: AppearingProps) {
     setWasShown(isShown);
     setPhase(isShown ? 'entering' : 'leaving');
   }
+  const ref = usePhaseEnd<HTMLSpanElement>({
+    phase,
+    onEnd: () => setPhase(isShown ? 'still' : 'gone'),
+  });
   if (phase === 'gone') {
     return null;
   }
 
   return (
     <span
+      ref={ref}
       className={joinTokens([
         styles.content,
         phase === 'entering' && styles.entering,
@@ -33,12 +39,6 @@ export function Appearing({ isShown, children }: AppearingProps) {
       ])}
       // What is on its way out no longer holds.
       aria-hidden={phase === 'leaving' || undefined}
-      onAnimationEnd={({ target, currentTarget }) => {
-        // Something inside can end an animation of its own.
-        if (target === currentTarget) {
-          setPhase(isShown ? 'still' : 'gone');
-        }
-      }}
     >
       {children}
     </span>

@@ -6,8 +6,6 @@ import type { components } from '@/shared/api/schema.d.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
-  ACME,
-  ACME_NOT_FOUND,
   GLOBEX,
   GLOBEX_PATH,
   LIST_HEADING,
@@ -15,6 +13,7 @@ import {
 } from '@/test/jobApplications.ts';
 import { answerProblem } from '@/test/logIn.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
+import { fakesAcmeGone } from '@/test/noteChanges.ts';
 import {
   getNoteItems,
   INTERVIEW_NOTE,
@@ -79,28 +78,6 @@ function getNoteTexts(screen: Screen) {
   return getNoteItems(screen)
     .all()
     .map((item) => item.element().textContent.replace(NOTE_CARD_TOP, ''));
-}
-
-// Answers as the API does once the Job Application is deleted elsewhere.
-function fakesAcmeGone() {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  let isGone = false;
-  const handlers = [
-    http.get(NOTES_PATH, ({ params, response }) =>
-      isGone && params.jobApplicationId === ACME.id
-        ? response.untyped(answerProblem(ACME_NOT_FOUND))
-        : response(200).json([RECRUITER_NOTE, INTERVIEW_NOTE]),
-    ),
-    http.delete(NOTE_PATH, async ({ response }) => {
-      await answerAllowed;
-      return response.untyped(answerProblem(ACME_NOT_FOUND));
-    }),
-  ];
-  function answerGone() {
-    isGone = true;
-    allowAnswer();
-  }
-  return { handlers, answerGone };
 }
 
 it('asks before deleting a Note, showing the start of its text, with Cancel focused', async () => {
