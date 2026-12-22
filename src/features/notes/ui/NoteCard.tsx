@@ -2,7 +2,7 @@ import { formatDateTime, parseInstant } from '@/shared/time/instants.ts';
 import { Appearing } from '@/shared/ui/Appearing.tsx';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
-import { Flag, Trash2 } from '@/shared/ui/icons.ts';
+import { Flag, Pencil, Trash2 } from '@/shared/ui/icons.ts';
 import { TextCard } from '@/shared/ui/TextCard.tsx';
 
 import type { Note } from '../domain/note.ts';
@@ -11,10 +11,11 @@ import { ImportantToggle } from './ImportantToggle.tsx';
 
 type NoteCardProps = {
   note: Note;
+  onEdit: () => void;
   onDelete: () => void;
 };
 
-export function NoteCard({ note, onDelete }: NoteCardProps) {
+export function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
   const { content, important, createdAt, updatedAt } = note;
 
   return (
@@ -42,6 +43,12 @@ export function NoteCard({ note, onDelete }: NoteCardProps) {
       actions={
         <>
           <ImportantToggle note={note} />
+          <Button
+            icon={Pencil}
+            iconTone="blue"
+            label="Edit note"
+            onClick={onEdit}
+          />
           <Button
             icon={Trash2}
             iconTone="red"

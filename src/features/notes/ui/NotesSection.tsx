@@ -18,13 +18,14 @@ import { noteQueries } from '../api/noteQueries.ts';
 import type { Note } from '../domain/note.ts';
 import { getShownNotes } from '../domain/shownNotes.ts';
 import { DeleteNoteConfirmation } from './DeleteNoteConfirmation.tsx';
+import { EditNoteModal } from './EditNoteModal.tsx';
 import { NoteComposer } from './NoteComposer.tsx';
 import { NoteList } from './NoteList.tsx';
 
 type NotesSectionProps = {
   jobApplicationId: string;
-  // Saving a new Note found the Job Application gone; the page itself watches
-  // the list request for that.
+  // Saving a Note, new or edited, found the Job Application gone; the page
+  // itself watches the list request for that.
   onJobApplicationMissing: () => void;
 };
 
@@ -47,6 +48,9 @@ export function NotesSection({
     error,
     isFetching,
   });
+  // Kept while the modal closes, as the form still shows it.
+  const [noteToEdit, setNoteToEdit] = useState<Note>();
+  const [isEditing, setIsEditing] = useState(false);
   // Kept while the confirmation closes, as it still shows the Note's text.
   const [noteToDelete, setNoteToDelete] = useState<Note>();
   const [isAskingToDelete, setIsAskingToDelete] = useState(false);
@@ -56,6 +60,11 @@ export function NotesSection({
   function retryNotes() {
     keepErrorWhileRetrying();
     void refetch();
+  }
+
+  function openEditModal(note: Note) {
+    setNoteToEdit(note);
+    setIsEditing(true);
   }
 
   function askToDelete(note: Note) {
@@ -76,14 +85,24 @@ export function NotesSection({
           isRetrying={isFetching}
         />
       )}
-      {notes !== undefined && <NoteList notes={notes} onDelete={askToDelete} />}
+      {notes !== undefined && (
+        <NoteList notes={notes} onEdit={openEditModal} onDelete={askToDelete} />
+      )}
       {notes !== undefined && (
         <NoteComposer
           jobApplicationId={jobApplicationId}
           onJobApplicationMissing={onJobApplicationMissing}
         />
       )}
-      {/* Outlives the Note's own card, so it can animate out. */}
+      {/* Both outlive the Note's own card, so they can animate out. */}
+      {noteToEdit !== undefined && (
+        <EditNoteModal
+          isOpen={isEditing}
+          note={noteToEdit}
+          onClose={() => setIsEditing(false)}
+          onJobApplicationMissing={onJobApplicationMissing}
+        />
+      )}
       {noteToDelete !== undefined && (
         <DeleteNoteConfirmation
           note={noteToDelete}

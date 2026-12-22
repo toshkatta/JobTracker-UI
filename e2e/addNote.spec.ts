@@ -1,32 +1,6 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-} from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { createJobApplication } from './jobApplications.ts';
-import { createUser, getAccessToken, logIn } from './session.ts';
-
-async function openNewJobApplication({
-  page,
-  request,
-}: {
-  page: Page;
-  request: APIRequestContext;
-}) {
-  const email = await createUser({ request });
-  const accessToken = await getAccessToken({ request, email });
-  await createJobApplication({
-    request,
-    accessToken,
-    company: 'Noted Co',
-    status: 'INTERVIEW',
-  });
-  await page.goto('/login');
-  await logIn({ page, email });
-  await page.getByRole('link', { name: /^Noted Co/ }).click();
-}
+import { openNewJobApplication } from './newJobApplication.ts';
 
 test('a User adds a Note with a line break and sees it kept', async ({
   page,

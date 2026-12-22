@@ -181,3 +181,19 @@ it('opens from the keyboard, ticks with Space and moves through the checkboxes a
     .toHaveTextContent('Applied: small');
   await expect.element(trigger).toHaveFocus();
 });
+
+it("ticks an option on a click at the far end of its row, as in the select's list", async () => {
+  const { screen, trigger } = await renderMultiSelectState('None chosen');
+  await trigger.click();
+  const popup = getPopup(screen);
+  const row = popup.getByRole('listitem').first();
+  await expect.element(row).toBeVisible();
+
+  await userEvent.click(row, {
+    position: { x: row.element().clientWidth - 4, y: 10 },
+  });
+
+  await expect
+    .element(popup.getByRole('checkbox', { name: 'Small' }))
+    .toBeChecked();
+});

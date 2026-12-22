@@ -60,7 +60,7 @@ async function renderEditModalFromList() {
     shouldUseBrowserHistory: true,
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal };
@@ -263,7 +263,7 @@ it('leaves for the list without asking when switching back to the tab finds the 
       ),
     ],
   });
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
   isDeleted = true;
@@ -314,7 +314,7 @@ it('stays on the page without asking when the back button is pressed while savin
     shouldUseBrowserHistory: true,
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
   const save = modal.getByRole('button', { name: 'Save changes' });

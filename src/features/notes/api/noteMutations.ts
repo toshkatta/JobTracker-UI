@@ -92,8 +92,9 @@ async function updateSavedNotes({
 }
 
 // `noteNotFound` and `jobApplicationNotFound`: as when deleting a Note.
-export type FlagNoteOutcome =
-  | { outcome: 'flagged'; note: Note }
+export type SaveNoteOutcome =
+  | { outcome: 'saved'; note: Note }
+  | { outcome: 'rejected'; problem: Problem }
   | { outcome: 'noteNotFound' }
   | { outcome: 'jobApplicationNotFound' }
   | { outcome: 'unreachable' }
@@ -108,27 +109,38 @@ export function useFlagNote(noteId: string) {
   return useMutation({
     mutationKey: [...FLAG_NOTE_MUTATION_KEY, noteId],
     mutationFn: flagNote,
+    scope: getSaveScope(noteId),
     // Awaited while the new flag still shows, so the old one never flashes.
     onSuccess: async (result, { note }) => {
-      const cacheUpdates = {
-        flagged: replaceNote,
-        noteNotFound: async (change) => {
-          await removeNote(change);
-          reloadNotes(change);
-        },
-        jobApplicationNotFound: reloadNotes,
-        unreachable: () => {},
-        failed: () => {},
-      } satisfies Record<
-        FlagNoteOutcome['outcome'],
-        (change: NoteChange) => Promise<void> | void
-      >;
-      await cacheUpdates[result.outcome]({
-        queryClient,
-        note: result.outcome === 'flagged' ? result.note : note,
-      });
+      await updateNotesAfterSave({ queryClient, note, result });
+      if (result.outcome === 'jobApplicationNotFound') {
+        reloadNotes({ queryClient, note });
+      }
     },
   });
+}
+
+// One Note's saves run in turn, so a flag's late answer can't undo an edit.
+function getSaveScope(noteId: string) {
+  return { id: `save note ${noteId}` };
+}
+
+// For an edit that finds the Note gone after its flag has said so. Asks at the
+// moment of the call, as the last render can be too old to know.
+export function useFlagFoundNoteMissingCheck() {
+  const mutationCache = useQueryClient().getMutationCache();
+
+  return function hasFlagFoundNoteMissing(noteId: string) {
+    return mutationCache
+      .findAll({ mutationKey: [...FLAG_NOTE_MUTATION_KEY, noteId] })
+      .some(
+        ({ state: { data } }) =>
+          typeof data === 'object' &&
+          data !== null &&
+          'outcome' in data &&
+          data.outcome === 'noteNotFound',
+      );
+  };
 }
 
 // Also true when the User left the page and came back before the answer.
@@ -143,7 +155,7 @@ export function useIsFlagBeingSaved(noteId: string) {
 export function useFlagsBeingSaved() {
   return useMutationState<
     NoteFlag | undefined,
-    Mutation<FlagNoteOutcome, Error, FlagNoteRequest>
+    Mutation<SaveNoteOutcome, Error, FlagNoteRequest>
   >({
     filters: { mutationKey: FLAG_NOTE_MUTATION_KEY, status: 'pending' },
     select: ({ state: { variables } }) =>
@@ -154,15 +166,24 @@ export function useFlagsBeingSaved() {
   });
 }
 
-async function flagNote({
-  note: { jobApplicationId, id, content },
-  isImportant,
-}: FlagNoteRequest): Promise<FlagNoteOutcome> {
+function flagNote({ note, isImportant }: FlagNoteRequest) {
+  return saveNote({
+    note,
+    request: { content: note.content, important: isImportant },
+  });
+}
+
+type SaveNoteRequest = { note: Note; request: NoteRequest };
+
+async function saveNote({
+  note: { jobApplicationId, id },
+  request,
+}: SaveNoteRequest): Promise<SaveNoteOutcome> {
   // The request rejects only when no answer arrives at all.
   const answer = await apiClient
     .PUT('/api/job-applications/{jobApplicationId}/notes/{noteId}', {
       params: { path: { jobApplicationId, noteId: id } },
-      body: { content, important: isImportant },
+      body: request,
     })
     .catch(() => undefined);
   if (answer === undefined) {
@@ -170,12 +191,41 @@ async function flagNote({
   }
   const { data, error, response } = answer;
   if (response.status === 200 && data !== undefined) {
-    return { outcome: 'flagged', note: data };
+    return { outcome: 'saved', note: data };
+  }
+  if (response.status === 400 && error !== undefined) {
+    return { outcome: 'rejected', problem: error };
   }
   if (response.status === 404) {
     return { outcome: getNotFoundOutcome(error) };
   }
   return { outcome: 'failed' };
+}
+
+async function updateNotesAfterSave({
+  queryClient,
+  note,
+  result,
+}: NoteChange & { result: SaveNoteOutcome }) {
+  const cacheUpdates = {
+    saved: replaceNote,
+    noteNotFound: async (change) => {
+      await removeNote(change);
+      reloadNotes(change);
+    },
+    // The caller has the page leave, each at its own moment.
+    jobApplicationNotFound: () => {},
+    rejected: () => {},
+    unreachable: () => {},
+    failed: () => {},
+  } satisfies Record<
+    SaveNoteOutcome['outcome'],
+    (change: NoteChange) => Promise<void> | void
+  >;
+  await cacheUpdates[result.outcome]({
+    queryClient,
+    note: result.outcome === 'saved' ? result.note : note,
+  });
 }
 
 function replaceNote({ queryClient, note }: NoteChange) {
@@ -184,6 +234,16 @@ function replaceNote({ queryClient, note }: NoteChange) {
     jobApplicationId: note.jobApplicationId,
     update: (notes) =>
       notes.map((saved) => (saved.id === note.id ? note : saved)),
+  });
+}
+
+export function useEditNote(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: saveNote,
+    scope: getSaveScope(noteId),
+    onSuccess: (result, { note }) =>
+      updateNotesAfterSave({ queryClient, note, result }),
   });
 }
 

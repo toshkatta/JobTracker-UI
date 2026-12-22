@@ -7,7 +7,7 @@ import {
   useDeletedNoteCheck,
   useFlagNote,
   useIsFlagBeingSaved,
-  type FlagNoteOutcome,
+  type SaveNoteOutcome,
 } from '../api/noteMutations.ts';
 import type { Note } from '../domain/note.ts';
 import { notifyNoteMissing } from './notifyNoteMissing.ts';
@@ -16,15 +16,18 @@ type ImportantToggleProps = {
   note: Note;
 };
 
+const FAILED_MESSAGE = "Couldn't update the note. Try again.";
+
 const followUps = {
   // The toggle has changed already, which says enough.
-  flagged: () => {},
+  saved: () => {},
+  rejected: () => notify.error(FAILED_MESSAGE),
   noteNotFound: notifyNoteMissing,
   // Its page leaves once the reloaded Notes aren't found either.
   jobApplicationNotFound: () => {},
   unreachable: () => notify.error(CANT_REACH_SERVER),
-  failed: () => notify.error("Couldn't update the note. Try again."),
-} satisfies Record<FlagNoteOutcome['outcome'], () => void>;
+  failed: () => notify.error(FAILED_MESSAGE),
+} satisfies Record<SaveNoteOutcome['outcome'], () => void>;
 
 export function ImportantToggle({ note }: ImportantToggleProps) {
   const { id, important } = note;
@@ -37,7 +40,7 @@ export function ImportantToggle({ note }: ImportantToggleProps) {
     const { outcome } = await mutateAsync({
       note,
       isImportant: !important,
-    }).catch((): FlagNoteOutcome => ({ outcome: 'failed' }));
+    }).catch((): SaveNoteOutcome => ({ outcome: 'failed' }));
     // The delete has its own message, which is the one that matters.
     if (!isDeletedOrBeingDeleted(id)) {
       followUps[outcome]();

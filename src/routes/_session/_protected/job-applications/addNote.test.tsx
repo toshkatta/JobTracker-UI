@@ -121,7 +121,7 @@ async function saveNoteBehindEditModal() {
   });
   await content.fill(INTERVIEW_NOTE.content);
   await getAddButton(screen).click();
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = screen.getByRole('dialog', { name: 'Edit job application' });
   await expect.element(modal).toBeVisible();
   allowAnswer();
@@ -166,7 +166,7 @@ async function renderUnsavedNoteBehindUnsavedEdit(
   options?: Parameters<typeof renderHalfWrittenNoteFromList>[0],
 ) {
   const { screen } = await renderHalfWrittenNoteFromList(options);
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = screen.getByRole('dialog', { name: 'Edit job application' });
   const company = modal.getByRole('textbox', { name: 'Company' });
   await company.fill(EDITED_COMPANY);

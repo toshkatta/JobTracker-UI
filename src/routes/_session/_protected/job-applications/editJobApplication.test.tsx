@@ -117,7 +117,7 @@ async function renderEditModal({
   handlers = [],
 }: { handlers?: Parameters<typeof renderRoute>[0]['handlers'] } = {}) {
   const screen = await renderAcme({ handlers });
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   return { screen, modal };
@@ -152,7 +152,7 @@ it('saves a Status moved back from Rejected to Applied, sending Applied On as re
     handlers: [answersRefresh, answersCurrentUser, ...handlers],
   });
   await screen.getByRole('link', { name: /^Acme/ }).click();
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await chooseStatus({ modal, status: 'Applied' });
 
@@ -196,7 +196,7 @@ it('closes without sending anything or showing a toast when nothing changed', as
 
   await expect.element(modal).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole('button', { name: 'Edit' }))
+    .element(screen.getByRole('button', { name: 'Edit', exact: true }))
     .toHaveFocus();
   expect(requests).toEqual([]);
   expect(getToasts(screen).all()).toHaveLength(0);
@@ -209,7 +209,7 @@ it('opens again with the saved values after an edit', async () => {
   await modal.getByRole('button', { name: 'Save changes' }).click();
   await expect.element(modal).not.toBeInTheDocument();
 
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
 
   await expect
     .element(getEditModal(screen).getByRole('textbox', { name: 'Company' }))
@@ -303,7 +303,7 @@ it('sends back the Applied On the form opened with, untouched, after a refetch b
       ),
     ],
   });
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await chooseStatus({ modal, status: 'Applied' });
   saved = { ...REJECTED_ACME, appliedOn: '2026-12-03T12:00:00.654321Z' };
@@ -336,7 +336,7 @@ it('closes the edit modal before the message when switching back to the tab find
       ),
     ],
   });
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = getEditModal(screen);
   await expect.element(modal).toBeVisible();
   isDeleted = true;

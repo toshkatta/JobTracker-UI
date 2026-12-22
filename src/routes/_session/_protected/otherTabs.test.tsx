@@ -233,7 +233,7 @@ it('says why on the login page when the session ends while a modal is open', asy
       answersNotes([]),
     ],
   });
-  await screen.getByRole('button', { name: 'Edit' }).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect
     .element(screen.getByRole('dialog', { name: 'Edit job application' }))
     .toBeVisible();
