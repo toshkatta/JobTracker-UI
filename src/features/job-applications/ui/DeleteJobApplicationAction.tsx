@@ -11,26 +11,24 @@ import { Trash2 } from '@/shared/ui/icons.ts';
 import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
-import {
-  useDeleteJobApplication,
-  type DeleteOutcome,
-} from '../api/jobApplicationMutations.ts';
+import type { DeleteOutcome } from '../api/jobApplicationMutations.ts';
 import type { JobApplication } from '../domain/jobApplication.ts';
 import { removeJobApplicationQueries } from './jobApplicationRoute.ts';
 import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
 
 type DeleteJobApplicationActionProps = {
   jobApplication: JobApplication;
+  deleteJobApplication: (id: string) => Promise<DeleteOutcome>;
 };
 
 // The Delete button and the confirmation it opens.
 export function DeleteJobApplicationAction({
   jobApplication,
+  deleteJobApplication,
 }: DeleteJobApplicationActionProps) {
   const { id, company, position } = jobApplication;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { mutateAsync } = useDeleteJobApplication();
   const leaveMissingJobApplication = useLeaveMissingJobApplication();
   const [isConfirming, setIsConfirming] = useState(false);
 
@@ -58,9 +56,11 @@ export function DeleteJobApplicationAction({
     },
   } satisfies Record<DeleteOutcome, ConfirmationResult>;
 
-  async function deleteJobApplication(): Promise<ConfirmationResult> {
+  async function runDelete(): Promise<ConfirmationResult> {
     // A request that throws, rather than answering, is a failure the User can retry.
-    const outcome = await mutateAsync(id).catch((): DeleteOutcome => 'failed');
+    const outcome = await deleteJobApplication(id).catch(
+      (): DeleteOutcome => 'failed',
+    );
     return confirmationResults[outcome];
   }
 
@@ -79,7 +79,7 @@ export function DeleteJobApplicationAction({
         message={`${position} at ${company} and all its notes will be deleted. This can't be undone.`}
         cancelLabel="Cancel"
         confirmLabel="Delete"
-        action={{ kind: 'async', run: deleteJobApplication }}
+        action={{ kind: 'async', run: runDelete }}
         onClose={() => setIsConfirming(false)}
       />
     </>

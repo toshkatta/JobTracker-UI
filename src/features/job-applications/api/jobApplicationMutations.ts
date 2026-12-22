@@ -117,13 +117,17 @@ export function useDeleteJobApplication() {
   return useMutation({
     mutationFn: deleteJobApplication,
     onSuccess: (outcome) => {
-      if (outcome === 'deleted' || outcome === 'notFound') {
+      if (isGoneAfterDelete(outcome)) {
         void queryClient.invalidateQueries({
           queryKey: jobApplicationQueries.lists(),
         });
       }
     },
   });
+}
+
+export function isGoneAfterDelete(outcome: DeleteOutcome | undefined) {
+  return outcome === 'deleted' || outcome === 'notFound';
 }
 
 async function deleteJobApplication(id: string): Promise<DeleteOutcome> {
