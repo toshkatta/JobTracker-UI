@@ -20,6 +20,7 @@ A ticket is implemented through `/mattpocock-skills:implement @<ticket path>`, w
 A local file has nothing that closes it, so its `Status:` line does the job:
 
 - **Done**: a ticket is done when the pull request that implements it merges to `main`. Set `Status: done` on that branch, `<feature-slug>/<NN>-<slug>`, before opening its pull request. When every ticket in a feature is `done`, set the spec's `Status:` to `done` too; finished specs stay as a record. `npm run check:ticket` checks both, and CI runs it on every pull request.
+- **Ticking a criterion**: tick it when the code meets it as worded, in every case you know of. With a known exception it stays unticked, and the exception is an open question under `## Comments`, until the **User** has answered. In `notes/08` the agent ticked one and wrote its exception down as settled.
 - **Blocked by**: list tickets in the same feature by number (`03`) and tickets in another feature as `<feature-slug>/NN` (`design/06`), each followed by its title in parentheses. A ticket is unblocked when every ticket it lists is `done`.
 - **Reopening**: when the **User** changes their mind about something done, set the ticket's `Status:` back to `needs-triage`, or `ready-for-agent` if the change is already clear, and append what changed and why under `## Comments`. Reopen its spec the same way. A change too big to fit the old ticket becomes a new ticket instead, and the old one stays `done`.
 
@@ -28,6 +29,8 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 A branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
 
 Commits made after the last code review, its own fixes included, are reviewed before `gh pr create`: run step 1 of "Merging the pull request" now, so its findings reach the **User** with the pull request instead of holding up the merge after their review, as in `notes/09`. Step 1 runs again at merge for commits added during the **User**'s review.
+
+That step leaves out `.scratch`, so a ticket the branch adds, or whose open questions or acceptance criteria it rewrites, gets a review of its own before `gh pr create`, on a `plan/…` branch too: one read-only agent checks it against its spec, `docs/ui-behaviour.md`, this file and the code. It reports false claims about today's code or the specs, written rules the ticket changes without naming, and failure outcomes or unanswered-request cases it neither decides nor lists as open questions. In `notes/08` this found about ten gaps in a new ticket, which was reviewed only because it shared a branch with code.
 
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
