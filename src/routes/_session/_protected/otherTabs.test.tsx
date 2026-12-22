@@ -16,6 +16,7 @@ import {
   accessTokenRefusalHeaders,
   answersCurrentUser,
   answersRefresh,
+  countsLogouts,
   CURRENT_USER,
   LOGIN_ANSWER,
   logInThroughForm,
@@ -251,17 +252,10 @@ it('says why on the login page when the session ends while a modal is open', asy
 // the logout and share a token that logs every tab back in.
 it('waits for a refresh in another tab before logging out', async () => {
   const otherTab = openOtherTab();
-  let logoutRequestCount = 0;
+  const logouts = countsLogouts();
   const screen = await renderRoute({
     url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.post('/api/auth/web/logout', ({ response }) => {
-        logoutRequestCount += 1;
-        return response(204).empty();
-      }),
-    ],
+    handlers: [answersRefresh, answersCurrentUser, logouts.handler],
   });
   await expect
     .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
@@ -271,7 +265,7 @@ it('waits for a refresh in another tab before logging out', async () => {
   await screen.getByRole('button', { name: 'Log out' }).click();
 
   await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
-  expect(logoutRequestCount).toBe(0);
+  expect(logouts.getRequestCount()).toBe(0);
 
   await otherTab.shareRefreshedToken(ACCESS_TOKEN);
   releaseSessionLock();
@@ -279,7 +273,7 @@ it('waits for a refresh in another tab before logging out', async () => {
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
-  expect(logoutRequestCount).toBe(1);
+  expect(logouts.getRequestCount()).toBe(1);
 });
 
 it('tells the other tabs when the User logs in', async () => {

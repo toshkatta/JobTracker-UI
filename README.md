@@ -74,6 +74,8 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 npm test
 ```
 
+It already runs test files in parallel, so run it whole: shards side by side compete for the same cores.
+
 The browser tests and `npm run screenshot` run in the installed Google Chrome, the same browser CI uses.
 
 There are two levels, both run by Vitest:

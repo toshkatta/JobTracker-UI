@@ -40,7 +40,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **Lookup objects over branching chains.** Choosing a value or a behaviour by a key (an event, an outcome, a **Status**) is an object with one entry per case, checked with `satisfies Record<Key, …>` so the compiler flags a missing or misspelled case, never a `switch` or an `if … else if` chain. A plain `if` for one or two conditions stays an `if`.
 - **No mutation.** Functions return new values and never change their arguments or shared data. No classes.
 - **One argument.** A function takes at most one positional argument. When it needs more inputs, it takes one object with named fields (`formatDate({ date, timeZone })`), the same way components take props. Callbacks whose shape a library fixes, such as `.map((item, index) => …)`, are exempt.
-- **No `useEffect` for derived state, data fetching, or anything an event handler can do.** Compute derived values during render, fetch with TanStack Query, and act in the handler. An effect only syncs with something outside React.
+- **No `useEffect` for derived state, data fetching, or anything an event handler can do.** Compute derived values during render, fetch with TanStack Query, and act in the handler. An effect only syncs with something outside React. The one exception: a component registering itself with a provider above it while it is mounted, as `useUnsavedChangesGuard` does, returning the withdrawal as its cleanup.
 
 ## Naming
 

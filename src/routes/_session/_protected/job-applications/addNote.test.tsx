@@ -19,6 +19,7 @@ import {
   acceptsLogout,
   answersCurrentUser,
   answersRefresh,
+  countsLogouts,
   problemHeaders,
 } from '@/test/logIn.ts';
 import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
@@ -126,15 +127,6 @@ async function saveNoteBehindEditModal() {
   allowAnswer();
   await expect.poll(() => getNoteItems(screen).all().length).toBe(2);
   return { screen, modal };
-}
-
-function countsLogouts() {
-  let requestCount = 0;
-  const handler = http.post('/api/auth/web/logout', ({ response }) => {
-    requestCount += 1;
-    return response(204).empty();
-  });
-  return { getRequestCount: () => requestCount, handler };
 }
 
 function getLogOutButton(screen: Screen) {
