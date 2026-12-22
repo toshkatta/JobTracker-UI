@@ -23,5 +23,6 @@ export const Route = createFileRoute(
 
 function JobApplicationDetailRoute() {
   const { id } = Route.useParams();
-  return <JobApplicationDetailPage id={id} />;
+  // Another Job Application gets a fresh page, never this one's open modals.
+  return <JobApplicationDetailPage key={id} id={id} />;
 }

@@ -1,8 +1,9 @@
 import { Badge } from '@/shared/ui/Badge.tsx';
+import { Button } from '@/shared/ui/Button.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
 import { CardGrid } from '@/shared/ui/CardGrid.tsx';
 import { CardStack } from '@/shared/ui/CardStack.tsx';
-import { Info } from '@/shared/ui/icons.ts';
+import { Info, Mail } from '@/shared/ui/icons.ts';
 import { LinkCard } from '@/shared/ui/LinkCard.tsx';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 import { TextCard } from '@/shared/ui/TextCard.tsx';
@@ -89,6 +90,7 @@ export function CardSection() {
           <TextCard
             caption="9 Dec 2026, 14:30"
             corner={<Badge tone="accent" icon={Info} label="Accent" />}
+            actions={<Button variant="ghost" icon={Mail} label="Action" />}
             text={`A long word: ${'abcdefghij'.repeat(20)}`}
           />
         </li>

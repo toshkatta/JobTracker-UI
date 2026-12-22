@@ -16,6 +16,20 @@
   color: var(--color-text-muted);
 }
 
+/* Beside each other even when the row wraps. */
+.corner {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* Icon buttons reach into the card's padding, so the row stays as tall as a
+   badge and the icons sit close to the edge of the text. */
+.actions {
+  display: flex;
+  margin: calc(-1 * var(--space-2));
+}
+
 /* A long word or link wraps rather than push out of the card. */
 .text {
   margin-block-start: var(--space-2);
