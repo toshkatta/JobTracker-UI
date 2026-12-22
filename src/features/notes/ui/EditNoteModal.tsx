@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { FormModal } from '@/shared/ui/FormModal.tsx';
@@ -22,6 +22,9 @@ type EditNoteModalProps = {
   note: Note;
   // Asked to close, or nothing is left to save.
   onClose: () => void;
+  // Gets focus after closing if the Note was deleted: the button that opened
+  // this went with it.
+  focusTargetWithoutNote: RefObject<HTMLElement | null>;
   onJobApplicationMissing: () => void;
 };
 
@@ -35,6 +38,7 @@ function EditNoteForm({
   isOpen,
   note,
   onClose,
+  focusTargetWithoutNote,
   onJobApplicationMissing,
 }: EditNoteModalProps) {
   const { mutateAsync } = useEditNote(note.id);
@@ -93,6 +97,7 @@ function EditNoteForm({
       title="Edit note"
       onRequestClose={onClose}
       onClosed={afterClose}
+      focusTargetWithoutOpener={focusTargetWithoutNote}
       onSubmit={handleSubmit(editNote)}
       submitLabel="Save changes"
       isSubmitting={isSubmitting}

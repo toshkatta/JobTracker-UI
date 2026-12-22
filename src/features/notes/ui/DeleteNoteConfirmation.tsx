@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 import { Confirmation } from '@/shared/ui/Confirmation.tsx';
 import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { notify } from '@/shared/ui/notify.ts';
@@ -11,12 +13,16 @@ type DeleteNoteConfirmationProps = {
   note: Note;
   isOpen: boolean;
   onClose: () => void;
+  // Gets focus after closing if the Note was deleted: the button that opened
+  // this went with it.
+  focusTargetWithoutNote: RefObject<HTMLElement | null>;
 };
 
 export function DeleteNoteConfirmation({
   note,
   isOpen,
   onClose,
+  focusTargetWithoutNote,
 }: DeleteNoteConfirmationProps) {
   const { mutateAsync } = useDeleteNote(note.id);
 
@@ -46,6 +52,7 @@ export function DeleteNoteConfirmation({
       confirmLabel="Delete"
       action={{ kind: 'immediate', run: () => void deleteNote() }}
       onClose={onClose}
+      focusTargetWithoutOpener={focusTargetWithoutNote}
     />
   );
 }

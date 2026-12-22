@@ -1,4 +1,4 @@
-import type { FormEventHandler, ReactNode } from 'react';
+import type { FormEventHandler, ReactNode, RefObject } from 'react';
 
 import { Button } from './Button.tsx';
 import { ErrorMessage } from './ErrorMessage.tsx';
@@ -13,6 +13,8 @@ type FormModalProps = {
   // Escape, Close and Cancel only ask, and nothing closes while saving.
   onRequestClose: () => void;
   onClosed?: () => void;
+  // As in Modal: for a form whose opener can go while it is open.
+  focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
   onSubmit: FormEventHandler<HTMLFormElement>;
   submitLabel: string;
   isSubmitting: boolean;
@@ -30,6 +32,7 @@ export function FormModal({
   title,
   onRequestClose,
   onClosed,
+  focusTargetWithoutOpener,
   onSubmit,
   submitLabel,
   isSubmitting,
@@ -50,6 +53,7 @@ export function FormModal({
       title={title}
       onRequestClose={() => void requestClose()}
       onClosed={onClosed}
+      focusTargetWithoutOpener={focusTargetWithoutOpener}
       shouldFillNarrowScreen
     >
       <Form onSubmit={onSubmit}>

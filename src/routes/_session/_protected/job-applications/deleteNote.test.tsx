@@ -71,6 +71,21 @@ async function deleteNote(options: Parameters<typeof getDeleteButton>[0]) {
     .click();
 }
 
+async function deleteNoteWithKeyboard(screen: Screen) {
+  const deleteButton = getDeleteButton({ screen });
+  deleteButton.element().focus();
+  await userEvent.keyboard('{Enter}');
+  const confirmation = getConfirmation(screen);
+  await expect
+    .element(confirmation.getByRole('button', { name: 'Cancel' }))
+    .toHaveFocus();
+  await userEvent.tab();
+  await expect
+    .element(confirmation.getByRole('button', { name: 'Delete' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+}
+
 // What a card shows above its text: when it was written, and its badge.
 const NOTE_CARD_TOP = /^\d+ \w+ \d{4}, \d\d:\d\d(Important)?/;
 
@@ -100,7 +115,7 @@ it('asks before deleting a Note, showing the start of its text, with Cancel focu
     .toHaveFocus();
 });
 
-it.for(['Cancel', 'Escape'])(
+it.for(['Cancel', 'Close', 'Escape'])(
   'changes nothing when the User closes the confirmation with %s, and returns focus to the Delete button',
   async (way) => {
     let requestCount = 0;
@@ -117,9 +132,9 @@ it.for(['Cancel', 'Escape'])(
     const confirmation = getConfirmation(screen);
     await expect.element(confirmation).toBeVisible();
 
-    await (way === 'Cancel'
-      ? confirmation.getByRole('button', { name: 'Cancel' }).click()
-      : userEvent.keyboard('{Escape}'));
+    await (way === 'Escape'
+      ? userEvent.keyboard('{Escape}')
+      : confirmation.getByRole('button', { name: way }).click());
 
     await expect.element(confirmation).not.toBeInTheDocument();
     await expect.element(deleteButton).toHaveFocus();
@@ -127,6 +142,86 @@ it.for(['Cancel', 'Escape'])(
     expect(requestCount).toBe(0);
   },
 );
+
+it.for([
+  {
+    left: 'other Notes are left',
+    notes: [RECRUITER_NOTE, INTERVIEW_NOTE],
+    title: 'Notes (1)',
+    nextControl: { role: 'button', name: 'Unmark as important' },
+  },
+  {
+    left: 'it was the last one',
+    notes: [RECRUITER_NOTE],
+    title: 'Notes (0)',
+    nextControl: { role: 'textbox', name: 'New note' },
+  },
+] as const)(
+  'moves focus to the "Notes" heading after a delete with the keyboard when $left, and Tab goes on from there',
+  async ({ notes, title, nextControl }) => {
+    const screen = await renderAcmeNotes({
+      notes: [...notes],
+      handlers: [deletesNote],
+    });
+
+    await deleteNoteWithKeyboard(screen);
+
+    const heading = screen.getByRole('heading', { name: title });
+    await expect.element(heading).toHaveFocus();
+    await expect.element(getToasts(screen)).toMatchTextContent('Note deleted');
+    await userEvent.tab();
+    const next = screen.getByRole(nextControl.role, { name: nextControl.name });
+    await expect.element(next).toHaveFocus();
+    // From code only: Tab back passes the heading by.
+    await userEvent.tab({ shift: true });
+    await expect.element(next).not.toHaveFocus();
+    await expect.element(heading).not.toHaveFocus();
+  },
+);
+
+it('leaves focus where the User moves it while the confirmation is still closing', async () => {
+  const screen = await renderAcmeNotes({ handlers: [deletesNote] });
+  await getDeleteButton({ screen }).click();
+  const confirmation = getConfirmation(screen);
+  const dialog = confirmation.element();
+  await confirmation.getByRole('button', { name: 'Delete' }).click();
+  await expect
+    .poll(() => dialog.hasAttribute('open'), { interval: 10 })
+    .toBe(false);
+  const newNote = screen.getByRole('textbox', { name: 'New note' });
+
+  newNote.element().focus();
+
+  // Held until the confirmation has closed, which is when focus would move.
+  await expect.element(getToasts(screen)).toMatchTextContent('Note deleted');
+  await expect.element(newNote).toHaveFocus();
+});
+
+it('leaves focus where the User has it when a delete fails and the Note shows again', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderAcmeNotes({
+    handlers: [
+      http.delete(NOTE_PATH, async ({ response }) => {
+        await answerAllowed;
+        return response.untyped(answerProblem(SERVER_ERROR));
+      }),
+    ],
+  });
+  await deleteNoteWithKeyboard(screen);
+  await expect
+    .element(screen.getByRole('heading', { name: 'Notes (1)' }))
+    .toHaveFocus();
+  const newNote = screen.getByRole('textbox', { name: 'New note' });
+  await newNote.click();
+
+  allowAnswer();
+
+  await expect
+    .element(getToasts(screen))
+    .toMatchTextContent("Couldn't delete the note. Try again.");
+  expect(getNoteItems(screen).all()).toHaveLength(2);
+  await expect.element(newNote).toHaveFocus();
+});
 
 it('hides the Note before the API answers, whatever reloads the list, and says "Note deleted" once it has', async () => {
   const { answerAllowed, allowAnswer } = holdsAnswer();

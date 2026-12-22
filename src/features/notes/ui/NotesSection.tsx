@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   getLoadFailureReason,
@@ -48,6 +48,7 @@ export function NotesSection({
     error,
     isFetching,
   });
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // Kept while the modal closes, as the form still shows it.
   const [noteToEdit, setNoteToEdit] = useState<Note>();
   const [isEditing, setIsEditing] = useState(false);
@@ -73,7 +74,10 @@ export function NotesSection({
   }
 
   return (
-    <Section title={notes === undefined ? 'Notes' : `Notes (${notes.length})`}>
+    <Section
+      title={notes === undefined ? 'Notes' : `Notes (${notes.length})`}
+      headingRef={headingRef}
+    >
       {notes === undefined && loadError === undefined && (
         <SectionLoading label="Loading the notes" />
       )}
@@ -100,6 +104,7 @@ export function NotesSection({
           isOpen={isEditing}
           note={noteToEdit}
           onClose={() => setIsEditing(false)}
+          focusTargetWithoutNote={headingRef}
           onJobApplicationMissing={onJobApplicationMissing}
         />
       )}
@@ -108,6 +113,7 @@ export function NotesSection({
           note={noteToDelete}
           isOpen={isAskingToDelete}
           onClose={() => setIsAskingToDelete(false)}
+          focusTargetWithoutNote={headingRef}
         />
       )}
     </Section>
