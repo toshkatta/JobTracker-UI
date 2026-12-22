@@ -27,6 +27,8 @@ A local file has nothing that closes it, so its `Status:` line does the job:
 
 A branch starts from an up-to-date `main` and takes as many commits as the work needs; the **User** reviews the pull request commit by commit.
 
+Commits made after the last code review, its own fixes included, are reviewed before `gh pr create`: run step 1 of "Merging the pull request" now, so its findings reach the **User** with the pull request instead of holding up the merge after their review, as in `notes/09`. Step 1 runs again at merge for commits added during the **User**'s review.
+
 Each claim under Evidence names the commit it ran on and states only what was run: "the full suite passed 3 times on the final commit", not "passes". Check each claim against the session before `gh pr create`.
 
 A claim about how the app behaves, anywhere in a pull request, a ticket or a question to the **User**, is run before it is stated: a test, a screenshot, or watching the page. "From reading the code" is only for what neither a test nor the running page can produce; a throwaway test takes under a minute. In `notes/07` a claim labelled that way was wrong. In `job-applications/06` a gap read from the code went into the pull request as fact, and the **User** chose a fix for it; run, the gap wasn't there.
