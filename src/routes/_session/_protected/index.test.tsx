@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { loseConnection } from '@/test/connection.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -360,6 +361,31 @@ it("says the server can't be reached when the list request gets no answer", asyn
     .toBeVisible();
   await expect
     .element(screen.getByRole('button', { name: 'Try again' }))
+    .toBeVisible();
+});
+
+it('still says the server can\'t be reached after "Try again" with the connection lost', async () => {
+  let requestCount = 0;
+  const screen = await renderHome([
+    http.get('/api/job-applications', ({ response }) => {
+      requestCount += 1;
+      return response.untyped(Response.error());
+    }),
+  ]);
+  const tryAgain = screen.getByRole('button', { name: 'Try again' });
+  await expect.element(tryAgain).toBeVisible();
+  loseConnection();
+
+  await tryAgain.click();
+
+  await expect.poll(() => requestCount).toBe(2);
+  await expect.element(tryAgain).toBeEnabled();
+  await expect
+    .element(
+      screen.getByText("Can't reach the server. Check your connection.", {
+        exact: true,
+      }),
+    )
     .toBeVisible();
 });
 

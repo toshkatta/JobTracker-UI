@@ -22,6 +22,12 @@ import styles from './DateTimeField.module.css';
 
 const TIME_STEP_MINUTES = 15;
 
+// On closing, the picker focuses the field from a timer but blurs it on the
+// next frame: a late frame would take the focus away, so it never blurs.
+class FocusKeepingDatePicker extends DatePicker {
+  override deferBlur = () => {};
+}
+
 type DateTimeFieldProps = FieldMessages & {
   // null while empty, or while what was typed can't be read as a date.
   value: Date | null;
@@ -51,7 +57,7 @@ export function DateTimeField({
   disabled,
   ref,
 }: DateTimeFieldProps) {
-  const pickerRef = useRef<DatePicker>(null);
+  const pickerRef = useRef<FocusKeepingDatePicker>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => ({
     focus: () => wrapperRef.current?.querySelector('input')?.focus(),
@@ -82,7 +88,7 @@ export function DateTimeField({
     <Field id={id} label={label} hint={hint} error={error}>
       {(control) => (
         <div ref={wrapperRef}>
-          <DatePicker
+          <FocusKeepingDatePicker
             ref={pickerRef}
             id={control.id}
             name={name}

@@ -11,6 +11,7 @@ import {
   pageOf,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
+import { delayFrames, waitOutLateFrames } from '@/test/lateFrames.ts';
 import {
   answersCurrentUser,
   answersRefresh,
@@ -485,6 +486,28 @@ it('opens the calendar with ↓, and Escape on a day closes only the calendar', 
 
   await expect.element(times).not.toBeInTheDocument();
   await expectStaysOpen(modal);
+  await expect.element(appliedOn).toHaveFocus();
+});
+
+it('keeps focus in Applied On when the calendar closes, however late the next frame is', async () => {
+  freezeDateAt(NOW);
+  const { modal } = await renderCreateModal();
+  const appliedOn = modal.getByRole('textbox', { name: 'Applied On' });
+  const times = modal.getByRole('listbox', { name: 'Time' });
+  delayFrames();
+
+  await appliedOn.click();
+  await expect.element(times).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(times).not.toBeInTheDocument();
+  await waitOutLateFrames();
+  await expect.element(appliedOn).toHaveFocus();
+
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(times).toBeVisible();
+  await times.getByRole('option', { name: '09:00' }).click();
+  await expect.element(times).not.toBeInTheDocument();
+  await waitOutLateFrames();
   await expect.element(appliedOn).toHaveFocus();
 });
 

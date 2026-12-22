@@ -60,6 +60,9 @@ export default defineConfig((configEnv) =>
               name: 'browser',
               setupFiles: ['src/test/setupBrowser.ts'],
               include: ['src/**/*.test.tsx'],
+              // A file's first render also loads its route's code, which on a
+              // busy machine takes longer than the default second.
+              expect: { poll: { timeout: 5000 } },
               browser: {
                 enabled: true,
                 headless: true,
