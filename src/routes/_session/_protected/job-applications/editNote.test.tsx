@@ -90,6 +90,27 @@ function acceptsEdit() {
   return { requests, handler };
 }
 
+// The other Note changes too, so a test can tell that the list was refreshed.
+function fakesInterviewNoteGone() {
+  let isDeletedElsewhere = false;
+  const handlers = [
+    http.get(NOTES_PATH, ({ response }) =>
+      response(200).json(
+        isDeletedElsewhere
+          ? [{ ...RECRUITER_NOTE, content: 'Changed elsewhere too' }]
+          : [RECRUITER_NOTE, INTERVIEW_NOTE],
+      ),
+    ),
+    answersEdit(() => answerProblem(INTERVIEW_NOTE_NOT_FOUND)),
+  ];
+  return {
+    handlers,
+    deleteElsewhere: () => {
+      isDeletedElsewhere = true;
+    },
+  };
+}
+
 it('opens the edit modal filled in with the Note, leaving the URL as it was', async () => {
   const { screen, content, important } = await renderEditModal();
 
@@ -289,21 +310,10 @@ it.for([
 );
 
 it('says the Note no longer exists once the modal has closed, and refreshes the list, when it was deleted elsewhere', async () => {
-  let isDeletedElsewhere = false;
-  const { screen, modal, content, save } = await renderEditModal({
-    handlers: [
-      http.get(NOTES_PATH, ({ response }) =>
-        response(200).json(
-          isDeletedElsewhere
-            ? [{ ...RECRUITER_NOTE, content: 'Changed elsewhere too' }]
-            : [RECRUITER_NOTE, INTERVIEW_NOTE],
-        ),
-      ),
-      answersEdit(() => answerProblem(INTERVIEW_NOTE_NOT_FOUND)),
-    ],
-  });
+  const { handlers, deleteElsewhere } = fakesInterviewNoteGone();
+  const { screen, modal, content, save } = await renderEditModal({ handlers });
   await content.fill(EDITED_CONTENT);
-  isDeletedElsewhere = true;
+  deleteElsewhere();
 
   await save.click();
 
@@ -314,6 +324,20 @@ it('says the Note no longer exists once the modal has closed, and refreshes the 
   await expect
     .element(getNoteItems(screen))
     .toMatchTextContent('Changed elsewhere too');
+});
+
+it('moves focus to the "Notes" heading once the modal has closed when the Note was deleted elsewhere', async () => {
+  const { handlers, deleteElsewhere } = fakesInterviewNoteGone();
+  const { screen, modal, content } = await renderEditModal({ handlers });
+  await content.fill(EDITED_CONTENT);
+  deleteElsewhere();
+
+  await userEvent.keyboard('{Control>}{Enter}{/Control}');
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('heading', { name: 'Notes (1)' }))
+    .toHaveFocus();
 });
 
 it('sends the User to the list with a message, without asking to discard, when the Job Application is gone', async () => {

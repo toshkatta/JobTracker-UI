@@ -43,6 +43,9 @@ type ModalProps = {
   // Takes focus when the modal opens; otherwise the content's first focusable
   // element does, such as a form's first field, rather than the close button.
   initialFocusRef?: RefObject<HTMLElement | null>;
+  // Takes focus once the modal has closed when the opener is gone, as a deleted
+  // item's button is: the heading of the section it was in.
+  focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
   // On narrow screens, as form modals do, so their fields have room.
   shouldFillNarrowScreen?: boolean;
   children: ReactNode;
@@ -57,6 +60,7 @@ export function Modal({
   onRequestClose,
   onClosed,
   initialFocusRef,
+  focusTargetWithoutOpener,
   shouldFillNarrowScreen = false,
   children,
 }: ModalProps) {
@@ -71,6 +75,11 @@ export function Modal({
     element?.focus();
   });
   const finishClosing = useEffectEvent(() => {
+    // Not when the opener has it back, or the User has moved it on meanwhile.
+    if (document.activeElement === document.body) {
+      // No scrolling, as when the browser returns focus to an opener.
+      focusTargetWithoutOpener?.current?.focus({ preventScroll: true });
+    }
     onClosed?.();
   });
 

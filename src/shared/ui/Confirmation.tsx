@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import { Button } from './Button.tsx';
 import { ErrorMessage } from './ErrorMessage.tsx';
@@ -26,6 +26,8 @@ type ConfirmationProps = {
   action: ConfirmationAction;
   // Cancel, Escape, the close button, or a finished action.
   onClose: () => void;
+  // As in Modal: for an action that takes the opener away.
+  focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
 };
 
 type ActionState =
@@ -43,6 +45,7 @@ export function Confirmation({
   confirmLabel,
   action,
   onClose,
+  focusTargetWithoutOpener,
 }: ConfirmationProps) {
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const afterCloseRef = useRef<() => void>(undefined);
@@ -86,6 +89,7 @@ export function Confirmation({
       onRequestClose={requestClose}
       onClosed={finishClosing}
       initialFocusRef={cancelButtonRef}
+      focusTargetWithoutOpener={focusTargetWithoutOpener}
     >
       {actionState.phase === 'failed' && (
         <ErrorMessage>{actionState.message}</ErrorMessage>

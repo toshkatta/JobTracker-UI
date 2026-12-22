@@ -3,7 +3,9 @@
   gap: var(--space-4);
 }
 
+/* As wide as its text, so the focus outline is too. */
 .title {
+  justify-self: start;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-lg);
 }
