@@ -80,15 +80,32 @@ async function updateSavedNotes({
   queryClient,
   jobApplicationId,
   update,
-}: {
-  queryClient: QueryClient;
-  jobApplicationId: string;
+  shouldReload = false,
+}: NotesOfJobApplication & {
   update: (notes: Note[]) => Note[];
+  shouldReload?: boolean;
 }) {
   const { queryKey } = noteQueries.list(jobApplicationId);
+  const isListBeingFetched = queryClient.isFetching({ queryKey }) > 0;
   // A refetch asked before the change was saved would undo it on arrival.
   await queryClient.cancelQueries({ queryKey });
   queryClient.setQueryData(queryKey, (notes) => notes && update(notes));
+  // The cancelled refetch may have been bringing changes made elsewhere.
+  if (shouldReload || isListBeingFetched) {
+    reloadNotes({ queryClient, jobApplicationId });
+  }
+}
+
+type NotesOfJobApplication = {
+  queryClient: QueryClient;
+  jobApplicationId: string;
+};
+
+// Shows what else changed. If the Job Application is gone, this request gets a
+// 404, and its page, if still open, goes to the list.
+function reloadNotes({ queryClient, jobApplicationId }: NotesOfJobApplication) {
+  const { queryKey } = noteQueries.list(jobApplicationId);
+  void queryClient.invalidateQueries({ queryKey });
 }
 
 // `noteNotFound` and `jobApplicationNotFound`: as when deleting a Note.
@@ -114,7 +131,7 @@ export function useFlagNote(noteId: string) {
     onSuccess: async (result, { note }) => {
       await updateNotesAfterSave({ queryClient, note, result });
       if (result.outcome === 'jobApplicationNotFound') {
-        reloadNotes({ queryClient, note });
+        reloadNotes({ queryClient, jobApplicationId: note.jobApplicationId });
       }
     },
   });
@@ -209,10 +226,7 @@ async function updateNotesAfterSave({
 }: NoteChange & { result: SaveNoteOutcome }) {
   const cacheUpdates = {
     saved: replaceNote,
-    noteNotFound: async (change) => {
-      await removeNote(change);
-      reloadNotes(change);
-    },
+    noteNotFound: (change) => removeNote({ ...change, shouldReload: true }),
     // The caller has the page leave, each at its own moment.
     jobApplicationNotFound: () => {},
     rejected: () => {},
@@ -268,10 +282,11 @@ export function useDeleteNote(noteId: string) {
       if (outcome === 'unreachable' || outcome === 'failed') {
         return;
       }
-      await removeNote({ queryClient, note });
-      if (outcome !== 'deleted') {
-        reloadNotes({ queryClient, note });
-      }
+      await removeNote({
+        queryClient,
+        note,
+        shouldReload: outcome !== 'deleted',
+      });
     },
   });
 }
@@ -339,17 +354,15 @@ function getNotFoundOutcome(problem: Problem | undefined) {
     : 'failed';
 }
 
-function removeNote({ queryClient, note }: NoteChange) {
+function removeNote({
+  queryClient,
+  note,
+  shouldReload,
+}: NoteChange & { shouldReload: boolean }) {
   return updateSavedNotes({
     queryClient,
     jobApplicationId: note.jobApplicationId,
     update: (notes) => notes.filter(({ id }) => id !== note.id),
+    shouldReload,
   });
-}
-
-// Shows what else changed. When the Job Application is gone it gets a 404 too,
-// which sends its page, if still on screen, to the list.
-function reloadNotes({ queryClient, note }: NoteChange) {
-  const { queryKey } = noteQueries.list(note.jobApplicationId);
-  void queryClient.invalidateQueries({ queryKey });
 }

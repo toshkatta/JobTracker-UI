@@ -42,3 +42,13 @@ export function answersNotes(notes: Note[]) {
 export function getNoteItems(screen: Screen) {
   return screen.getByRole('list', { name: 'Notes' }).getByRole('listitem');
 }
+
+export function getNote({
+  screen,
+  content,
+}: {
+  screen: Screen;
+  content: string;
+}) {
+  return getNoteItems(screen).filter({ hasText: content });
+}

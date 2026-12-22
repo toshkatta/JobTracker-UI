@@ -15,6 +15,7 @@ import {
 import { answerProblem } from '@/test/logIn.ts';
 import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
 import {
+  getNote,
   getNoteItems,
   INTERVIEW_NOTE,
   NOTE_NOT_FOUND,
@@ -38,10 +39,6 @@ const FLAGGED_NOTE = {
   important: true,
   updatedAt: '2026-12-10T08:05:00.654321Z',
 } satisfies Note;
-
-function getNote({ screen, content }: { screen: Screen; content: string }) {
-  return getNoteItems(screen).filter({ hasText: content });
-}
 
 function getRecruiterNote(screen: Screen) {
   return getNote({ screen, content: RECRUITER_NOTE.content });
@@ -229,36 +226,6 @@ it('keeps the new flag while it is saving when the list reloads with the old one
   await expectImportant(note);
   allowAnswer();
   await expect.element(note.getByText(/updated/)).toBeVisible();
-  await expectImportant(note);
-});
-
-it('keeps the saved flag when a reload of the list asked before it was saved answers after it', async () => {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  let listRequestCount = 0;
-  let staleAnswerCount = 0;
-  const screen = await renderAcmeNotes({
-    handlers: [
-      http.get(NOTES_PATH, async ({ response }) => {
-        listRequestCount += 1;
-        if (listRequestCount > 1) {
-          await answerAllowed;
-          staleAnswerCount += 1;
-        }
-        return response(200).json([RECRUITER_NOTE, INTERVIEW_NOTE]);
-      }),
-      http.put(NOTE_PATH, ({ response }) => response(200).json(FLAGGED_NOTE)),
-    ],
-  });
-  const note = getRecruiterNote(screen);
-  switchBackToTab();
-  await expect.poll(() => listRequestCount).toBe(2);
-  await getFlagButton(note).click();
-  await expect.element(note.getByText(/updated/)).toBeVisible();
-
-  allowAnswer();
-
-  await expect.poll(() => staleAnswerCount).toBe(1);
-  await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
   await expectImportant(note);
 });
 

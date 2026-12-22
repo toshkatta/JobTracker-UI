@@ -3,7 +3,7 @@ import { http } from './http.ts';
 import { ACME, ACME_NOT_FOUND } from './jobApplications.ts';
 import { answerProblem } from './logIn.ts';
 import {
-  getNoteItems,
+  getNote,
   INTERVIEW_NOTE,
   NOTE_PATH,
   NOTES_PATH,
@@ -14,8 +14,7 @@ import type { renderRoute } from './renderRoute.tsx';
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
 export async function deleteRecruiterNote(screen: Screen) {
-  await getNoteItems(screen)
-    .filter({ hasText: RECRUITER_NOTE.content })
+  await getNote({ screen, content: RECRUITER_NOTE.content })
     .getByRole('button', { name: 'Delete note' })
     .click();
   await screen

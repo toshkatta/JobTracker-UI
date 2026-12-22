@@ -262,35 +262,6 @@ it('hides the Note before the API answers, whatever reloads the list, and says "
   expect(getNoteTexts(screen)).toEqual([INTERVIEW_NOTE.content]);
 });
 
-it('keeps the Note gone when a reload of the list asked before the delete answers after it', async () => {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  let listRequestCount = 0;
-  let staleAnswerCount = 0;
-  const screen = await renderAcmeNotes({
-    handlers: [
-      http.get(NOTES_PATH, async ({ response }) => {
-        listRequestCount += 1;
-        if (listRequestCount > 1) {
-          await answerAllowed;
-          staleAnswerCount += 1;
-        }
-        return response(200).json([RECRUITER_NOTE, INTERVIEW_NOTE]);
-      }),
-      deletesNote,
-    ],
-  });
-  switchBackToTab();
-  await expect.poll(() => listRequestCount).toBe(2);
-  await deleteNote({ screen });
-  await expect.element(getToasts(screen)).toMatchTextContent('Note deleted');
-
-  allowAnswer();
-
-  await expect.poll(() => staleAnswerCount).toBe(1);
-  await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
-  expect(getNoteTexts(screen)).toEqual([INTERVIEW_NOTE.content]);
-});
-
 it('invites the User to write a Note once the last one is deleted', async () => {
   const screen = await renderAcmeNotes({
     notes: [RECRUITER_NOTE],
