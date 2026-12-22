@@ -41,6 +41,10 @@ type RenderRouteOptions = Parameters<typeof renderRoute>[0];
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
 const answersList = answersJobApplications(pageOf({ content: [ACME] }));
+const HALF_WRITTEN_NOTE = 'Half a thou';
+const EDITED_COMPANY = 'Acme Labs';
+// Long enough for a request, or its answer, to get through.
+const REQUEST_SETTLE_MS = 200;
 
 // Keeps the Notes it is sent, as the API does.
 function fakesNotesApi({ saved = [RECRUITER_NOTE] }: { saved?: Note[] } = {}) {
@@ -98,6 +102,13 @@ function refusesNote(answer: () => Response) {
   ];
 }
 
+function acceptsNoteOnce(answerAllowed: Promise<void>) {
+  return http.post(NOTES_PATH, async ({ response }) => {
+    await answerAllowed;
+    return response(201).json(INTERVIEW_NOTE);
+  });
+}
+
 function getAddButton(screen: Screen) {
   return screen.getByRole('button', { name: 'Add note' });
 }
@@ -105,13 +116,7 @@ function getAddButton(screen: Screen) {
 async function saveNoteBehindEditModal() {
   const { answerAllowed, allowAnswer } = holdsAnswer();
   const { screen, content } = await renderComposer({
-    handlers: [
-      answersNotes([RECRUITER_NOTE]),
-      http.post(NOTES_PATH, async ({ response }) => {
-        await answerAllowed;
-        return response(201).json(INTERVIEW_NOTE);
-      }),
-    ],
+    handlers: [answersNotes([RECRUITER_NOTE]), acceptsNoteOnce(answerAllowed)],
   });
   await content.fill(INTERVIEW_NOTE.content);
   await getAddButton(screen).click();
@@ -121,6 +126,59 @@ async function saveNoteBehindEditModal() {
   allowAnswer();
   await expect.poll(() => getNoteItems(screen).all().length).toBe(2);
   return { screen, modal };
+}
+
+function countsLogouts() {
+  let requestCount = 0;
+  const handler = http.post('/api/auth/web/logout', ({ response }) => {
+    requestCount += 1;
+    return response(204).empty();
+  });
+  return { getRequestCount: () => requestCount, handler };
+}
+
+function getLogOutButton(screen: Screen) {
+  return screen.getByRole('button', { name: 'Log out' });
+}
+
+function getLoginHeading(screen: Screen) {
+  return screen.getByRole('heading', { level: 1, name: 'Log in' });
+}
+
+// A half-written Note on the detail page, reached from the list, so back leads
+// there.
+async function renderHalfWrittenNoteFromList({
+  handlers = [],
+}: {
+  handlers?: RenderRouteOptions['handlers'];
+} = {}) {
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      ...handlers,
+      ...fakesNotesApi().handlers,
+      answersAcme,
+      answersList,
+    ],
+    shouldUseBrowserHistory: true,
+  });
+  await screen.getByRole('link', { name: /^Acme/ }).click();
+  const content = getContent(screen);
+  await content.fill(HALF_WRITTEN_NOTE);
+  return { screen, content };
+}
+
+async function renderUnsavedNoteBehindUnsavedEdit(
+  options?: Parameters<typeof renderHalfWrittenNoteFromList>[0],
+) {
+  const { screen } = await renderHalfWrittenNoteFromList(options);
+  await screen.getByRole('button', { name: 'Edit' }).click();
+  const modal = screen.getByRole('dialog', { name: 'Edit job application' });
+  const company = modal.getByRole('textbox', { name: 'Company' });
+  await company.fill(EDITED_COMPANY);
+  return { screen, modal, company };
 }
 
 it.for([
@@ -382,7 +440,7 @@ it('sends the User to the list with a message, without asking to discard, when t
 it('asks before the back link leaves a half-written Note, and "Keep editing" returns to it', async () => {
   const { handlers } = fakesNotesApi();
   const { screen, content } = await renderComposer({ handlers });
-  await content.fill('Half a thou');
+  await content.fill(HALF_WRITTEN_NOTE);
 
   await screen.getByRole('link', { name: 'Back to the list' }).click();
 
@@ -390,14 +448,14 @@ it('asks before the back link leaves a half-written Note, and "Keep editing" ret
   await expect.element(confirmation).toBeVisible();
   await confirmation.getByRole('button', { name: 'Keep editing' }).click();
   await expect.element(confirmation).not.toBeInTheDocument();
-  await expect.element(content).toHaveValue('Half a thou');
+  await expect.element(content).toHaveValue(HALF_WRITTEN_NOTE);
   expect(screen.router.state.location.pathname).toBe(ACME_PATH);
 });
 
 it('follows the back link on "Discard"', async () => {
   const { handlers } = fakesNotesApi();
   const { screen, content } = await renderComposer({ handlers });
-  await content.fill('Half a thou');
+  await content.fill(HALF_WRITTEN_NOTE);
   await screen.getByRole('link', { name: 'Back to the list' }).click();
   const navigated = nextResolvedLocation(screen.router);
 
@@ -410,20 +468,7 @@ it('follows the back link on "Discard"', async () => {
 });
 
 it('asks before the browser back button leaves a half-written Note, and goes back on "Discard"', async () => {
-  const { handlers } = fakesNotesApi();
-  const screen = await renderRoute({
-    url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      ...handlers,
-      answersAcme,
-      answersList,
-    ],
-    shouldUseBrowserHistory: true,
-  });
-  await screen.getByRole('link', { name: /^Acme/ }).click();
-  await getContent(screen).fill('Half a thou');
+  const { screen } = await renderHalfWrittenNoteFromList();
 
   screen.router.history.back();
 
@@ -438,7 +483,7 @@ it('asks before the browser back button leaves a half-written Note, and goes bac
 it('leaves without asking when the box is empty again', async () => {
   const { handlers } = fakesNotesApi();
   const { screen, content } = await renderComposer({ handlers });
-  await content.fill('Half a thou');
+  await content.fill(HALF_WRITTEN_NOTE);
   await content.fill('');
 
   await screen.getByRole('link', { name: 'Back to the list' }).click();
@@ -457,7 +502,7 @@ it('leaves without asking once the Job Application is deleted, whatever is in th
       ),
     ],
   });
-  await content.fill('Half a thou');
+  await content.fill(HALF_WRITTEN_NOTE);
   await screen.getByRole('button', { name: 'Delete' }).click();
 
   await screen
@@ -474,19 +519,227 @@ it('leaves without asking once the Job Application is deleted, whatever is in th
   expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
 });
 
-it('logs out without asking, whatever is in the box', async () => {
-  const { handlers } = fakesNotesApi();
+it('asks before "Log out" loses a half-written Note, sending nothing until "Discard"', async () => {
+  const logouts = countsLogouts();
   const { screen, content } = await renderComposer({
-    handlers: [...handlers, acceptsLogout],
+    handlers: [...fakesNotesApi().handlers, logouts.handler],
   });
-  await content.fill('Half a thou');
+  await content.fill(HALF_WRITTEN_NOTE);
 
-  await screen.getByRole('button', { name: 'Log out' }).click();
+  await getLogOutButton(screen).click();
 
+  const confirmation = getDiscardConfirmation(screen);
+  await expect.element(confirmation).toBeVisible();
+  // Long enough for a request sent without waiting to arrive.
+  await expectStaysOpen(confirmation);
+  expect(logouts.getRequestCount()).toBe(0);
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+  await expect.element(getLoginHeading(screen)).toBeVisible();
+  expect(logouts.getRequestCount()).toBe(1);
+  await expect.element(confirmation).not.toBeInTheDocument();
+});
+
+it('stays logged in with the half-written Note on "Keep editing" after "Log out"', async () => {
+  const logouts = countsLogouts();
+  const { screen, content } = await renderComposer({
+    handlers: [...fakesNotesApi().handlers, logouts.handler],
+  });
+  await content.fill(HALF_WRITTEN_NOTE);
+  await getLogOutButton(screen).click();
+  const confirmation = getDiscardConfirmation(screen);
+
+  await confirmation.getByRole('button', { name: 'Keep editing' }).click();
+
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expect.element(content).toHaveValue(HALF_WRITTEN_NOTE);
+  await expect.element(getLogOutButton(screen)).toBeEnabled();
+  expect(logouts.getRequestCount()).toBe(0);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+});
+
+it.for([
+  {
+    failure: 'answered with 500',
+    answer: () =>
+      HttpResponse.json(SERVER_ERROR, { status: 500, headers: problemHeaders }),
+  },
+  { failure: 'not answered', answer: () => HttpResponse.error() },
+])(
+  'keeps the half-written Note when the logout is $failure after "Discard"',
+  async ({ answer }) => {
+    const { screen, content } = await renderComposer({
+      handlers: [
+        ...fakesNotesApi().handlers,
+        http.post('/api/auth/web/logout', ({ response }) =>
+          response.untyped(answer()),
+        ),
+      ],
+    });
+    await content.fill(HALF_WRITTEN_NOTE);
+    await getLogOutButton(screen).click();
+
+    await getDiscardConfirmation(screen)
+      .getByRole('button', { name: 'Discard' })
+      .click();
+
+    await expect
+      .element(getToasts(screen))
+      .toMatchTextContent("Couldn't log out. Try again.");
+    await expect.element(content).toHaveValue(HALF_WRITTEN_NOTE);
+    await expect.element(getLogOutButton(screen)).toBeEnabled();
+    expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+  },
+);
+
+it('refuses back without asking until the logout is answered, and asks again once it has failed', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const { screen, content } = await renderHalfWrittenNoteFromList({
+    handlers: [
+      http.post('/api/auth/web/logout', async ({ response }) => {
+        await answerAllowed;
+        return response.untyped(HttpResponse.error());
+      }),
+    ],
+  });
+  await getLogOutButton(screen).click();
+  const confirmation = getDiscardConfirmation(screen);
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+  await expect.element(confirmation).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
-    .toBeVisible();
+    .element(getLogOutButton(screen))
+    .toHaveAttribute('aria-busy', 'true');
+
+  screen.router.history.back();
+
+  await new Promise((resolve) => setTimeout(resolve, REQUEST_SETTLE_MS));
+  expect(confirmation.all()).toHaveLength(0);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+  allowAnswer();
+  await expect
+    .element(getToasts(screen))
+    .toMatchTextContent("Couldn't log out. Try again.");
+  await expect.element(content).toHaveValue(HALF_WRITTEN_NOTE);
+  screen.router.history.back();
+  await expect.element(confirmation).toBeVisible();
+});
+
+it('logs out without asking when the box is empty', async () => {
+  const { screen } = await renderComposer({
+    handlers: [...fakesNotesApi().handlers, acceptsLogout],
+  });
+
+  await getLogOutButton(screen).click();
+
+  await expect.element(getLoginHeading(screen)).toBeVisible();
   expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
+});
+
+it('does nothing on "Log out" while a Note saves', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const logouts = countsLogouts();
+  const { screen, content } = await renderComposer({
+    handlers: [
+      answersNotes([RECRUITER_NOTE]),
+      acceptsNoteOnce(answerAllowed),
+      logouts.handler,
+    ],
+  });
+  await content.fill(INTERVIEW_NOTE.content);
+  const add = getAddButton(screen);
+  await add.click();
+  await expect.element(add).toHaveAttribute('aria-busy', 'true');
+
+  await getLogOutButton(screen).click();
+
+  await new Promise((resolve) => setTimeout(resolve, REQUEST_SETTLE_MS));
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
+  allowAnswer();
+  await expect.element(getToasts(screen)).toMatchTextContent('Note added');
+  expect(logouts.getRequestCount()).toBe(0);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+});
+
+it('drops the question when the session ends in another tab while it shows', async () => {
+  const otherTab = openOtherTab();
+  const { screen, content } = await renderComposer({
+    handlers: fakesNotesApi().handlers,
+  });
+  await content.fill(HALF_WRITTEN_NOTE);
+  await screen.getByRole('link', { name: 'Back to the list' }).click();
+  const confirmation = getDiscardConfirmation(screen);
+  await expect.element(confirmation).toBeVisible();
+
+  await otherTab.logOut();
+
+  await expect.element(getLoginHeading(screen)).toBeVisible();
+  await expect.element(confirmation).not.toBeInTheDocument();
+});
+
+it('asks once when back would lose both a half-written Note and unsaved edits, and "Keep editing" keeps both', async () => {
+  const { screen, modal, company } = await renderUnsavedNoteBehindUnsavedEdit();
+
+  screen.router.history.back();
+
+  const confirmation = getDiscardConfirmation(screen);
+  await confirmation.getByRole('button', { name: 'Keep editing' }).click();
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+  expect(confirmation.all()).toHaveLength(0);
+  await expect.element(company).toHaveValue(EDITED_COMPANY);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+  await expect.element(getContent(screen)).toHaveValue(HALF_WRITTEN_NOTE);
+});
+
+it('goes back on one "Discard" with both a half-written Note and unsaved edits', async () => {
+  const { screen } = await renderUnsavedNoteBehindUnsavedEdit();
+  screen.router.history.back();
+  const confirmation = getDiscardConfirmation(screen);
+  const navigated = nextResolvedLocation(screen.router);
+
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+
+  expect((await navigated).href).toBe('/');
+  await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
+  await expect.element(confirmation).not.toBeInTheDocument();
+});
+
+it('keeps the half-written Note on "Discard" after Escape in the edit modal', async () => {
+  const { screen, modal } = await renderUnsavedNoteBehindUnsavedEdit();
+  await userEvent.keyboard('{Escape}');
+
+  await getDiscardConfirmation(screen)
+    .getByRole('button', { name: 'Discard' })
+    .click();
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.element(getContent(screen)).toHaveValue(HALF_WRITTEN_NOTE);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+});
+
+it('refuses back without asking while the edit modal saves, with a half-written Note behind it', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const { screen, modal } = await renderUnsavedNoteBehindUnsavedEdit({
+    handlers: [
+      http.put('/api/job-applications/{id}', async ({ response }) => {
+        await answerAllowed;
+        return response(200).json({ ...ACME, company: EDITED_COMPANY });
+      }),
+    ],
+  });
+  const save = modal.getByRole('button', { name: 'Save changes' });
+  await save.click();
+  await expect.element(save).toHaveAttribute('aria-busy', 'true');
+
+  screen.router.history.back();
+
+  await expectStaysOpen(modal);
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+  allowAnswer();
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.element(getContent(screen)).toHaveValue(HALF_WRITTEN_NOTE);
 });
 
 it('keeps the new Note when a refresh of the Notes asked before it was saved answers after', async () => {
@@ -517,8 +770,7 @@ it('keeps the new Note when a refresh of the Notes asked before it was saved ans
   allowAnswer();
 
   await expect.poll(() => staleAnswerCount).toBe(1);
-  // Long enough for the stale answer to reach the page.
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await new Promise((resolve) => setTimeout(resolve, REQUEST_SETTLE_MS));
   await expect
     .element(getNoteItems(screen).nth(1))
     .toMatchTextContent(INTERVIEW_NOTE.content);
@@ -537,7 +789,7 @@ it('shows "Note added" only once the edit modal opened meanwhile has closed', as
 
 it('still holds "Note added" when the discard confirmation closes on top of the edit modal', async () => {
   const { screen, modal } = await saveNoteBehindEditModal();
-  await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Labs');
+  await modal.getByRole('textbox', { name: 'Company' }).fill(EDITED_COMPANY);
   await modal.getByRole('button', { name: 'Cancel' }).click();
   const confirmation = getDiscardConfirmation(screen);
   await confirmation.getByRole('button', { name: 'Keep editing' }).click();

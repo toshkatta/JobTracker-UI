@@ -23,10 +23,12 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 - Enter submits the form from any single-line field: validation runs first, and data is sent only if everything is valid. In a multi-line field Enter inserts a new line and Ctrl/Cmd+Enter submits. A select isn't a single-line field: Enter opens its list and picks an option.
 - On a failed validation, focus moves to the first invalid field and its error is announced.
 - A form error is read out once, when it appears. A part that changes while it shows, such as a countdown, sits in an `aria-live="off"` span, so the change isn't read out again on every tick but can still be read on demand.
-- While submitting, the submit button is disabled and shows progress, and the form can't be closed: a navigation, such as the back button, is refused without asking.
+- While submitting, the submit button is disabled and shows progress, and the form can't be closed: a navigation, such as the back button, is refused without asking, and "Log out" does nothing.
 - A form that creates or edits data has unsaved changes when its values differ from the ones it opened with (typing and then undoing doesn't count). Leaving it with unsaved changes asks first, by any route: Escape, close button, back button, an in-app link, or a programmatic navigation. The in-app cases show the discard confirmation ("Discard changes?" with "Keep editing" and "Discard"). "Discard" closes the form and lets the navigation go on, so a form also closes when the navigation stays on its page, as back from a filtered list to the list does. Reloading or closing the tab uses the browser's own prompt.
+- Leaving the page asks once for the whole page, whatever holds the changes: "Keep editing" keeps every form as it was, and "Discard" drops them all. A modal's own close (Escape, the close button, Cancel) asks about that modal only, and its "Discard" leaves the rest of the page alone.
+- "Log out" with unsaved changes asks the same question before the session ends, so "Keep editing" sends nothing. "Discard" sends the logout, and the changes go only with the page: when the logout fails, they are still there. Until it is answered, a navigation that would lose them is refused without asking.
 - Login and register forms don't have the unsaved-changes guard.
-- Forced navigations skip the unsaved-changes guard: the session ended, another **User** logged in in another tab, or the thing being edited no longer exists. The changes can't be saved anyway.
+- Forced navigations skip the unsaved-changes guard: the session ended (going to login once a logout has succeeded included), another **User** logged in in another tab, or the thing being edited no longer exists. The changes can't be saved anyway.
 
 ## Notifications and loading
 

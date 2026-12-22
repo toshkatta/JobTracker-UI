@@ -9,7 +9,6 @@ import {
 import { Button } from '@/shared/ui/Button.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
-import { DiscardConfirmation } from '@/shared/ui/DiscardConfirmation.tsx';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage.tsx';
 import { Form } from '@/shared/ui/Form.tsx';
 import { FormFooter } from '@/shared/ui/FormFooter.tsx';
@@ -58,7 +57,7 @@ export function NoteComposer({
     defaultValues: EMPTY_NOTE_FORM,
   });
   const content = useWatch({ control, name: 'content' });
-  const guard = useUnsavedChangesGuard({
+  useUnsavedChangesGuard({
     isOpen: true,
     hasUnsavedChanges: isDirty,
     isSubmitting,
@@ -117,7 +116,6 @@ export function NoteComposer({
 
   return (
     <Card>
-      <DiscardConfirmation guard={guard} />
       <Form onSubmit={(event) => void submitNote(event)}>
         {errors.root?.message !== undefined && (
           <ErrorMessage>{errors.root.message}</ErrorMessage>

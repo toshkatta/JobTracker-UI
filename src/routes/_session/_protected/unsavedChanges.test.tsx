@@ -203,7 +203,24 @@ it('goes back on "Discard" after the back button', async () => {
   expect((await navigated).href).toBe('/');
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
   expect(modal.query()).toBeNull();
-  expect(confirmation.query()).toBeNull();
+  await expect.element(confirmation).not.toBeInTheDocument();
+});
+
+it('asks once when the back button is pressed while the form already asks, and goes back on "Discard"', async () => {
+  const { screen, modal } = await renderEditModalFromList();
+  await modal.getByRole('textbox', { name: 'Company' }).fill('Acme Corp');
+  await userEvent.keyboard('{Escape}');
+  const confirmation = getDiscardConfirmation(screen);
+  await expect.element(confirmation).toBeVisible();
+
+  screen.router.history.back();
+
+  await expectStaysOpen(confirmation);
+  expect(confirmation.all()).toHaveLength(1);
+  const navigated = nextResolvedLocation(screen.router);
+  await confirmation.getByRole('button', { name: 'Discard' }).click();
+  expect((await navigated).href).toBe('/');
+  await expect.element(confirmation).not.toBeInTheDocument();
 });
 
 it('goes back without asking from an unchanged form', async () => {

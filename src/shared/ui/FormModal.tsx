@@ -1,7 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
 
 import { Button } from './Button.tsx';
-import { DiscardConfirmation } from './DiscardConfirmation.tsx';
 import { ErrorMessage } from './ErrorMessage.tsx';
 import { Form } from './Form.tsx';
 import { Modal } from './Modal.tsx';
@@ -38,7 +37,7 @@ export function FormModal({
   formError,
   children,
 }: FormModalProps) {
-  const guard = useUnsavedChangesGuard({
+  const { requestClose } = useUnsavedChangesGuard({
     isOpen,
     hasUnsavedChanges,
     isSubmitting,
@@ -46,30 +45,25 @@ export function FormModal({
   });
 
   return (
-    <>
-      {/* First, so it closes first and hands focus back to the form before
-          the form hands it to its opener. */}
-      <DiscardConfirmation guard={guard} />
-      <Modal
-        isOpen={isOpen}
-        title={title}
-        onRequestClose={guard.requestClose}
-        onClosed={onClosed}
-        shouldFillNarrowScreen
-      >
-        <Form onSubmit={onSubmit}>
-          {formError !== undefined && <ErrorMessage>{formError}</ErrorMessage>}
-          {children}
-          <ModalActions>
-            <Button onClick={guard.requestClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
-              {submitLabel}
-            </Button>
-          </ModalActions>
-        </Form>
-      </Modal>
-    </>
+    <Modal
+      isOpen={isOpen}
+      title={title}
+      onRequestClose={() => void requestClose()}
+      onClosed={onClosed}
+      shouldFillNarrowScreen
+    >
+      <Form onSubmit={onSubmit}>
+        {formError !== undefined && <ErrorMessage>{formError}</ErrorMessage>}
+        {children}
+        <ModalActions>
+          <Button onClick={() => void requestClose()} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            {submitLabel}
+          </Button>
+        </ModalActions>
+      </Form>
+    </Modal>
   );
 }

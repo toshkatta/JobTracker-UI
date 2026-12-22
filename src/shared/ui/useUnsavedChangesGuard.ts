@@ -1,5 +1,6 @@
-import { useBlocker } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent } from 'react';
+
+import { useUnsavedChanges } from './unsavedChanges.ts';
 
 type UnsavedChangesGuardOptions = {
   isOpen: boolean;
@@ -8,58 +9,40 @@ type UnsavedChangesGuardOptions = {
   close: () => void;
 };
 
-// Asks before an open form's unsaved changes go: on a close request and on any
-// navigation without `ignoreBlocker`; reload and closing the tab, natively.
+// Reports an open form's unsaved changes, so leaving the page asks first, and
+// returns the form's own close request, which asks about this form alone.
 export function useUnsavedChangesGuard({
   isOpen,
   hasUnsavedChanges,
   isSubmitting,
   close,
 }: UnsavedChangesGuardOptions) {
-  const [isAskingToClose, setIsAskingToClose] = useState(false);
-  const blocker = useBlocker({
-    shouldBlockFn: blockEveryNavigation,
-    disabled: !isOpen || !hasUnsavedChanges || isSubmitting,
-    withResolver: true,
-  });
-  // A form can't close while saving, so nothing leaves it then, unasked.
-  useBlocker({
-    shouldBlockFn: blockEveryNavigation,
-    disabled: !isOpen || !isSubmitting,
+  const { reportForm, askToDiscard } = useUnsavedChanges();
+  const discard = useEffectEvent(() => {
+    close();
   });
 
-  function requestClose() {
+  useEffect(() => {
+    if (!isOpen || (!hasUnsavedChanges && !isSubmitting)) {
+      return;
+    }
+    return reportForm({
+      isSaving: isSubmitting,
+      hasUnsavedChanges,
+      discard: () => {
+        discard();
+      },
+    });
+  }, [isOpen, hasUnsavedChanges, isSubmitting, reportForm]);
+
+  async function requestClose() {
     if (isSubmitting) {
       return;
     }
-    if (hasUnsavedChanges) {
-      setIsAskingToClose(true);
-      return;
+    if (!hasUnsavedChanges || (await askToDiscard())) {
+      close();
     }
-    close();
   }
 
-  // Closes too when the navigation stays on the page, as back within the list.
-  function discard() {
-    close();
-    blocker.proceed?.();
-  }
-
-  // Also after `discard`, where it changes nothing more.
-  function keepEditing() {
-    setIsAskingToClose(false);
-    blocker.reset?.();
-  }
-
-  return {
-    requestClose,
-    isAskingToDiscard:
-      isOpen && (isAskingToClose || blocker.status === 'blocked'),
-    discard,
-    keepEditing,
-  };
-}
-
-function blockEveryNavigation() {
-  return true;
+  return { requestClose };
 }
