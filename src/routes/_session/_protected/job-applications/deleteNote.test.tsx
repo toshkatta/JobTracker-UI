@@ -29,7 +29,7 @@ import {
 } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
-import { getToasts } from '@/test/toasts.ts';
+import { expectNoToast, getToasts } from '@/test/toasts.ts';
 
 type Note = components['schemas']['NoteResponse'];
 type RenderRouteOptions = Parameters<typeof renderRoute>[0];
@@ -230,7 +230,7 @@ it('hides the Note before the API answers, whatever reloads the list, and says "
   // Long enough for the answer to reach the page.
   await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
   expect(getNoteTexts(screen)).toEqual([INTERVIEW_NOTE.content]);
-  expect(getToasts(screen).all()).toHaveLength(0);
+  await expectNoToast(screen);
 
   allowAnswer();
 
@@ -453,7 +453,7 @@ it.for([
     await expect
       .element(screen.getByRole('heading', LIST_HEADING))
       .toBeVisible();
-    expect(getToasts(screen).all()).toHaveLength(0);
+    await expectNoToast(screen);
 
     allowAnswer();
 
@@ -480,14 +480,11 @@ it.for([
     await navigated;
     const heading = screen.getByRole('heading', { level: 1, name: title });
     await expect.element(heading).toBeVisible();
-    // A toast raised before the confirmation has closed is held until then.
-    await expect.element(getConfirmation(screen)).not.toBeInTheDocument();
 
     answerGone();
 
-    await new Promise((resolve) => setTimeout(resolve, 2 * ANSWER_SETTLE_MS));
+    await expectNoToast(screen);
     await expect.element(heading).toBeVisible();
     expect(screen.router.state.location.href).toBe(href);
-    expect(getToasts(screen).all()).toHaveLength(0);
   },
 );

@@ -362,7 +362,8 @@ it('keeps the open calendar the same size', async () => {
   await modal.getByRole('textbox', { name: 'Applied On' }).click();
   const times = modal.getByRole('listbox', { name: 'Time' });
   await expect.element(times).toBeVisible();
-  const heightOf = () => times.element().getBoundingClientRect().height;
+  // Not the bounding box, which is smaller while the modal still zooms in.
+  const heightOf = () => times.element().clientHeight;
   const opened = heightOf();
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
