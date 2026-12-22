@@ -86,10 +86,12 @@
   --scale-modal-hidden: 0.9;
 
   /*
-   * Layout: the page width; the narrowest column of a card or field grid; a
-   * field in a toolbar
+   * Layout: the page width; the page header's height (its padding, an
+   * icon-only button and its border), also used to place what sticks below it;
+   * the narrowest column of a card or field grid; a field in a toolbar
    */
   --content-max-width: 75rem;
+  --page-header-height: calc(3.875rem + var(--border-width));
   --toast-width: 36rem;
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;

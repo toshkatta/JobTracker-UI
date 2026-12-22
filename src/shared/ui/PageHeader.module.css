@@ -1,6 +1,21 @@
+/*
+ * What takes focus on the page scrolls to below the header, not under it. A
+ * scroll-padding would also scroll the page when a header control takes focus.
+ */
+.header ~ * :not(dialog *) {
+  scroll-margin-block-start: var(--page-header-height);
+}
+
 .header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  block-size: var(--page-header-height);
   background-color: var(--color-surface);
   border-block-end: var(--border-width) solid var(--color-border);
+
+  /* Filter changes slide the content under the header, not over it. */
+  view-transition-name: page-header;
 }
 
 .inner {
@@ -28,6 +43,12 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-lg);
+  color: inherit;
+  text-decoration-line: none;
+}
+
+.appName:hover {
+  text-decoration-line: underline;
 }
 
 /* The note shrinks first. */
@@ -39,10 +60,8 @@
 }
 
 .note {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-inline-size: 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--color-text-muted);
-  white-space: nowrap;
 }

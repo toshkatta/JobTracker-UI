@@ -1,4 +1,5 @@
 import { Euro } from './icons.ts';
+import { VisuallyHidden } from './VisuallyHidden.tsx';
 
 import styles from './EuroAmount.module.css';
 
@@ -17,7 +18,7 @@ export function EuroAmount({ amount, missingText }: EuroAmountProps) {
     <span className={styles.amount}>
       <Euro aria-hidden className={styles.icon} />
       {/* The icon is decorative, so screen readers get the currency here. */}
-      <span className={styles.visuallyHidden}>€</span>
+      <VisuallyHidden>€</VisuallyHidden>
       <span className={styles.digits}>{amount}</span>
     </span>
   );

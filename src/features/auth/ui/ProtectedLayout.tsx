@@ -1,9 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Outlet } from '@tanstack/react-router';
+import { Fragment } from 'react';
 
+import { EllipsisText } from '@/shared/ui/EllipsisText.tsx';
 import { PageHeader } from '@/shared/ui/PageHeader.tsx';
-import { PageLayoutContext } from '@/shared/ui/pageLayout.ts';
+import { PageLayout } from '@/shared/ui/PageLayout.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
+import { VisuallyHidden } from '@/shared/ui/VisuallyHidden.tsx';
 
 import { userQueries } from '../api/userQueries.ts';
 import { LogoutButton } from './LogoutButton.tsx';
@@ -13,15 +16,26 @@ export function ProtectedLayout() {
   const { data: user } = useSuspenseQuery(userQueries.current());
 
   return (
-    <>
-      <PageHeader appName="JobTracker" note={`Signed in as ${user.email}`}>
-        <ThemeToggle />
-        <LogoutButton />
-      </PageHeader>
+    <PageLayout
+      header={
+        <PageHeader
+          appName="JobTracker"
+          note={
+            <>
+              <VisuallyHidden>Signed in as </VisuallyHidden>
+              <EllipsisText text={user.email} />
+            </>
+          }
+        >
+          <ThemeToggle />
+          <LogoutButton />
+        </PageHeader>
+      }
+    >
       {/* Another User gets fresh pages, never a form the last one half filled. */}
-      <PageLayoutContext key={user.id} value>
+      <Fragment key={user.id}>
         <Outlet />
-      </PageLayoutContext>
-    </>
+      </Fragment>
+    </PageLayout>
   );
 }

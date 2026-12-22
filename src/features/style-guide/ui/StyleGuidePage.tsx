@@ -2,6 +2,7 @@ import { AmountSection } from './AmountSection.tsx';
 import { BadgeSection } from './BadgeSection.tsx';
 import { ButtonSection } from './ButtonSection.tsx';
 import { CardSection } from './CardSection.tsx';
+import { EllipsisTextSection } from './EllipsisTextSection.tsx';
 import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
 import { ListControlSection } from './ListControlSection.tsx';
@@ -74,6 +75,7 @@ export function StyleGuidePage() {
       <ListControlSection />
       <SkeletonSection />
       <AmountSection />
+      <EllipsisTextSection />
       <StateSection />
       <ToastSection />
       <ModalSection />

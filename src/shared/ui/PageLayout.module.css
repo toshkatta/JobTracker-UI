@@ -1,0 +1,7 @@
+/*
+ * Keeps the header's z-index inside: popups are added to the page after the
+ * layout, so without this the header would cover its own tooltips.
+ */
+.layout {
+  isolation: isolate;
+}

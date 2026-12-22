@@ -16,6 +16,6 @@
 
   .panel {
     position: sticky;
-    inset-block-start: var(--space-6);
+    inset-block-start: calc(var(--page-header-height) + var(--space-6));
   }
 }
