@@ -7,9 +7,15 @@
   opacity: var(--opacity-disabled);
 }
 
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+}
+
 /* Only the text is clickable, and the pointer says so. */
 .label {
-  justify-self: start;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-sm);

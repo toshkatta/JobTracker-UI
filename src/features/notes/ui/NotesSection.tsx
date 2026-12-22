@@ -11,13 +11,20 @@ import { SectionLoading } from '@/shared/ui/SectionLoading.tsx';
 
 import { noteQueries } from '../api/noteQueries.ts';
 import { NoNotes } from './NoNotes.tsx';
+import { NoteComposer } from './NoteComposer.tsx';
 import { NoteList } from './NoteList.tsx';
 
 type NotesSectionProps = {
   jobApplicationId: string;
+  // Saving a new Note found the Job Application gone; the page itself watches
+  // the list request for that.
+  onJobApplicationMissing: () => void;
 };
 
-export function NotesSection({ jobApplicationId }: NotesSectionProps) {
+export function NotesSection({
+  jobApplicationId,
+  onJobApplicationMissing,
+}: NotesSectionProps) {
   const {
     data: notes,
     error,
@@ -51,6 +58,12 @@ export function NotesSection({ jobApplicationId }: NotesSectionProps) {
       )}
       {notes?.length === 0 && <NoNotes />}
       {notes !== undefined && notes.length > 0 && <NoteList notes={notes} />}
+      {notes !== undefined && (
+        <NoteComposer
+          jobApplicationId={jobApplicationId}
+          onJobApplicationMissing={onJobApplicationMissing}
+        />
+      )}
     </Section>
   );
 }

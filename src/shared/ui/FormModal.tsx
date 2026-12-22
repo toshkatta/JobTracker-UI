@@ -1,7 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 
 import { Button } from './Button.tsx';
-import { Confirmation } from './Confirmation.tsx';
+import { DiscardConfirmation } from './DiscardConfirmation.tsx';
 import { ErrorMessage } from './ErrorMessage.tsx';
 import { Form } from './Form.tsx';
 import { Modal } from './Modal.tsx';
@@ -49,15 +49,7 @@ export function FormModal({
     <>
       {/* First, so it closes first and hands focus back to the form before
           the form hands it to its opener. */}
-      <Confirmation
-        isOpen={guard.isAskingToDiscard}
-        title="Discard changes?"
-        message="Your changes will be lost."
-        cancelLabel="Keep editing"
-        confirmLabel="Discard"
-        action={{ kind: 'immediate', run: guard.discard }}
-        onClose={guard.keepEditing}
-      />
+      <DiscardConfirmation guard={guard} />
       <Modal
         isOpen={isOpen}
         title={title}

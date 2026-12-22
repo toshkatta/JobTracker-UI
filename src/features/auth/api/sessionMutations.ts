@@ -64,7 +64,8 @@ export function useLogOut() {
       if ((await runUnderSessionLock(endSessionOnServer)) === 'failed') {
         return 'failed';
       }
-      await navigate({ to: '/login' });
+      // Forced: with the session gone, unsaved changes can't be saved anyway.
+      await navigate({ to: '/login', ignoreBlocker: true });
       // After the protected pages are gone, so none refetches what's cleared.
       queryClient.clear();
       return 'loggedOut';
