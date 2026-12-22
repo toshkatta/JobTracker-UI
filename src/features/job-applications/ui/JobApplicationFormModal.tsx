@@ -13,6 +13,7 @@ import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { Select } from '@/shared/ui/Select.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 import { ToneIcon } from '@/shared/ui/ToneIcon.tsx';
+import { useOpenCount } from '@/shared/ui/useOpenCount.ts';
 
 import { STATUSES } from '../domain/jobApplication.ts';
 import {
@@ -194,17 +195,4 @@ function JobApplicationForm({
       />
     </FormModal>
   );
-}
-
-// Keys the form, so each opening starts a new one.
-function useOpenCount(isOpen: boolean) {
-  const [openCount, setOpenCount] = useState(0);
-  const [isOpenLastRender, setIsOpenLastRender] = useState(false);
-  if (isOpen !== isOpenLastRender) {
-    setIsOpenLastRender(isOpen);
-    if (isOpen) {
-      setOpenCount(openCount + 1);
-    }
-  }
-  return openCount;
 }

@@ -169,7 +169,7 @@ it('disables the button, with a spinner, while the flag is saving, and Tab carri
   await expect.element(getUnflagButton(note)).toBeEnabled();
   await userEvent.keyboard('{Tab}');
   await expect
-    .element(note.getByRole('button', { name: 'Delete note' }))
+    .element(note.getByRole('button', { name: 'Edit note' }))
     .toHaveFocus();
 });
 

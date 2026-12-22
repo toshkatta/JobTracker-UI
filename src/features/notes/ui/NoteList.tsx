@@ -6,16 +6,23 @@ import { NoteCard } from './NoteCard.tsx';
 
 type NoteListProps = {
   notes: Note[];
+  onEdit: (note: Note) => void;
   onDelete: (note: Note) => void;
 };
 
-export function NoteList({ notes, onDelete }: NoteListProps) {
+export function NoteList({ notes, onEdit, onDelete }: NoteListProps) {
   return (
     <CardStack
       label="Notes"
       items={notes.map((note) => ({
         key: note.id,
-        content: <NoteCard note={note} onDelete={() => onDelete(note)} />,
+        content: (
+          <NoteCard
+            note={note}
+            onEdit={() => onEdit(note)}
+            onDelete={() => onDelete(note)}
+          />
+        ),
       }))}
       emptyState={<NoNotes />}
     />

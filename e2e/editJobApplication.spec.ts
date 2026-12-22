@@ -20,7 +20,7 @@ test("a User edits a Job Application's Status and sees it updated", async ({
   await logIn({ page, email });
   const list = page.getByRole('list', { name: 'Job applications' });
   await list.getByRole('link', { name: /^Edited Co/ }).click();
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   const modal = page.getByRole('dialog', { name: 'Edit job application' });
   await modal.getByRole('combobox', { name: 'Status' }).click();
   await modal.getByRole('option', { name: 'Offer' }).click();

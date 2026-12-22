@@ -43,7 +43,7 @@ export function JobApplicationDetailPage({
     ...noteQueries.list(id),
     enabled: data !== undefined,
   });
-  const [hasNewNoteFoundItMissing, setHasNewNoteFoundItMissing] =
+  const [hasNoteSaveFoundItMissing, setHasNoteSaveFoundItMissing] =
     useState(false);
   // One condition, so leaving and its toast happen once when several find out.
   useLeaveWhenMissing({
@@ -51,7 +51,7 @@ export function JobApplicationDetailPage({
     isMissing:
       isNotFoundFailure(error) ||
       isNotFoundFailure(notesError) ||
-      hasNewNoteFoundItMissing,
+      hasNoteSaveFoundItMissing,
   });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
@@ -85,7 +85,7 @@ export function JobApplicationDetailPage({
         >
           <NotesSection
             jobApplicationId={id}
-            onJobApplicationMissing={() => setHasNewNoteFoundItMissing(true)}
+            onJobApplicationMissing={() => setHasNoteSaveFoundItMissing(true)}
           />
         </SidePanelLayout>
       )}
