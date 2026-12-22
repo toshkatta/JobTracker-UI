@@ -1,6 +1,6 @@
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
-import { shouldRetryRequest } from '@/shared/api/retry.ts';
+import { createAppQueryClient } from './createAppQueryClient.ts';
 
 declare global {
   interface Window {
@@ -9,9 +9,7 @@ declare global {
   }
 }
 
-export const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: shouldRetryRequest } },
-});
+export const queryClient = createAppQueryClient();
 
 // Only the dev server shows the cache to the extension.
 if (import.meta.env.DEV) {

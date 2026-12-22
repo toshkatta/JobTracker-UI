@@ -1,4 +1,3 @@
-import { QueryClient } from '@tanstack/react-query';
 import {
   createBrowserHistory,
   createMemoryHistory,
@@ -8,6 +7,7 @@ import { onTestFinished } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { AppProviders } from '@/app/AppProviders.tsx';
+import { createAppQueryClient } from '@/app/createAppQueryClient.ts';
 import { createAppRouter } from '@/app/createAppRouter.ts';
 import { forgetSessionStartUp } from '@/features/auth/api/startUpSession.ts';
 
@@ -32,12 +32,7 @@ export async function renderRoute({
 }: RenderRouteOptions) {
   worker.use(...handlers);
   forgetSessionStartUp();
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  });
+  const queryClient = createAppQueryClient({ shouldRetry: false });
   trackRenderedRoute(queryClient);
   const router = createAppRouter({
     queryClient,

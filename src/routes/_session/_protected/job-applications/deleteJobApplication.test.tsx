@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { expect, it, onTestFinished } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { loseConnection } from '@/test/connection.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -231,6 +232,27 @@ it.for([
     expect(screen.router.state.location.pathname).toBe(ACME_PATH);
   },
 );
+
+it("says the server can't be reached when deleting with the connection lost", async () => {
+  const screen = await renderAcme({
+    handlers: [
+      http.delete('/api/job-applications/{id}', ({ response }) =>
+        response.untyped(Response.error()),
+      ),
+    ],
+  });
+  await screen.getByRole('button', { name: 'Delete' }).click();
+  const confirmation = screen.getByRole('dialog', {
+    name: 'Delete this job application?',
+  });
+  loseConnection();
+
+  await confirmation.getByRole('button', { name: 'Delete' }).click();
+
+  await expect
+    .element(confirmation.getByRole('alert'))
+    .toHaveTextContent("Can't reach the server. Check your connection.");
+});
 
 it('sends the User to the list with a message when the Job Application was already deleted elsewhere', async () => {
   const screen = await renderAcme({

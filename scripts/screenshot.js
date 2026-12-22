@@ -38,8 +38,8 @@ popup that keeps growing, which one capture can't show.
   --no-answer <api-path>  Refuse their connection, as when the server can't be
                           reached. --fail and --no-answer wait out the app's
                           retries, so the load error state is captured.
-  --empty <api-path>      Answer with a page of no results, such as a list with
-                          nothing in it, or nothing matching its filters.
+  --empty <api-path>      Answer with no results, such as a list with nothing in
+                          it, nothing matching its filters, or no Notes.
   --answer <api-path>=<status>[,<header>:<value>]...
                           Answer with that status and a problem+json body, such
                           as /api/auth/web/login=429,Retry-After:42. Repeatable.
@@ -304,9 +304,7 @@ async function openPage(page) {
     );
   }
   if (values.empty !== undefined) {
-    await routeApi(page, values.empty, (route) =>
-      route.fulfill({ json: EMPTY_PAGE }),
-    );
+    await routeApi(page, values.empty, fulfillEmpty);
   }
   for (const { apiPath, status, headers } of answers) {
     await routeApi(page, apiPath, (route) =>
@@ -337,6 +335,13 @@ async function openPage(page) {
   ) {
     await page.waitForTimeout(SETTLE_MS);
   }
+}
+
+// Empties the API's own answer: some lists come as a page, some as an array.
+async function fulfillEmpty(route) {
+  const response = await route.fetch();
+  const answer = await response.json();
+  await route.fulfill({ json: Array.isArray(answer) ? [] : EMPTY_PAGE });
 }
 
 // Routes the requests an API-path option names: `/api/x` for every method,
