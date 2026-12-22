@@ -61,7 +61,8 @@ export function useFollowSessionEvents({
         href: HOME_PATH,
         ignoreBlocker: true,
       });
-      // After the previous User's pages are gone, so none refetches.
+      // Everything goes, the User too: a page still on screen asks who is logged
+      // in again, or fails to the error screen, never showing the old data.
       if (user === undefined) {
         queryClient.clear();
         return;
