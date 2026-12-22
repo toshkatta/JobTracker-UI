@@ -1,11 +1,14 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 
 import { Badge } from '@/shared/ui/Badge.tsx';
+import { Button } from '@/shared/ui/Button.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
+import { FormFooter } from '@/shared/ui/FormFooter.tsx';
 import { Info, Mail } from '@/shared/ui/icons.ts';
 import { MultiSelect } from '@/shared/ui/MultiSelect.tsx';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
+import { RemainingCharacters } from '@/shared/ui/RemainingCharacters.tsx';
 import { Select, type SelectOption } from '@/shared/ui/Select.tsx';
 import { Textarea } from '@/shared/ui/Textarea.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
@@ -89,6 +92,12 @@ export function FieldSection() {
             defaultValue=" "
             error="Enter a description."
           />
+        </State>
+        <State name="Near the limit">
+          <LimitedTextareaDemo initialText={DESCRIPTION} />
+        </State>
+        <State name="Over the limit">
+          <LimitedTextareaDemo initialText={`${DESCRIPTION} And more.`} />
         </State>
         <State name="Disabled">
           <Textarea label="Description" defaultValue={DESCRIPTION} disabled />
@@ -202,6 +211,14 @@ export function FieldSection() {
           <Checkbox label="Important" disabled />
         </State>
       </FieldStates>
+      <FieldStates id="form-footer" title="Form footer">
+        <State name="Option and submit">
+          <FormFooter>
+            <Checkbox label="Pinned" />
+            <Button variant="primary">Submit</Button>
+          </FormFooter>
+        </State>
+      </FieldStates>
     </section>
   );
 }
@@ -234,6 +251,22 @@ const START_TIMES = Array.from({ length: 24 }, (_, hour) => {
   const time = `${String(hour).padStart(2, '0')}:00`;
   return { value: time, text: time };
 }) satisfies readonly SelectOption<string>[];
+
+const DESCRIPTION_MAX_LENGTH = 75;
+
+function LimitedTextareaDemo({ initialText }: { initialText: string }) {
+  const [text, setText] = useState(initialText);
+  return (
+    <Textarea
+      label="Description"
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      corner={
+        <RemainingCharacters text={text} maxLength={DESCRIPTION_MAX_LENGTH} />
+      }
+    />
+  );
+}
 
 const APPLIED_ON = new Date(2026, 11, 2, 9, 30);
 

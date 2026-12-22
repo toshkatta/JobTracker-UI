@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { countCharacters } from '@/shared/text/countCharacters.ts';
 import { parseInstant } from '@/shared/time/instants.ts';
 
 import {
@@ -10,8 +11,7 @@ import {
 } from './jobApplication.ts';
 import { formatSalary } from './salary.ts';
 
-// The API's own limits. It counts text in Unicode code points, so an emoji
-// counts as one character, where JavaScript's `length` counts two.
+// The API's own limits.
 const TEXT_MAX_LENGTH = 100;
 const SALARY_MAX = 2_147_483_647;
 
@@ -102,7 +102,7 @@ function requiredText(emptyMessage: string) {
     .string()
     .trim()
     .min(1, { error: emptyMessage })
-    .refine((text) => [...text].length <= TEXT_MAX_LENGTH, {
+    .refine((text) => countCharacters(text) <= TEXT_MAX_LENGTH, {
       error: `Use at most ${TEXT_MAX_LENGTH} characters.`,
     });
 }

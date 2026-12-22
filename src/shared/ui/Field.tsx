@@ -19,11 +19,20 @@ export type FieldMessages = {
 
 type FieldProps = FieldMessages & {
   id?: string;
+  // Sits across from the label, such as how many characters are left.
+  corner?: ReactNode;
   children: (control: FieldControlProps) => ReactNode;
 };
 
 // Hint and error are linked to the control, so screen readers read them too.
-export function Field({ id, label, hint, error, children }: FieldProps) {
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  corner,
+  children,
+}: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const hintId = `${controlId}-hint`;
@@ -34,9 +43,12 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
 
   return (
     <div className={styles.field}>
-      <label htmlFor={controlId} className={styles.label}>
-        {label}
-      </label>
+      <div className={styles.top}>
+        <label htmlFor={controlId} className={styles.label}>
+          {label}
+        </label>
+        {corner}
+      </div>
       {children({
         id: controlId,
         'aria-describedby': describedBy === '' ? undefined : describedBy,

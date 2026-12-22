@@ -1,0 +1,10 @@
+.count {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
+}
+
+.isOver {
+  color: var(--color-danger);
+}

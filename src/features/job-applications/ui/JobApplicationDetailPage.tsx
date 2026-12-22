@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { noteQueries, NotesSection } from '@/features/notes/index.ts';
 import {
@@ -43,10 +43,15 @@ export function JobApplicationDetailPage({
     ...noteQueries.list(id),
     enabled: data !== undefined,
   });
-  // One condition, so leaving and its toast happen once when both find out.
+  const [hasNewNoteFoundItMissing, setHasNewNoteFoundItMissing] =
+    useState(false);
+  // One condition, so leaving and its toast happen once when several find out.
   useLeaveWhenMissing({
     id,
-    isMissing: isNotFoundFailure(error) || isNotFoundFailure(notesError),
+    isMissing:
+      isNotFoundFailure(error) ||
+      isNotFoundFailure(notesError) ||
+      hasNewNoteFoundItMissing,
   });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
@@ -78,7 +83,10 @@ export function JobApplicationDetailPage({
             />
           }
         >
-          <NotesSection jobApplicationId={id} />
+          <NotesSection
+            jobApplicationId={id}
+            onJobApplicationMissing={() => setHasNewNoteFoundItMissing(true)}
+          />
         </SidePanelLayout>
       )}
       {data === undefined && shownError !== undefined && (

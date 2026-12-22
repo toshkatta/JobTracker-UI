@@ -35,8 +35,9 @@ export function DeleteJobApplicationAction({
   const [isConfirming, setIsConfirming] = useState(false);
 
   async function leaveDeletedJobApplication() {
-    // Replaced, so back doesn't return to a Job Application that's gone.
-    await navigate({ to: '/', replace: true });
+    // Replaced, so back doesn't return to a Job Application that's gone, and
+    // forced: a half-written Note can't be saved to it anymore.
+    await navigate({ to: '/', replace: true, ignoreBlocker: true });
     removeJobApplicationQueries({ queryClient, id });
     notify.success(`Deleted ${position} at ${company}`);
   }
