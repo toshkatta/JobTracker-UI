@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { expect, it, onTestFinished } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { holdClosing } from '@/test/animations.ts';
 import { loseConnection } from '@/test/connection.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
@@ -11,15 +12,19 @@ import {
   ACME_PATH,
   answersAcme,
   answersJobApplications,
+  LIST_HEADING,
   pageOf,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
 import {
+  answerProblem,
   answersCurrentUser,
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
+import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
+import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { getToasts } from '@/test/toasts.ts';
 
@@ -35,6 +40,13 @@ const VIEWPORT = { width: 414, height: 896 };
 const SHORT_VIEWPORT_HEIGHT = 300;
 const SCROLL_DISTANCE = 200;
 
+// Long enough for an answer, and the reload or toast it causes, to show.
+const ANSWER_SETTLE_MS = 400;
+
+const DELETED_MESSAGE = 'Deleted Backend Developer at Acme';
+const GONE_MESSAGE =
+  "Couldn't find that job application. It may have been deleted.";
+
 const answersList = answersJobApplications(pageOf({ content: [] }));
 
 async function renderAcme({
@@ -48,6 +60,59 @@ async function renderAcme({
     .element(screen.getByRole('heading', { level: 1, name: 'Acme' }))
     .toBeVisible();
   return screen;
+}
+
+// A Note's delete stays unanswered until `answerNoteGone()`, which answers it
+// with "Job application not found".
+async function askToDeleteAcmeWithNoteBeingDeleted(
+  answerDelete: () => Promise<Response> | Response,
+) {
+  const { handlers, answerGone } = fakesAcmeGone();
+  const screen = await renderAcmeNotes({
+    handlers: [
+      ...handlers,
+      http.delete('/api/job-applications/{id}', async ({ response }) =>
+        response.untyped(await answerDelete()),
+      ),
+    ],
+  });
+  await deleteRecruiterNote(screen);
+  // The Note's confirmation has a "Delete" too, until it has closed.
+  await expect.poll(() => screen.getByRole('dialog').all()).toHaveLength(0);
+  await screen.getByRole('button', { name: 'Delete', exact: true }).click();
+  const confirmation = screen.getByRole('dialog', {
+    name: 'Delete this job application?',
+  });
+  return {
+    screen,
+    confirmation,
+    confirmDelete: confirmation.getByRole('button', { name: 'Delete' }),
+    answerNoteGone: async () => {
+      answerGone();
+      await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
+    },
+  };
+}
+
+type Screen = Awaited<ReturnType<typeof renderRoute>>;
+
+async function expectListWithOneToast({
+  screen,
+  message,
+}: {
+  screen: Screen;
+  message: string;
+}) {
+  await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
+  await expect.element(getToasts(screen).first()).toBeVisible();
+  // A second one could still be on its way.
+  await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
+  expect(
+    getToasts(screen)
+      .all()
+      .map((toast) => toast.element().textContent),
+  ).toEqual([message]);
+  expect(screen.router.state.location.href).toBe('/');
 }
 
 it('asks before deleting, naming the Job Application and its Notes, with Cancel focused', async () => {
@@ -129,9 +194,7 @@ it('deletes the Job Application on confirm and lands on the list without it, wit
     .click();
 
   await expect
-    .element(
-      screen.getByText('Deleted Backend Developer at Acme', { exact: true }),
-    )
+    .element(screen.getByText(DELETED_MESSAGE, { exact: true }))
     .toBeVisible();
   await expect
     .element(screen.getByRole('heading', { level: 2, name: 'Globex' }))
@@ -172,9 +235,7 @@ it("shows Delete loading while deleting, and the confirmation can't be closed me
   allowAnswer();
 
   await expect
-    .element(
-      screen.getByText('Deleted Backend Developer at Acme', { exact: true }),
-    )
+    .element(screen.getByText(DELETED_MESSAGE, { exact: true }))
     .toBeVisible();
 });
 
@@ -261,12 +322,7 @@ it('sends the User to the list with a message when the Job Application was alrea
     .click();
 
   await expect
-    .element(
-      screen.getByText(
-        "Couldn't find that job application. It may have been deleted.",
-        { exact: true },
-      ),
-    )
+    .element(screen.getByText(GONE_MESSAGE, { exact: true }))
     .toBeVisible();
   await expect
     .element(
@@ -274,6 +330,79 @@ it('sends the User to the list with a message when the Job Application was alrea
     )
     .toBeVisible();
   expect(screen.router.state.location.href).toBe('/');
+});
+
+it('shows only the "Deleted" toast when a Note\'s delete finds the Job Application gone just after its own delete succeeds', async () => {
+  const { screen, confirmation, confirmDelete, answerNoteGone } =
+    await askToDeleteAcmeWithNoteBeingDeleted(
+      () => new HttpResponse(null, { status: 204 }),
+    );
+  const { expectClosingHeld, finishClosing } = await holdClosing(confirmation);
+  await confirmDelete.click();
+  await expectClosingHeld();
+
+  await answerNoteGone();
+
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+  finishClosing();
+  await expectListWithOneToast({ screen, message: DELETED_MESSAGE });
+});
+
+it.for([
+  {
+    answered: 'succeeds',
+    answer: () => new HttpResponse(null, { status: 204 }),
+    message: DELETED_MESSAGE,
+  },
+  {
+    answered: 'finds it already deleted',
+    answer: () => answerProblem(ACME_NOT_FOUND),
+    message: GONE_MESSAGE,
+  },
+  {
+    answered: 'fails',
+    answer: () => answerProblem(SERVER_ERROR),
+    message: GONE_MESSAGE,
+  },
+  {
+    answered: 'gets no answer',
+    answer: () => HttpResponse.error(),
+    message: GONE_MESSAGE,
+  },
+])(
+  "waits for the Job Application's own delete when a Note's finds it gone meanwhile, then shows one toast when it $answered",
+  async ({ answer, message }) => {
+    const { answerAllowed, allowAnswer } = holdsAnswer();
+    const { screen, confirmation, confirmDelete, answerNoteGone } =
+      await askToDeleteAcmeWithNoteBeingDeleted(async () => {
+        await answerAllowed;
+        return answer();
+      });
+    await confirmDelete.click();
+    await expect.element(confirmDelete).toBeDisabled();
+
+    await answerNoteGone();
+
+    await expect.element(confirmation).toBeVisible();
+    expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+    allowAnswer();
+    await expectListWithOneToast({ screen, message });
+  },
+);
+
+it("sends the User to the list with a message when a Note's delete finds the Job Application gone after its own delete failed", async () => {
+  const { screen, confirmation, confirmDelete, answerNoteGone } =
+    await askToDeleteAcmeWithNoteBeingDeleted(() =>
+      answerProblem(SERVER_ERROR),
+    );
+  await confirmDelete.click();
+  await expect
+    .element(confirmation.getByRole('alert'))
+    .toHaveTextContent("Couldn't delete the job application. Try again.");
+
+  await answerNoteGone();
+
+  await expectListWithOneToast({ screen, message: GONE_MESSAGE });
 });
 
 it('stays open when the User clicks the backdrop', async () => {
