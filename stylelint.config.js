@@ -40,6 +40,11 @@ export default {
     ],
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
+    // CSS Modules' `global()` names keyframes base.css shares with every module.
+    'declaration-property-value-no-unknown': [
+      true,
+      { ignoreProperties: { 'animation-name': '/^global\\(/' } },
+    ],
     // CSS Modules' `:global` reaches a library's own classes, such as the date
     // picker's.
     'selector-pseudo-class-no-unknown': [

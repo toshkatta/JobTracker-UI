@@ -1,20 +1,19 @@
 import { HttpResponse } from 'msw';
 import { expect, it, onTestFinished } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
-import { recordAnimations } from '@/test/animations.ts';
+import { holdAnimationsAt, recordAnimations } from '@/test/animations.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
-  ACME,
-  ACME_NOT_FOUND,
   GLOBEX,
   GLOBEX_PATH,
   LIST_HEADING,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
 import { answerProblem } from '@/test/logIn.ts';
+import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
 import {
   getNoteItems,
   INTERVIEW_NOTE,
@@ -77,16 +76,6 @@ async function expectNotImportant(note: ReturnType<typeof getNote>) {
 
 const UNFLAGGED_NOTE = { ...INTERVIEW_NOTE, important: false } satisfies Note;
 
-async function deleteRecruiterNote(screen: Screen) {
-  await getRecruiterNote(screen)
-    .getByRole('button', { name: 'Delete note' })
-    .click();
-  await screen
-    .getByRole('dialog', { name: 'Delete this note?' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
-}
-
 async function goBackToList(screen: Screen) {
   await screen.getByRole('link', { name: 'Back to the list' }).click();
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
@@ -101,27 +90,6 @@ function holdsFlagAnswer(answer: () => Response) {
     return response.untyped(answer());
   });
   return { handler, allowAnswer, getRequestCount: () => requestCount };
-}
-
-// Answers as the API does once the Job Application is deleted elsewhere.
-function fakesAcmeGone() {
-  const { handler, allowAnswer } = holdsFlagAnswer(() =>
-    answerProblem(ACME_NOT_FOUND),
-  );
-  let isGone = false;
-  const handlers = [
-    http.get(NOTES_PATH, ({ params, response }) =>
-      isGone && params.jobApplicationId === ACME.id
-        ? response.untyped(answerProblem(ACME_NOT_FOUND))
-        : response(200).json([RECRUITER_NOTE, INTERVIEW_NOTE]),
-    ),
-    handler,
-  ];
-  function answerGone() {
-    isGone = true;
-    allowAnswer();
-  }
-  return { handlers, answerGone };
 }
 
 it('marks a Note important before the API answers, sending its text unchanged, and shows no toast', async () => {
@@ -541,8 +509,8 @@ it('fades and scales the badge out, and each new icon in, when the flag changes'
   const screen = await renderAcmeNotes({ handlers: [handler] });
   const note = getNote({ screen, content: INTERVIEW_NOTE.content });
   const animations = recordAnimations(note);
-  const badge = { text: 'Important', properties: ['opacity', 'transform'] };
-  const icon = { text: '', properties: ['opacity', 'transform'] };
+  const badge = { text: 'Important', motions: ['fade', 'scale'] };
+  const icon = { text: '', motions: ['fade', 'scale'] };
 
   await getUnflagButton(note).click();
 
@@ -556,19 +524,52 @@ it('fades and scales the badge out, and each new icon in, when the flag changes'
   await expect.poll(() => animations.slice(2)).toEqual([icon]);
 });
 
-it('shows the badges with no animation when the page loads', async () => {
+it('brings the badge back from as far as it had faded when the change fails', async () => {
+  const { handler, allowAnswer } = holdsFlagAnswer(
+    () => new Response(null, { status: 500 }),
+  );
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getNote({ screen, content: INTERVIEW_NOTE.content });
+  const badge = note.getByText('Important', { exact: true }).element();
+  const getOpacity = () => {
+    let opacity = 1;
+    for (
+      let element: Element | null = badge;
+      element !== null;
+      element = element.parentElement
+    ) {
+      opacity *= Number(getComputedStyle(element).opacity);
+    }
+    return opacity;
+  };
+  const stopHolding = holdAnimationsAt({ container: note, ms: 50 });
+  await getUnflagButton(note).click();
+  await expect.poll(getOpacity).toBeLessThan(0.99);
+  const fadedOpacity = getOpacity();
+  expect(fadedOpacity).toBeGreaterThan(0.01);
+  stopHolding();
+  const animations = recordAnimations(note);
+  holdAnimationsAt({ container: note, ms: 0 });
+
+  allowAnswer();
+
+  await expect
+    .poll(() => animations.map(({ text }) => text))
+    .toContain('Important');
+  expect(getOpacity()).toBeCloseTo(fadedOpacity, 1);
+});
+
+it('shows the Notes and their badges with no animation when the page loads', async () => {
+  const animations = recordAnimations(page.elementLocator(document.body));
+
   const screen = await renderAcmeNotes();
 
-  const note = getNote({ screen, content: INTERVIEW_NOTE.content });
-
-  await expectImportant(note);
-  // A button under the pointer has a hover transition, which is not one.
-  expect(
-    note
-      .element()
-      .getAnimations({ subtree: true })
-      .filter((animation) => animation instanceof CSSAnimation),
-  ).toEqual([]);
+  await expectImportant(getNote({ screen, content: INTERVIEW_NOTE.content }));
+  // An animation reports its start in the frame after it was added.
+  await new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+  expect(animations).toEqual([]);
 });
 
 it('only fades the badge and the icons with reduced motion', async () => {
@@ -586,12 +587,10 @@ it('only fades the badge and the icons with reduced motion', async () => {
 
   await expect
     .poll(() => animations)
-    .toContainEqual({ text: 'Important', properties: ['opacity'] });
+    .toContainEqual({ text: 'Important', motions: ['fade'] });
   await expect.element(getUnflagButton(note)).toBeEnabled();
   await expect
     .poll(() => animations)
-    .toContainEqual({ text: '', properties: ['opacity'] });
-  expect(animations.flatMap(({ properties }) => properties)).not.toContain(
-    'transform',
-  );
+    .toContainEqual({ text: '', motions: ['fade'] });
+  expect(animations.flatMap(({ motions }) => motions)).not.toContain('scale');
 });

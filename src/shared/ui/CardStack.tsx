@@ -1,4 +1,4 @@
-import { useState, type AnimationEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { joinTokens } from './joinTokens.ts';
 import {
@@ -8,6 +8,7 @@ import {
   type StackEntry,
   type StackItem,
 } from './stackEntries.ts';
+import { usePhaseEnd } from './usePhaseEnd.ts';
 
 import styles from './CardStack.module.css';
 
@@ -36,37 +37,55 @@ export function CardStack({ label, items, emptyState }: CardStackProps) {
   const emptyEntry = entries.find(({ key }) => key === EMPTY_STATE_KEY);
   const cardEntries = entries.filter(({ key }) => key !== EMPTY_STATE_KEY);
 
-  function getEntryProps({ key, phase }: StackEntry) {
-    return {
-      className: joinTokens([styles.entry, phase !== 'still' && styles[phase]]),
-      // On its way out: nothing in it can be pressed or found.
-      inert: phase === 'leaving',
-      'aria-hidden': phase === 'leaving' || undefined,
-      onAnimationEnd: ({ target, currentTarget }: AnimationEvent) => {
-        // Something inside a card can end an animation of its own.
-        if (target === currentTarget) {
-          setEntries((current) => finishAnimation({ entries: current, key }));
-        }
-      },
-    };
+  function finishEntry(key: string) {
+    setEntries((current) => finishAnimation({ entries: current, key }));
   }
 
   return (
     <div>
       {emptyEntry !== undefined && (
-        <div {...getEntryProps(emptyEntry)}>
-          <div className={styles.content}>{emptyEntry.content}</div>
-        </div>
+        <Entry as="div" entry={emptyEntry} onFinished={finishEntry} />
       )}
       {cardEntries.length > 0 && (
         <ul aria-label={label} className={styles.stack}>
           {cardEntries.map((entry) => (
-            <li key={entry.key} {...getEntryProps(entry)}>
-              <div className={styles.content}>{entry.content}</div>
-            </li>
+            <Entry
+              key={entry.key}
+              as="li"
+              entry={entry}
+              onFinished={finishEntry}
+            />
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function Entry({
+  as: Element,
+  entry: { key, content, phase },
+  onFinished,
+}: {
+  as: 'div' | 'li';
+  entry: StackEntry;
+  onFinished: (key: string) => void;
+}) {
+  const ref = usePhaseEnd<HTMLDivElement & HTMLLIElement>({
+    phase,
+    onEnd: () => onFinished(key),
+  });
+
+  return (
+    <Element
+      ref={ref}
+      className={joinTokens([styles.entry, phase !== 'still' && styles[phase]])}
+      // On its way out: nothing in it can be pressed. The tests' role queries
+      // still find what is only inert.
+      inert={phase === 'leaving'}
+      aria-hidden={phase === 'leaving' || undefined}
+    >
+      <div className={styles.content}>{content}</div>
+    </Element>
   );
 }

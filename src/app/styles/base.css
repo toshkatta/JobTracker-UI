@@ -148,22 +148,22 @@ table {
   }
 
   ::view-transition-new(*.pill):only-child {
-    animation: pill-fade-in var(--duration-modal) var(--ease-out) both;
+    animation: fade-in var(--duration-modal) var(--ease-out) both;
   }
 
   ::view-transition-old(*.pill):only-child {
     opacity: 1;
-    animation: pill-fade-out var(--duration-modal) var(--ease-out) both;
+    animation: fade-out var(--duration-modal) var(--ease-out) both;
   }
 }
 
-@keyframes pill-fade-in {
+@keyframes fade-in {
   from {
     opacity: 0;
   }
 }
 
-@keyframes pill-fade-out {
+@keyframes fade-out {
   to {
     opacity: 0;
   }

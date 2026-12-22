@@ -15,12 +15,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swappedIn {
-    animation-name: fade-in;
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
+    animation-name: global(fade-in);
   }
 }

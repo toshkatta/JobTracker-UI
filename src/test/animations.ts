@@ -1,26 +1,68 @@
 import type { Locator } from 'vitest/browser';
 
-const ANIMATED_PROPERTIES = ['gridTemplateRows', 'opacity', 'transform'];
+// What a User sees move, whatever CSS properties do it.
+const MOTIONS: Record<string, 'fade' | 'fold' | 'scale'> = {
+  gridTemplateRows: 'fold',
+  opacity: 'fade',
+  transform: 'scale',
+};
+const START_EVENTS = ['animationstart', 'transitionrun'];
 
 // Notes each animation as it starts, so a slow machine can't miss a short one.
-// The spinner's own runs on an SVG and is left out.
+// Leaves out colour changes, the spinner (an SVG) and a modal opening or closing.
 export function recordAnimations(container: Locator) {
-  const animations: { text: string; properties: string[] }[] = [];
-  container.element().addEventListener('animationstart', ({ target }) => {
-    if (!(target instanceof HTMLElement)) {
+  const recorded: { text: string; motions: string[] }[] = [];
+  const seen = new WeakSet<Animation>();
+  function record({ target }: Event) {
+    if (!(target instanceof HTMLElement) || target.closest('dialog') !== null) {
       return;
     }
-    const properties = target
+    // Each property a transition changes sends an event of its own.
+    const started = target
       .getAnimations()
+      .filter((animation) => !seen.has(animation));
+    started.forEach((animation) => seen.add(animation));
+    const motions = started
       .flatMap(({ effect }) =>
         effect instanceof KeyframeEffect ? effect.getKeyframes() : [],
       )
       .flatMap((keyframe) => Object.keys(keyframe))
-      .filter((property) => ANIMATED_PROPERTIES.includes(property));
-    animations.push({
-      text: target.textContent,
-      properties: [...new Set(properties)].toSorted(),
-    });
+      .flatMap((property) => MOTIONS[property] ?? []);
+    if (motions.length > 0) {
+      recorded.push({
+        text: target.textContent,
+        motions: [...new Set(motions)].toSorted(),
+      });
+    }
+  }
+  START_EVENTS.forEach((type) => {
+    container.element().addEventListener(type, record);
   });
-  return animations;
+  return recorded;
+}
+
+// Stops each animation that starts at a given moment of it, so a slow machine
+// can't run past it. Returns the function that stops holding later ones.
+export function holdAnimationsAt({
+  container,
+  ms,
+}: {
+  container: Locator;
+  ms: number;
+}) {
+  const listening = new AbortController();
+  function hold({ target }: Event) {
+    if (target instanceof HTMLElement) {
+      target.getAnimations().forEach((animation) => {
+        animation.pause();
+        animation.currentTime = ms;
+      });
+    }
+  }
+  START_EVENTS.forEach((type) => {
+    container
+      .element()
+      .addEventListener(type, hold, { signal: listening.signal });
+  });
+  return () => listening.abort();
 }
