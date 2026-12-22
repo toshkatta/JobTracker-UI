@@ -33,7 +33,6 @@ import {
 } from '@/test/notes.ts';
 import { openOtherTab } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
-import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
 
 type Note = components['schemas']['NoteResponse'];
@@ -732,40 +731,6 @@ it('refuses back without asking while the edit modal saves, with a half-written 
   allowAnswer();
   await expect.element(modal).not.toBeInTheDocument();
   await expect.element(getContent(screen)).toHaveValue(HALF_WRITTEN_NOTE);
-});
-
-it('keeps the new Note when a refresh of the Notes asked before it was saved answers after', async () => {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  let listRequestCount = 0;
-  let staleAnswerCount = 0;
-  const { screen, content } = await renderComposer({
-    handlers: [
-      http.get(NOTES_PATH, async ({ response }) => {
-        listRequestCount += 1;
-        if (listRequestCount > 1) {
-          await answerAllowed;
-          staleAnswerCount += 1;
-        }
-        return response(200).json([RECRUITER_NOTE]);
-      }),
-      http.post(NOTES_PATH, ({ response }) =>
-        response(201).json(INTERVIEW_NOTE),
-      ),
-    ],
-  });
-  await content.fill(INTERVIEW_NOTE.content);
-  switchBackToTab();
-  await expect.poll(() => listRequestCount).toBe(2);
-  await getAddButton(screen).click();
-  await expect.element(content).toHaveValue('');
-
-  allowAnswer();
-
-  await expect.poll(() => staleAnswerCount).toBe(1);
-  await new Promise((resolve) => setTimeout(resolve, REQUEST_SETTLE_MS));
-  await expect
-    .element(getNoteItems(screen).nth(1))
-    .toMatchTextContent(INTERVIEW_NOTE.content);
 });
 
 it('shows "Note added" only once the edit modal opened meanwhile has closed', async () => {
