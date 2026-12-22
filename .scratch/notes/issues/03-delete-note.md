@@ -2,7 +2,7 @@
 
 **What to build:** A **User** chooses Delete on a **Note** and the shared confirmation opens, showing the start of that **Note**'s text so they know which one it is, with Cancel focused first. Confirming closes the confirmation and removes the **Note** at once, with a "Note deleted" toast once the server agrees, and puts it back with an error toast if deleting fails; cancelling changes nothing. If the **Note** is already gone (deleted elsewhere), they see a toast saying so and an up-to-date list instead of an error. If the whole **Job Application** is gone, they're taken to the list with a toast explaining why. See the parent spec, `.scratch/notes/spec.md`.
 
-**Blocked by:** 01 (See a job application's notes)
+**Blocked by:** 01 (See a job application's notes), 07 (Hold toasts while a modal is open)
 
 **Status:** ready-for-agent
 

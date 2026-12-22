@@ -2,7 +2,7 @@
 
 **What to build:** A **User** flags or unflags any **Note** as important with one click, and it changes instantly. There's no success toast, because the toggle changing is the feedback. If saving fails it changes back with an error toast; a **Note** or **Job Application** that no longer exists is handled like it is on delete. The **Note** then shows "updated <time>", because the backend counts any change, the flag included. See the parent spec, `.scratch/notes/spec.md`.
 
-**Blocked by:** 01 (See a job application's notes), 03 (Delete a note)
+**Blocked by:** 01 (See a job application's notes), 03 (Delete a note), 07 (Hold toasts while a modal is open)
 
 **Status:** ready-for-agent
 
