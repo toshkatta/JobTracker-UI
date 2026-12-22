@@ -26,7 +26,7 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 - While submitting, the submit button is disabled and shows progress, and the form can't be closed: a navigation, such as the back button, is refused without asking.
 - A form that creates or edits data has unsaved changes when its values differ from the ones it opened with (typing and then undoing doesn't count). Leaving it with unsaved changes asks first, by any route: Escape, close button, back button, an in-app link, or a programmatic navigation. The in-app cases show the discard confirmation ("Discard changes?" with "Keep editing" and "Discard"). "Discard" closes the form and lets the navigation go on, so a form also closes when the navigation stays on its page, as back from a filtered list to the list does. Reloading or closing the tab uses the browser's own prompt.
 - Login and register forms don't have the unsaved-changes guard.
-- Forced navigations skip the unsaved-changes guard: the session ended, or the thing being edited no longer exists. The changes can't be saved anyway.
+- Forced navigations skip the unsaved-changes guard: the session ended, another **User** logged in in another tab, or the thing being edited no longer exists. The changes can't be saved anyway.
 
 ## Notifications and loading
 
@@ -40,7 +40,7 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 - **Error**: a failed action with no form to show it in, for example a rolled-back optimistic update. The text says what failed and what to do next.
 - Form errors stay inline in the form, and load failures stay inline as an error state with a retry. A toast never replaces either. The one exception: a layout that can't load the **User** has nowhere to show an error state of its own, so it falls through to the app's error screen, where "Reload the page" is the retry.
 - What a failed request says. A request that gets no answer at all: "Can't reach the server. Check your connection." Any other failure without field errors (a 500, a 400 without `errors`): what failed, in the **User**'s words. A load error state says "Couldn't load …" beside a "Try again" button ("Couldn't load your job applications."). A failed action with no retry button of its own adds "Try again." ("Couldn't delete the job application. Try again."). A form's own submit button is its retry, so its form-level message is "Couldn't save the job application. Try again." too.
-- While a modal is open, everything that happens is reported inside the modal. Toasts fire only after it closes, because a toast outside an open `<dialog>` sits behind the backdrop and is inert.
+- While a modal is open, everything that happens is reported inside the modal. A toast raised meanwhile, by a request from the page behind it or by the session ending, is held by `notify` and shows, for its full time, once no modal is open and the last one's closing animation has finished: a toast outside an open `<dialog>` sits behind the backdrop and is inert. A modal that goes with its page counts as closed. Callers do nothing for this: the shared `Modal` tells `notify` when it is open.
 - Silent corrections stay silent: invalid list params falling back to defaults, an out-of-range page moved to the last page, a logged-in **User** sent from login to home.
 
 ### Loading

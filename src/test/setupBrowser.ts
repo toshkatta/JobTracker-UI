@@ -74,7 +74,7 @@ afterEach(async () => {
   localStorage.clear();
   // The session lives in module memory, which every test shares.
   resetSession();
-  // So do the open toasts.
+  // So do the toasts, open or held.
   dismissAllToasts();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);

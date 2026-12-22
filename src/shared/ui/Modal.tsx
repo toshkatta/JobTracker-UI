@@ -13,6 +13,7 @@ import {
 import { Button } from './Button.tsx';
 import { X } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
+import { holdToasts } from './notify.ts';
 import { PopupContainerContext } from './popupContainer.ts';
 import { lockPageScroll } from './scrollLock.ts';
 
@@ -35,8 +36,8 @@ type ModalProps = {
   // Escape and the close button only ask: the owner closes the modal by
   // setting isOpen, or keeps it open, as while its action runs.
   onRequestClose: () => void;
-  // Once the closing animation has finished: a toast shown before then would
-  // sit behind the backdrop.
+  // Once the closing animation has finished: leaving the page before then
+  // would cut it short.
   onClosed?: () => void;
   // Takes focus when the modal opens; otherwise the content's first focusable
   // element does, such as a form's first field, rather than the close button.
@@ -79,10 +80,12 @@ export function Modal({
     dialog.showModal();
     focusInitialElement();
     const unlockPageScroll = lockPageScroll();
+    const releaseToasts = holdToasts();
     return () => {
       unlockPageScroll();
       dialog.close();
       void waitForAnimations(dialog).then(() => {
+        releaseToasts();
         // Reopened meanwhile, as React's development double effects do.
         if (!dialog.open) {
           finishClosing();
