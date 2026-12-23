@@ -4,6 +4,7 @@ import { cleanup } from 'vitest-browser-react';
 import { resetSession } from '@/features/auth/api/session.ts';
 import { dismissAllToasts } from '@/shared/ui/notify.ts';
 
+import { allowHeldAnswers } from './holdsAnswer.ts';
 import { closeOtherTabs } from './otherTab.ts';
 import {
   forgetRenderedRoutes,
@@ -63,6 +64,8 @@ function requestOf(frameData: unknown): Request | undefined {
 afterEach(async () => {
   // A lock a failed test still holds would keep its route waiting forever.
   closeOtherTabs();
+  // An answer a failed test still holds would keep the check below waiting.
+  allowHeldAnswers();
   // A request still in flight would reach MSW after its handlers are reset, and
   // fail the next test instead.
   await expect.poll(isAnyRenderedRouteFetching).toBe(false);
