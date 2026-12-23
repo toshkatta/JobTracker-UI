@@ -12,7 +12,11 @@ import {
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
 import { answerProblem } from '@/test/logIn.ts';
-import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
+import {
+  expectCannotClose,
+  expectStaysOpen,
+  getDiscardConfirmation,
+} from '@/test/modals.ts';
 import { fakesAcmeGone } from '@/test/noteChanges.ts';
 import {
   getNoteItems,
@@ -251,8 +255,7 @@ it('shows progress while saving, when the form can be neither changed nor closed
   await expect.element(save).toHaveAttribute('aria-busy', 'true');
   await expect.element(content).toHaveAttribute('readonly');
   await expect.element(important).toBeDisabled();
-  await userEvent.keyboard('{Escape}');
-  await expectStaysOpen(modal);
+  await expectCannotClose(modal);
   allowAnswer();
   await expect.element(modal).not.toBeInTheDocument();
 });

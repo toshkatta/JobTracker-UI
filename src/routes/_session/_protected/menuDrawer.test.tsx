@@ -12,7 +12,11 @@ import {
   pageOf,
 } from '@/test/jobApplications.ts';
 import { answersRefresh, CURRENT_USER, LONG_EMAIL } from '@/test/logIn.ts';
-import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
+import {
+  expectCannotClose,
+  expectStaysOpen,
+  getDiscardConfirmation,
+} from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -181,8 +185,7 @@ it('stays open with Log out loading until the logout is answered, then lands on 
   await expect
     .element(getLogOutRow(screen))
     .toHaveAttribute('aria-busy', 'true');
-  // Chrome refuses to be stopped from closing a dialog on the third press.
-  await userEvent.keyboard('{Escape}{Escape}{Escape}');
+  await expectCannotClose(getDrawer(screen));
   await getCloseButton(screen).click();
   await clickBackdrop();
   await expectStaysOpen(getDrawer(screen));

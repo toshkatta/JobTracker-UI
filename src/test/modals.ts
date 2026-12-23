@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { Locator } from 'vitest/browser';
+import { userEvent, type Locator } from 'vitest/browser';
 
 import type { renderRoute } from './renderRoute.tsx';
 
@@ -16,4 +16,12 @@ export async function expectStaysOpen(modal: Locator) {
   const longestMs = Math.max(...durations.split(',').map(parseFloat)) * 1000;
   await new Promise((resolve) => setTimeout(resolve, 2 * longestMs));
   await expect.element(modal).toBeVisible();
+}
+
+// Call it straight after the press that starts the modal's action. The pressed
+// button gets disabled and drops focus; a click in the modal would restore it.
+export async function expectCannotClose(modal: Locator) {
+  // With focus outside the modal, Chrome closes it on the third press.
+  await userEvent.keyboard('{Escape}{Escape}{Escape}');
+  await expectStaysOpen(modal);
 }
