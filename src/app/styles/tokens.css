@@ -103,6 +103,9 @@
   /* The widest a modal grows */
   --modal-max-width: 30rem;
 
+  /* The widest a drawer grows */
+  --drawer-max-width: 20rem;
+
   /* The tallest a select's list grows before it scrolls */
   --select-list-max-height: min(20rem, 50dvh);
 

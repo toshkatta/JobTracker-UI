@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw';
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
@@ -34,6 +34,9 @@ import {
 import { openOtherTab } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { getToasts } from '@/test/toasts.ts';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 type Note = components['schemas']['NoteResponse'];
 type NoteRequest = components['schemas']['NoteRequest'];

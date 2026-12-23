@@ -1,0 +1,73 @@
+/*
+ * Moves in from --dialog-hidden-transform and --dialog-hidden-opacity, and back
+ * out, with the backdrop darkening and blurring along. `display` and `overlay`
+ * change at the end of the closing transition, so the dialog stays in the top
+ * layer while it animates out.
+ */
+.dialog {
+  color: var(--color-text);
+  background-color: var(--color-floating-bg);
+  box-shadow: var(--shadow-modal);
+  opacity: var(--dialog-hidden-opacity, 0);
+  transform: var(--dialog-hidden-transform);
+  transition:
+    opacity var(--duration-modal) var(--ease-modal),
+    transform var(--duration-modal) var(--ease-modal),
+    overlay var(--duration-modal) var(--ease-modal) allow-discrete,
+    display var(--duration-modal) var(--ease-modal) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.dialog::backdrop {
+  background-color: transparent;
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--duration-modal) var(--ease-modal),
+    backdrop-filter var(--duration-modal) var(--ease-modal),
+    overlay var(--duration-modal) var(--ease-modal) allow-discrete,
+    display var(--duration-modal) var(--ease-modal) allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  background-color: var(--color-backdrop);
+  backdrop-filter: blur(var(--backdrop-blur));
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: var(--dialog-hidden-opacity, 0);
+    transform: var(--dialog-hidden-transform);
+  }
+
+  .dialog[open]::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+/* With reduced motion, a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog[open] {
+    transform: none;
+  }
+
+  .dialog {
+    opacity: 0;
+  }
+
+  .dialog[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

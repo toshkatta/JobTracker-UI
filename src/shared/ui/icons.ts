@@ -28,6 +28,7 @@ export {
   Lock,
   LogOut,
   Mail,
+  Menu,
   MessageCircle,
   Moon,
   NotebookPen,

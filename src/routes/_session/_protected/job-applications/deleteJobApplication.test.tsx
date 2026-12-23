@@ -226,8 +226,8 @@ it("shows Delete loading while deleting, and the confirmation can't be closed me
 
   await expect.element(confirmDelete).toHaveAttribute('aria-busy', 'true');
   await expect.element(confirmDelete).toBeDisabled();
-  await userEvent.keyboard('{Escape}');
-  await userEvent.keyboard('{Escape}');
+  // Chrome refuses to be stopped from closing a dialog on the third press.
+  await userEvent.keyboard('{Escape}{Escape}{Escape}');
   await confirmation.getByRole('button', { name: 'Close' }).click();
   await expectStaysOpen(confirmation);
 

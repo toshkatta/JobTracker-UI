@@ -6,6 +6,8 @@ import { http } from './http.ts';
 import type { renderRoute } from './renderRoute.tsx';
 
 export const USER_EMAIL = 'user@example.com';
+// Too long for one line of the header or the menu.
+export const LONG_EMAIL = `${'a'.repeat(88)}@example.com`;
 export const USER_PASSWORD = 'correct-horse-battery';
 export const ACCESS_TOKEN = 'access-token-for-user';
 

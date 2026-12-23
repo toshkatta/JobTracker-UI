@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import { apiClient } from '@/shared/api/client.ts';
 import { http } from '@/test/http.ts';
@@ -15,6 +15,9 @@ import {
 } from '@/test/logIn.ts';
 import { isAnyRenderedRouteFetching } from '@/test/renderedRoutes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 const EXPIRED_ACCESS_TOKEN = 'expired-access-token';
 

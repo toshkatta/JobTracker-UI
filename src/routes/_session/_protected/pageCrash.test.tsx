@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { http } from '@/test/http.ts';
 import { ACME } from '@/test/jobApplications.ts';
@@ -9,6 +9,9 @@ import {
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 // Only a bug crashes a page inside the layout, and no API answer can cause
 // one, so this file makes home and detail throw (CODING_STANDARDS.md, "Tests").

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
@@ -31,6 +31,9 @@ import {
 } from '@/test/otherTab.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { getToasts } from '@/test/toasts.ts';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 // The test plays the other tab.
 

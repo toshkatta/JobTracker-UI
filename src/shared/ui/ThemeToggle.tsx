@@ -1,35 +1,16 @@
-import { useSyncExternalStore } from 'react';
-
-import {
-  chooseTheme,
-  getTheme,
-  subscribeToTheme,
-} from '@/shared/theme/theme.ts';
-
 import { Button } from './Button.tsx';
-import { Moon, Sun } from './icons.ts';
+import { useThemeSwitch } from './useThemeSwitch.ts';
 
 // Shows, and is named for, the theme it switches to.
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeToTheme, getTheme);
+  const { otherTheme, icon, switchTheme } = useThemeSwitch();
 
-  return theme === 'light' ? (
+  return (
     <Button
-      icon={Moon}
+      icon={icon}
       iconSize="medium"
-      label="Switch to dark theme"
-      onClick={() => {
-        chooseTheme('dark');
-      }}
-    />
-  ) : (
-    <Button
-      icon={Sun}
-      iconSize="medium"
-      label="Switch to light theme"
-      onClick={() => {
-        chooseTheme('light');
-      }}
+      label={`Switch to ${otherTheme} theme`}
+      onClick={switchTheme}
     />
   );
 }
