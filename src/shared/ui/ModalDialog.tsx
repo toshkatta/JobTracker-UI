@@ -10,19 +10,13 @@ import {
 } from 'react';
 
 import { joinTokens } from './joinTokens.ts';
-import { listenForLostEscape } from './lostEscape.ts';
+import { listenForEscape } from './modalEscape.ts';
 import { holdToasts } from './notify.ts';
 import { PopupContainerContext } from './popupContainer.ts';
 import { lockPageScroll } from './scrollLock.ts';
 import { waitForAnimations } from './waitForAnimations.ts';
 
 import styles from './ModalDialog.module.css';
-
-// React's event, or the browser's own.
-type KeyPress = Pick<
-  KeyboardEvent,
-  'key' | 'defaultPrevented' | 'preventDefault' | 'stopPropagation'
->;
 
 type ModalDialogProps = {
   isOpen: boolean;
@@ -73,8 +67,7 @@ export function ModalDialog({
     }
     onClosed?.();
   });
-
-  const requestCloseOnLostEscape = useEffectEvent(requestCloseOnEscape);
+  const requestClose = useEffectEvent(onRequestClose);
 
   useEffect(() => {
     if (dialog === null || !isOpen) {
@@ -84,9 +77,7 @@ export function ModalDialog({
     focusInitialElement();
     const unlockPageScroll = lockPageScroll();
     const releaseToasts = holdToasts();
-    const stopListening = listenForLostEscape((event) =>
-      requestCloseOnLostEscape(event),
-    );
+    const stopListening = listenForEscape(() => requestClose());
     return () => {
       stopListening();
       unlockPageScroll();
@@ -101,18 +92,7 @@ export function ModalDialog({
     };
   }, [dialog, isOpen]);
 
-  // On keydown: Chrome closes a dialog on a repeated Escape despite a prevented
-  // cancel. A popup inside stops its own Escape, so only the topmost reacts.
-  function requestCloseOnEscape(event: KeyPress) {
-    if (event.key !== 'Escape' || event.defaultPrevented) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    onRequestClose();
-  }
-
-  // Other close requests, such as Android's back gesture.
+  // Close requests other than Escape, such as Android's back gesture.
   function requestCloseOnCancel(event: SyntheticEvent) {
     event.preventDefault();
     onRequestClose();
@@ -135,13 +115,12 @@ export function ModalDialog({
 
   return (
     // Keyboard users close the dialog with Escape instead of the backdrop.
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
     <dialog
       ref={setDialog}
       className={joinTokens([styles.dialog, className])}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
-      onKeyDown={requestCloseOnEscape}
       onCancel={requestCloseOnCancel}
       onMouseDown={recordPressStart}
       onClick={reportBackdropClick}

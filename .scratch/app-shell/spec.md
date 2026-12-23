@@ -1,6 +1,6 @@
 # App shell: the protected header
 
-Status: ready-for-agent
+Status: done
 
 ## Problem Statement
 
