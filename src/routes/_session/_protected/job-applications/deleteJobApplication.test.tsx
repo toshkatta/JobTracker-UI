@@ -114,6 +114,26 @@ async function expectListWithOneToast({
   expect(screen.router.state.location.href).toBe('/');
 }
 
+// The delete stays unanswered until allowAnswer().
+async function askToDeleteAcmeWithHeldAnswer() {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderAcme({
+    handlers: [
+      answersList,
+      http.delete('/api/job-applications/{id}', async ({ response }) => {
+        await answerAllowed;
+        return response(204).empty();
+      }),
+    ],
+  });
+  await screen.getByRole('button', { name: 'Delete' }).click();
+  const confirmation = screen.getByRole('dialog', {
+    name: 'Delete this job application?',
+  });
+  const confirmDelete = confirmation.getByRole('button', { name: 'Delete' });
+  return { screen, confirmation, confirmDelete, allowAnswer };
+}
+
 it('asks before deleting, naming the Job Application and its Notes, with Cancel focused', async () => {
   const screen = await renderAcme();
 
@@ -206,21 +226,8 @@ it('deletes the Job Application on confirm and lands on the list without it, wit
 });
 
 it("shows Delete loading while deleting, and the confirmation can't be closed meanwhile", async () => {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  const screen = await renderAcme({
-    handlers: [
-      answersList,
-      http.delete('/api/job-applications/{id}', async ({ response }) => {
-        await answerAllowed;
-        return response(204).empty();
-      }),
-    ],
-  });
-  await screen.getByRole('button', { name: 'Delete' }).click();
-  const confirmation = screen.getByRole('dialog', {
-    name: 'Delete this job application?',
-  });
-  const confirmDelete = confirmation.getByRole('button', { name: 'Delete' });
+  const { screen, confirmation, confirmDelete, allowAnswer } =
+    await askToDeleteAcmeWithHeldAnswer();
 
   await confirmDelete.click();
 
@@ -229,6 +236,25 @@ it("shows Delete loading while deleting, and the confirmation can't be closed me
   await expectCannotClose(confirmation);
   await confirmation.getByRole('button', { name: 'Close' }).click();
   await expectStaysOpen(confirmation);
+
+  allowAnswer();
+
+  await expect
+    .element(screen.getByText(DELETED_MESSAGE, { exact: true }))
+    .toBeVisible();
+});
+
+it("can't be closed by Escape while deleting with a tooltip showing", async () => {
+  const { screen, confirmation, confirmDelete, allowAnswer } =
+    await askToDeleteAcmeWithHeldAnswer();
+  await confirmDelete.click();
+  await expect.element(confirmDelete).toBeDisabled();
+  await confirmation.getByRole('button', { name: 'Close' }).hover();
+  await expect
+    .element(screen.getByText('Close', { exact: true }))
+    .toBeVisible();
+
+  await expectCannotClose(confirmation);
 
   allowAnswer();
 

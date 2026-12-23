@@ -17,7 +17,11 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { expectCannotClose, expectStaysOpen } from '@/test/modals.ts';
+import {
+  expectCannotClose,
+  expectStaysOpen,
+  getDiscardConfirmation,
+} from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 type Request = components['schemas']['JobApplicationRequest'];
@@ -526,4 +530,21 @@ it('refuses a typed Applied On on a later day without sending anything', async (
     .element(appliedOn)
     .toHaveAccessibleDescription("Can't be later than now.");
   expect(requests).toEqual([]);
+});
+
+it('hides a tooltip on the first Escape, and asks to discard a half-filled form on the second', async () => {
+  const { screen, modal } = await renderCreateModal();
+  await fillGlobex(modal);
+  await modal.getByRole('button', { name: 'Close' }).hover();
+  const tooltip = screen.getByText('Close', { exact: true });
+  await expect.element(tooltip).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(tooltip).not.toBeInTheDocument();
+  expect(getDiscardConfirmation(screen).all()).toHaveLength(0);
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(getDiscardConfirmation(screen)).toBeVisible();
 });

@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 (A menu drawer on narrow screens, which moved the dialog's Escape handling into `ModalDialog`)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today's behaviour
 
@@ -17,10 +17,10 @@ Run on 2026-12-23 in the style guide's example modal and drawer:
 
 ## Acceptance criteria
 
-- [ ] With focus on another control in the modal and a tooltip showing by hover, Escape hides the tooltip and the modal stays open
-- [ ] A second Escape then asks the modal to close, as Escape does with no tooltip showing: a form with unsaved changes shows "Discard changes?"
-- [ ] What works today still does: Escape closes only the tooltip in the two other cases above, and only the popup when a select's list or the calendar is open inside a modal
-- [ ] A modal whose action runs still can't be closed by repeated Escape (`expectCannotClose`), a tooltip showing or not
+- [x] With focus on another control in the modal and a tooltip showing by hover, Escape hides the tooltip and the modal stays open
+- [x] A second Escape then asks the modal to close, as Escape does with no tooltip showing: a form with unsaved changes shows "Discard changes?"
+- [x] What works today still does: Escape closes only the tooltip in the two other cases above, and only the popup when a select's list or the calendar is open inside a modal
+- [x] A modal whose action runs still can't be closed by repeated Escape (`expectCannotClose`), a tooltip showing or not
 
 ## Required tests
 
@@ -33,7 +33,7 @@ Browser tests on `/style-guide`, in `style-guide-modal.test.tsx`:
 In the route tests of a form modal and of a busy modal:
 
 - Creating a **Job Application** with a half-filled form and the pointer over "Close": the first Escape hides the tooltip, the second shows "Discard changes?" (`createJobApplication.test.tsx`)
-- Deleting a **Job Application** while the request is unanswered and the pointer is over "Close": the confirmation stays open after repeated Escape (`deleteJobApplication.test.tsx`)
+- Deleting a **Job Application** while the request is unanswered and the pointer is over "Close": the confirmation stays open after repeated Escape (`deleteJobApplication.test.tsx`). Passes on the code before this ticket: the busy confirmation already refused to close; it guards the case a fix could break
 
 ## Out of scope
 

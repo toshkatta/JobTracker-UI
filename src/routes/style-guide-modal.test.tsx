@@ -163,3 +163,37 @@ it('hides only a tooltip on Escape when nothing has focus', async () => {
   await expect.element(tooltip).not.toBeInTheDocument();
   await expectStaysOpen(modal);
 });
+
+it('hides only a tooltip shown by hover on Escape, and closes on the next one', async () => {
+  const { screen, modal } = await openExampleModal();
+  await expect
+    .element(modal.getByRole('combobox', { name: 'Size' }))
+    .toHaveFocus();
+  await modal.getByRole('button', { name: 'Close' }).hover();
+  const tooltip = screen.getByText('Close', { exact: true });
+  await expect.element(tooltip).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(tooltip).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(modal).not.toBeInTheDocument();
+});
+
+it('hides only the tooltip of a button with keyboard focus on Escape', async () => {
+  const { screen, modal } = await openExampleModal();
+  await userEvent.tab({ shift: true });
+  await expect
+    .element(modal.getByRole('button', { name: 'Close' }))
+    .toHaveFocus();
+  const tooltip = screen.getByText('Close', { exact: true });
+  await expect.element(tooltip).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(tooltip).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+});
