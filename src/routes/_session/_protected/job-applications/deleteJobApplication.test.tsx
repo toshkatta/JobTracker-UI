@@ -22,7 +22,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { expectStaysOpen } from '@/test/modals.ts';
+import { expectCannotClose, expectStaysOpen } from '@/test/modals.ts';
 import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -226,8 +226,7 @@ it("shows Delete loading while deleting, and the confirmation can't be closed me
 
   await expect.element(confirmDelete).toHaveAttribute('aria-busy', 'true');
   await expect.element(confirmDelete).toBeDisabled();
-  // Chrome refuses to be stopped from closing a dialog on the third press.
-  await userEvent.keyboard('{Escape}{Escape}{Escape}');
+  await expectCannotClose(confirmation);
   await confirmation.getByRole('button', { name: 'Close' }).click();
   await expectStaysOpen(confirmation);
 

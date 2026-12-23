@@ -17,7 +17,7 @@ import {
   answersRefresh,
   problemHeaders,
 } from '@/test/logIn.ts';
-import { expectStaysOpen } from '@/test/modals.ts';
+import { expectCannotClose, expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 type Request = components['schemas']['JobApplicationRequest'];
@@ -455,7 +455,7 @@ it('shows the submit button loading and refuses to close while saving', async ()
   await expect
     .element(modal.getByRole('button', { name: 'Cancel' }))
     .toBeDisabled();
-  await userEvent.keyboard('{Escape}');
+  await expectCannotClose(modal);
   await modal.getByRole('button', { name: 'Close' }).click();
   await expectStaysOpen(modal);
   expect(screen.router.state.location.pathname).toBe('/');
