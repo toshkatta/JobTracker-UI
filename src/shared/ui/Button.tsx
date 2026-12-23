@@ -46,6 +46,8 @@ type ButtonProps = Omit<
     // Medium is for icon-only buttons in a page header.
     iconSize?: 'small' | 'medium';
     isFullWidth?: boolean;
+    // The label at the start of a full-width button, as in a menu's row.
+    isStartAligned?: boolean;
     // Names the icon of a button whose icon changes, to animate each change.
     iconName?: string;
   };
@@ -59,6 +61,7 @@ export function Button({
   iconSize = 'small',
   iconTone,
   isFullWidth = false,
+  isStartAligned = false,
   iconName,
   disabled = false,
   type = 'button',
@@ -102,6 +105,7 @@ export function Button({
         isIconOnly && styles.iconOnly,
         iconSize === 'medium' && styles.mediumIcon,
         isFullWidth && styles.fullWidth,
+        isStartAligned && styles.startAligned,
         shouldReserveSpinnerRoom && styles.spinnerRoom,
         className,
       ])}

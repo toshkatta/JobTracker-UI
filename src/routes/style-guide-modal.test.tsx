@@ -26,6 +26,14 @@ async function openExampleForm() {
   return form;
 }
 
+// As when the focused button is disabled while its action runs.
+function loseFocus() {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+  expect(document.activeElement).toBe(document.body);
+}
+
 it('moves focus to its first field when it opens', async () => {
   const { modal } = await openExampleModal();
 
@@ -129,3 +137,29 @@ it.for(['Control', 'Meta'])(
     await expect.element(form).not.toBeInTheDocument();
   },
 );
+
+it('closes only the confirmation on top on Escape when nothing has focus', async () => {
+  const { screen, modal } = await openExampleModal();
+  await modal.getByRole('button', { name: 'Discard changes' }).click();
+  const confirmation = screen.getByRole('dialog', { name: 'Discard changes?' });
+  await expect.element(confirmation).toBeVisible();
+  loseFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+});
+
+it('hides only a tooltip on Escape when nothing has focus', async () => {
+  const { screen, modal } = await openExampleModal();
+  loseFocus();
+  await modal.getByRole('button', { name: 'Close' }).hover();
+  const tooltip = screen.getByText('Close', { exact: true });
+  await expect.element(tooltip).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(tooltip).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+});

@@ -204,6 +204,7 @@
       "files": [
         "src/shared/page/reloadPage.ts",
         "src/shared/theme/*.ts",
+        "src/shared/ui/useOnMediaMatch.ts",
         "src/features/auth/api/otherTabs.ts",
         "src/test/**",
         "**/*.test.ts",

@@ -308,7 +308,8 @@ async function logIn(page) {
   await page
     .getByRole('banner')
     .getByText(`Signed in as ${account.email}`, { exact: true })
-    .waitFor()
+    // Only in the page: a narrow window hides it behind the menu button.
+    .waitFor({ state: 'attached' })
     .catch(() => {
       throw new ExplainedError(
         account === DEMO_ACCOUNT

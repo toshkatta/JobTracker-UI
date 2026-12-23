@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
@@ -25,6 +25,9 @@ import {
   registerThroughForm,
 } from '@/test/register.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 function countsRegisterRequests() {
   const counts = { registers: 0 };

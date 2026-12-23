@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { fakeClock } from '@/test/fakeClock.ts';
@@ -19,6 +19,9 @@ import {
 } from '@/test/logIn.ts';
 import { rateLimits } from '@/test/rateLimit.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 it('logs in and lands on home with the signed-in email in the header', async () => {
   const screen = await renderRoute({

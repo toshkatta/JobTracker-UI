@@ -34,6 +34,11 @@
   inline-size: 100%;
 }
 
+.startAligned {
+  justify-content: flex-start;
+  padding-inline: calc(var(--space-2) - var(--border-width));
+}
+
 /* Square, and as tall as a button with a label. */
 .iconOnly {
   padding: calc(

@@ -2,6 +2,7 @@ import { AmountSection } from './AmountSection.tsx';
 import { BadgeSection } from './BadgeSection.tsx';
 import { ButtonSection } from './ButtonSection.tsx';
 import { CardSection } from './CardSection.tsx';
+import { DrawerSection } from './DrawerSection.tsx';
 import { EllipsisTextSection } from './EllipsisTextSection.tsx';
 import { FieldSection } from './FieldSection.tsx';
 import { LinkSection } from './LinkSection.tsx';
@@ -79,6 +80,7 @@ export function StyleGuidePage() {
       <StateSection />
       <ToastSection />
       <ModalSection />
+      <DrawerSection />
     </main>
   );
 }

@@ -1,0 +1,38 @@
+.drawer {
+  --dialog-hidden-opacity: 1;
+  --dialog-hidden-transform: translateX(100%);
+
+  inline-size: min(100% - var(--space-12), var(--drawer-max-width));
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  padding: 0;
+  margin: 0 0 0 auto;
+  border: 0 solid var(--color-floating-border);
+  border-inline-start-width: var(--border-width);
+}
+
+/* Fills the drawer, so only a click on the backdrop lands on the <dialog>. */
+.content {
+  min-block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+}
+
+.top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.heading {
+  min-inline-size: 0;
+}
+
+/* Wider by a menu row's padding, so its icon lines up with the heading. */
+.body {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+  margin-inline: calc(-1 * var(--space-2));
+}

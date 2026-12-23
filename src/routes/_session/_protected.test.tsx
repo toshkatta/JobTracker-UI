@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
@@ -12,6 +12,9 @@ import {
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { showHeaderControls } from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 function holdsRefresh() {
   const { answerAllowed, allowAnswer } = holdsAnswer();

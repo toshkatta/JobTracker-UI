@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { waitTwoFrames } from '@/test/frames.ts';
@@ -13,23 +13,25 @@ import {
   answersCurrentUser,
   answersRefresh,
   CURRENT_USER,
+  LONG_EMAIL,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { RECRUITER_NOTE } from '@/test/notes.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { waitOutTooltipDelay } from '@/test/tooltips.ts';
-import { setViewport } from '@/test/viewport.ts';
+import {
+  HEADER_CONTROLS_WIDTH,
+  setViewport,
+  showHeaderControls,
+} from '@/test/viewport.ts';
+
+beforeEach(showHeaderControls);
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
-// Too narrow for the long email.
-const NARROW_WIDTH = 768;
-
 // Room for the long email, and for the details panel beside the Notes.
 const WIDE_WIDTH = 1280;
-
-const LONG_EMAIL = `${'a'.repeat(88)}@example.com`;
 
 const FULL_PAGE = Array.from({ length: 12 }, (_, index) => ({
   ...ACME,
@@ -76,10 +78,10 @@ function getEmail({ screen, email }: { screen: Screen; email: string }) {
   return screen.getByRole('banner').getByText(email, { exact: true });
 }
 
-// The tooltip is aria-hidden and outside the header, so it is found as the
-// email's second copy on the page.
-function getEmailCopies(email: string) {
-  return page.getByText(email, { exact: true });
+// The tooltip is aria-hidden and added to the page last, so it is found as the
+// email's last copy. With no tooltip, that is the one hidden in the menu.
+function getEmailTooltip(email: string) {
+  return page.getByText(email, { exact: true }).last();
 }
 
 function getBounds(locator: ReturnType<Screen['getByRole']>) {
@@ -202,25 +204,23 @@ it('shows the email alone, and reads it as "Signed in as" to assistive technolog
 });
 
 it('shows a cut-off email in full in a tooltip on hover', async () => {
-  await setViewport({ width: NARROW_WIDTH });
   const screen = await renderSignedInAs(LONG_EMAIL);
 
   await getEmail({ screen, email: LONG_EMAIL }).hover();
 
-  await expect.element(getEmailCopies(LONG_EMAIL).nth(1)).toBeVisible();
+  await expect.element(getEmailTooltip(LONG_EMAIL)).toBeVisible();
   await expect
-    .element(getEmailCopies(LONG_EMAIL).nth(1))
+    .element(getEmailTooltip(LONG_EMAIL))
     .toBeInViewport({ ratio: 1 });
 });
 
 it('shows no tooltip for an email that fits', async () => {
-  await setViewport({ width: NARROW_WIDTH });
   const screen = await renderSignedInAs(USER_EMAIL);
 
   await getEmail({ screen, email: USER_EMAIL }).hover();
   await waitOutTooltipDelay();
 
-  expect(getEmailCopies(USER_EMAIL).all()).toHaveLength(1);
+  await expect.element(getEmailTooltip(USER_EMAIL)).not.toBeVisible();
 });
 
 it('checks again whether the email is cut off when the window changes width', async () => {
@@ -229,19 +229,34 @@ it('checks again whether the email is cut off when the window changes width', as
   const email = getEmail({ screen, email: LONG_EMAIL });
   await email.hover();
   await waitOutTooltipDelay();
-  expect(getEmailCopies(LONG_EMAIL).all()).toHaveLength(1);
+  await expect.element(getEmailTooltip(LONG_EMAIL)).not.toBeVisible();
   await email.unhover();
 
-  await setViewport({ width: NARROW_WIDTH });
+  await setViewport({ width: HEADER_CONTROLS_WIDTH });
   await email.hover();
 
-  await expect.element(getEmailCopies(LONG_EMAIL).nth(1)).toBeVisible();
+  await expect.element(getEmailTooltip(LONG_EMAIL)).toBeVisible();
   await email.unhover();
-  await expect.poll(() => getEmailCopies(LONG_EMAIL).all()).toHaveLength(1);
+  await expect.element(getEmailTooltip(LONG_EMAIL)).not.toBeVisible();
 
   await setViewport({ width: WIDE_WIDTH });
   await email.hover();
   await waitOutTooltipDelay();
 
-  expect(getEmailCopies(LONG_EMAIL).all()).toHaveLength(1);
+  await expect.element(getEmailTooltip(LONG_EMAIL)).not.toBeVisible();
+});
+
+it('shows its controls and no menu button from 768px', async () => {
+  const screen = await renderSignedInAs(USER_EMAIL);
+  const banner = screen.getByRole('banner');
+
+  await expect
+    .element(banner.getByRole('button', { name: 'Switch to dark theme' }))
+    .toBeVisible();
+  await expect
+    .element(banner.getByRole('button', { name: 'Log out' }))
+    .toBeVisible();
+  await expect
+    .element(banner.getByRole('button', { name: 'Open menu' }))
+    .not.toBeInTheDocument();
 });
