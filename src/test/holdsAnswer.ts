@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+let heldAnswers: readonly (() => void)[] = [];
 
 // Lets a handler answer only once the test allows it, to see a request's
 // loading state: `await answerAllowed` in the handler, then `allowAnswer()`.
@@ -7,7 +7,15 @@ export function holdsAnswer() {
   const answerAllowed = new Promise<void>((resolve) => {
     allowAnswer = resolve;
   });
-  // Also when the test fails first, so its request can't fail the next tests.
-  onTestFinished(allowAnswer);
+  heldAnswers = [...heldAnswers, allowAnswer];
   return { answerAllowed, allowAnswer };
+}
+
+// For the cleanup after each test. Not onTestFinished: it runs after the
+// cleanup, which would already have failed waiting for the held request.
+export function allowHeldAnswers() {
+  heldAnswers.forEach((allowAnswer) => {
+    allowAnswer();
+  });
+  heldAnswers = [];
 }
