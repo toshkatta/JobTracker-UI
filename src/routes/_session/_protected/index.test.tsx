@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { userEvent, type Locator } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { loseConnection } from '@/test/connection.ts';
@@ -6,6 +7,8 @@ import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
   ACME,
+  ACME_PATH,
+  answersAcme,
   answersJobApplications,
   pageOf,
   SERVER_ERROR,
@@ -16,6 +19,7 @@ import {
   problemHeaders,
 } from '@/test/logIn.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
+import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
@@ -98,7 +102,7 @@ function recordsPagedRequests() {
   return { requests, handler };
 }
 
-// The empty state's own, after the one ending the applied-filters line.
+// The empty state's own, after the applied-filters line's when that shows.
 function getEmptyStateClearButton(screen: Screen) {
   return screen
     .getByRole('button', { name: 'Clear filters', exact: true })
@@ -107,6 +111,27 @@ function getEmptyStateClearButton(screen: Screen) {
 
 function getStatusFilter(screen: Screen) {
   return screen.getByRole('button', { name: 'Status', exact: true });
+}
+
+// How long after the last keystroke the list searches on its own.
+const TYPING_PAUSE_MS = 400;
+
+// Long enough for text left in the box to be searched for, or for a late answer
+// to reach the page.
+const SEARCH_SETTLE_MS = 1000;
+
+// A real click can take longer than the pause in typing on a slow machine. This
+// one also leaves the focus where it is, as a tap can on a touch screen.
+function clickAtOnce(target: Locator) {
+  target
+    .element()
+    .dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+}
+
+function getSearchBox(screen: Screen) {
+  return screen.getByRole('textbox', { name: 'Search', exact: true });
 }
 
 // Leaves the draft unapplied, so a test can apply, cancel or look first.
@@ -579,6 +604,548 @@ it("removes the Status filter with its pill's ✕, and moves focus to the Status
   expect(requests[1]?.has('status')).toBe(false);
   expect(appliedFilters.all()).toHaveLength(0);
   await expect.element(getStatusFilter(screen)).toHaveFocus();
+});
+
+it('searches on Enter for the text without the spaces around it, from page 1, as one step back', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await getSearchBox(screen).fill('  acme ');
+  await userEvent.keyboard('{Enter}');
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?q=acme');
+  expect(requests[1]?.get('q')).toBe('acme');
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect.element(getSearchBox(screen)).toHaveValue('acme');
+
+  const backResolved = nextResolvedLocation(screen.router);
+  screen.router.history.back();
+
+  expect((await backResolved).href).toBe('/?page=2');
+});
+
+it('searches on its own once the User stops typing, not for each letter', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await getSearchBox(screen).click();
+  await userEvent.keyboard('acme');
+
+  expect(screen.router.state.location.href).toBe('/?page=2');
+  await expect
+    .poll(() => screen.router.state.location.href, {
+      timeout: 2 * TYPING_PAUSE_MS,
+    })
+    .toBe('/?q=acme');
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(requests[1]?.get('q')).toBe('acme');
+  expect(requests[1]?.get('page')).toBe('0');
+});
+
+it('leaves the box as typed when it searches on its own, a space at the end included', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await getSearchBox(screen).click();
+  await userEvent.keyboard('data ');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('data');
+  await expect.element(getSearchBox(screen)).toHaveValue('data ');
+  await document.activeViewTransition?.finished;
+
+  await userEvent.keyboard('engineer');
+
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('data engineer');
+  await expect.element(getSearchBox(screen)).toHaveValue('data engineer');
+});
+
+it('takes back all the pauses in typing one search as one step', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?status=interview',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await getSearchBox(screen).click();
+  await userEvent.keyboard('goo');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('goo');
+  await document.activeViewTransition?.finished;
+  await userEvent.keyboard('gle');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('google');
+
+  const backResolved = nextResolvedLocation(screen.router);
+  screen.router.history.back();
+
+  expect((await backResolved).href).toBe('/?status=interview');
+  await expect.element(getSearchBox(screen)).toHaveValue('');
+});
+
+it('starts a new step back for a search typed after leaving the box', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await getSearchBox(screen).fill('acme');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
+  await document.activeViewTransition?.finished;
+  await userEvent.tab();
+  await getSearchBox(screen).fill('globex');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('globex');
+
+  const backResolved = nextResolvedLocation(screen.router);
+  screen.router.history.back();
+
+  expect((await backResolved).href).toBe('/?q=acme');
+  await expect.element(getSearchBox(screen)).toHaveValue('acme');
+});
+
+it('starts a new step back though the User left the box before its text was searched for', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await getSearchBox(screen).fill('acme');
+  await userEvent.tab();
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
+  await document.activeViewTransition?.finished;
+  await getSearchBox(screen).fill('globex');
+  await expect.poll(() => requests.at(-1)?.get('q')).toBe('globex');
+
+  const backResolved = nextResolvedLocation(screen.router);
+  screen.router.history.back();
+
+  expect((await backResolved).href).toBe('/?q=acme');
+});
+
+it.each([
+  {
+    action: 'Enter',
+    act: () => userEvent.keyboard('{Enter}'),
+    typed: ' corp',
+    searchText: 'acme corp',
+    previousHref: '/?q=acme',
+  },
+  {
+    action: 'the ✕',
+    act: async (screen: Screen) => {
+      clickAtOnce(screen.getByRole('button', { name: 'Clear search' }));
+      await expect.poll(() => screen.router.state.location.href).toBe('/');
+    },
+    typed: 'globex',
+    searchText: 'globex',
+    previousHref: '/',
+  },
+  {
+    action: 'a new sort',
+    act: async (screen: Screen) => {
+      clickAtOnce(screen.getByRole('button', { name: 'Sort ascending' }));
+      await expect
+        .poll(() => screen.router.state.location.href)
+        .toBe('/?q=acme&direction=asc');
+    },
+    typed: ' corp',
+    searchText: 'acme corp',
+    previousHref: '/?q=acme&direction=asc',
+  },
+])(
+  'starts a new step back for a search typed after $action',
+  async ({ act, typed, searchText, previousHref }) => {
+    const { requests, handler } = recordsListRequests(
+      pageOf({ content: [ACME] }),
+    );
+    const screen = await renderHome([handler]);
+    await getSearchBox(screen).click();
+    await userEvent.keyboard('acme');
+    await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
+    await document.activeViewTransition?.finished;
+
+    await act(screen);
+    await document.activeViewTransition?.finished;
+    await userEvent.keyboard(typed);
+    await expect.poll(() => requests.at(-1)?.get('q')).toBe(searchText);
+
+    const backResolved = nextResolvedLocation(screen.router);
+    screen.router.history.back();
+
+    expect((await backResolved).href).toBe(previousHref);
+  },
+);
+
+it('opens page 1 of the new search when the User chooses a page with text still being typed', async () => {
+  const { requests, handler } = recordsPagedRequests();
+  const screen = await renderHome([handler]);
+  const nextButton = screen.getByRole('button', { name: 'Next page' });
+  await expect.element(nextButton).toBeVisible();
+
+  await getSearchBox(screen).fill('acme');
+  clickAtOnce(nextButton);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?q=acme');
+  expect(requests[1]?.get('q')).toBe('acme');
+  expect(requests[1]?.get('page')).toBe('0');
+});
+
+it('takes text still being typed along when the sort changes', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await getSearchBox(screen).fill('acme');
+  clickAtOnce(screen.getByRole('button', { name: 'Sort ascending' }));
+
+  await expect
+    .poll(() => screen.router.state.location.href)
+    .toBe('/?q=acme&direction=asc');
+  await expect.poll(() => requests.at(-1)?.get('sort')).toBe('appliedOn,asc');
+  const sortedSearches = requests
+    .filter((query) => query.get('sort') === 'appliedOn,asc')
+    .map((query) => query.get('q'));
+  expect(sortedSearches).toEqual(['acme']);
+  await expect.element(getSearchBox(screen)).toHaveValue('acme');
+});
+
+it('forgets text still being typed when the User opens a Job Application', async () => {
+  const screen = await renderHome([
+    answersJobApplications(pageOf({ content: [ACME] })),
+    answersAcme,
+    answersNotes([]),
+  ]);
+  const card = screen.getByRole('link', { name: /^Acme/ });
+  await expect.element(card).toBeVisible();
+
+  await getSearchBox(screen).fill('acme');
+  await card.click();
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+});
+
+it('opens a Job Application that is slow to load, though the pause in typing ends meanwhile', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderHome([
+    answersJobApplications(pageOf({ content: [ACME] })),
+    http.get('/api/job-applications/{id}', async ({ response }) => {
+      await answerAllowed;
+      return response(200).json(ACME);
+    }),
+    answersNotes([]),
+  ]);
+  const card = screen.getByRole('link', { name: /^Acme/ });
+  await expect.element(card).toBeVisible();
+
+  await getSearchBox(screen).fill('acme');
+  // Late enough that the pause ends before the loading page replaces the list.
+  await new Promise((resolve) => {
+    setTimeout(resolve, TYPING_PAUSE_MS / 2);
+  });
+  expect(screen.router.state.location.href).toBe('/');
+  clickAtOnce(card);
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+  allowAnswer();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Acme' }))
+    .toBeVisible();
+  expect(screen.router.state.location.pathname).toBe(ACME_PATH);
+});
+
+it.each(['', '   '])(
+  'takes the search away on Enter in a box holding %j',
+  async (text) => {
+    const { requests, handler } = recordsListRequests(
+      pageOf({ content: [ACME] }),
+    );
+    const screen = await renderRoute({
+      url: '/?q=acme',
+      handlers: [answersRefresh, answersCurrentUser, handler],
+    });
+    await expect.poll(() => requests).toHaveLength(1);
+
+    await getSearchBox(screen).fill(text);
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(() => requests).toHaveLength(2);
+    expect(screen.router.state.location.href).toBe('/');
+    expect(requests[1]?.has('q')).toBe(false);
+    await expect.element(getSearchBox(screen)).toHaveValue('');
+  },
+);
+
+it.each([
+  { url: '/?q=acme', text: '  acme ', searchText: 'acme' },
+  { url: '/', text: '   ', searchText: '' },
+])(
+  'takes the spaces out of the box on Enter at $url, though the search stays "$searchText"',
+  async ({ url, text, searchText }) => {
+    const { handler } = recordsListRequests(pageOf({ content: [ACME] }));
+    const screen = await renderRoute({
+      url,
+      handlers: [answersRefresh, answersCurrentUser, handler],
+    });
+    await expect.element(getSearchBox(screen)).toHaveValue(searchText);
+
+    await getSearchBox(screen).fill(text);
+    await userEvent.keyboard('{Enter}');
+
+    await expect.element(getSearchBox(screen)).toHaveValue(searchText);
+    expect(screen.router.state.location.href).toBe(url);
+  },
+);
+
+it('opens a link with a search: the box and the request hold it, and no pill repeats it', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=100%25_acme',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+  await expect.element(getSearchBox(screen)).toHaveValue('100%_acme');
+  expect(requests).toHaveLength(1);
+  expect(requests[0]?.get('q')).toBe('100%_acme');
+  expect(
+    screen.getByRole('region', { name: 'Applied filters' }).all(),
+  ).toHaveLength(0);
+});
+
+it('takes no more than 100 characters in the search box', async () => {
+  const screen = await renderHome([
+    answersJobApplications(pageOf({ content: [ACME] })),
+  ]);
+
+  await getSearchBox(screen).click();
+  await userEvent.keyboard('a'.repeat(101));
+
+  await expect.element(getSearchBox(screen)).toHaveValue('a'.repeat(100));
+});
+
+it("clears the search with the box's ✕ at once, from page 1, keeping the Statuses and focusing the box", async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=acme&status=interview&page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  const clearSearchButton = screen.getByRole('button', {
+    name: 'Clear search',
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  await clearSearchButton.click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?status=interview');
+  expect(requests[1]?.has('q')).toBe(false);
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect.element(getSearchBox(screen)).toHaveValue('');
+  await expect.element(getSearchBox(screen)).toHaveFocus();
+  expect(clearSearchButton.all()).toHaveLength(0);
+});
+
+it('puts the previous search back in the box with the back button, over text typed since', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=acme',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await getSearchBox(screen).fill('globex');
+  await userEvent.keyboard('{Enter}');
+  // Its request comes once the new view is drawn, later than the URL.
+  await expect.poll(() => requests).toHaveLength(2);
+  await getSearchBox(screen).fill('init');
+
+  const backResolved = nextResolvedLocation(screen.router);
+  screen.router.history.back();
+
+  expect((await backResolved).href).toBe('/?q=acme');
+  await expect.element(getSearchBox(screen)).toHaveValue('acme');
+});
+
+it.each([
+  { url: '/?q=acme&status=interview', typed: 'globex' },
+  { url: '/?status=interview', typed: 'acme' },
+])(
+  'empties the search box with "Clear filters" on $url, with "$typed" just typed in it',
+  async ({ url, typed }) => {
+    const { requests, handler } = recordsListRequests(
+      pageOf({ content: [ACME] }),
+    );
+    const screen = await renderRoute({
+      url,
+      handlers: [answersRefresh, answersCurrentUser, handler],
+    });
+    await getSearchBox(screen).fill(typed);
+
+    await screen
+      .getByRole('region', { name: 'Applied filters' })
+      .getByRole('button', { name: 'Clear filters' })
+      .click();
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, SEARCH_SETTLE_MS);
+    });
+    expect(screen.router.state.location.href).toBe('/');
+    expect(requests.at(-1)?.has('q')).toBe(false);
+    await expect.element(getSearchBox(screen)).toHaveValue('');
+  },
+);
+
+it.each(['2024', '1e3', '1.0', '007', 'true', 'null', '"acme"', '[1]'])(
+  'searches for %s as typed, and again from the link it leaves',
+  async (searchText) => {
+    const { requests, handler } = recordsListRequests(
+      pageOf({ content: [ACME] }),
+    );
+    const handlers = [answersRefresh, answersCurrentUser, handler];
+    const screen = await renderRoute({ url: '/', handlers });
+    await expect.poll(() => requests).toHaveLength(1);
+
+    await getSearchBox(screen).fill(searchText);
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(() => requests).toHaveLength(2);
+    expect(requests[1]?.get('q')).toBe(searchText);
+    const link = screen.router.state.location.href;
+    expect(link).toBe(`/?${new URLSearchParams({ q: searchText })}`);
+    await screen.unmount();
+
+    const reopened = await renderRoute({ url: link, handlers });
+
+    await expect.element(getSearchBox(reopened)).toHaveValue(searchText);
+    await expect.poll(() => requests).toHaveLength(3);
+    expect(requests[2]?.get('q')).toBe(searchText);
+  },
+);
+
+it.each([
+  {
+    action: 'Enter on the same search',
+    url: '/?q=acme&page=2',
+    act: async (screen: Screen) => {
+      await getSearchBox(screen).click();
+      await userEvent.keyboard('{Enter}');
+    },
+  },
+  {
+    action: 'the ✕ on text never applied',
+    url: '/?page=2',
+    act: async (screen: Screen) => {
+      await getSearchBox(screen).fill('acme');
+      await screen.getByRole('button', { name: 'Clear search' }).click();
+    },
+  },
+])('stays on the page after $action', async ({ url, act }) => {
+  const { requests, handler } = recordsPagedRequests();
+  const screen = await renderRoute({
+    url,
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect
+    .element(screen.getByRole('heading', { name: 'Company on page 2' }))
+    .toBeVisible();
+
+  await act(screen);
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+  expect(screen.router.state.location.href).toBe(url);
+  expect(requests).toHaveLength(1);
+});
+
+it('shows the last search sent, though an earlier one is answered after it', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  let hasFirstSearchArrived = false;
+  const screen = await renderHome([
+    http.get('/api/job-applications', async ({ request, response }) => {
+      const searchText = new URL(request.url).searchParams.get('q');
+      if (searchText === 'acme') {
+        hasFirstSearchArrived = true;
+        await answerAllowed;
+      }
+      return response(200).json(
+        pageOf({ content: [searchText === 'globex' ? GLOBEX : ACME] }),
+      );
+    }),
+  ]);
+  await getSearchBox(screen).fill('acme');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => hasFirstSearchArrived).toBe(true);
+  // Chrome reports a filter animation the next one cuts short as an error.
+  await document.activeViewTransition?.finished;
+  await getSearchBox(screen).fill('globex');
+  await userEvent.keyboard('{Enter}');
+  const globexCard = screen.getByRole('heading', { name: 'Globex' });
+  await expect.element(globexCard).toBeVisible();
+
+  allowAnswer();
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+  await expect.element(globexCard).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Acme' }).all()).toHaveLength(0);
+  await expect.element(getSearchBox(screen)).toHaveValue('globex');
+});
+
+it('says when no Job Application matches the search, and clears it from there', async () => {
+  const screen = await renderRoute({
+    url: '/?q=nowhere',
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      http.get('/api/job-applications', ({ request, response }) =>
+        response(200).json(
+          pageOf({
+            content: new URL(request.url).searchParams.has('q') ? [] : [ACME],
+          }),
+        ),
+      ),
+    ],
+  });
+  await expect
+    .element(
+      screen.getByText('None of your job applications match these filters.', {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+
+  await getEmptyStateClearButton(screen).click();
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+  await expect.element(getSearchBox(screen)).toHaveValue('');
 });
 
 it('sorts by last updated from page 1, stalest first', async () => {

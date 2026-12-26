@@ -70,6 +70,9 @@ afterEach(async () => {
   // fail the next test instead.
   await expect.poll(isAnyRenderedRouteFetching).toBe(false);
   forgetRenderedRoutes();
+  // A filter change still animating would be cut short by the next test's, which
+  // Chrome reports as an unhandled error.
+  await document.activeViewTransition?.finished;
   // vitest-browser-react unmounts only before the next test; a route still
   // loading would ask the API after its handlers are gone.
   await cleanup();

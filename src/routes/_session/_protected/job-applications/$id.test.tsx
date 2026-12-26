@@ -113,8 +113,8 @@ it('leads back to the list', async () => {
   expect(screen.router.state.location.href).toBe('/');
 });
 
-it('leads back to the list view the User came from, with its filter, sort and page', async () => {
-  const listHref = '/?status=interview,offer&sort=company&page=2';
+it('leads back to the list view the User came from, with its filters, sort and page', async () => {
+  const listHref = '/?q=acme&status=interview,offer&sort=company&page=2';
   const screen = await renderAt({
     url: listHref,
     handlers: [
@@ -135,6 +135,9 @@ it('leads back to the list view the User came from, with its filter, sort and pa
     .element(screen.getByRole('heading', { level: 2, name: 'Acme' }))
     .toBeVisible();
   expect(screen.router.state.location.href).toBe(listHref);
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Search' }))
+    .toHaveValue('acme');
 });
 
 it('shows the spinner once the Job Application takes about 300 ms to load, then the page', async () => {

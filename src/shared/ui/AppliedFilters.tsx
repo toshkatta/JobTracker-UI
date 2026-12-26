@@ -30,8 +30,8 @@ type AppliedFiltersProps = {
   focusTargetWhenEmpty: RefObject<HTMLElement | null>;
 };
 
-// A line under the controls naming each filter in force, so choosing one adds
-// a line rather than moving the controls. Its parts animate in a view transition.
+// Names the filters in force on a line of its own, so choosing one never moves
+// the controls. A search shows in its own box instead.
 export function AppliedFilters({
   groups,
   onClear,
