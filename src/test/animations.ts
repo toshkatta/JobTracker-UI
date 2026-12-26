@@ -42,6 +42,12 @@ export function recordAnimations(container: Locator) {
   return recorded;
 }
 
+// Waits for a running filter change to finish animating. Chrome reports one that
+// the next change cuts short as an unhandled error.
+export async function waitForViewTransition() {
+  await document.activeViewTransition?.finished;
+}
+
 // Stops each animation that starts at a given moment of it, so a slow machine
 // can't run past it. Returns the function that stops holding later ones.
 export function holdAnimationsAt({

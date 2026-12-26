@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
-import { userEvent, type Locator } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { waitForViewTransition } from '@/test/animations.ts';
+import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { loseConnection } from '@/test/connection.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
@@ -119,16 +121,6 @@ const TYPING_PAUSE_MS = 400;
 // Long enough for text left in the box to be searched for, or for a late answer
 // to reach the page.
 const SEARCH_SETTLE_MS = 1000;
-
-// A real click can take longer than the pause in typing on a slow machine. This
-// one also leaves the focus where it is, as a tap can on a touch screen.
-function clickAtOnce(target: Locator) {
-  target
-    .element()
-    .dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true }),
-    );
-}
 
 function getSearchBox(screen: Screen) {
   return screen.getByRole('textbox', { name: 'Search', exact: true });
@@ -664,7 +656,7 @@ it('leaves the box as typed when it searches on its own, a space at the end incl
   await userEvent.keyboard('data ');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('data');
   await expect.element(getSearchBox(screen)).toHaveValue('data ');
-  await document.activeViewTransition?.finished;
+  await waitForViewTransition();
 
   await userEvent.keyboard('engineer');
 
@@ -683,7 +675,7 @@ it('takes back all the pauses in typing one search as one step', async () => {
   await getSearchBox(screen).click();
   await userEvent.keyboard('goo');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('goo');
-  await document.activeViewTransition?.finished;
+  await waitForViewTransition();
   await userEvent.keyboard('gle');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('google');
 
@@ -701,7 +693,7 @@ it('starts a new step back for a search typed after leaving the box', async () =
   const screen = await renderHome([handler]);
   await getSearchBox(screen).fill('acme');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
-  await document.activeViewTransition?.finished;
+  await waitForViewTransition();
   await userEvent.tab();
   await getSearchBox(screen).fill('globex');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('globex');
@@ -721,7 +713,7 @@ it('starts a new step back though the User left the box before its text was sear
   await getSearchBox(screen).fill('acme');
   await userEvent.tab();
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
-  await document.activeViewTransition?.finished;
+  await waitForViewTransition();
   await getSearchBox(screen).fill('globex');
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('globex');
 
@@ -771,10 +763,10 @@ it.each([
     await getSearchBox(screen).click();
     await userEvent.keyboard('acme');
     await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
-    await document.activeViewTransition?.finished;
+    await waitForViewTransition();
 
     await act(screen);
-    await document.activeViewTransition?.finished;
+    await waitForViewTransition();
     await userEvent.keyboard(typed);
     await expect.poll(() => requests.at(-1)?.get('q')).toBe(searchText);
 
@@ -1099,8 +1091,7 @@ it('shows the last search sent, though an earlier one is answered after it', asy
   await getSearchBox(screen).fill('acme');
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => hasFirstSearchArrived).toBe(true);
-  // Chrome reports a filter animation the next one cuts short as an error.
-  await document.activeViewTransition?.finished;
+  await waitForViewTransition();
   await getSearchBox(screen).fill('globex');
   await userEvent.keyboard('{Enter}');
   const globexCard = screen.getByRole('heading', { name: 'Globex' });

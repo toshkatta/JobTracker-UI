@@ -4,6 +4,7 @@ import { cleanup } from 'vitest-browser-react';
 import { resetSession } from '@/features/auth/api/session.ts';
 import { dismissAllToasts } from '@/shared/ui/notify.ts';
 
+import { waitForViewTransition } from './animations.ts';
 import { allowHeldAnswers } from './holdsAnswer.ts';
 import { closeOtherTabs } from './otherTab.ts';
 import {
@@ -70,9 +71,8 @@ afterEach(async () => {
   // fail the next test instead.
   await expect.poll(isAnyRenderedRouteFetching).toBe(false);
   forgetRenderedRoutes();
-  // A filter change still animating would be cut short by the next test's, which
-  // Chrome reports as an unhandled error.
-  await document.activeViewTransition?.finished;
+  // The next test's filter change would cut this one's short.
+  await waitForViewTransition();
   // vitest-browser-react unmounts only before the next test; a route still
   // loading would ask the API after its handlers are gone.
   await cleanup();

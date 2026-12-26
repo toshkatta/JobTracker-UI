@@ -74,7 +74,9 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 npm test
 ```
 
-It already runs test files in parallel, so run it whole: shards side by side compete for the same cores.
+It runs two browser test files at a time on your machine, which leaves cores free for other work, and as many as fit in CI. Run it whole: shards side by side compete for the same cores.
+
+An agent runs only the test file it is changing while it works, and the full suite once per ticket, on the finished code; CI covers the small commits after that. It asks the **User** before repeating runs to chase a random failure, and starts from the code and CI's screenshots instead.
 
 The browser tests and `npm run screenshot` run in the installed Google Chrome, the same browser CI uses.
 

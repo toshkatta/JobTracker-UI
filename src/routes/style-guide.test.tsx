@@ -3,6 +3,7 @@ import { cleanup } from 'vitest-browser-react';
 import { commands, userEvent } from 'vitest/browser';
 
 import { themeScript } from '@/shared/theme/themeScript.ts';
+import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
 // The test page ran the index.html theme script once when it loaded. Each test
@@ -137,10 +138,7 @@ it('shows a delayed spinner only after its delay', async () => {
   const startButton = demo.getByRole('button', { name: 'Start loading' });
   await expect.element(startButton).toBeVisible();
 
-  // A plain DOM click: the real pointer round trip can outlast the delay.
-  startButton
-    .element()
-    .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  clickAtOnce(startButton);
 
   await expect.element(spinner).not.toBeInTheDocument();
   await expect.element(spinner).toBeVisible();

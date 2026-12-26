@@ -22,11 +22,15 @@ const emulateReducedMotion: BrowserCommand<[motion: 'reduce' | null]> = (
 // UTC+2 in winter, the season of the test fixtures.
 const BROWSER_TIME_ZONE = 'Europe/Sofia';
 
+// Leaves cores free for other work during a local run. CI has no such limit.
+const LOCAL_MAX_WORKERS = 2;
+
 export default defineConfig((configEnv) =>
   mergeConfig(
     viteConfig(configEnv),
     defineConfig({
       test: {
+        ...(!process.env.CI && { maxWorkers: LOCAL_MAX_WORKERS }),
         projects: [
           {
             extends: true,
