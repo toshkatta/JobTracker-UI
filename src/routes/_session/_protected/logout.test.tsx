@@ -1,5 +1,6 @@
 import { beforeEach, expect, it } from 'vitest';
 
+import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -150,10 +151,8 @@ it('sends one logout request when the User presses log out twice in a row', asyn
   await expect.element(logOut).toBeEnabled();
 
   // Both presses land before the button re-renders as disabled.
-  const press = () =>
-    logOut.element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  press();
-  press();
+  clickAtOnce(logOut);
+  clickAtOnce(logOut);
 
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
