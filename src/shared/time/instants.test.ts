@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  addMinutes,
   formatDate,
   formatDateTime,
+  formatMinuteInstant,
   parseDateTime,
   parseInstant,
+  parseMinuteInstant,
   parseTypedDateTime,
   roundDownToMinute,
+  subtractDays,
+  subtractMonths,
 } from './instants.ts';
 
 // Half past eleven at night in UTC is already the next day east of it.
@@ -69,6 +74,56 @@ describe.each([
       roundDownToMinute(parseInstant('2026-12-02T23:30:59.999Z')).toISOString(),
     ).toBe('2026-12-02T23:30:00.000Z');
   });
+
+  it('writes a moment as its UTC minute', () => {
+    expect(formatMinuteInstant(parseInstant('2026-12-02T23:30:59.999Z'))).toBe(
+      '2026-12-02T23:30Z',
+    );
+  });
+
+  it('reads a UTC minute as that moment', () => {
+    expect(parseMinuteInstant('2026-12-02T23:30Z')?.getTime()).toBe(
+      Date.UTC(2026, 11, 2, 23, 30),
+    );
+  });
+
+  it('adds minutes over the end of a day', () => {
+    const lastMinute = new Date(2026, 11, 2, 23, 59);
+
+    expect(addMinutes({ date: lastMinute, minutes: 1 })).toEqual(
+      new Date(2026, 11, 3),
+    );
+  });
+
+  // Both zones put their clocks back in the 30 days before.
+  it('goes back days to the same time of day, though the clocks changed between', () => {
+    const date = new Date(2026, 10, 10, 9, 30);
+
+    expect(subtractDays({ date, days: 30 })).toEqual(
+      new Date(2026, 9, 11, 9, 30),
+    );
+  });
+
+  it('goes back months to the last day of a shorter month', () => {
+    const date = new Date(2026, 4, 31, 9, 30);
+
+    expect(subtractMonths({ date, months: 3 })).toEqual(
+      new Date(2026, 1, 28, 9, 30),
+    );
+  });
+});
+
+it.each([
+  '',
+  'yesterday',
+  '2026-12-02',
+  '2026-12-02T23:30',
+  '2026-12-02T23:30:00Z',
+  '2026-12-02T23:30+02:00',
+  '2026-02-30T08:00Z',
+  '2026-12-02T24:00Z',
+])('reads nothing from %j, which is not a UTC minute', (text) => {
+  expect(parseMinuteInstant(text)).toBeUndefined();
 });
 
 it('writes a single-digit day without a leading zero', () => {

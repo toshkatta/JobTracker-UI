@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api/client.ts';
 import { fetchData } from '@/shared/api/fetchData.ts';
 
+import { toAppliedOnBounds } from '../domain/appliedOnFilter.ts';
 import { toStatusCode, type ListView } from '../domain/listSearch.ts';
 import { toApiPage } from '../domain/toApiPage.ts';
 
@@ -28,6 +29,7 @@ export const jobApplicationQueries = {
 function fetchJobApplicationPage({
   searchText,
   statuses,
+  appliedOn,
   sort,
   direction,
   page,
@@ -39,6 +41,8 @@ function fetchJobApplicationPage({
           q: searchText === '' ? undefined : searchText,
           // One `status` per code: `status=INTERVIEW&status=OFFER`.
           status: statuses.map(toStatusCode),
+          // The clock is read on every load, so a refetch moves a preset's start.
+          ...toAppliedOnBounds({ range: appliedOn, now: new Date() }),
           page: toApiPage(page),
           size: LIST_PAGE_SIZE,
           // One `field,dir` value: separate items would send

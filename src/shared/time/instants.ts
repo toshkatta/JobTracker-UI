@@ -1,4 +1,12 @@
-import { format, isValid, parse, startOfMinute } from 'date-fns';
+import {
+  addMinutes as addMinutesTo,
+  format,
+  isValid,
+  parse,
+  startOfMinute,
+  subDays,
+  subMonths,
+} from 'date-fns';
 
 // One fixed format everywhere, never the browser's locale, with the month as a
 // word so day and month can't be misread.
@@ -26,6 +34,46 @@ export function formatDateTime(date: Date): string {
 // slightly fast clock, and dates that look the same are equal.
 export function roundDownToMinute(date: Date): Date {
   return startOfMinute(date);
+}
+
+// A UTC instant without seconds, `2026-12-01T08:00Z`, as the URL holds one.
+export function formatMinuteInstant(date: Date): string {
+  return `${date.toISOString().slice(0, -SECONDS_SUFFIX_LENGTH)}Z`;
+}
+
+const SECONDS_SUFFIX_LENGTH = ':00.000Z'.length;
+
+// `undefined` for any other text. `Date` reads 30 February as 2 March, so only
+// text that comes out as it went in is an instant.
+export function parseMinuteInstant(text: string): Date | undefined {
+  const date = new Date(text);
+  return isValid(date) && formatMinuteInstant(date) === text ? date : undefined;
+}
+
+export function addMinutes({
+  date,
+  minutes,
+}: {
+  date: Date;
+  minutes: number;
+}): Date {
+  return addMinutesTo(date, minutes);
+}
+
+// Days and months on the viewer's calendar: the time of day stays the same when
+// the clocks change between, and a day the month lacks becomes its last one.
+export function subtractDays({ date, days }: { date: Date; days: number }) {
+  return subDays(date, days);
+}
+
+export function subtractMonths({
+  date,
+  months,
+}: {
+  date: Date;
+  months: number;
+}) {
+  return subMonths(date, months);
 }
 
 // A date and time typed in the fixed format, in the viewer's time zone;
