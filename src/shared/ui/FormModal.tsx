@@ -17,6 +17,8 @@ type FormModalProps = {
   focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
   onSubmit: FormEventHandler<HTMLFormElement>;
   submitLabel: string;
+  // Sits apart from Cancel and the submit, such as a filter form's Clear.
+  startAction?: ReactNode;
   isSubmitting: boolean;
   // The values differ from the ones the form opened with: leaving asks first.
   hasUnsavedChanges: boolean;
@@ -35,6 +37,7 @@ export function FormModal({
   focusTargetWithoutOpener,
   onSubmit,
   submitLabel,
+  startAction,
   isSubmitting,
   hasUnsavedChanges,
   formError,
@@ -59,7 +62,7 @@ export function FormModal({
       <Form onSubmit={onSubmit}>
         {formError !== undefined && <ErrorMessage>{formError}</ErrorMessage>}
         {children}
-        <ModalActions>
+        <ModalActions startAction={startAction}>
           <Button onClick={() => void requestClose()} disabled={isSubmitting}>
             Cancel
           </Button>

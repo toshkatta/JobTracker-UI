@@ -35,6 +35,7 @@ export {
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Sun,
   Trash2,
   Undo2,
