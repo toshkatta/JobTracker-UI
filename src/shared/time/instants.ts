@@ -22,7 +22,8 @@ export function formatDateTime(date: Date): string {
   return format(date, DATE_TIME_FORMAT);
 }
 
-// A default of "now" that a slightly fast clock can't put in the future.
+// The precision the app shows: a default of "now" isn't in the future on a
+// slightly fast clock, and dates that look the same are equal.
 export function roundDownToMinute(date: Date): Date {
   return startOfMinute(date);
 }
@@ -33,3 +34,16 @@ export function parseDateTime(text: string): Date | undefined {
   const date = parse(text, DATE_TIME_FORMAT, new Date(0));
   return isValid(date) ? date : undefined;
 }
+
+// The date picker also takes a looser text, such as "2 Dec 2026", as long as
+// it isn't short enough to be a date half typed; this reads what it reads.
+export function parseTypedDateTime(text: string): Date | undefined {
+  const exact = parseDateTime(text);
+  if (exact !== undefined || text.length < LOOSE_DATE_MIN_LENGTH) {
+    return exact;
+  }
+  const loose = new Date(text);
+  return isValid(loose) ? loose : undefined;
+}
+
+const LOOSE_DATE_MIN_LENGTH = 8;

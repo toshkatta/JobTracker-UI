@@ -8,7 +8,8 @@ type ModalActionsProps = {
   children: ReactNode;
 };
 
-// A modal's buttons, right-aligned, the one that acts last.
+// A modal's buttons: the ones that close it right-aligned, the one that acts
+// last.
 export function ModalActions({ startAction, children }: ModalActionsProps) {
   return (
     <div className={styles.actions}>

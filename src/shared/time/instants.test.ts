@@ -5,6 +5,7 @@ import {
   formatDateTime,
   parseDateTime,
   parseInstant,
+  parseTypedDateTime,
   roundDownToMinute,
 } from './instants.ts';
 
@@ -88,5 +89,20 @@ it.each([
   'reads nothing from %j, which is not a date and time in the fixed format',
   (text) => {
     expect(parseDateTime(text)).toBeUndefined();
+  },
+);
+
+it.each([
+  { text: '3 Dec 2026, 09:17', date: new Date(2026, 11, 3, 9, 17) },
+  { text: '3 Dec 2026', date: new Date(2026, 11, 3) },
+  { text: '3 Dec 2026 09:17', date: new Date(2026, 11, 3, 9, 17) },
+])('reads a typed $text as the date picker does', ({ text, date }) => {
+  expect(parseTypedDateTime(text)).toEqual(date);
+});
+
+it.each(['', '3 Dec', '2026', 'next Tuesday'])(
+  'reads nothing from a typed %j',
+  (text) => {
+    expect(parseTypedDateTime(text)).toBeUndefined();
   },
 );

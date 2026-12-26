@@ -8,7 +8,7 @@ import DatePicker from 'react-datepicker';
 
 import {
   DATE_TIME_FORMAT,
-  parseDateTime,
+  parseTypedDateTime,
   roundDownToMinute,
   TIME_FORMAT,
 } from '@/shared/time/instants.ts';
@@ -42,7 +42,7 @@ type DateTimeFieldProps = FieldMessages & {
   timeStepMinutes?: number;
   // Which end of a range this is. An end before the start can't be picked; a
   // typed one is left to the form's own validation.
-  rangeEnd?: { end: 'from' | 'to'; from: Date | null; to: Date | null };
+  range?: { end: 'from' | 'to'; otherEnd: Date | null };
   disabled?: boolean;
   id?: string;
   ref?: Ref<{ focus: () => void }>;
@@ -61,7 +61,7 @@ export function DateTimeField({
   name,
   canBeLaterThanNow = true,
   timeStepMinutes = DEFAULT_TIME_STEP_MINUTES,
-  rangeEnd,
+  range,
   disabled,
   ref,
 }: DateTimeFieldProps) {
@@ -71,7 +71,7 @@ export function DateTimeField({
     focus: () => wrapperRef.current?.querySelector('input')?.focus(),
   }));
 
-  const earliest = rangeEnd?.end === 'to' ? rangeEnd.from : null;
+  const earliest = range?.end === 'to' ? range.otherEnd : null;
 
   function canPickTime(time: Date) {
     return (
@@ -80,23 +80,26 @@ export function DateTimeField({
     );
   }
 
+  // A typed date is passed on as it is, for the form's validation to check.
+  function passChange(date: Date | null, event?: { type: string }) {
+    const isTyped = event?.type === 'change';
+    onChange(date === null || isTyped ? date : adjustPickedDate(date));
+  }
+
   // A picked day keeps the time the field had, or midnight, which on the
-  // range's first day can be before its start. Typing reports a change event.
-  function passDate(date: Date | null, event?: { type: string }) {
-    if (date === null || event?.type === 'change') {
-      onChange(date);
-      return;
-    }
-    // The picker can leave the current seconds in a time picked first.
+  // range's first day can be before its start.
+  function adjustPickedDate(date: Date) {
+    // A time picked in an empty field has the clock's milliseconds, which
+    // would make ends that look equal differ.
     const picked = roundDownToMinute(date);
-    onChange(earliest !== null && picked < earliest ? earliest : picked);
+    return earliest !== null && picked < earliest ? earliest : picked;
   }
 
   // The picker drops a typed day it greys out, keeping the old value, so a
   // typed date reaches the form here and its validation names the problem.
   function passTypedDate(event?: { target: EventTarget | null }) {
     if (event?.target instanceof HTMLInputElement) {
-      const typed = parseDateTime(event.target.value);
+      const typed = parseTypedDateTime(event.target.value);
       if (typed !== undefined) {
         onChange(typed);
       }
@@ -128,7 +131,7 @@ export function DateTimeField({
             calendarClassName={styles.calendar}
             popperClassName={styles.popper}
             selected={value}
-            onChange={passDate}
+            onChange={passChange}
             onChangeRaw={passTypedDate}
             onBlur={onBlur}
             onKeyDown={openOnArrowDown}
@@ -139,11 +142,13 @@ export function DateTimeField({
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? undefined : new Date()}
             minDate={earliest ?? undefined}
+            // Without it, an empty field's times are today's, not this day's.
+            openToDate={value === null ? (earliest ?? undefined) : undefined}
             filterTime={canPickTime}
-            selectsStart={rangeEnd?.end === 'from'}
-            selectsEnd={rangeEnd?.end === 'to'}
-            startDate={rangeEnd?.from}
-            endDate={rangeEnd?.to}
+            selectsStart={range?.end === 'from'}
+            selectsEnd={range?.end === 'to'}
+            startDate={range?.end === 'to' ? range.otherEnd : value}
+            endDate={range?.end === 'from' ? range.otherEnd : value}
             disabled={disabled}
             preventOpenOnFocus
             popperPlacement="bottom-start"

@@ -98,6 +98,30 @@ it('greys out the days before "From" in the "To" calendar, and earlier times on 
   await expect.element(to).toHaveValue('2 Dec 2026, 10:00');
 });
 
+it('offers the times of the day "From" is on while "To" is empty', async () => {
+  const { range, to } = await renderRangeState('Only one end');
+  await to.click();
+  const getTime = (name: string) => range.getByRole('option', { name });
+
+  await expect
+    .element(getTime('09:00'))
+    .toHaveAttribute('aria-disabled', 'true');
+  await getTime('10:00').click();
+
+  await expect.element(to).toHaveValue('2 Dec 2026, 10:00');
+});
+
+it('turns a preset off when a date is picked', async () => {
+  const { range, from } = await renderRangeState('Preset on');
+
+  await from.click();
+  await range.getByRole('option', { name: '10:00' }).click();
+
+  await expect
+    .element(range.getByRole('button', { name: 'Last 7 days' }))
+    .toHaveAttribute('aria-pressed', 'false');
+});
+
 it('turns a preset off when a date is typed, keeping the date', async () => {
   const { range, from } = await renderRangeState('Preset on');
   const preset = range.getByRole('button', { name: 'Last 7 days' });
@@ -163,7 +187,7 @@ it('names the "More filters" button for how many of its filters are set', async 
     .toHaveTextContent('More filters');
   await expect
     .element(controls.getByRole('button', { name: 'More filters, 2 set' }))
-    .toBeVisible();
+    .toMatchTextContent('More filters · 2');
 });
 
 it('keeps the filters modal open on Apply when "To" is on a day before "From", with focus on "To"', async () => {
@@ -180,6 +204,36 @@ it('keeps the filters modal open on Apply when "To" is on a day before "From", w
   await expect.element(to).toHaveValue('2 Dec 2026, 09:00');
   await expectStaysOpen(modal);
   await expect.element(applied).not.toBeInTheDocument();
+});
+
+it('refuses a "To" before "From" typed without its time', async () => {
+  const { modal, from, to } = await openFilters();
+  await from.fill('3 Dec 2026, 09:00');
+  await to.fill('2 Dec 2026');
+
+  await modal.getByRole('button', { name: 'Apply' }).click();
+
+  await expect
+    .element(to)
+    .toHaveAccessibleDescription('Must be on or after the start.');
+  await expectStaysOpen(modal);
+});
+
+it('accepts a "To" typed as the same minute as a picked "From"', async () => {
+  const { modal, appliedOn, applied, from, to } = await openFilters();
+  await from.click();
+  await appliedOn.getByRole('option', { name: '10:00' }).click();
+  await expect.element(from).not.toHaveValue('');
+  const picked = from.element();
+  if (!(picked instanceof HTMLInputElement)) {
+    throw new Error('"From" is not an input');
+  }
+  await to.fill(picked.value);
+
+  await modal.getByRole('button', { name: 'Apply' }).click();
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.element(applied).toBeVisible();
 });
 
 it('applies a range whose ends are equal, on Enter in a field, and closes', async () => {

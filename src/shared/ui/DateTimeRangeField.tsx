@@ -94,7 +94,7 @@ export function DateTimeRangeField<Preset extends string = never>({
             }}
             onBlur={onBlur}
             timeStepMinutes={TIME_STEP_MINUTES}
-            rangeEnd={{ end: 'from', from, to }}
+            range={{ end: 'from', otherEnd: to }}
             disabled={disabled}
           />
           <DateTimeField
@@ -107,7 +107,7 @@ export function DateTimeRangeField<Preset extends string = never>({
             }}
             onBlur={onBlur}
             timeStepMinutes={TIME_STEP_MINUTES}
-            rangeEnd={{ end: 'to', from, to }}
+            range={{ end: 'to', otherEnd: from }}
             error={error}
             disabled={disabled}
           />

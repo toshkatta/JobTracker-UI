@@ -54,4 +54,4 @@ The **User**'s answers before the code (2026-12-26), each picked from options:
 - How a pressed preset looks: "Soft accent fill and border".
 - The error's wording: "Add the full stop", as the other field errors have.
 
-Left open by the ticket and the spec: picking the day "From" is on, while "To" has an earlier time or none, would give a moment before "From"; chose to give "From" itself.
+Left open by the ticket and the spec, and chosen while building: the days between the ends show as a soft accent band in the calendar, in place of the library's blue; and picking the day "From" is on, while "To" has an earlier time or none, which would give a moment before "From", gives "From" itself.
