@@ -22,6 +22,7 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 ### Forms
 
 - Enter submits the form from any single-line field: validation runs first, and data is sent only if everything is valid. In a multi-line field Enter inserts a new line and Ctrl/Cmd+Enter submits. A select isn't a single-line field: Enter opens its list and picks an option.
+- A new or changed field is tried every way a **User** can fill it: picking, typing, clearing, Enter and leaving it, and fields that limit each other in both orders. Each outcome the ticket doesn't settle gets a test, or a question for the **User**. In `design/09` every test filled "From" before "To", and the **User** found that filling "To" first allowed a reversed range.
 - On a failed validation, focus moves to the first invalid field and its error is announced.
 - A form error is read out once, when it appears. A part that changes while it shows, such as a countdown, sits in an `aria-live="off"` span, so the change isn't read out again on every tick but can still be read on demand.
 - While submitting, the submit button is disabled and shows progress, and the form can't be closed: a navigation, such as the back button, is refused without asking, and "Log out" does nothing.

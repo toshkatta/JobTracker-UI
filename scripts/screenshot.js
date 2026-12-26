@@ -20,7 +20,8 @@ const HELP = `${USAGE}
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
 theme into .screenshots/, emptied first. Delete it once the check is done.
 Warns when elements still change size a second after a capture, such as a
-popup that keeps growing, which one capture can't show.
+popup that keeps growing, which one capture can't show, and when an input is
+too narrow for its text.
 
   --hover <role>:<name>   Capture the area around that element while hovered,
   --focus <role>:<name>   or focused: a tooltip, a popup, a focus ring.
@@ -670,6 +671,32 @@ async function warnIfStillChanging(page, theme) {
   }
 }
 
+// Cut-off text in an input looks like a shorter value (design/09). Skips
+// aria-hidden inputs: a select's own is never seen.
+async function warnIfTextCutOff(page, theme) {
+  const cutOff = await page.evaluate(() => {
+    // Chrome's scrollWidth leaves a placeholder out, so it is measured as a value.
+    const isCutOff = (input) => {
+      const { value } = input;
+      input.value = value || input.placeholder;
+      const isTooNarrow = input.scrollWidth > input.clientWidth;
+      input.value = value;
+      return isTooNarrow;
+    };
+    return [...document.querySelectorAll('input:not([aria-hidden="true"])')]
+      .filter(isCutOff)
+      .map((input) => {
+        const label = input.labels?.[0]?.textContent ?? input.name;
+        return `${label} ("${input.value || input.placeholder}")`;
+      });
+  });
+  if (cutOff.length > 0) {
+    console.warn(
+      `Warning: in the ${theme} theme, these inputs cut off their text: ${cutOff.join(', ')}.`,
+    );
+  }
+}
+
 async function captureState(page, theme) {
   const element = await findElement(page, state, theme);
   // A page nobody has clicked treats script focus as keyboard focus, so
@@ -798,6 +825,7 @@ try {
     } else {
       await save(`${fileStem}-${theme}.png`, capture);
     }
+    await warnIfTextCutOff(page, theme);
     await warnIfStillChanging(page, theme);
     await context.close();
   }

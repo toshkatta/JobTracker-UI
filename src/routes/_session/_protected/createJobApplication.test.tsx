@@ -347,7 +347,7 @@ it('closes only the calendar on Escape, keeping the modal open', async () => {
   await expectStaysOpen(modal);
 });
 
-it('shows the open calendar whole, its days and its times, inside the modal', async () => {
+it('fits the open calendar, its days and its times, in a phone-width window', async () => {
   freezeDateAt(NOW);
   const { modal } = await renderCreateModal();
 
