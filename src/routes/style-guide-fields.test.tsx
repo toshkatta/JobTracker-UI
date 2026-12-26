@@ -113,8 +113,17 @@ it('opens the calendar from a click on the icon in a date-time field', async () 
     .getByRole('group', { name: 'Filled' });
   const field = filled.getByRole('textbox', { name: 'Applied On' });
 
-  // The middle of the icon, at the start of the field.
-  await userEvent.click(field, { position: { x: 20, y: 20 } });
+  await expect.element(field).toBeVisible();
+  const icon = filled.element().querySelector('svg');
+  const iconBox = icon?.getBoundingClientRect() ?? expect.fail('no icon');
+  const fieldBox = field.element().getBoundingClientRect();
+
+  await userEvent.click(field, {
+    position: {
+      x: iconBox.x + iconBox.width / 2 - fieldBox.x,
+      y: iconBox.y + iconBox.height / 2 - fieldBox.y,
+    },
+  });
 
   await expect
     .element(filled.getByRole('listbox', { name: 'Time' }))
