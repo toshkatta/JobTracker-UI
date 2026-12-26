@@ -55,7 +55,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "msw": "^3.0.9",
     "openapi-msw": "^2.1.1",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.99.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.2",
     "stylelint": "^18.2.0",
