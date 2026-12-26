@@ -8,7 +8,8 @@ import DatePicker from 'react-datepicker';
 
 import {
   DATE_TIME_FORMAT,
-  parseDateTime,
+  parseTypedDateTime,
+  roundDownToMinute,
   TIME_FORMAT,
 } from '@/shared/time/instants.ts';
 
@@ -20,7 +21,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 import styles from './DateTimeField.module.css';
 
-const TIME_STEP_MINUTES = 15;
+const DEFAULT_TIME_STEP_MINUTES = 15;
 
 // On closing, the picker focuses the field from a timer but blurs it on the
 // next frame: a late frame would take the focus away, so it never blurs.
@@ -37,6 +38,11 @@ type DateTimeFieldProps = FieldMessages & {
   // Days after today and times later than now can't be picked; a typed one is
   // left to the form's own validation.
   canBeLaterThanNow?: boolean;
+  // The step of the time list; any minute can still be typed.
+  timeStepMinutes?: number;
+  // Which end of a range this is. An end before the start can't be picked; a
+  // typed one is left to the form's own validation.
+  range?: { end: 'from' | 'to'; otherEnd: Date | null };
   disabled?: boolean;
   id?: string;
   ref?: Ref<{ focus: () => void }>;
@@ -54,6 +60,8 @@ export function DateTimeField({
   onBlur,
   name,
   canBeLaterThanNow = true,
+  timeStepMinutes = DEFAULT_TIME_STEP_MINUTES,
+  range,
   disabled,
   ref,
 }: DateTimeFieldProps) {
@@ -63,11 +71,35 @@ export function DateTimeField({
     focus: () => wrapperRef.current?.querySelector('input')?.focus(),
   }));
 
+  const earliest = range?.end === 'to' ? range.otherEnd : null;
+
+  function canPickTime(time: Date) {
+    return (
+      (earliest === null || time >= earliest) &&
+      (canBeLaterThanNow || time.getTime() <= Date.now())
+    );
+  }
+
+  // A typed date is passed on as it is, for the form's validation to check.
+  function passChange(date: Date | null, event?: { type: string }) {
+    const isTyped = event?.type === 'change';
+    onChange(date === null || isTyped ? date : adjustPickedDate(date));
+  }
+
+  // A picked day keeps the time the field had, or midnight, which on the
+  // range's first day can be before its start.
+  function adjustPickedDate(date: Date) {
+    // A time picked in an empty field has the clock's milliseconds, which
+    // would make ends that look equal differ.
+    const picked = roundDownToMinute(date);
+    return earliest !== null && picked < earliest ? earliest : picked;
+  }
+
   // The picker drops a typed day it greys out, keeping the old value, so a
   // typed date reaches the form here and its validation names the problem.
   function passTypedDate(event?: { target: EventTarget | null }) {
     if (event?.target instanceof HTMLInputElement) {
-      const typed = parseDateTime(event.target.value);
+      const typed = parseTypedDateTime(event.target.value);
       if (typed !== undefined) {
         onChange(typed);
       }
@@ -99,21 +131,25 @@ export function DateTimeField({
             calendarClassName={styles.calendar}
             popperClassName={styles.popper}
             selected={value}
-            onChange={onChange}
+            onChange={passChange}
             onChangeRaw={passTypedDate}
             onBlur={onBlur}
             onKeyDown={openOnArrowDown}
             dateFormat={DATE_TIME_FORMAT}
             showTimeSelect
             timeFormat={TIME_FORMAT}
-            timeIntervals={TIME_STEP_MINUTES}
+            timeIntervals={timeStepMinutes}
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? undefined : new Date()}
-            filterTime={
-              canBeLaterThanNow
-                ? undefined
-                : (time) => time.getTime() <= Date.now()
-            }
+            minDate={earliest ?? undefined}
+            // Without it, an empty "To" lists today's times, not those of the
+            // day "From" is on.
+            openToDate={value === null ? (earliest ?? undefined) : undefined}
+            filterTime={canPickTime}
+            selectsStart={range?.end === 'from'}
+            selectsEnd={range?.end === 'to'}
+            startDate={range && (range.end === 'to' ? range.otherEnd : value)}
+            endDate={range && (range.end === 'from' ? range.otherEnd : value)}
             disabled={disabled}
             preventOpenOnFocus
             popperPlacement="bottom-start"

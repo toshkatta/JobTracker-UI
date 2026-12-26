@@ -88,7 +88,8 @@
   /*
    * Layout: the page width; the page header's height (its padding, an
    * icon-only button and its border), also used to place what sticks below it;
-   * the narrowest column of a card or field grid; a field in a toolbar
+   * the narrowest column of a card or field grid; a field in a toolbar; the
+   * narrowest an end of a range gets before the two stack
    */
   --content-max-width: 75rem;
   --page-header-height: calc(3.875rem + var(--border-width));
@@ -96,6 +97,7 @@
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;
   --toolbar-field-width: 13rem;
+  --range-end-min: 11rem;
 
   /* The widest the login and register cards grow */
   --card-page-max-width: 25rem;

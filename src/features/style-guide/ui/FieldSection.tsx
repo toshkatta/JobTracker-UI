@@ -1,9 +1,11 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 
+import type { DateTimeRange } from '@/shared/time/dateTimeRange.ts';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
+import { DateTimeRangeField } from '@/shared/ui/DateTimeRangeField.tsx';
 import { FormFooter } from '@/shared/ui/FormFooter.tsx';
 import { Info, Mail } from '@/shared/ui/icons.ts';
 import { MultiSelect } from '@/shared/ui/MultiSelect.tsx';
@@ -126,6 +128,35 @@ export function FieldSection() {
         </State>
         <State name="Disabled">
           <DateTimeDemo label="Applied On" initialValue={APPLIED_ON} disabled />
+        </State>
+      </FieldStates>
+      <FieldStates id="date-time-range-field" title="Date-time range field">
+        <State name="Empty">
+          <DateTimeRangeDemo />
+        </State>
+        <State name="Both ends">
+          <DateTimeRangeDemo
+            initialValue={{ from: APPLIED_ON, to: APPLIED_BY }}
+          />
+        </State>
+        <State name="Only one end">
+          <DateTimeRangeDemo initialValue={{ from: APPLIED_ON }} />
+        </State>
+        <State name="Preset on">
+          <DateTimeRangeDemo initialValue={{ preset: 'last-7-days' }} />
+        </State>
+        <State name="Invalid">
+          <DateTimeRangeDemo
+            initialValue={{ from: APPLIED_BY, to: APPLIED_ON }}
+            error="Must be on or after the start."
+          />
+        </State>
+        <State name="Disabled">
+          <DateTimeRangeDemo
+            initialValue={{ from: APPLIED_ON, to: APPLIED_BY }}
+            hint="Pick a preset, or one or both dates."
+            disabled
+          />
         </State>
       </FieldStates>
       <FieldStates id="select" title="Select">
@@ -269,6 +300,16 @@ function LimitedTextareaDemo({ initialText }: { initialText: string }) {
 }
 
 const APPLIED_ON = new Date(2026, 11, 2, 9, 30);
+const APPLIED_BY = new Date(2026, 11, 10, 8);
+
+const APPLIED_ON_PRESETS = [
+  { value: 'last-7-days', text: 'Last 7 days' },
+  { value: 'last-30-days', text: 'Last 30 days' },
+] as const;
+
+type AppliedOnRange = DateTimeRange<
+  (typeof APPLIED_ON_PRESETS)[number]['value']
+>;
 
 function DateTimeDemo({
   initialValue = null,
@@ -278,6 +319,32 @@ function DateTimeDemo({
 }) {
   const [value, setValue] = useState(initialValue);
   return <DateTimeField {...props} value={value} onChange={setValue} />;
+}
+
+function DateTimeRangeDemo({
+  initialValue,
+  ...props
+}: {
+  initialValue?: Partial<AppliedOnRange>;
+  hint?: string;
+  error?: string;
+  disabled?: boolean;
+}) {
+  const [value, setValue] = useState<AppliedOnRange>({
+    preset: null,
+    from: null,
+    to: null,
+    ...initialValue,
+  });
+  return (
+    <DateTimeRangeField
+      {...props}
+      label="Applied On"
+      presets={APPLIED_ON_PRESETS}
+      value={value}
+      onChange={setValue}
+    />
+  );
 }
 
 function SelectDemo<Value extends string>({

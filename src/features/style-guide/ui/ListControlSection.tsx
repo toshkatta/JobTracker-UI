@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/Button.tsx';
 import { ControlGroup } from '@/shared/ui/ControlGroup.tsx';
 import { ArrowDownWideNarrow } from '@/shared/ui/icons.ts';
+import { MoreFiltersButton } from '@/shared/ui/MoreFiltersButton.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
 import { Select } from '@/shared/ui/Select.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
@@ -28,7 +29,8 @@ export function ListControlSection() {
       <h3>Toolbar of control groups</h3>
       <p className={styles.label}>
         A field with its icon-only buttons lined up beside its control; the
-        groups wrap on narrow screens.
+        groups wrap on narrow screens. "More filters" comes last, with a count
+        once any of its filters are set.
       </p>
       <Toolbar>
         <ControlGroup
@@ -53,6 +55,8 @@ export function ListControlSection() {
           }
           actions={<Button icon={ArrowDownWideNarrow} label="Sort ascending" />}
         />
+        <MoreFiltersButton count={0} onClick={() => {}} />
+        <MoreFiltersButton count={2} onClick={() => {}} />
       </Toolbar>
       <AppliedFiltersDemo />
       <h3>Pagination</h3>

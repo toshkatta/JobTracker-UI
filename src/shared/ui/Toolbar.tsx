@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import styles from './Toolbar.module.css';
 
 type ToolbarProps = {
-  // Each a control group: a field and the buttons that act on it.
+  // Control groups, each a field and the buttons that act on it, then a
+  // button that opens more of them, such as "More filters".
   children: ReactNode;
 };
 
