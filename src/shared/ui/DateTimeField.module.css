@@ -84,6 +84,14 @@
   border-radius: var(--radius-md);
 }
 
+/* The days of a range, one band between its ends. */
+.calendar :global(.react-datepicker__day--in-range),
+.calendar :global(.react-datepicker__day--in-selecting-range) {
+  color: var(--color-text) !important;
+  background-color: var(--color-accent-soft) !important;
+  border-radius: 0;
+}
+
 .calendar :global(.react-datepicker__day--selected),
 .calendar :global(.react-datepicker__time-list-item--selected) {
   color: var(--color-on-accent) !important;
