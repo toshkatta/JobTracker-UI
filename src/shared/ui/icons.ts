@@ -34,6 +34,7 @@ export {
   NotebookPen,
   Pencil,
   Plus,
+  Search,
   Sun,
   Trash2,
   Undo2,

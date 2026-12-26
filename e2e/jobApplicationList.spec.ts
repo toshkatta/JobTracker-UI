@@ -48,3 +48,37 @@ test('a User filters their list by two Statuses and finds a Job Application at e
   ).toBeVisible();
   await expect(list.getByRole('heading', { name: 'Applied Co' })).toBeHidden();
 });
+
+test("a User searches for part of a company's name and finds that Job Application", async ({
+  page,
+  request,
+}) => {
+  const email = await createUser({ request });
+  const accessToken = await getAccessToken({ request, email });
+  await createJobApplication({
+    request,
+    accessToken,
+    company: 'Globex Corporation',
+    status: 'APPLIED',
+  });
+  await createJobApplication({
+    request,
+    accessToken,
+    company: 'Initech',
+    status: 'APPLIED',
+  });
+
+  await page.goto('/login');
+  await logIn({ page, email });
+  const list = page.getByRole('list', { name: 'Job applications' });
+  await expect(list.getByRole('heading', { name: 'Initech' })).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Search' }).fill('bex corp');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL('/?q=bex+corp');
+  await expect(list.getByRole('heading', { name: 'Initech' })).toBeHidden();
+  await expect(
+    list.getByRole('heading', { name: 'Globex Corporation' }),
+  ).toBeVisible();
+});

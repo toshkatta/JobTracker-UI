@@ -57,8 +57,13 @@ const statusCodes = {
   withdrawn: 'WITHDRAWN',
 } satisfies Record<StatusSlug, Status>;
 
+// The API's limit on a search.
+export const SEARCH_MAX_LENGTH = 100;
+
 // Which Job Applications the list shows, and how.
 export type ListView = {
+  // Part of a company or position; every Job Application when empty.
+  searchText: string;
   // In lifecycle order, each once; every Status when empty.
   statuses: readonly StatusSlug[];
   sort: SortField;
@@ -66,8 +71,18 @@ export type ListView = {
   page: number;
 };
 
+export const NO_FILTERS = {
+  searchText: '',
+  statuses: [],
+} satisfies Partial<ListView>;
+
+export function isFilteredView({ searchText, statuses }: ListView): boolean {
+  return searchText !== '' || statuses.length > 0;
+}
+
 // The view as the URL holds it, each default left out.
 export type ListSearch = {
+  q?: string;
   // Status slugs joined by commas, `interview,offer`.
   status?: string;
   sort?: SortField;
@@ -79,6 +94,11 @@ export type ListSearch = {
 // the default, and a default is left out, so the default view's URL is clean.
 export const listSearchSchema = z
   .object({
+    // The router reads a link's `?q=2024` as a number, `?q=true` as a boolean.
+    q: z
+      .union([z.string(), z.union([z.number(), z.boolean()]).transform(String)])
+      .optional()
+      .catch(undefined),
     status: z.string().optional().catch(undefined),
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
@@ -87,12 +107,14 @@ export const listSearchSchema = z
   .transform((search) => toListSearch(toListView(search)));
 
 export function toListView({
+  q = '',
   status,
   sort = DEFAULT_SORT,
   direction,
   page = FIRST_PAGE,
 }: ListSearch): ListView {
   return {
+    searchText: toSearchText(q),
     statuses: toStatusSlugs(status),
     sort,
     direction: direction ?? startingDirections[sort],
@@ -100,15 +122,23 @@ export function toListView({
   };
 }
 
+// Counts code points, as the API does, so a cut never splits an emoji. The
+// second trim takes out a space the cut leaves at the end.
+export function toSearchText(text: string): string {
+  return [...text.trim()].slice(0, SEARCH_MAX_LENGTH).join('').trimEnd();
+}
+
 // Each default is `undefined` rather than missing: the router lays the search
 // over the one it was given, so only `undefined` takes a stale value out.
 export function toListSearch({
+  searchText,
   statuses,
   sort,
   direction,
   page,
 }: ListView): ListSearch {
   return {
+    q: searchText === '' ? undefined : searchText,
     status: statuses.length === 0 ? undefined : statuses.join(STATUS_SEPARATOR),
     sort: sort === DEFAULT_SORT ? undefined : sort,
     direction: direction === startingDirections[sort] ? undefined : direction,

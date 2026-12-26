@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isFilteredView,
   listSearchSchema,
   toListSearch,
   toListView,
@@ -14,8 +15,9 @@ function viewOf(search: Record<string, unknown>) {
 }
 
 describe('the view a link opens', () => {
-  it('is the default view for an empty search: every Status, newest Applied On first, page 1', () => {
+  it('is the default view for an empty search: no search, every Status, newest Applied On first, page 1', () => {
     expect(viewOf({})).toEqual({
+      searchText: '',
       statuses: [],
       sort: 'appliedOn',
       direction: 'desc',
@@ -75,6 +77,52 @@ describe('the view a link opens', () => {
     },
   );
 
+  it('keeps a search, without the spaces around it', () => {
+    expect(viewOf({ q: '  data engineer ' })).toMatchObject({
+      searchText: 'data engineer',
+    });
+  });
+
+  it.each(['', '   '])('searches for nothing with a q of %j', (q) => {
+    expect(viewOf({ q })).toMatchObject({ searchText: '' });
+  });
+
+  it.each(['100%', 'back_end'])('keeps %j as typed', (q) => {
+    expect(viewOf({ q })).toMatchObject({ searchText: q });
+  });
+
+  // The router reads `?q=2024` as a number and `?q=true` as a boolean.
+  it.each([2024, true, false])('searches for %j as its text', (q) => {
+    expect(viewOf({ q })).toMatchObject({ searchText: String(q) });
+  });
+
+  it.each([{ q: null }, { q: ['google'] }])(
+    'searches for nothing with $q, which is no text',
+    ({ q }) => {
+      expect(viewOf({ q })).toMatchObject({ searchText: '' });
+    },
+  );
+
+  it('keeps a search of 100 characters whole', () => {
+    expect(viewOf({ q: 'a'.repeat(100) }).searchText).toBe('a'.repeat(100));
+  });
+
+  it('cuts a search of 101 characters to 100', () => {
+    expect(viewOf({ q: `${'a'.repeat(100)}b` }).searchText).toBe(
+      'a'.repeat(100),
+    );
+  });
+
+  it('counts an emoji as one character, as the API does', () => {
+    expect(viewOf({ q: '🚀'.repeat(101) }).searchText).toBe('🚀'.repeat(100));
+  });
+
+  it('leaves no space at the end of a search it cuts', () => {
+    expect(viewOf({ q: `${'a'.repeat(99)} bc` }).searchText).toBe(
+      'a'.repeat(99),
+    );
+  });
+
   it.each([
     { sort: 'appliedOn', direction: 'desc' },
     { sort: 'company', direction: 'asc' },
@@ -124,6 +172,14 @@ describe('the view a link opens', () => {
 });
 
 describe('the search the route keeps in the URL', () => {
+  it.each(['', '   '])('leaves out a q of %j', (q) => {
+    expect(listSearchSchema.parse({ q })).toEqual({});
+  });
+
+  it('writes the search without the spaces around it, so a view has one URL', () => {
+    expect(listSearchSchema.parse({ q: ' google ' })).toEqual({ q: 'google' });
+  });
+
   it.each(['', ',', 'bogus'])(
     'leaves out a status of %j, which holds no slug',
     (status) => {
@@ -153,6 +209,7 @@ describe('toListSearch', () => {
   it('leaves the default view with an empty search, a clean URL', () => {
     expect(
       toListSearch({
+        searchText: '',
         statuses: [],
         sort: 'appliedOn',
         direction: 'desc',
@@ -164,6 +221,7 @@ describe('toListSearch', () => {
   it('keeps a Status filter and a page past the first', () => {
     expect(
       toListSearch({
+        searchText: '',
         statuses: ['offer'],
         sort: 'appliedOn',
         direction: 'desc',
@@ -175,6 +233,7 @@ describe('toListSearch', () => {
   it('joins several Statuses with commas', () => {
     expect(
       toListSearch({
+        searchText: '',
         statuses: ['interview', 'offer'],
         sort: 'appliedOn',
         direction: 'desc',
@@ -186,6 +245,7 @@ describe('toListSearch', () => {
   it('leaves out the direction a field starts in', () => {
     expect(
       toListSearch({
+        searchText: '',
         statuses: [],
         sort: 'updatedAt',
         direction: 'asc',
@@ -197,6 +257,7 @@ describe('toListSearch', () => {
   it('keeps a direction the field does not start in', () => {
     expect(
       toListSearch({
+        searchText: '',
         statuses: [],
         sort: 'appliedOn',
         direction: 'asc',
@@ -207,6 +268,7 @@ describe('toListSearch', () => {
 
   it('gives a search that opens the same view', () => {
     const view = {
+      searchText: '2024',
       statuses: ['interview', 'rejected'],
       sort: 'salary',
       direction: 'desc',
@@ -214,6 +276,17 @@ describe('toListSearch', () => {
     } as const;
 
     expect(viewOf(toListSearch(view))).toEqual(view);
+  });
+});
+
+describe('isFilteredView', () => {
+  it.each([
+    { search: {}, isFiltered: false },
+    { search: { sort: 'company', page: 2 }, isFiltered: false },
+    { search: { q: 'google' }, isFiltered: true },
+    { search: { status: 'offer' }, isFiltered: true },
+  ])('is $isFiltered for $search', ({ search, isFiltered }) => {
+    expect(isFilteredView(viewOf(search))).toBe(isFiltered);
   });
 });
 

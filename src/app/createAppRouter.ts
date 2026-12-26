@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRouter,
-  defaultStringifySearch,
+  parseSearchWith,
+  stringifySearchWith,
   type RouterHistory,
 } from '@tanstack/react-router';
 
@@ -22,14 +23,20 @@ export function createAppRouter({ queryClient, history }: AppRouterOptions) {
     context: { queryClient },
     history,
     defaultErrorComponent: ErrorScreen,
+    parseSearch: parseSearchAsText,
     stringifySearch: stringifySearchWithCommas,
   });
 }
 
+// Without the router's default JSON step, which reads `?q=1e3` as 1000 and puts
+// quotes around such text. `true`, `false` and plain numbers still become values.
+const parseSearchAsText = parseSearchWith((text) => text);
+const stringifySearchAsText = stringifySearchWith(JSON.stringify);
+
 // A comma needs no escaping in a query, so a list of values reads as one:
 // `?status=interview,offer`, not `?status=interview%2Coffer`. Both parse the same.
 function stringifySearchWithCommas(search: Record<string, unknown>) {
-  return defaultStringifySearch(search).replaceAll('%2C', ',');
+  return stringifySearchAsText(search).replaceAll('%2C', ',');
 }
 
 declare module '@tanstack/react-router' {

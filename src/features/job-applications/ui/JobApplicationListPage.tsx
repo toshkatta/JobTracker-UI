@@ -17,6 +17,8 @@ import { Toolbar } from '@/shared/ui/Toolbar.tsx';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import {
   FIRST_PAGE,
+  isFilteredView,
+  NO_FILTERS,
   startingDirections,
   toListSearch,
   toStatusBadge,
@@ -27,8 +29,10 @@ import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
 import { NoJobApplications } from './NoJobApplications.tsx';
 import { NoMatchingJobApplications } from './NoMatchingJobApplications.tsx';
+import { SearchFilter } from './SearchFilter.tsx';
 import { SortControl } from './SortControl.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
+import { useSearchDraft } from './useSearchDraft.ts';
 
 const PAGE_TITLE = 'Job applications';
 
@@ -57,7 +61,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const isPastLastPage =
     answer !== undefined && totalPages > 0 && view.page > totalPages;
   const isEmpty = answer?.page.totalElements === 0;
-  const isFiltered = view.statuses.length > 0;
+  const isFiltered = isFilteredView(view);
   const hasNoJobApplications = isEmpty && !isFiltered;
   const hasNoMatches = isEmpty && isFiltered;
   const cards = data?.content ?? [];
@@ -65,8 +69,23 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const isLoadingFirstCards =
     shownError === undefined && answer === undefined && cards.length === 0;
 
+  const searchDraft = useSearchDraft({
+    view,
+    onSearch: ({ view: nextView, shouldReplace }) => {
+      void navigate({
+        to: '/',
+        search: toListSearch(nextView),
+        viewTransition: true,
+        replace: shouldReplace,
+      });
+    },
+  });
+
   function showView(nextView: ListView) {
-    void navigate({ to: '/', search: toListSearch(nextView) });
+    void navigate({
+      to: '/',
+      search: toListSearch(searchDraft.addDraftToView(nextView)),
+    });
   }
 
   // A new sort starts over at page 1.
@@ -76,10 +95,21 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
 
   // So does a new filter, and the applied-filters line and the content under
   // it animate to their new places.
-  function showFilteredView(changes: Partial<ListView>) {
+  function showStatuses(statuses: ListView['statuses']) {
     void navigate({
       to: '/',
-      search: toListSearch({ ...view, ...changes, page: FIRST_PAGE }),
+      search: toListSearch(
+        searchDraft.addDraftToView({ ...view, statuses, page: FIRST_PAGE }),
+      ),
+      viewTransition: true,
+    });
+  }
+
+  function clearFilters() {
+    searchDraft.changeDraft('');
+    void navigate({
+      to: '/',
+      search: toListSearch({ ...view, ...NO_FILTERS, page: FIRST_PAGE }),
       viewTransition: true,
     });
   }
@@ -124,12 +154,17 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       />
       {!hasNoJobApplications && (
         <Toolbar>
+          <SearchFilter
+            text={searchDraft.draft}
+            onChange={searchDraft.changeDraft}
+            onEnter={searchDraft.applyDraft}
+            onClear={searchDraft.clearDraft}
+            onLeave={searchDraft.endBurstOnNextChange}
+          />
           <StatusFilter
             ref={statusFilterRef}
             statuses={view.statuses}
-            onChange={(statuses) => {
-              showFilteredView({ statuses });
-            }}
+            onChange={showStatuses}
           />
           <SortControl
             sort={view.sort}
@@ -143,7 +178,8 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         </Toolbar>
       )}
-      {isFiltered && (
+      {/* The search shows in its own box, so only Statuses open the line. */}
+      {view.statuses.length > 0 && (
         <AppliedFilters
           groups={[
             {
@@ -151,18 +187,14 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
               pills: view.statuses.map((status) => ({
                 ...toStatusBadge(status),
                 onRemove: () => {
-                  showFilteredView({
-                    statuses: view.statuses.filter(
-                      (chosen) => chosen !== status,
-                    ),
-                  });
+                  showStatuses(
+                    view.statuses.filter((chosen) => chosen !== status),
+                  );
                 },
               })),
             },
           ]}
-          onClear={() => {
-            showFilteredView({ statuses: [] });
-          }}
+          onClear={clearFilters}
           focusTargetWhenEmpty={statusFilterRef}
         />
       )}
@@ -180,11 +212,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           <NoJobApplications onCreate={() => setIsCreating(true)} />
         )}
         {hasNoMatches && (
-          <NoMatchingJobApplications
-            onClearFilters={() => {
-              showFilteredView({ statuses: [] });
-            }}
-          />
+          <NoMatchingJobApplications onClearFilters={clearFilters} />
         )}
         {cards.length > 0 && (
           <JobApplicationList

@@ -26,6 +26,7 @@ export const jobApplicationQueries = {
 };
 
 function fetchJobApplicationPage({
+  searchText,
   statuses,
   sort,
   direction,
@@ -35,6 +36,7 @@ function fetchJobApplicationPage({
     request: apiClient.GET('/api/job-applications', {
       params: {
         query: {
+          q: searchText === '' ? undefined : searchText,
           // One `status` per code: `status=INTERVIEW&status=OFFER`.
           status: statuses.map(toStatusCode),
           page: toApiPage(page),
