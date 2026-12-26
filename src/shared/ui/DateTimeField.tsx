@@ -142,13 +142,14 @@ export function DateTimeField({
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? undefined : new Date()}
             minDate={earliest ?? undefined}
-            // Without it, an empty field's times are today's, not this day's.
+            // Without it, an empty "To" lists today's times, not those of the
+            // day "From" is on.
             openToDate={value === null ? (earliest ?? undefined) : undefined}
             filterTime={canPickTime}
             selectsStart={range?.end === 'from'}
             selectsEnd={range?.end === 'to'}
-            startDate={range?.end === 'to' ? range.otherEnd : value}
-            endDate={range?.end === 'from' ? range.otherEnd : value}
+            startDate={range && (range.end === 'to' ? range.otherEnd : value)}
+            endDate={range && (range.end === 'from' ? range.otherEnd : value)}
             disabled={disabled}
             preventOpenOnFocus
             popperPlacement="bottom-start"

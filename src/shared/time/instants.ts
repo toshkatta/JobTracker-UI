@@ -35,8 +35,8 @@ export function parseDateTime(text: string): Date | undefined {
   return isValid(date) ? date : undefined;
 }
 
-// The date picker also takes a looser text, such as "2 Dec 2026", as long as
-// it isn't short enough to be a date half typed; this reads what it reads.
+// The date picker also accepts looser text of 8 characters or more, such as
+// "2 Dec 2026". This accepts the same, so both read a typed date alike.
 export function parseTypedDateTime(text: string): Date | undefined {
   const exact = parseDateTime(text);
   if (exact !== undefined || text.length < LOOSE_DATE_MIN_LENGTH) {
