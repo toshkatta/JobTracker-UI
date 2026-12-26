@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+import {
+  ANY_APPLIED_ON,
+  APPLIED_ON_PRESETS,
+  isAppliedOnSet,
+  toAppliedOnRange,
+  toAppliedOnSearch,
+  type AppliedOnRange,
+  type AppliedOnSearch,
+} from './appliedOnFilter.ts';
 import type { Status } from './jobApplication.ts';
 import { statusBadges, type StatusBadge } from './statusBadges.ts';
 
@@ -66,6 +75,7 @@ export type ListView = {
   searchText: string;
   // In lifecycle order, each once; every Status when empty.
   statuses: readonly StatusSlug[];
+  appliedOn: AppliedOnRange;
   sort: SortField;
   direction: SortDirection;
   page: number;
@@ -74,14 +84,23 @@ export type ListView = {
 export const NO_FILTERS = {
   searchText: '',
   statuses: [],
+  appliedOn: ANY_APPLIED_ON,
 } satisfies Partial<ListView>;
 
-export function isFilteredView({ searchText, statuses }: ListView): boolean {
-  return searchText !== '' || statuses.length > 0;
+export function isFilteredView(view: ListView): boolean {
+  return (
+    view.searchText !== '' ||
+    view.statuses.length > 0 ||
+    countMoreFilters(view) > 0
+  );
+}
+
+export function countMoreFilters({ appliedOn }: ListView): number {
+  return isAppliedOnSet(appliedOn) ? 1 : 0;
 }
 
 // The view as the URL holds it, each default left out.
-export type ListSearch = {
+export type ListSearch = AppliedOnSearch & {
   q?: string;
   // Status slugs joined by commas, `interview,offer`.
   status?: string;
@@ -100,6 +119,9 @@ export const listSearchSchema = z
       .optional()
       .catch(undefined),
     status: z.string().optional().catch(undefined),
+    applied: z.enum(APPLIED_ON_PRESETS).optional().catch(undefined),
+    appliedFrom: z.string().optional().catch(undefined),
+    appliedTo: z.string().optional().catch(undefined),
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
     page: z.int().min(FIRST_PAGE).optional().catch(undefined),
@@ -112,10 +134,12 @@ export function toListView({
   sort = DEFAULT_SORT,
   direction,
   page = FIRST_PAGE,
+  ...appliedOnSearch
 }: ListSearch): ListView {
   return {
     searchText: toSearchText(q),
     statuses: toStatusSlugs(status),
+    appliedOn: toAppliedOnRange(appliedOnSearch),
     sort,
     direction: direction ?? startingDirections[sort],
     page,
@@ -133,6 +157,7 @@ export function toSearchText(text: string): string {
 export function toListSearch({
   searchText,
   statuses,
+  appliedOn,
   sort,
   direction,
   page,
@@ -140,6 +165,7 @@ export function toListSearch({
   return {
     q: searchText === '' ? undefined : searchText,
     status: statuses.length === 0 ? undefined : statuses.join(STATUS_SEPARATOR),
+    ...toAppliedOnSearch(appliedOn),
     sort: sort === DEFAULT_SORT ? undefined : sort,
     direction: direction === startingDirections[sort] ? undefined : direction,
     page: page === FIRST_PAGE ? undefined : page,

@@ -24,7 +24,7 @@ export function createAppRouter({ queryClient, history }: AppRouterOptions) {
     history,
     defaultErrorComponent: ErrorScreen,
     parseSearch: parseSearchAsText,
-    stringifySearch: stringifySearchWithCommas,
+    stringifySearch: stringifySearchReadably,
   });
 }
 
@@ -33,10 +33,12 @@ export function createAppRouter({ queryClient, history }: AppRouterOptions) {
 const parseSearchAsText = parseSearchWith((text) => text);
 const stringifySearchAsText = stringifySearchWith(JSON.stringify);
 
-// A comma needs no escaping in a query, so a list of values reads as one:
-// `?status=interview,offer`, not `?status=interview%2Coffer`. Both parse the same.
-function stringifySearchWithCommas(search: Record<string, unknown>) {
-  return stringifySearchAsText(search).replaceAll('%2C', ',');
+// A comma and a colon need no escaping in a query, so a list and a time stay
+// readable: `interview,offer`, not `interview%2Coffer`. Both parse the same.
+function stringifySearchReadably(search: Record<string, unknown>) {
+  return stringifySearchAsText(search)
+    .replaceAll('%2C', ',')
+    .replaceAll('%3A', ':');
 }
 
 declare module '@tanstack/react-router' {

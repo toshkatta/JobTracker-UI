@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { ANY_APPLIED_ON } from './appliedOnFilter.ts';
 import {
+  countMoreFilters,
   isFilteredView,
   listSearchSchema,
   toListSearch,
@@ -14,11 +16,17 @@ function viewOf(search: Record<string, unknown>) {
   return toListView(listSearchSchema.parse(search));
 }
 
+const NINE_TEXT = '2026-12-01T09:00Z';
+const TEN_TEXT = '2026-12-01T10:00Z';
+const NINE = new Date(NINE_TEXT);
+const TEN = new Date(TEN_TEXT);
+
 describe('the view a link opens', () => {
-  it('is the default view for an empty search: no search, every Status, newest Applied On first, page 1', () => {
+  it('is the default view for an empty search: no filters, newest Applied On first, page 1', () => {
     expect(viewOf({})).toEqual({
       searchText: '',
       statuses: [],
+      appliedOn: ANY_APPLIED_ON,
       sort: 'appliedOn',
       direction: 'desc',
       page: 1,
@@ -123,6 +131,96 @@ describe('the view a link opens', () => {
     );
   });
 
+  it.each(['last-7-days', 'last-30-days', 'last-3-months'])(
+    'keeps the Applied On preset %s',
+    (applied) => {
+      expect(viewOf({ applied }).appliedOn).toEqual({
+        preset: applied,
+        from: null,
+        to: null,
+      });
+    },
+  );
+
+  it.each(['last-2-days', 'LAST-7-DAYS', '', 7])(
+    'drops an Applied On preset of %j, which is none',
+    (applied) => {
+      expect(viewOf({ applied }).appliedOn).toEqual(ANY_APPLIED_ON);
+    },
+  );
+
+  it.each([
+    {
+      name: 'both ends',
+      search: {
+        appliedFrom: NINE_TEXT,
+        appliedTo: TEN_TEXT,
+      },
+      from: NINE,
+      to: TEN,
+    },
+    {
+      name: 'equal ends',
+      search: {
+        appliedFrom: NINE_TEXT,
+        appliedTo: NINE_TEXT,
+      },
+      from: NINE,
+      to: NINE,
+    },
+    {
+      name: 'only a start',
+      search: { appliedFrom: NINE_TEXT },
+      from: NINE,
+      to: null,
+    },
+    {
+      name: 'only an end',
+      search: { appliedTo: TEN_TEXT },
+      from: null,
+      to: TEN,
+    },
+  ])('keeps an Applied On range with $name', ({ search, from, to }) => {
+    expect(viewOf(search).appliedOn).toEqual({ preset: null, from, to });
+  });
+
+  it.each(['2026-12-01', '2026-12-01T09:00:00Z', '2026-02-30T09:00Z', 2026])(
+    'drops an end of %j, which is not a UTC minute, and keeps the other',
+    (malformed) => {
+      expect(
+        viewOf({ appliedFrom: malformed, appliedTo: TEN_TEXT }).appliedOn,
+      ).toEqual({ preset: null, from: null, to: TEN });
+      expect(
+        viewOf({ appliedFrom: NINE_TEXT, appliedTo: malformed }).appliedOn,
+      ).toEqual({ preset: null, from: NINE, to: null });
+    },
+  );
+
+  it('drops both ends of a range that starts after its end', () => {
+    expect(
+      viewOf({
+        appliedFrom: TEN_TEXT,
+        appliedTo: NINE_TEXT,
+      }).appliedOn,
+    ).toEqual(ANY_APPLIED_ON);
+  });
+
+  it('keeps the preset of a link that has dates too', () => {
+    expect(
+      viewOf({
+        applied: 'last-7-days',
+        appliedFrom: NINE_TEXT,
+        appliedTo: TEN_TEXT,
+      }).appliedOn,
+    ).toEqual({ preset: 'last-7-days', from: null, to: null });
+  });
+
+  it('keeps the dates of a link whose preset is unknown', () => {
+    expect(
+      viewOf({ applied: 'yesterday', appliedFrom: NINE_TEXT }).appliedOn,
+    ).toEqual({ preset: null, from: NINE, to: null });
+  });
+
   it.each([
     { sort: 'appliedOn', direction: 'desc' },
     { sort: 'company', direction: 'asc' },
@@ -193,6 +291,15 @@ describe('the search the route keeps in the URL', () => {
     ).toEqual({ status: 'interview,offer' });
   });
 
+  it('writes only the preset of a link that has dates too', () => {
+    expect(
+      listSearchSchema.parse({
+        applied: 'last-7-days',
+        appliedFrom: NINE_TEXT,
+      }),
+    ).toEqual({ applied: 'last-7-days' });
+  });
+
   it('drops what is not part of a view and what is the default', () => {
     expect(
       listSearchSchema.parse({
@@ -211,6 +318,7 @@ describe('toListSearch', () => {
       toListSearch({
         searchText: '',
         statuses: [],
+        appliedOn: ANY_APPLIED_ON,
         sort: 'appliedOn',
         direction: 'desc',
         page: 1,
@@ -223,6 +331,7 @@ describe('toListSearch', () => {
       toListSearch({
         searchText: '',
         statuses: ['offer'],
+        appliedOn: ANY_APPLIED_ON,
         sort: 'appliedOn',
         direction: 'desc',
         page: 2,
@@ -235,6 +344,7 @@ describe('toListSearch', () => {
       toListSearch({
         searchText: '',
         statuses: ['interview', 'offer'],
+        appliedOn: ANY_APPLIED_ON,
         sort: 'appliedOn',
         direction: 'desc',
         page: 1,
@@ -247,6 +357,7 @@ describe('toListSearch', () => {
       toListSearch({
         searchText: '',
         statuses: [],
+        appliedOn: ANY_APPLIED_ON,
         sort: 'updatedAt',
         direction: 'asc',
         page: 1,
@@ -259,6 +370,7 @@ describe('toListSearch', () => {
       toListSearch({
         searchText: '',
         statuses: [],
+        appliedOn: ANY_APPLIED_ON,
         sort: 'appliedOn',
         direction: 'asc',
         page: 1,
@@ -270,6 +382,7 @@ describe('toListSearch', () => {
     const view = {
       searchText: '2024',
       statuses: ['interview', 'rejected'],
+      appliedOn: { preset: null, from: NINE, to: TEN },
       sort: 'salary',
       direction: 'desc',
       page: 4,
@@ -285,8 +398,27 @@ describe('isFilteredView', () => {
     { search: { sort: 'company', page: 2 }, isFiltered: false },
     { search: { q: 'google' }, isFiltered: true },
     { search: { status: 'offer' }, isFiltered: true },
+    { search: { applied: 'last-7-days' }, isFiltered: true },
+    { search: { appliedFrom: NINE_TEXT }, isFiltered: true },
+    { search: { appliedTo: NINE_TEXT }, isFiltered: true },
   ])('is $isFiltered for $search', ({ search, isFiltered }) => {
     expect(isFilteredView(viewOf(search))).toBe(isFiltered);
+  });
+});
+
+describe('countMoreFilters', () => {
+  it.each([
+    { search: { q: 'google', status: 'offer' }, count: 0 },
+    { search: { applied: 'last-7-days' }, count: 1 },
+    {
+      search: {
+        appliedFrom: NINE_TEXT,
+        appliedTo: TEN_TEXT,
+      },
+      count: 1,
+    },
+  ])('is $count for $search', ({ search, count }) => {
+    expect(countMoreFilters(viewOf(search))).toBe(count);
   });
 });
 

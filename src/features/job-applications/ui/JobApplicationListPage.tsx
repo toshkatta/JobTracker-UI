@@ -4,10 +4,10 @@ import { useMemo, useRef, useState } from 'react';
 
 import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
-import { AppliedFilters } from '@/shared/ui/AppliedFilters.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
 import { Plus } from '@/shared/ui/icons.ts';
+import { MoreFiltersButton } from '@/shared/ui/MoreFiltersButton.tsx';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
@@ -16,17 +16,19 @@ import { Toolbar } from '@/shared/ui/Toolbar.tsx';
 
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import {
+  countMoreFilters,
   FIRST_PAGE,
   isFilteredView,
   NO_FILTERS,
   startingDirections,
   toListSearch,
-  toStatusBadge,
   type ListView,
 } from '../domain/listSearch.ts';
+import { AppliedListFilters } from './AppliedListFilters.tsx';
 import { CreateJobApplicationModal } from './CreateJobApplicationModal.tsx';
 import { JobApplicationList } from './JobApplicationList.tsx';
 import { JobApplicationListSkeleton } from './JobApplicationListSkeleton.tsx';
+import { MoreFiltersModal } from './MoreFiltersModal.tsx';
 import { NoJobApplications } from './NoJobApplications.tsx';
 import { NoMatchingJobApplications } from './NoMatchingJobApplications.tsx';
 import { SearchFilter } from './SearchFilter.tsx';
@@ -43,7 +45,9 @@ type JobApplicationListPageProps = {
 export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
+  const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
+  const moreFiltersRef = useRef<HTMLButtonElement>(null);
   const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     ...jobApplicationQueries.list(view),
     // The previous view's cards stay, dimmed, until this one's arrive. If this
@@ -75,7 +79,8 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       void navigate({
         to: '/',
         search: toListSearch(nextView),
-        viewTransition: true,
+        // The animation would draw the list over an open modal.
+        viewTransition: !isCreating && !isFiltersModalOpen,
         replace: shouldReplace,
       });
     },
@@ -88,21 +93,27 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     });
   }
 
-  // A new sort starts over at page 1.
+  // A new sort starts over at page 1, and so do filters applied from the modal.
   function showFirstPage(changes: Partial<ListView>) {
     showView({ ...view, ...changes, page: FIRST_PAGE });
   }
 
-  // So does a new filter, and the applied-filters line and the content under
-  // it animate to their new places.
-  function showStatuses(statuses: ListView['statuses']) {
+  // So does a filter changed on the page itself, and the applied-filters line
+  // and the content under it animate to their new places.
+  function showFiltered(filters: Partial<ListView>) {
     void navigate({
       to: '/',
       search: toListSearch(
-        searchDraft.addDraftToView({ ...view, statuses, page: FIRST_PAGE }),
+        searchDraft.addDraftToView({ ...view, ...filters, page: FIRST_PAGE }),
       ),
       viewTransition: true,
     });
+  }
+
+  // Without the animation, which would draw the list over the closing modal.
+  function applyMoreFilters(filters: Partial<ListView>) {
+    setIsFiltersModalOpen(false);
+    showFirstPage(filters);
   }
 
   function clearFilters() {
@@ -164,7 +175,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           <StatusFilter
             ref={statusFilterRef}
             statuses={view.statuses}
-            onChange={showStatuses}
+            onChange={(statuses) => {
+              showFiltered({ statuses });
+            }}
           />
           <SortControl
             sort={view.sort}
@@ -176,28 +189,20 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
               showFirstPage({ direction });
             }}
           />
+          <MoreFiltersButton
+            ref={moreFiltersRef}
+            count={countMoreFilters(view)}
+            onClick={() => setIsFiltersModalOpen(true)}
+          />
         </Toolbar>
       )}
-      {/* The search shows in its own box, so only Statuses open the line. */}
-      {view.statuses.length > 0 && (
-        <AppliedFilters
-          groups={[
-            {
-              name: 'Status',
-              pills: view.statuses.map((status) => ({
-                ...toStatusBadge(status),
-                onRemove: () => {
-                  showStatuses(
-                    view.statuses.filter((chosen) => chosen !== status),
-                  );
-                },
-              })),
-            },
-          ]}
-          onClear={clearFilters}
-          focusTargetWhenEmpty={statusFilterRef}
-        />
-      )}
+      <AppliedListFilters
+        view={view}
+        onChange={showFiltered}
+        onClear={clearFilters}
+        statusFilterRef={statusFilterRef}
+        moreFiltersRef={moreFiltersRef}
+      />
       <FilteredContent>
         {isLoadingFirstCards && <JobApplicationListSkeleton />}
         {data === undefined && shownError !== undefined && (
@@ -236,6 +241,12 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
         isOpen={isCreating}
         onRequestClose={() => setIsCreating(false)}
         listSearch={listSearch}
+      />
+      <MoreFiltersModal
+        isOpen={isFiltersModalOpen}
+        view={view}
+        onApply={applyMoreFilters}
+        onRequestClose={() => setIsFiltersModalOpen(false)}
       />
     </PageContent>
   );
