@@ -9,6 +9,8 @@ import { Select } from '@/shared/ui/Select.tsx';
 import { Textarea } from '@/shared/ui/Textarea.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
+import { FiltersModalDemo } from './FiltersModalDemo.tsx';
+
 import styles from './StyleGuidePage.module.css';
 
 const SIZES = [
@@ -70,6 +72,7 @@ export function ModalSection() {
         <DateTimeField label="When" value={when} onChange={setWhen} />
         <Textarea label="Description" />
       </FormModal>
+      <FiltersModalDemo />
     </section>
   );
 }

@@ -106,6 +106,21 @@ it('opens a select from a click on its label', async () => {
   await expect.element(screen.getByRole('listbox')).toBeVisible();
 });
 
+it('opens the calendar from a click on the icon in a date-time field', async () => {
+  const screen = await renderRoute({ url: '/style-guide' });
+  const filled = screen
+    .getByRole('region', { name: 'Date-time field' })
+    .getByRole('group', { name: 'Filled' });
+  const field = filled.getByRole('textbox', { name: 'Applied On' });
+
+  // The middle of the icon, at the start of the field.
+  await userEvent.click(field, { position: { x: 20, y: 20 } });
+
+  await expect
+    .element(filled.getByRole('listbox', { name: 'Time' }))
+    .toBeVisible();
+});
+
 it('opens a multi-select from a click on its label', async () => {
   const screen = await renderRoute({ url: '/style-guide' });
   const oneChosen = screen
