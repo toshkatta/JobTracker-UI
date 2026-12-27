@@ -1,9 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import {
+  Controller,
+  useForm,
+  type FieldErrors,
+  type UseFormRegister,
+} from 'react-hook-form';
 import { z } from 'zod';
 
 import { DateTimeRangeField } from '@/shared/ui/DateTimeRangeField.tsx';
 import { FiltersModal } from '@/shared/ui/FiltersModal.tsx';
+import { RangeFieldset } from '@/shared/ui/RangeFieldset.tsx';
 import { useOpenCount } from '@/shared/ui/useOpenCount.ts';
 
 import {
@@ -17,19 +23,29 @@ import {
   lastUpdatedRangeSchema,
 } from '../domain/lastUpdatedFilter.ts';
 import type { ListView } from '../domain/listSearch.ts';
+import {
+  ANY_SALARY,
+  salaryRangeSchema,
+  toSalaryRangeFormValues,
+} from '../domain/salaryFilter.ts';
 import { ANY_TIME } from '../domain/timeRangeFilter.ts';
+import { SalaryField } from './SalaryField.tsx';
 import { useOnHistoryMove } from './useOnHistoryMove.ts';
 
 const moreFiltersSchema = z.object({
   appliedOn: appliedOnRangeSchema,
   lastUpdated: lastUpdatedRangeSchema,
+  salary: salaryRangeSchema,
 });
 
 type MoreFilters = z.infer<typeof moreFiltersSchema>;
 
-const NO_MORE_FILTERS: MoreFilters = {
+type MoreFiltersFormValues = z.input<typeof moreFiltersSchema>;
+
+const NO_MORE_FILTERS: MoreFiltersFormValues = {
   appliedOn: ANY_TIME,
   lastUpdated: ANY_TIME,
+  salary: toSalaryRangeFormValues(ANY_SALARY),
 };
 
 const appliedOnPresets = APPLIED_ON_PRESETS.map((preset) => ({
@@ -64,12 +80,17 @@ function MoreFiltersForm({
 }: MoreFiltersModalProps) {
   const {
     control,
+    register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(moreFiltersSchema),
-    defaultValues: { appliedOn: view.appliedOn, lastUpdated: view.lastUpdated },
+    defaultValues: {
+      appliedOn: view.appliedOn,
+      lastUpdated: view.lastUpdated,
+      salary: toSalaryRangeFormValues(view.salary),
+    },
   });
 
   // Another view of the list keeps this form mounted, with the last view's draft.
@@ -106,6 +127,37 @@ function MoreFiltersForm({
           />
         )}
       />
+      <SalaryRangeFields register={register} errors={errors.salary} />
     </FiltersModal>
+  );
+}
+
+// A component of its own, so its fields register after the ranges above it: a
+// failed Apply focuses the first invalid field in the order they registered.
+function SalaryRangeFields({
+  register,
+  errors,
+}: {
+  register: UseFormRegister<MoreFiltersFormValues>;
+  errors: FieldErrors<MoreFiltersFormValues>['salary'];
+}) {
+  return (
+    <RangeFieldset
+      label="Salary"
+      hint="Job applications without a salary are left out once either is set."
+    >
+      <SalaryField
+        // Changing the minimum rechecks the maximum, which shows the error
+        // when the two are reversed.
+        {...register('salary.min', { deps: 'salary.max' })}
+        label="Minimum"
+        error={errors?.min?.message}
+      />
+      <SalaryField
+        {...register('salary.max')}
+        label="Maximum"
+        error={errors?.max?.message}
+      />
+    </RangeFieldset>
   );
 }

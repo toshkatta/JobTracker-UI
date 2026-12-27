@@ -9,6 +9,7 @@ import {
   toStatusCode,
   toStatusName,
 } from './listSearch.ts';
+import { ANY_SALARY } from './salaryFilter.ts';
 import { ANY_TIME } from './timeRangeFilter.ts';
 
 // The view a link opens: its search read by the route, then filled in.
@@ -21,6 +22,9 @@ const TEN_TEXT = '2026-12-01T10:00Z';
 const NINE = new Date(NINE_TEXT);
 const TEN = new Date(TEN_TEXT);
 
+// The largest salary the API stores.
+const LARGEST_SALARY = 2_147_483_647;
+
 describe('the view a link opens', () => {
   it('is the default view for an empty search: no filters, newest Applied On first, page 1', () => {
     expect(viewOf({})).toEqual({
@@ -28,6 +32,7 @@ describe('the view a link opens', () => {
       statuses: [],
       appliedOn: ANY_TIME,
       lastUpdated: ANY_TIME,
+      salary: ANY_SALARY,
       sort: 'appliedOn',
       direction: 'desc',
       page: 1,
@@ -245,6 +250,56 @@ describe('the view a link opens', () => {
   );
 
   it.each([
+    {
+      ends: 'both ends',
+      search: { salaryMin: 60_000, salaryMax: 80_000 },
+      salary: { min: 60_000, max: 80_000 },
+    },
+    {
+      ends: 'equal ends',
+      search: { salaryMin: 60_000, salaryMax: 60_000 },
+      salary: { min: 60_000, max: 60_000 },
+    },
+    {
+      ends: 'only a minimum, of 0',
+      search: { salaryMin: 0 },
+      salary: { min: 0, max: null },
+    },
+    {
+      ends: 'only a maximum, of 0',
+      search: { salaryMax: 0 },
+      salary: { min: null, max: 0 },
+    },
+    {
+      ends: 'the largest salary at both ends',
+      search: { salaryMin: LARGEST_SALARY, salaryMax: LARGEST_SALARY },
+      salary: { min: LARGEST_SALARY, max: LARGEST_SALARY },
+    },
+  ])('keeps a salary range with $ends', ({ search, salary }) => {
+    expect(viewOf(search).salary).toEqual(salary);
+    expect(listSearchSchema.parse(search)).toEqual(search);
+  });
+
+  it.each([-1, 1.5, 'abc', '', '60000', true, LARGEST_SALARY + 1])(
+    'drops a salary of %j, which is none, and keeps the other end',
+    (malformed) => {
+      expect(
+        viewOf({ salaryMin: malformed, salaryMax: 80_000 }).salary,
+      ).toEqual({ min: null, max: 80_000 });
+      expect(
+        viewOf({ salaryMin: 60_000, salaryMax: malformed }).salary,
+      ).toEqual({ min: 60_000, max: null });
+    },
+  );
+
+  it('drops both ends of a salary range whose minimum is above its maximum', () => {
+    const search = { salaryMin: 60_001, salaryMax: 60_000 };
+
+    expect(viewOf(search).salary).toEqual(ANY_SALARY);
+    expect(listSearchSchema.parse(search)).toEqual({});
+  });
+
+  it.each([
     { sort: 'appliedOn', direction: 'desc' },
     { sort: 'company', direction: 'asc' },
     { sort: 'position', direction: 'asc' },
@@ -334,6 +389,7 @@ describe('toListSearch', () => {
         statuses: [],
         appliedOn: ANY_TIME,
         lastUpdated: ANY_TIME,
+        salary: ANY_SALARY,
         sort: 'appliedOn',
         direction: 'desc',
         page: 1,
@@ -348,6 +404,7 @@ describe('toListSearch', () => {
         statuses: ['offer'],
         appliedOn: ANY_TIME,
         lastUpdated: ANY_TIME,
+        salary: ANY_SALARY,
         sort: 'appliedOn',
         direction: 'desc',
         page: 2,
@@ -362,6 +419,7 @@ describe('toListSearch', () => {
         statuses: ['interview', 'offer'],
         appliedOn: ANY_TIME,
         lastUpdated: ANY_TIME,
+        salary: ANY_SALARY,
         sort: 'appliedOn',
         direction: 'desc',
         page: 1,
@@ -376,6 +434,7 @@ describe('toListSearch', () => {
         statuses: [],
         appliedOn: ANY_TIME,
         lastUpdated: ANY_TIME,
+        salary: ANY_SALARY,
         sort: 'updatedAt',
         direction: 'asc',
         page: 1,
@@ -390,6 +449,7 @@ describe('toListSearch', () => {
         statuses: [],
         appliedOn: ANY_TIME,
         lastUpdated: ANY_TIME,
+        salary: ANY_SALARY,
         sort: 'appliedOn',
         direction: 'asc',
         page: 1,
@@ -403,6 +463,7 @@ describe('toListSearch', () => {
       statuses: ['interview', 'rejected'],
       appliedOn: { preset: null, from: NINE, to: TEN },
       lastUpdated: { preset: 'over-2-weeks', from: null, to: null },
+      salary: { min: 0, max: 80_000 },
       sort: 'salary',
       direction: 'desc',
       page: 4,
@@ -424,6 +485,8 @@ describe('isFilteredView', () => {
     { search: { updated: 'over-1-week' }, isFiltered: true },
     { search: { updatedFrom: NINE_TEXT }, isFiltered: true },
     { search: { updatedTo: NINE_TEXT }, isFiltered: true },
+    { search: { salaryMin: 0 }, isFiltered: true },
+    { search: { salaryMax: 0 }, isFiltered: true },
   ])('is $isFiltered for $search', ({ search, isFiltered }) => {
     expect(isFilteredView(viewOf(search))).toBe(isFiltered);
   });
@@ -443,6 +506,16 @@ describe('countMoreFilters', () => {
     { search: { updated: 'over-1-week' }, count: 1 },
     { search: { updatedFrom: NINE_TEXT, updatedTo: TEN_TEXT }, count: 1 },
     { search: { applied: 'last-7-days', updatedTo: TEN_TEXT }, count: 2 },
+    { search: { salaryMin: 0 }, count: 1 },
+    { search: { salaryMin: 60_000, salaryMax: 80_000 }, count: 1 },
+    {
+      search: {
+        applied: 'last-7-days',
+        updated: 'over-1-week',
+        salaryMax: 80_000,
+      },
+      count: 3,
+    },
   ])('is $count for $search', ({ search, count }) => {
     expect(countMoreFilters(viewOf(search))).toBe(count);
   });

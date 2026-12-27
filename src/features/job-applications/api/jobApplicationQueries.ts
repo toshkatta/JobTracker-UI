@@ -6,6 +6,7 @@ import { fetchData } from '@/shared/api/fetchData.ts';
 import { toAppliedOnBounds } from '../domain/appliedOnFilter.ts';
 import { toLastUpdatedBounds } from '../domain/lastUpdatedFilter.ts';
 import { toStatusCode, type ListView } from '../domain/listSearch.ts';
+import { toSalaryParams } from '../domain/salaryFilter.ts';
 import { toApiPage } from '../domain/toApiPage.ts';
 
 // Fills complete rows of the 1-, 2- and 3-column card grid.
@@ -32,6 +33,7 @@ function fetchJobApplicationPage({
   statuses,
   appliedOn,
   lastUpdated,
+  salary,
   sort,
   direction,
   page,
@@ -47,6 +49,7 @@ function fetchJobApplicationPage({
           status: statuses.map(toStatusCode),
           ...toAppliedOnBounds({ range: appliedOn, now }),
           ...toLastUpdatedBounds({ range: lastUpdated, now }),
+          ...toSalaryParams(salary),
           page: toApiPage(page),
           size: LIST_PAGE_SIZE,
           // One `field,dir` value: separate items would send

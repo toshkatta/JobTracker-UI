@@ -8,7 +8,6 @@ import {
 } from '@/shared/api/problemErrors.ts';
 import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
 import { FormModal } from '@/shared/ui/FormModal.tsx';
-import { Euro } from '@/shared/ui/icons.ts';
 import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { Select } from '@/shared/ui/Select.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
@@ -23,6 +22,7 @@ import {
   type JobApplicationRequest,
 } from '../domain/jobApplicationForm.ts';
 import { statusBadges } from '../domain/statusBadges.ts';
+import { SalaryField } from './SalaryField.tsx';
 
 // What saving ended with. Done: the modal closes, then `afterClose` runs.
 // Otherwise it stays open, with the errors shown, for another try.
@@ -184,13 +184,10 @@ function JobApplicationForm({
           />
         )}
       />
-      <TextField
+      <SalaryField
         {...register('salary')}
         label="Salary"
         hint="Optional, in whole euros."
-        icon={Euro}
-        inputMode="numeric"
-        autoComplete="off"
         error={errors.salary?.message}
       />
     </FormModal>

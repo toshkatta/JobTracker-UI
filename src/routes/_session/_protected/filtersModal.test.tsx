@@ -34,6 +34,9 @@ const RANGE_TEXT = `${DATE_TEXT} – ${TO_TEXT}`;
 const SENT_FROM = '2026-12-01T07:00:00.000Z';
 const SENT_BEFORE = '2026-12-10T15:01:00.000Z';
 
+const SALARY_RANGE_URL = '/?salaryMin=60000&salaryMax=80000';
+const SALARY_RANGE_TEXT = '€60 000 – €80 000';
+
 // Renders the list at `url`, and keeps each list request's query.
 async function renderList(
   url: string,
@@ -80,6 +83,7 @@ async function openFilters(screen: Screen) {
     modal,
     appliedOn: getRange({ modal, name: 'Applied On' }),
     lastUpdated: getRange({ modal, name: 'Last Updated' }),
+    salary: getSalaryRange(modal),
   };
 }
 
@@ -92,7 +96,22 @@ function getRange({ modal, name }: { modal: Locator; name: string }) {
   };
 }
 
-// Both ranges' params, so a test also sees one sent for the wrong range.
+function getSalaryRange(modal: Locator) {
+  const group = modal.getByRole('group', { name: 'Salary' });
+  return {
+    group,
+    min: group.getByRole('textbox', { name: 'Minimum' }),
+    max: group.getByRole('textbox', { name: 'Maximum' }),
+  };
+}
+
+function getSentSalaries(request: URLSearchParams | undefined) {
+  return Object.fromEntries(
+    [...(request ?? [])].filter(([key]) => key.startsWith('salary')),
+  );
+}
+
+// Both date ranges' params, so a test also sees one sent for the wrong range.
 function getSentBounds(request: URLSearchParams | undefined) {
   return Object.fromEntries(
     [...(request ?? [])].filter(([key]) => /(From|Before)$/.test(key)),
@@ -598,4 +617,175 @@ it('shows the Last Updated presets on one line in a wide window', async () => {
   );
 
   expect(new Set(tops).size).toBe(1);
+});
+
+it('offers a salary range after the date ranges, saying that it leaves out those without one', async () => {
+  const { screen } = await renderList('/');
+
+  const { modal, salary } = await openFilters(screen);
+
+  await expect
+    .element(modal.getByRole('group').nth(2))
+    .toHaveAccessibleName('Salary');
+  await expect
+    .element(salary.group)
+    .toHaveAccessibleDescription(
+      'Job applications without a salary are left out once either is set.',
+    );
+  await expect.element(salary.min).toHaveValue('');
+  await expect.element(salary.max).toHaveValue('');
+});
+
+it('filters by a salary range from page 1 on Apply, and closes the modal', async () => {
+  const { screen, requests } = await renderList('/?status=interview&page=2');
+  const { modal, salary } = await openFilters(screen);
+  await salary.min.fill('60000');
+  await salary.max.fill('80000');
+
+  await apply(modal);
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe(
+    SALARY_RANGE_URL.replace('?', '?status=interview&'),
+  );
+  expect(getSentSalaries(requests[1])).toEqual({
+    salaryMin: '60000',
+    salaryMax: '80000',
+  });
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent(`Status:InterviewSalary:${SALARY_RANGE_TEXT}`);
+});
+
+it.each([
+  {
+    name: 'a minimum of 0',
+    end: 'min',
+    sent: { salaryMin: '0' },
+    href: '/?salaryMin=0',
+    pill: 'Salary:at least €0',
+  },
+  {
+    name: 'a maximum',
+    end: 'max',
+    sent: { salaryMax: '0' },
+    href: '/?salaryMax=0',
+    pill: 'Salary:at most €0',
+  },
+] as const)(
+  'sends only $name when the other end is empty, on Enter in the field',
+  async ({ end, sent, href, pill }) => {
+    const { screen, requests } = await renderList('/');
+    const { salary } = await openFilters(screen);
+    await salary[end].fill('0');
+
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(() => requests).toHaveLength(2);
+    expect(getSentSalaries(requests[1])).toEqual(sent);
+    expect(screen.router.state.location.href).toBe(href);
+    await expect.element(getAppliedFilters(screen)).toMatchTextContent(pill);
+  },
+);
+
+it('keeps the modal open with an error for a minimum above the maximum, until either is changed', async () => {
+  const { screen, requests } = await renderList('/');
+  const { modal, salary } = await openFilters(screen);
+  await salary.max.fill('60000');
+  await salary.min.fill('80000');
+
+  await apply(modal);
+
+  await expect
+    .element(salary.max)
+    .toHaveAccessibleDescription('Must be at least the minimum.');
+  await expect.element(salary.max).toHaveFocus();
+  await expectStaysOpen(modal);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests).toHaveLength(1);
+
+  await salary.min.fill('60000');
+
+  await expect.element(salary.max).not.toHaveAttribute('aria-invalid');
+
+  await salary.max.fill('59999');
+
+  await expect
+    .element(salary.max)
+    .toHaveAccessibleDescription('Must be at least the minimum.');
+
+  await salary.max.fill('60000');
+
+  await expect.element(salary.max).not.toHaveAttribute('aria-invalid');
+});
+
+it('moves focus to the date range when both it and the salary range are invalid', async () => {
+  const { screen } = await renderList('/');
+  const { modal, appliedOn, salary } = await openFilters(screen);
+  await appliedOn.from.fill('2 Dec 2026, 09:00');
+  await appliedOn.to.fill(DATE_TEXT);
+  await salary.min.fill('80000');
+  await salary.max.fill('60000');
+
+  await apply(modal);
+
+  await expect.element(salary.max).toHaveAttribute('aria-invalid', 'true');
+  await expect.element(appliedOn.to).toHaveFocus();
+});
+
+it('opens a salary range from a link: the request, the pill, the count and the modal hold it', async () => {
+  const { screen, requests } = await renderList(SALARY_RANGE_URL);
+
+  expect(requests).toHaveLength(1);
+  expect(getSentSalaries(requests[0])).toEqual({
+    salaryMin: '60000',
+    salaryMax: '80000',
+  });
+  expect(screen.router.state.location.href).toBe(SALARY_RANGE_URL);
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent(`Salary:${SALARY_RANGE_TEXT}`);
+  await expect
+    .element(screen.getByRole('button', { name: 'More filters, 1 set' }))
+    .toBeVisible();
+
+  const { salary } = await openFilters(screen);
+
+  await expect.element(salary.min).toHaveValue('60000');
+  await expect.element(salary.max).toHaveValue('80000');
+});
+
+it("removes the salary range with its pill's ✕, keeping the other filters, from page 1", async () => {
+  const { screen, requests } = await renderList(
+    '/?updated=over-1-week&salaryMin=60000&salaryMax=80000&page=2',
+  );
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent(
+      `Last Updated:Over a week agoSalary:${SALARY_RANGE_TEXT}`,
+    );
+
+  await getAppliedFilters(screen)
+    .getByRole('button', { name: `Remove ${SALARY_RANGE_TEXT}` })
+    .click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?updated=over-1-week');
+  expect(getSentSalaries(requests[1])).toEqual({});
+});
+
+it('empties the salary range and its error with Clear', async () => {
+  const { screen } = await renderList(SALARY_RANGE_URL);
+  const { modal, salary } = await openFilters(screen);
+  await salary.min.fill('80001');
+  await apply(modal);
+  await expect.element(salary.max).toHaveAttribute('aria-invalid', 'true');
+
+  await modal.getByRole('button', { name: 'Clear' }).click();
+
+  await expect.element(salary.min).toHaveValue('');
+  await expect.element(salary.max).toHaveValue('');
+  await expect.element(salary.max).not.toHaveAttribute('aria-invalid');
 });

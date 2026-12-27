@@ -7,9 +7,10 @@ import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
 import { DateTimeRangeField } from '@/shared/ui/DateTimeRangeField.tsx';
 import { FormFooter } from '@/shared/ui/FormFooter.tsx';
-import { Info, Mail } from '@/shared/ui/icons.ts';
+import { Euro, Info, Mail } from '@/shared/ui/icons.ts';
 import { MultiSelect } from '@/shared/ui/MultiSelect.tsx';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
+import { RangeFieldset } from '@/shared/ui/RangeFieldset.tsx';
 import { RemainingCharacters } from '@/shared/ui/RemainingCharacters.tsx';
 import { Select, type SelectOption } from '@/shared/ui/Select.tsx';
 import { Textarea } from '@/shared/ui/Textarea.tsx';
@@ -204,6 +205,17 @@ export function FieldSection() {
           />
         </State>
       </FieldStates>
+      <FieldStates id="range-fieldset" title="Range fieldset">
+        <State name="With hint">
+          <NumberRangeDemo hint="Either end can stay empty." />
+        </State>
+        <State name="Invalid">
+          <NumberRangeDemo minimum="90" error="Must be at least the minimum." />
+        </State>
+        <State name="Disabled">
+          <NumberRangeDemo hint="Either end can stay empty." disabled />
+        </State>
+      </FieldStates>
       <FieldStates id="multi-select" title="Multi-select">
         <State name="None chosen">
           <MultiSelectDemo label="Size" options={SIZES} />
@@ -342,6 +354,24 @@ function DateTimeRangeDemo({
       value={value}
       onChange={setValue}
     />
+  );
+}
+
+function NumberRangeDemo({
+  minimum = '60',
+  error,
+  ...props
+}: {
+  minimum?: string;
+  hint?: string;
+  error?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <RangeFieldset {...props} label="Price">
+      <TextField label="Minimum" icon={Euro} defaultValue={minimum} />
+      <TextField label="Maximum" icon={Euro} defaultValue="80" error={error} />
+    </RangeFieldset>
   );
 }
 
