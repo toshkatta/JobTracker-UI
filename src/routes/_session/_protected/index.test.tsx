@@ -25,6 +25,7 @@ import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
+import { TYPING_PAUSE_MS } from '@/test/typingPause.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
@@ -114,9 +115,6 @@ function getEmptyStateClearButton(screen: Screen) {
 function getStatusFilter(screen: Screen) {
   return screen.getByRole('button', { name: 'Status', exact: true });
 }
-
-// How long after the last keystroke the list searches on its own.
-const TYPING_PAUSE_MS = 400;
 
 // Long enough for text left in the box to be searched for, or for a late answer
 // to reach the page.

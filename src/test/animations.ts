@@ -70,17 +70,6 @@ export async function slowViewTransition() {
     .forEach((animation) => animation.updatePlaybackRate(0.05));
 }
 
-// Skips the rest of what is opening, for a test that closes it at once.
-export async function finishOpening(opening: Locator) {
-  // Base UI marks a list until it starts to open. Closed before then, the list
-  // doesn't animate.
-  await expect.element(opening).not.toHaveAttribute('data-starting-style');
-  opening
-    .element()
-    .getAnimations({ subtree: true })
-    .forEach((animation) => animation.finish());
-}
-
 // Stops each animation that starts at a given moment of it, so a slow machine
 // can't run past it. Returns the function that stops holding later ones.
 export function holdAnimationsAt({
@@ -111,6 +100,9 @@ export function holdAnimationsAt({
 // await `expectClosingHeld()`, act, then call `finishClosing()`.
 export async function holdClosing(closing: Locator) {
   const element = closing.element();
+  // Base UI marks a list until it starts to open. Closed before then, the list
+  // doesn't animate.
+  await expect.element(closing).not.toHaveAttribute('data-starting-style');
   // Wait for the opening to end first: the hold would freeze it too.
   await Promise.all(element.getAnimations().map(({ finished }) => finished));
   const stopHolding = holdAnimationsAt({ container: closing, ms: 50 });
