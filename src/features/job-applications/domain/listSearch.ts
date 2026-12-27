@@ -1,16 +1,22 @@
 import { z } from 'zod';
 
 import {
-  ANY_APPLIED_ON,
   APPLIED_ON_PRESETS,
-  isAppliedOnSet,
   toAppliedOnRange,
   toAppliedOnSearch,
   type AppliedOnRange,
   type AppliedOnSearch,
 } from './appliedOnFilter.ts';
 import type { Status } from './jobApplication.ts';
+import {
+  LAST_UPDATED_PRESETS,
+  toLastUpdatedRange,
+  toLastUpdatedSearch,
+  type LastUpdatedRange,
+  type LastUpdatedSearch,
+} from './lastUpdatedFilter.ts';
 import { statusBadges, type StatusBadge } from './statusBadges.ts';
+import { ANY_TIME, isTimeRangeSet } from './timeRangeFilter.ts';
 
 const SORT_FIELDS = [
   'appliedOn',
@@ -76,6 +82,7 @@ export type ListView = {
   // In lifecycle order, each once; every Status when empty.
   statuses: readonly StatusSlug[];
   appliedOn: AppliedOnRange;
+  lastUpdated: LastUpdatedRange;
   sort: SortField;
   direction: SortDirection;
   page: number;
@@ -84,7 +91,8 @@ export type ListView = {
 export const NO_FILTERS = {
   searchText: '',
   statuses: [],
-  appliedOn: ANY_APPLIED_ON,
+  appliedOn: ANY_TIME,
+  lastUpdated: ANY_TIME,
 } satisfies Partial<ListView>;
 
 export function isFilteredView(view: ListView): boolean {
@@ -95,19 +103,20 @@ export function isFilteredView(view: ListView): boolean {
   );
 }
 
-export function countMoreFilters({ appliedOn }: ListView): number {
-  return isAppliedOnSet(appliedOn) ? 1 : 0;
+export function countMoreFilters({ appliedOn, lastUpdated }: ListView): number {
+  return [appliedOn, lastUpdated].filter(isTimeRangeSet).length;
 }
 
 // The view as the URL holds it, each default left out.
-export type ListSearch = AppliedOnSearch & {
-  q?: string;
-  // Status slugs joined by commas, `interview,offer`.
-  status?: string;
-  sort?: SortField;
-  direction?: SortDirection;
-  page?: number;
-};
+export type ListSearch = AppliedOnSearch &
+  LastUpdatedSearch & {
+    q?: string;
+    // Status slugs joined by commas, `interview,offer`.
+    status?: string;
+    sort?: SortField;
+    direction?: SortDirection;
+    page?: number;
+  };
 
 // The home route's search. Anything that isn't part of a view falls back to
 // the default, and a default is left out, so the default view's URL is clean.
@@ -122,6 +131,9 @@ export const listSearchSchema = z
     applied: z.enum(APPLIED_ON_PRESETS).optional().catch(undefined),
     appliedFrom: z.string().optional().catch(undefined),
     appliedTo: z.string().optional().catch(undefined),
+    updated: z.enum(LAST_UPDATED_PRESETS).optional().catch(undefined),
+    updatedFrom: z.string().optional().catch(undefined),
+    updatedTo: z.string().optional().catch(undefined),
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
     page: z.int().min(FIRST_PAGE).optional().catch(undefined),
@@ -134,12 +146,13 @@ export function toListView({
   sort = DEFAULT_SORT,
   direction,
   page = FIRST_PAGE,
-  ...appliedOnSearch
+  ...rangeSearch
 }: ListSearch): ListView {
   return {
     searchText: toSearchText(q),
     statuses: toStatusSlugs(status),
-    appliedOn: toAppliedOnRange(appliedOnSearch),
+    appliedOn: toAppliedOnRange(rangeSearch),
+    lastUpdated: toLastUpdatedRange(rangeSearch),
     sort,
     direction: direction ?? startingDirections[sort],
     page,
@@ -158,6 +171,7 @@ export function toListSearch({
   searchText,
   statuses,
   appliedOn,
+  lastUpdated,
   sort,
   direction,
   page,
@@ -166,6 +180,7 @@ export function toListSearch({
     q: searchText === '' ? undefined : searchText,
     status: statuses.length === 0 ? undefined : statuses.join(STATUS_SEPARATOR),
     ...toAppliedOnSearch(appliedOn),
+    ...toLastUpdatedSearch(lastUpdated),
     sort: sort === DEFAULT_SORT ? undefined : sort,
     direction: direction === startingDirections[sort] ? undefined : direction,
     page: page === FIRST_PAGE ? undefined : page,

@@ -1,0 +1,20 @@
+.filters {
+  display: grid;
+  gap: var(--filter-gap);
+
+  --filter-gap: var(--space-10);
+}
+
+/* A line between two filters, drawn in the gap under the first: one drawn from
+   the second, a fieldset, would run through its legend. */
+.filters > :not(:last-child) {
+  position: relative;
+}
+
+.filters > :not(:last-child)::after {
+  position: absolute;
+  inset-block-end: calc(var(--filter-gap) / -2);
+  inset-inline: 0;
+  content: '';
+  border-block-end: var(--border-width) solid var(--color-border);
+}

@@ -3,6 +3,8 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Button } from './Button.tsx';
 import { FormModal } from './FormModal.tsx';
 
+import styles from './FiltersModal.module.css';
+
 type FiltersModalProps = {
   isOpen: boolean;
   onRequestClose: () => void;
@@ -10,7 +12,7 @@ type FiltersModalProps = {
   onClear: () => void;
   // Validates the draft, then applies it.
   onSubmit: FormEventHandler<HTMLFormElement>;
-  // The filters' fields, stacked.
+  // The filters' fields, stacked with a line between them.
   children: ReactNode;
 };
 
@@ -38,7 +40,7 @@ export function FiltersModal({
       isSubmitting={false}
       hasUnsavedChanges={false}
     >
-      {children}
+      <div className={styles.filters}>{children}</div>
     </FormModal>
   );
 }

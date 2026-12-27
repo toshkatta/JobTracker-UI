@@ -39,6 +39,30 @@ async function openFilters() {
   };
 }
 
+function getPresets(range: Locator) {
+  return ['Last 7 days', 'Last 30 days', 'Last 3 months'].map((name) =>
+    range.getByRole('button', { name }),
+  );
+}
+
+function getFooterButtons(modal: Locator) {
+  return ['Clear', 'Cancel', 'Apply'].map((name) =>
+    modal.getByRole('button', { name }),
+  );
+}
+
+function getBoxes(buttons: Locator[]) {
+  return buttons.map((button) => button.element().getBoundingClientRect());
+}
+
+function countRows(buttons: Locator[]) {
+  return new Set(getBoxes(buttons).map(({ top }) => top)).size;
+}
+
+function countWidths(buttons: Locator[]) {
+  return new Set(getBoxes(buttons).map(({ width }) => width)).size;
+}
+
 // The ways to close the modal without applying its draft.
 const discards = {
   Cancel: async (modal: Locator) => {
@@ -464,4 +488,22 @@ it('shows a calendar opened in the filters modal whole, and Escape closes only t
 
   await expect.element(times).not.toBeInTheDocument();
   await expectStaysOpen(modal);
+});
+
+it('gives each button of the filters modal a row of its own, all equally wide, once they no longer fit on one', async () => {
+  await setViewport({ width: 350, height: 896 });
+  const { modal, appliedOn } = await openFilters();
+  const presets = getPresets(appliedOn);
+  const footerButtons = getFooterButtons(modal);
+
+  for (const buttons of [presets, footerButtons]) {
+    await expect.poll(() => countRows(buttons)).toBe(3);
+    expect(countWidths(buttons)).toBe(1);
+  }
+
+  await setViewport({ width: 414, height: 896 });
+
+  for (const buttons of [presets, footerButtons]) {
+    await expect.poll(() => countRows(buttons)).toBe(1);
+  }
 });
