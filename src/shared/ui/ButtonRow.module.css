@@ -1,0 +1,14 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.endAligned {
+  justify-content: flex-end;
+}
+
+.row[data-stacked] {
+  display: grid;
+  grid-template-columns: 1fr;
+}

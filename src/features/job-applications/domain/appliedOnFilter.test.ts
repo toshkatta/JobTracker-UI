@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  ANY_APPLIED_ON,
-  describeAppliedOn,
-  toAppliedOnBounds,
-} from './appliedOnFilter.ts';
+import { describeAppliedOn, toAppliedOnBounds } from './appliedOnFilter.ts';
+import { ANY_TIME } from './timeRangeFilter.ts';
 
 // Half a minute in, so a bound that isn't rounded to the minute shows.
 const NOW = new Date('2026-12-15T10:30:30.500Z');
@@ -41,7 +38,7 @@ describe.each([
     'asks for $preset from that long before now, to the minute, with no end',
     ({ preset, appliedOnFrom }) => {
       expect(
-        toAppliedOnBounds({ range: { ...ANY_APPLIED_ON, preset }, now: NOW }),
+        toAppliedOnBounds({ range: { ...ANY_TIME, preset }, now: NOW }),
       ).toEqual({ appliedOnFrom });
     },
   );
@@ -49,7 +46,7 @@ describe.each([
   it('asks for the last 3 months from the same day and time 3 calendar months ago', () => {
     expect(
       toAppliedOnBounds({
-        range: { ...ANY_APPLIED_ON, preset: 'last-3-months' },
+        range: { ...ANY_TIME, preset: 'last-3-months' },
         now: new Date(2026, 11, 15, 10, 30, 30),
       }),
     ).toEqual({ appliedOnFrom: new Date(2026, 8, 15, 10, 30).toISOString() });
@@ -82,16 +79,16 @@ describe.each([
   it.each([
     {
       name: 'only a start',
-      range: { ...ANY_APPLIED_ON, from: FROM },
+      range: { ...ANY_TIME, from: FROM },
       bounds: { appliedOnFrom: '2026-12-01T08:00:00.000Z' },
     },
     {
       name: 'only an end',
-      range: { ...ANY_APPLIED_ON, to: TO },
+      range: { ...ANY_TIME, to: TO },
       bounds: { appliedOnBefore: '2026-12-10T15:01:00.000Z' },
     },
-    { name: 'no range', range: ANY_APPLIED_ON, bounds: {} },
-  ])('leaves the other end open for $name', ({ range, bounds }) => {
+    { name: 'no range', range: ANY_TIME, bounds: {} },
+  ])("leaves every end that isn't set open, for $name", ({ range, bounds }) => {
     expect(toAppliedOnBounds({ range, now: NOW })).toEqual(bounds);
   });
 
@@ -99,8 +96,8 @@ describe.each([
     expect(describeAppliedOn({ preset: null, from: FROM, to: TO })).toBe(
       rangeText,
     );
-    expect(describeAppliedOn({ ...ANY_APPLIED_ON, from: FROM })).toBe(fromText);
-    expect(describeAppliedOn({ ...ANY_APPLIED_ON, to: TO })).toBe(toText);
+    expect(describeAppliedOn({ ...ANY_TIME, from: FROM })).toBe(fromText);
+    expect(describeAppliedOn({ ...ANY_TIME, to: TO })).toBe(toText);
   });
 });
 
@@ -109,9 +106,9 @@ it.each([
   { preset: 'last-30-days', name: 'Last 30 days' },
   { preset: 'last-3-months', name: 'Last 3 months' },
 ] as const)('describes $preset by its name, "$name"', ({ preset, name }) => {
-  expect(describeAppliedOn({ ...ANY_APPLIED_ON, preset })).toBe(name);
+  expect(describeAppliedOn({ ...ANY_TIME, preset })).toBe(name);
 });
 
 it('has nothing to describe without a range', () => {
-  expect(describeAppliedOn(ANY_APPLIED_ON)).toBeUndefined();
+  expect(describeAppliedOn(ANY_TIME)).toBeUndefined();
 });

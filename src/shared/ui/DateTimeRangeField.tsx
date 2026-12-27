@@ -14,6 +14,7 @@ import {
 } from '@/shared/time/dateTimeRange.ts';
 
 import { Button } from './Button.tsx';
+import { ButtonRow } from './ButtonRow.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
 import { runAfterPress } from './runAfterPress.ts';
 
@@ -89,7 +90,7 @@ export function DateTimeRangeField<Preset extends string = never>({
       <legend className={styles.label}>{label}</legend>
       <div className={styles.content}>
         {presets.length > 0 && (
-          <div className={styles.presets}>
+          <ButtonRow>
             {presets.map((preset) => (
               <Button
                 key={preset.value}
@@ -103,7 +104,7 @@ export function DateTimeRangeField<Preset extends string = never>({
                 {preset.text}
               </Button>
             ))}
-          </div>
+          </ButtonRow>
         )}
         <div className={styles.ends} onBlur={finishEditing}>
           <DateTimeField

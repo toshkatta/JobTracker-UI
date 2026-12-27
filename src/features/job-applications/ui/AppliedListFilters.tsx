@@ -5,11 +5,10 @@ import {
   type AppliedFilterGroup,
 } from '@/shared/ui/AppliedFilters.tsx';
 
-import {
-  ANY_APPLIED_ON,
-  describeAppliedOn,
-} from '../domain/appliedOnFilter.ts';
+import { describeAppliedOn } from '../domain/appliedOnFilter.ts';
+import { describeLastUpdated } from '../domain/lastUpdatedFilter.ts';
 import { toStatusBadge, type ListView } from '../domain/listSearch.ts';
+import { ANY_TIME } from '../domain/timeRangeFilter.ts';
 
 type ChangeFilters = (filters: Partial<ListView>) => void;
 
@@ -33,6 +32,7 @@ export function AppliedListFilters({
   const groups = [
     toStatusGroup({ view, onChange }),
     toAppliedOnGroup({ view, onChange }),
+    toLastUpdatedGroup({ view, onChange }),
   ].filter(({ pills }) => pills.length > 0);
 
   if (groups.length === 0) {
@@ -70,20 +70,40 @@ function toAppliedOnGroup({
   view: { appliedOn },
   onChange,
 }: GroupOptions): AppliedFilterGroup {
-  const label = describeAppliedOn(appliedOn);
-  return {
+  return toRangeGroup({
     name: 'Applied On',
-    pills:
-      label === undefined
-        ? []
-        : [
-            {
-              label,
-              tone: 'neutral',
-              onRemove: () => {
-                onChange({ appliedOn: ANY_APPLIED_ON });
-              },
-            },
-          ],
+    label: describeAppliedOn(appliedOn),
+    onRemove: () => {
+      onChange({ appliedOn: ANY_TIME });
+    },
+  });
+}
+
+function toRangeGroup({
+  name,
+  label,
+  onRemove,
+}: {
+  name: string;
+  // `undefined` when the range isn't set.
+  label: string | undefined;
+  onRemove: () => void;
+}): AppliedFilterGroup {
+  return {
+    name,
+    pills: label === undefined ? [] : [{ label, tone: 'neutral', onRemove }],
   };
+}
+
+function toLastUpdatedGroup({
+  view: { lastUpdated },
+  onChange,
+}: GroupOptions): AppliedFilterGroup {
+  return toRangeGroup({
+    name: 'Last Updated',
+    label: describeLastUpdated(lastUpdated),
+    onRemove: () => {
+      onChange({ lastUpdated: ANY_TIME });
+    },
+  });
 }
