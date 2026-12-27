@@ -107,7 +107,7 @@ export const NO_FILTERS = {
   lastUpdated: ANY_TIME,
   salary: ANY_SALARY,
   hasImportantNote: false,
-} satisfies Partial<ListView>;
+} satisfies Omit<ListView, 'sort' | 'direction' | 'page'>;
 
 export function isFilteredView(view: ListView): boolean {
   return (
