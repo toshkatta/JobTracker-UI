@@ -20,6 +20,15 @@ export function changeWithViewTransition(update: () => void) {
   });
 }
 
+// The browser draws a running transition over everything, an open modal
+// included. What it was changing shows its new state at once.
+export function endViewTransition() {
+  const transition = document.activeViewTransition;
+  // Ended before it is ready, it reports an error no one needs to hear.
+  transition?.ready.catch(() => {});
+  transition?.skipTransition();
+}
+
 function escapeNamePart(part: string) {
   return part.replaceAll(
     /[^A-Za-z0-9]/gu,

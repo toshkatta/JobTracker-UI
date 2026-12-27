@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/Button.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
 import { Plus } from '@/shared/ui/icons.ts';
 import { MoreFiltersButton } from '@/shared/ui/MoreFiltersButton.tsx';
+import { isModalOnScreen, isPopupOnScreen } from '@/shared/ui/onScreen.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
@@ -79,8 +80,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       void navigate({
         to: '/',
         search: toListSearch(nextView),
-        // The animation would draw the list over an open modal.
-        viewTransition: !isCreating && !isFiltersModalOpen,
+        // The User may have opened something since typing, and the animation
+        // would draw the list over it.
+        viewTransition: !isModalOnScreen() && !isPopupOnScreen(),
         replace: shouldReplace,
       });
     },
@@ -93,27 +95,26 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     });
   }
 
-  // A new sort starts over at page 1, and so do filters applied from the modal.
+  // A new sort starts over at page 1.
   function showFirstPage(changes: Partial<ListView>) {
     showView({ ...view, ...changes, page: FIRST_PAGE });
   }
 
-  // So does a filter changed on the page itself, and the applied-filters line
-  // and the content under it animate to their new places.
+  // A changed filter starts over at page 1 too. The list animates to it, unless
+  // a modal is still closing: the cards would be drawn over it.
   function showFiltered(filters: Partial<ListView>) {
     void navigate({
       to: '/',
       search: toListSearch(
         searchDraft.addDraftToView({ ...view, ...filters, page: FIRST_PAGE }),
       ),
-      viewTransition: true,
+      viewTransition: !isModalOnScreen(),
     });
   }
 
-  // Without the animation, which would draw the list over the closing modal.
   function applyMoreFilters(filters: Partial<ListView>) {
     setIsFiltersModalOpen(false);
-    showFirstPage(filters);
+    showFiltered(filters);
   }
 
   function clearFilters() {
@@ -121,7 +122,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     void navigate({
       to: '/',
       search: toListSearch({ ...view, ...NO_FILTERS, page: FIRST_PAGE }),
-      viewTransition: true,
+      viewTransition: !isModalOnScreen(),
     });
   }
 

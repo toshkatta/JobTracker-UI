@@ -1,7 +1,11 @@
-import { expect, it, onTestFinished, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { userEvent, type Locator } from 'vitest/browser';
 
-import { holdClosing, waitForViewTransition } from '@/test/animations.ts';
+import {
+  holdClosing,
+  spyOnViewTransitions,
+  waitForViewTransition,
+} from '@/test/animations.ts';
 import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
@@ -328,8 +332,7 @@ it('changes the list as soon as Apply is pressed, without animating it over the 
   const { modal, getPreset } = await openFilters(screen);
   await getPreset('Last 7 days').click();
   const { expectClosingHeld, finishClosing } = await holdClosing(modal);
-  const startTransition = vi.spyOn(document, 'startViewTransition');
-  onTestFinished(() => startTransition.mockRestore());
+  const startTransition = spyOnViewTransitions();
 
   await apply(modal);
   await expectClosingHeld();
@@ -382,8 +385,7 @@ it.each([
   'searches for text typed just before "$opener" without animating the list over the modal',
   async ({ opener, modalName }) => {
     const { screen, requests } = await renderList('/');
-    const startTransition = vi.spyOn(document, 'startViewTransition');
-    onTestFinished(() => startTransition.mockRestore());
+    const startTransition = spyOnViewTransitions();
     await screen.getByRole('textbox', { name: 'Search' }).fill('acme');
 
     clickAtOnce(screen.getByRole('button', { name: opener }));

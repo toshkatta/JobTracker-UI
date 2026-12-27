@@ -1,6 +1,8 @@
 import { useLocation } from '@tanstack/react-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { changePageQuietly } from '@/shared/ui/useOnPageChange.ts';
+
 import {
   FIRST_PAGE,
   toListSearch,
@@ -48,7 +50,9 @@ export function useSearchDraft({ view, onSearch }: UseSearchDraftOptions) {
   const searchAfterPause = useEffectEvent(() => {
     if (
       !isOwnViewOnItsWay &&
-      search({ text: draft, shouldReplace: hasTypingStep })
+      changePageQuietly(() =>
+        search({ text: draft, shouldReplace: hasTypingStep }),
+      )
     ) {
       setHasTypingStep(true);
     }
