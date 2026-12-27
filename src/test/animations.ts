@@ -1,4 +1,4 @@
-import { expect } from 'vitest';
+import { expect, onTestFinished, vi } from 'vitest';
 import type { Locator } from 'vitest/browser';
 
 // What a User sees move, whatever CSS properties do it.
@@ -48,6 +48,39 @@ export async function waitForViewTransition() {
   await document.activeViewTransition?.finished;
 }
 
+// Whether a filter change animates: the router starts a view transition for it.
+export function spyOnViewTransitions() {
+  const startTransition = vi.spyOn(document, 'startViewTransition');
+  onTestFinished(() => startTransition.mockRestore());
+  return startTransition;
+}
+
+// Makes the filter change that is animating take seconds, so a test that acts
+// meanwhile is never too late. It still ends on its own.
+export async function slowViewTransition() {
+  await expect.poll(() => document.activeViewTransition).toBeTruthy();
+  await document.activeViewTransition?.ready;
+  document
+    .getAnimations()
+    .filter(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.pseudoElement?.startsWith('::view-transition') === true,
+    )
+    .forEach((animation) => animation.updatePlaybackRate(0.05));
+}
+
+// Skips the rest of what is opening, for a test that closes it at once.
+export async function finishOpening(opening: Locator) {
+  // Base UI marks a list until it starts to open. Closed before then, the list
+  // doesn't animate.
+  await expect.element(opening).not.toHaveAttribute('data-starting-style');
+  opening
+    .element()
+    .getAnimations({ subtree: true })
+    .forEach((animation) => animation.finish());
+}
+
 // Stops each animation that starts at a given moment of it, so a slow machine
 // can't run past it. Returns the function that stops holding later ones.
 export function holdAnimationsAt({
@@ -74,21 +107,21 @@ export function holdAnimationsAt({
   return () => listening.abort();
 }
 
-// Holds a modal once it starts closing, so what a test does meanwhile is never
-// too late: await `expectClosingHeld()`, act, then call `finishClosing()`.
-export async function holdClosing(modal: Locator) {
-  const dialog = modal.element();
+// Holds a modal or a list once it starts closing, so a test can't act too late:
+// await `expectClosingHeld()`, act, then call `finishClosing()`.
+export async function holdClosing(closing: Locator) {
+  const element = closing.element();
   // Wait for the opening to end first: the hold would freeze it too.
-  await Promise.all(dialog.getAnimations().map(({ finished }) => finished));
-  const stopHolding = holdAnimationsAt({ container: modal, ms: 50 });
+  await Promise.all(element.getAnimations().map(({ finished }) => finished));
+  const stopHolding = holdAnimationsAt({ container: closing, ms: 50 });
   return {
     expectClosingHeld: () =>
       expect
-        .poll(() => dialog.getAnimations().filter(isPaused).length)
+        .poll(() => element.getAnimations().filter(isPaused).length)
         .toBeGreaterThan(0),
     finishClosing: () => {
       stopHolding();
-      dialog
+      element
         .getAnimations({ subtree: true })
         .filter(isPaused)
         .forEach((animation) => animation.finish());

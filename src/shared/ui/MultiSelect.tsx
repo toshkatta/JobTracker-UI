@@ -8,6 +8,7 @@ import { ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupPlacement } from './popupContainer.ts';
 import type { SelectOption } from './Select.tsx';
+import { usePopupOnScreen } from './usePopupOnScreen.ts';
 
 import fieldStyles from './Field.module.css';
 import styles from './MultiSelect.module.css';
@@ -41,6 +42,7 @@ export function MultiSelect<Value extends string>({
   ref,
 }: MultiSelectProps<Value>) {
   const { container, positionMethod } = usePopupPlacement();
+  const { reportOpenChange, reportOpenChangeComplete } = usePopupOnScreen();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<readonly Value[]>(value);
   const chosen = options.filter((option) => value.includes(option.value));
@@ -51,6 +53,7 @@ export function MultiSelect<Value extends string>({
       setDraft(value);
     }
     setIsOpen(isOpening);
+    reportOpenChange(isOpening);
   }
 
   function toggle(optionValue: Value) {
@@ -75,7 +78,12 @@ export function MultiSelect<Value extends string>({
   return (
     <Field id={id} label={label}>
       {(control) => (
-        <Popover.Root modal open={isOpen} onOpenChange={changeOpen}>
+        <Popover.Root
+          modal
+          open={isOpen}
+          onOpenChange={changeOpen}
+          onOpenChangeComplete={reportOpenChangeComplete}
+        >
           <Popover.Trigger
             {...control}
             ref={ref}

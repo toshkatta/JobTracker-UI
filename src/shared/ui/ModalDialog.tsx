@@ -11,9 +11,10 @@ import {
 
 import { joinTokens } from './joinTokens.ts';
 import { listenForEscape } from './modalEscape.ts';
-import { holdToasts } from './notify.ts';
+import { markModalOnScreen } from './onScreen.ts';
 import { PopupContainerContext } from './popupContainer.ts';
 import { lockPageScroll } from './scrollLock.ts';
+import { endViewTransition } from './viewTransition.ts';
 import { waitForAnimations } from './waitForAnimations.ts';
 
 import styles from './ModalDialog.module.css';
@@ -74,16 +75,17 @@ export function ModalDialog({
       return;
     }
     dialog.showModal();
+    endViewTransition();
     focusInitialElement();
     const unlockPageScroll = lockPageScroll();
-    const releaseToasts = holdToasts();
+    const releaseModal = markModalOnScreen();
     const stopListening = listenForEscape(() => requestClose());
     return () => {
       stopListening();
       unlockPageScroll();
       dialog.close();
       void waitForAnimations(dialog).then(() => {
-        releaseToasts();
+        releaseModal();
         // Reopened meanwhile, as React's development double effects do.
         if (!dialog.open) {
           finishClosing();

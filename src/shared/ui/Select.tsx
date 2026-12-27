@@ -5,6 +5,7 @@ import { Field, type FieldMessages } from './Field.tsx';
 import { Check, ChevronDown } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
 import { usePopupPlacement } from './popupContainer.ts';
+import { usePopupOnScreen } from './usePopupOnScreen.ts';
 
 import fieldStyles from './Field.module.css';
 import styles from './Select.module.css';
@@ -51,6 +52,7 @@ export function Select<Value extends string>({
   ref,
 }: SelectProps<Value>) {
   const { container, positionMethod } = usePopupPlacement();
+  const { reportOpenChange, reportOpenChangeComplete } = usePopupOnScreen();
   // Focus moves into the open list, so only a blur while it's closed leaves the
   // select; otherwise opening it would mark the form field touched.
   const [isOpen, setIsOpen] = useState(false);
@@ -69,10 +71,12 @@ export function Select<Value extends string>({
           }}
           onOpenChange={(isOpening, { reason }) => {
             setIsOpen(isOpening);
+            reportOpenChange(isOpening);
             if (!isOpening && LEAVING_REASONS.includes(reason)) {
               onBlur?.();
             }
           }}
+          onOpenChangeComplete={reportOpenChangeComplete}
           disabled={disabled}
         >
           <BaseSelect.Trigger

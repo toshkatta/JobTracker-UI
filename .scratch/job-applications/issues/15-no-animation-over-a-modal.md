@@ -4,7 +4,7 @@
 
 **Blocked by:** 10 (Filter the list by when it was applied for, in a filters modal)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -26,14 +26,14 @@ From reading the code only: the "Sort by" list is the same, and so are a Status 
 
 ## Acceptance criteria
 
-- [ ] One shared check says whether a `Modal` or `Drawer` is on screen, from opening until the closing animation has finished. Toasts and filter changes both use it
-- [ ] A search, a Status change, a removed pill, "Clear filters" and the filters modal's Apply each change the list at once, and animate only when no `Modal` or `Drawer` is on screen
-- [ ] A search doesn't animate while the Status or the "Sort by" list is open or closing. An open list stays open, the Status list with its ticks
-- [ ] A search that goes out on its own leaves the menu drawer open. Any other page change still closes it
-- [ ] A modal opened while a filter change is animating is never covered by the cards. Capture it first: if they cover it today, opening a modal ends the animation, with a route test for it; if not, record that under "Comments"
-- [ ] The list page no longer looks at its own modals' open state to decide this
-- [ ] The design spec's "Filter changes" and `docs/ui-behaviour.md`, "Modals", say so
-- [ ] Route-level browser tests (MSW), each checking that the request goes out and whether a view transition starts: a search in each of the four cases under "Today", and with the "Sort by" list open, starts none; the drawer and the Status list stay open; a removed pill and "Clear filters" pressed while the filters modal closes (`holdClosing`) start none (a Status change goes through the same code, and its list takes longer to use than a modal takes to close); a search with nothing on top still animates, and so does the first one after a modal has finished closing; back still closes the drawer
+- [x] One shared check says whether a `Modal` or `Drawer` is on screen, from opening until the closing animation has finished. Toasts and filter changes both use it
+- [x] A search, a Status change, a removed pill, "Clear filters" and the filters modal's Apply each change the list at once, and animate only when no `Modal` or `Drawer` is on screen
+- [x] A search doesn't animate while the Status or the "Sort by" list is open or closing. An open list stays open, the Status list with its ticks
+- [x] A search that goes out on its own leaves the menu drawer open. Any other page change still closes it
+- [x] A modal opened while a filter change is animating is never covered by the cards. Capture it first: if they cover it today, opening a modal ends the animation, with a route test for it; if not, record that under "Comments"
+- [x] The list page no longer looks at its own modals' open state to decide this
+- [x] The design spec's "Filter changes" and `docs/ui-behaviour.md`, "Modals", say so
+- [x] Route-level browser tests (MSW), each checking that the request goes out and whether a view transition starts: a search in each of the four cases under "Today", and with the "Sort by" list open, starts none; the drawer and the Status list stay open; a removed pill and "Clear filters" pressed while the filters modal closes (`holdClosing`) start none (a Status change goes through the same code, and its list takes longer to use than a modal takes to close); a search with nothing on top still animates, and so does the first one after a modal has finished closing; back still closes the drawer
 
 ## Comments
 
@@ -45,3 +45,8 @@ Two questions asked in the retro's pull request, each with "yes" recommended, an
 
 - Should a search that goes out while the Status or the "Sort by" list is open skip the animation, as for a modal?
 - A modal opened while a filter change is already animating may be covered by the cards until the animation ends (not tried). If it is, should opening the modal end the animation?
+
+From implementing it (2026-12-27):
+
+- A modal opened while a filter change is animating was covered, captured on `df6156d` with the animation stopped 100 ms in: the cards were drawn over the filters modal and the menu drawer. Opening one now ends the animation.
+- "back still closes the drawer" is `menuDrawer.test.tsx`'s `closes when back leaves the page under it`, which passed before the change too: it guards against leaving the drawer open on more than a search.

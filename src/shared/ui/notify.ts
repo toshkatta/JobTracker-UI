@@ -1,5 +1,7 @@
 import { toast } from 'sonner';
 
+import { isModalOnScreen, runOnceModalsGone } from './onScreen.ts';
+
 // Error toasts stay until dismissed, because they say what to do next.
 export const notify = {
   success: (message: string) => showOrHold(() => toast.success(message)),
@@ -10,33 +12,18 @@ export const notify = {
 
 type ShowToast = () => void;
 
-// Modals can stack, so held toasts show only once the last one lets go.
-let holdCount = 0;
 let heldToasts: ShowToast[] = [];
 
+// A toast shown while a modal is on screen would sit behind its backdrop.
 function showOrHold(showToast: ShowToast) {
-  if (holdCount > 0) {
-    heldToasts = [...heldToasts, showToast];
+  if (!isModalOnScreen()) {
+    showToast();
     return;
   }
-  showToast();
-}
-
-// For the shared Modal: a toast shown while one is open would sit behind its
-// backdrop. Returns the release.
-export function holdToasts() {
-  holdCount += 1;
-  let isReleased = false;
-  return function releaseToasts() {
-    if (isReleased) {
-      return;
-    }
-    isReleased = true;
-    holdCount -= 1;
-    if (holdCount === 0) {
-      showHeldToasts();
-    }
-  };
+  if (heldToasts.length === 0) {
+    runOnceModalsGone(showHeldToasts);
+  }
+  heldToasts = [...heldToasts, showToast];
 }
 
 function showHeldToasts() {
