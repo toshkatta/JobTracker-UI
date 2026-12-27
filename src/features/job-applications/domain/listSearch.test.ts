@@ -25,18 +25,21 @@ const TEN = new Date(TEN_TEXT);
 // The largest salary the API stores.
 const LARGEST_SALARY = 2_147_483_647;
 
+const DEFAULT_VIEW = {
+  searchText: '',
+  statuses: [],
+  appliedOn: ANY_TIME,
+  lastUpdated: ANY_TIME,
+  salary: ANY_SALARY,
+  hasImportantNote: false,
+  sort: 'appliedOn',
+  direction: 'desc',
+  page: 1,
+} as const;
+
 describe('the view a link opens', () => {
   it('is the default view for an empty search: no filters, newest Applied On first, page 1', () => {
-    expect(viewOf({})).toEqual({
-      searchText: '',
-      statuses: [],
-      appliedOn: ANY_TIME,
-      lastUpdated: ANY_TIME,
-      salary: ANY_SALARY,
-      sort: 'appliedOn',
-      direction: 'desc',
-      page: 1,
-    });
+    expect(viewOf({})).toEqual(DEFAULT_VIEW);
   });
 
   it('keeps a Status slug, as the links before several Statuses wrote it', () => {
@@ -299,6 +302,22 @@ describe('the view a link opens', () => {
     expect(listSearchSchema.parse(search)).toEqual({});
   });
 
+  it('keeps only those with an important Note for an important of true', () => {
+    expect(viewOf({ important: true }).hasImportantNote).toBe(true);
+    expect(listSearchSchema.parse({ important: true })).toEqual({
+      important: true,
+    });
+  });
+
+  // The router reads `?important=true` as a boolean, `?important=1` as a number.
+  it.each([false, 'true', 'yes', '', 1, null])(
+    'drops an important of %j, which is not true',
+    (important) => {
+      expect(viewOf({ important }).hasImportantNote).toBe(false);
+      expect(listSearchSchema.parse({ important })).toEqual({});
+    },
+  );
+
   it.each([
     { sort: 'appliedOn', direction: 'desc' },
     { sort: 'company', direction: 'asc' },
@@ -383,78 +402,31 @@ describe('the search the route keeps in the URL', () => {
 
 describe('toListSearch', () => {
   it('leaves the default view with an empty search, a clean URL', () => {
-    expect(
-      toListSearch({
-        searchText: '',
-        statuses: [],
-        appliedOn: ANY_TIME,
-        lastUpdated: ANY_TIME,
-        salary: ANY_SALARY,
-        sort: 'appliedOn',
-        direction: 'desc',
-        page: 1,
-      }),
-    ).toEqual({});
+    expect(toListSearch(DEFAULT_VIEW)).toEqual({});
   });
 
   it('keeps a Status filter and a page past the first', () => {
     expect(
-      toListSearch({
-        searchText: '',
-        statuses: ['offer'],
-        appliedOn: ANY_TIME,
-        lastUpdated: ANY_TIME,
-        salary: ANY_SALARY,
-        sort: 'appliedOn',
-        direction: 'desc',
-        page: 2,
-      }),
+      toListSearch({ ...DEFAULT_VIEW, statuses: ['offer'], page: 2 }),
     ).toEqual({ status: 'offer', page: 2 });
   });
 
   it('joins several Statuses with commas', () => {
     expect(
-      toListSearch({
-        searchText: '',
-        statuses: ['interview', 'offer'],
-        appliedOn: ANY_TIME,
-        lastUpdated: ANY_TIME,
-        salary: ANY_SALARY,
-        sort: 'appliedOn',
-        direction: 'desc',
-        page: 1,
-      }),
+      toListSearch({ ...DEFAULT_VIEW, statuses: ['interview', 'offer'] }),
     ).toEqual({ status: 'interview,offer' });
   });
 
   it('leaves out the direction a field starts in', () => {
     expect(
-      toListSearch({
-        searchText: '',
-        statuses: [],
-        appliedOn: ANY_TIME,
-        lastUpdated: ANY_TIME,
-        salary: ANY_SALARY,
-        sort: 'updatedAt',
-        direction: 'asc',
-        page: 1,
-      }),
+      toListSearch({ ...DEFAULT_VIEW, sort: 'updatedAt', direction: 'asc' }),
     ).toEqual({ sort: 'updatedAt' });
   });
 
   it('keeps a direction the field does not start in', () => {
-    expect(
-      toListSearch({
-        searchText: '',
-        statuses: [],
-        appliedOn: ANY_TIME,
-        lastUpdated: ANY_TIME,
-        salary: ANY_SALARY,
-        sort: 'appliedOn',
-        direction: 'asc',
-        page: 1,
-      }),
-    ).toEqual({ direction: 'asc' });
+    expect(toListSearch({ ...DEFAULT_VIEW, direction: 'asc' })).toEqual({
+      direction: 'asc',
+    });
   });
 
   it('gives a search that opens the same view', () => {
@@ -464,6 +436,7 @@ describe('toListSearch', () => {
       appliedOn: { preset: null, from: NINE, to: TEN },
       lastUpdated: { preset: 'over-2-weeks', from: null, to: null },
       salary: { min: 0, max: 80_000 },
+      hasImportantNote: true,
       sort: 'salary',
       direction: 'desc',
       page: 4,
@@ -487,6 +460,7 @@ describe('isFilteredView', () => {
     { search: { updatedTo: NINE_TEXT }, isFiltered: true },
     { search: { salaryMin: 0 }, isFiltered: true },
     { search: { salaryMax: 0 }, isFiltered: true },
+    { search: { important: true }, isFiltered: true },
   ])('is $isFiltered for $search', ({ search, isFiltered }) => {
     expect(isFilteredView(viewOf(search))).toBe(isFiltered);
   });
@@ -516,6 +490,8 @@ describe('countMoreFilters', () => {
       },
       count: 3,
     },
+    { search: { important: true }, count: 1 },
+    { search: { salaryMin: 0, important: true }, count: 2 },
   ])('is $count for $search', ({ search, count }) => {
     expect(countMoreFilters(viewOf(search))).toBe(count);
   });

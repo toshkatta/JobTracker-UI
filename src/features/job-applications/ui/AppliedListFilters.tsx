@@ -35,6 +35,7 @@ export function AppliedListFilters({
     toAppliedOnGroup({ view, onChange }),
     toLastUpdatedGroup({ view, onChange }),
     toSalaryGroup({ view, onChange }),
+    toImportantNoteGroup({ view, onChange }),
   ].filter(({ pills }) => pills.length > 0);
 
   if (groups.length === 0) {
@@ -72,7 +73,7 @@ function toAppliedOnGroup({
   view: { appliedOn },
   onChange,
 }: GroupOptions): AppliedFilterGroup {
-  return toRangeGroup({
+  return toSinglePillGroup({
     name: 'Applied On',
     label: describeAppliedOn(appliedOn),
     onRemove: () => {
@@ -81,13 +82,13 @@ function toAppliedOnGroup({
   });
 }
 
-function toRangeGroup({
+function toSinglePillGroup({
   name,
   label,
   onRemove,
 }: {
-  name: string;
-  // `undefined` when the range isn't set.
+  name?: string;
+  // `undefined` when the filter isn't set.
   label: string | undefined;
   onRemove: () => void;
 }): AppliedFilterGroup {
@@ -101,7 +102,7 @@ function toLastUpdatedGroup({
   view: { lastUpdated },
   onChange,
 }: GroupOptions): AppliedFilterGroup {
-  return toRangeGroup({
+  return toSinglePillGroup({
     name: 'Last Updated',
     label: describeLastUpdated(lastUpdated),
     onRemove: () => {
@@ -114,11 +115,23 @@ function toSalaryGroup({
   view: { salary },
   onChange,
 }: GroupOptions): AppliedFilterGroup {
-  return toRangeGroup({
+  return toSinglePillGroup({
     name: 'Salary',
     label: describeSalaryRange(salary),
     onRemove: () => {
       onChange({ salary: ANY_SALARY });
+    },
+  });
+}
+
+function toImportantNoteGroup({
+  view: { hasImportantNote },
+  onChange,
+}: GroupOptions): AppliedFilterGroup {
+  return toSinglePillGroup({
+    label: hasImportantNote ? 'Has an important note' : undefined,
+    onRemove: () => {
+      onChange({ hasImportantNote: false });
     },
   });
 }

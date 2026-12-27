@@ -7,6 +7,7 @@ import {
 import type { BadgeTone } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
+import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { ControlGroup } from '@/shared/ui/ControlGroup.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
 import { Info, Plus, X } from '@/shared/ui/icons.ts';
@@ -34,7 +35,7 @@ const SIZES = [
 
 type Size = (typeof SIZES)[number]['value'];
 
-// Two filters as a list page has them, changed in a view transition as the
+// Three filters as a list page has them, changed in a view transition as the
 // router's filter changes are, so the line's motion can be seen here.
 export function AppliedFiltersDemo() {
   const colourFilterRef = useRef<HTMLButtonElement>(null);
@@ -44,6 +45,7 @@ export function AppliedFiltersDemo() {
     'olive',
   ]);
   const [size, setSize] = useState<Size | null>('medium');
+  const [isOnSale, setIsOnSale] = useState(false);
   const chosenColours = COLOURS.filter((colour) =>
     colours.includes(colour.value),
   );
@@ -66,6 +68,12 @@ export function AppliedFiltersDemo() {
   function showSize(next: Size | null) {
     changeWithViewTransition(() => {
       setSize(next);
+    });
+  }
+
+  function showOnSale(shouldBeOnSale: boolean) {
+    changeWithViewTransition(() => {
+      setIsOnSale(shouldBeOnSale);
     });
   }
 
@@ -101,6 +109,21 @@ export function AppliedFiltersDemo() {
           },
         ]
       : []),
+    ...(isOnSale
+      ? [
+          {
+            pills: [
+              {
+                label: 'On sale',
+                tone: 'neutral' as const,
+                onRemove: () => {
+                  showOnSale(false);
+                },
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -109,7 +132,8 @@ export function AppliedFiltersDemo() {
       <p className={styles.label}>
         A line under the controls with a pill for each value in force, grouped
         by filter in the toolbar's order and ending with the action that clears
-        them. Each change here animates as a filter change on a list does.
+        them. A yes/no filter's pill has no group name. Each change here
+        animates as a filter change on a list does.
       </p>
       <Toolbar>
         <ControlGroup
@@ -160,6 +184,13 @@ export function AppliedFiltersDemo() {
         >
           Remove the middle colour
         </Button>
+        <Checkbox
+          label="On sale"
+          checked={isOnSale}
+          onChange={(event) => {
+            showOnSale(event.target.checked);
+          }}
+        />
       </div>
       {groups.length > 0 && (
         <AppliedFilters
@@ -168,6 +199,7 @@ export function AppliedFiltersDemo() {
             changeWithViewTransition(() => {
               setColours([]);
               setSize(null);
+              setIsOnSale(false);
             });
           }}
           focusTargetWhenEmpty={colourFilterRef}
