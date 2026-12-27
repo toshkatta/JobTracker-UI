@@ -5,6 +5,7 @@ import { getterPrefix } from './getterPrefix.js';
 import { noBranchingChains } from './noBranchingChains.js';
 import { noInvisibleCharacters } from './noInvisibleCharacters.js';
 import { oneExportedComponent } from './oneExportedComponent.js';
+import { registerBeforeController } from './registerBeforeController.js';
 import { setupAboveTests } from './setupAboveTests.js';
 import { stepdown } from './stepdown.js';
 import { wrappedLibraries } from './wrappedLibraries.js';
@@ -18,6 +19,7 @@ export default {
     'no-branching-chains': noBranchingChains,
     'no-invisible-characters': noInvisibleCharacters,
     'one-exported-component': oneExportedComponent,
+    'register-before-controller': registerBeforeController,
     'setup-above-tests': setupAboveTests,
     stepdown,
     'wrapped-libraries': wrappedLibraries,
