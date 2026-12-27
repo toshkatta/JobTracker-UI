@@ -9,11 +9,10 @@ import {
   type JobApplication,
   type Status,
 } from './jobApplication.ts';
-import { formatSalary } from './salary.ts';
+import { salaryTextSchema, toSalaryText } from './salary.ts';
 
-// The API's own limits.
+// The API's own limit.
 const TEXT_MAX_LENGTH = 100;
-const SALARY_MAX = 2_147_483_647;
 
 // The fields the API names in its field errors, in the form's order.
 export const JOB_APPLICATION_FIELDS = [
@@ -53,16 +52,7 @@ export function createJobApplicationFormSchema({ now }: { now: Date }) {
           .max(now, { error: "Can't be later than now." })
           .transform((appliedOn) => appliedOn.toISOString()),
       ),
-    salary: z
-      .string()
-      .trim()
-      .regex(/^\d*$/u, {
-        error: 'Enter a whole number of euros, or leave it empty.',
-      })
-      .transform((salary) => (salary === '' ? null : Number(salary)))
-      .refine((salary) => salary === null || salary <= SALARY_MAX, {
-        error: `Enter at most ${formatSalary(SALARY_MAX)}.`,
-      }),
+    salary: salaryTextSchema,
   }) satisfies z.ZodType<JobApplicationRequest, JobApplicationFormValues>;
 }
 
@@ -78,7 +68,7 @@ export function toJobApplicationFormValues({
     position,
     status,
     appliedOn: parseInstant(appliedOn),
-    salary: salary === null ? '' : String(salary),
+    salary: toSalaryText(salary),
   };
 }
 

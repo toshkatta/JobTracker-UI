@@ -8,6 +8,7 @@ import {
 import { describeAppliedOn } from '../domain/appliedOnFilter.ts';
 import { describeLastUpdated } from '../domain/lastUpdatedFilter.ts';
 import { toStatusBadge, type ListView } from '../domain/listSearch.ts';
+import { ANY_SALARY, describeSalaryRange } from '../domain/salaryFilter.ts';
 import { ANY_TIME } from '../domain/timeRangeFilter.ts';
 
 type ChangeFilters = (filters: Partial<ListView>) => void;
@@ -33,6 +34,7 @@ export function AppliedListFilters({
     toStatusGroup({ view, onChange }),
     toAppliedOnGroup({ view, onChange }),
     toLastUpdatedGroup({ view, onChange }),
+    toSalaryGroup({ view, onChange }),
   ].filter(({ pills }) => pills.length > 0);
 
   if (groups.length === 0) {
@@ -104,6 +106,19 @@ function toLastUpdatedGroup({
     label: describeLastUpdated(lastUpdated),
     onRemove: () => {
       onChange({ lastUpdated: ANY_TIME });
+    },
+  });
+}
+
+function toSalaryGroup({
+  view: { salary },
+  onChange,
+}: GroupOptions): AppliedFilterGroup {
+  return toRangeGroup({
+    name: 'Salary',
+    label: describeSalaryRange(salary),
+    onRemove: () => {
+      onChange({ salary: ANY_SALARY });
     },
   });
 }

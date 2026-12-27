@@ -15,6 +15,15 @@ import {
   type LastUpdatedRange,
   type LastUpdatedSearch,
 } from './lastUpdatedFilter.ts';
+import { SALARY_MAX } from './salary.ts';
+import {
+  ANY_SALARY,
+  isSalaryRangeSet,
+  toSalaryParams,
+  toSalaryRange,
+  type SalaryParams,
+  type SalaryRange,
+} from './salaryFilter.ts';
 import { statusBadges, type StatusBadge } from './statusBadges.ts';
 import { ANY_TIME, isTimeRangeSet } from './timeRangeFilter.ts';
 
@@ -83,6 +92,7 @@ export type ListView = {
   statuses: readonly StatusSlug[];
   appliedOn: AppliedOnRange;
   lastUpdated: LastUpdatedRange;
+  salary: SalaryRange;
   sort: SortField;
   direction: SortDirection;
   page: number;
@@ -93,6 +103,7 @@ export const NO_FILTERS = {
   statuses: [],
   appliedOn: ANY_TIME,
   lastUpdated: ANY_TIME,
+  salary: ANY_SALARY,
 } satisfies Partial<ListView>;
 
 export function isFilteredView(view: ListView): boolean {
@@ -103,13 +114,22 @@ export function isFilteredView(view: ListView): boolean {
   );
 }
 
-export function countMoreFilters({ appliedOn, lastUpdated }: ListView): number {
-  return [appliedOn, lastUpdated].filter(isTimeRangeSet).length;
+export function countMoreFilters({
+  appliedOn,
+  lastUpdated,
+  salary,
+}: ListView): number {
+  return [
+    isTimeRangeSet(appliedOn),
+    isTimeRangeSet(lastUpdated),
+    isSalaryRangeSet(salary),
+  ].filter(Boolean).length;
 }
 
 // The view as the URL holds it, each default left out.
 export type ListSearch = AppliedOnSearch &
-  LastUpdatedSearch & {
+  LastUpdatedSearch &
+  SalaryParams & {
     q?: string;
     // Status slugs joined by commas, `interview,offer`.
     status?: string;
@@ -117,6 +137,13 @@ export type ListSearch = AppliedOnSearch &
     direction?: SortDirection;
     page?: number;
   };
+
+const salaryParamSchema = z
+  .int()
+  .min(0)
+  .max(SALARY_MAX)
+  .optional()
+  .catch(undefined);
 
 // The home route's search. Anything that isn't part of a view falls back to
 // the default, and a default is left out, so the default view's URL is clean.
@@ -134,6 +161,8 @@ export const listSearchSchema = z
     updated: z.enum(LAST_UPDATED_PRESETS).optional().catch(undefined),
     updatedFrom: z.string().optional().catch(undefined),
     updatedTo: z.string().optional().catch(undefined),
+    salaryMin: salaryParamSchema,
+    salaryMax: salaryParamSchema,
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
     page: z.int().min(FIRST_PAGE).optional().catch(undefined),
@@ -153,6 +182,7 @@ export function toListView({
     statuses: toStatusSlugs(status),
     appliedOn: toAppliedOnRange(rangeSearch),
     lastUpdated: toLastUpdatedRange(rangeSearch),
+    salary: toSalaryRange(rangeSearch),
     sort,
     direction: direction ?? startingDirections[sort],
     page,
@@ -172,6 +202,7 @@ export function toListSearch({
   statuses,
   appliedOn,
   lastUpdated,
+  salary,
   sort,
   direction,
   page,
@@ -181,6 +212,7 @@ export function toListSearch({
     status: statuses.length === 0 ? undefined : statuses.join(STATUS_SEPARATOR),
     ...toAppliedOnSearch(appliedOn),
     ...toLastUpdatedSearch(lastUpdated),
+    ...toSalaryParams(salary),
     sort: sort === DEFAULT_SORT ? undefined : sort,
     direction: direction === startingDirections[sort] ? undefined : direction,
     page: page === FIRST_PAGE ? undefined : page,

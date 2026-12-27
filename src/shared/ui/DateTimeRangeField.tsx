@@ -1,5 +1,4 @@
 import {
-  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -16,6 +15,7 @@ import {
 import { Button } from './Button.tsx';
 import { ButtonRow } from './ButtonRow.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
+import { RangeFieldset } from './RangeFieldset.tsx';
 import { runAfterPress } from './runAfterPress.ts';
 
 import styles from './DateTimeRangeField.module.css';
@@ -49,7 +49,6 @@ export function DateTimeRangeField<Preset extends string = never>({
   disabled,
   ref,
 }: DateTimeRangeFieldProps<Preset>) {
-  const hintId = useId();
   const toRef = useRef<{ focus: () => void }>(null);
   // A form focuses a field for its error, which is always the end's.
   useImperativeHandle(ref, () => ({
@@ -82,14 +81,11 @@ export function DateTimeRangeField<Preset extends string = never>({
   }
 
   return (
-    <fieldset
-      className={styles.range}
-      disabled={disabled}
-      aria-describedby={hint === undefined ? undefined : hintId}
-    >
-      <legend className={styles.label}>{label}</legend>
-      <div className={styles.content}>
-        {presets.length > 0 && (
+    <RangeFieldset
+      label={label}
+      hint={hint}
+      presets={
+        presets.length > 0 && (
           <ButtonRow>
             {presets.map((preset) => (
               <Button
@@ -105,42 +101,38 @@ export function DateTimeRangeField<Preset extends string = never>({
               </Button>
             ))}
           </ButtonRow>
-        )}
-        <div className={styles.ends} onBlur={finishEditing}>
-          <DateTimeField
-            label="From"
-            name={name === undefined ? undefined : `${name}.from`}
-            value={from}
-            onChange={(changed) => {
-              changeEnds({ from: changed, to });
-            }}
-            onBlur={onBlur}
-            timeStepMinutes={TIME_STEP_MINUTES}
-            range={{ end: 'from', otherEnd: to }}
-            disabled={disabled}
-          />
-          <DateTimeField
-            ref={toRef}
-            label="To"
-            name={name === undefined ? undefined : `${name}.to`}
-            value={to}
-            onChange={(changed) => {
-              changeEnds({ from, to: changed });
-            }}
-            onBlur={onBlur}
-            timeStepMinutes={TIME_STEP_MINUTES}
-            range={{ end: 'to', otherEnd: from }}
-            error={error ?? reversedError}
-            disabled={disabled}
-          />
-        </div>
-        {hint !== undefined && (
-          <p id={hintId} className={styles.hint}>
-            {hint}
-          </p>
-        )}
-      </div>
-    </fieldset>
+        )
+      }
+      onEndBlur={finishEditing}
+      disabled={disabled}
+    >
+      <DateTimeField
+        label="From"
+        name={name === undefined ? undefined : `${name}.from`}
+        value={from}
+        onChange={(changed) => {
+          changeEnds({ from: changed, to });
+        }}
+        onBlur={onBlur}
+        timeStepMinutes={TIME_STEP_MINUTES}
+        range={{ end: 'from', otherEnd: to }}
+        disabled={disabled}
+      />
+      <DateTimeField
+        ref={toRef}
+        label="To"
+        name={name === undefined ? undefined : `${name}.to`}
+        value={to}
+        onChange={(changed) => {
+          changeEnds({ from, to: changed });
+        }}
+        onBlur={onBlur}
+        timeStepMinutes={TIME_STEP_MINUTES}
+        range={{ end: 'to', otherEnd: from }}
+        error={error ?? reversedError}
+        disabled={disabled}
+      />
+    </RangeFieldset>
   );
 }
 
