@@ -1,8 +1,7 @@
 import { expect, it } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import {
-  finishOpening,
   holdClosing,
   slowViewTransition,
   spyOnViewTransitions,
@@ -13,6 +12,7 @@ import { ACME, pageOf } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { typeSearchAndHold } from '@/test/typingPause.ts';
 import { setViewport } from '@/test/viewport.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
@@ -39,17 +39,18 @@ async function renderList(url: string) {
   return { screen, requests, startTransition: spyOnViewTransitions() };
 }
 
-// The search goes out on its own 400 ms later: what a test does meanwhile has
-// to be quick.
-async function typeSearch(screen: Screen) {
-  await screen.getByRole('textbox', { name: 'Search' }).fill('acme');
+function typeAcme(screen: Screen) {
+  return typeSearchAndHold({
+    box: screen.getByRole('textbox', { name: 'Search' }),
+    text: 'acme',
+  });
 }
 
 async function expectSearched(requests: URLSearchParams[]) {
   await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
 }
 
-async function openAtOnce({
+async function openModal({
   screen,
   opener,
   modalName,
@@ -58,33 +59,22 @@ async function openAtOnce({
   opener: string;
   modalName: string;
 }) {
-  clickAtOnce(screen.getByRole('button', { name: opener }));
+  await screen.getByRole('button', { name: opener }).click();
   const modal = screen.getByRole('dialog', { name: modalName });
   await expect.element(modal).toBeVisible();
   return modal;
 }
 
 async function holdFiltersModalClosing(screen: Screen) {
-  const modal = await openAtOnce({
+  const modal = await openModal({
     screen,
     opener: 'More filters',
     modalName: 'Filters',
   });
-  await finishOpening(modal);
   const closing = await holdClosing(modal);
-  clickAtOnce(modal.getByRole('button', { name: 'Cancel' }));
+  await modal.getByRole('button', { name: 'Cancel' }).click();
   await closing.expectClosingHeld();
   return closing;
-}
-
-// The select opens as the mouse goes down, the multi-select on the click.
-function pressAtOnce(control: Locator) {
-  control
-    .element()
-    .dispatchEvent(
-      new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
-    );
-  clickAtOnce(control);
 }
 
 const statusList = {
@@ -115,8 +105,9 @@ const sortList = {
 it('animates a search with nothing on top of the list', async () => {
   const { screen, requests, startTransition } = await renderList('/');
 
-  await typeSearch(screen);
+  const endTypingPause = await typeAcme(screen);
 
+  endTypingPause();
   await expectSearched(requests);
   expect(startTransition).toHaveBeenCalledOnce();
 });
@@ -127,8 +118,9 @@ it('animates the first search after a modal has finished closing', async () => {
   closing.finishClosing();
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 
-  await typeSearch(screen);
+  const endTypingPause = await typeAcme(screen);
 
+  endTypingPause();
   await expectSearched(requests);
   expect(startTransition).toHaveBeenCalledOnce();
 });
@@ -140,14 +132,14 @@ it.each([
   'searches without animating the list over the "$modalName" modal while it closes',
   async ({ opener, modalName }) => {
     const { screen, requests, startTransition } = await renderList('/');
-    await typeSearch(screen);
+    const endTypingPause = await typeAcme(screen);
 
-    const modal = await openAtOnce({ screen, opener, modalName });
-    await finishOpening(modal);
+    const modal = await openModal({ screen, opener, modalName });
     const { expectClosingHeld, finishClosing } = await holdClosing(modal);
-    clickAtOnce(modal.getByRole('button', { name: 'Cancel' }));
+    await modal.getByRole('button', { name: 'Cancel' }).click();
     await expectClosingHeld();
 
+    endTypingPause();
     await expectSearched(requests);
     expect(startTransition).not.toHaveBeenCalled();
     finishClosing();
@@ -157,14 +149,15 @@ it.each([
 it('searches without closing the menu just opened, or animating the list over it', async () => {
   await setViewport({ width: PHONE_WIDTH });
   const { screen, requests, startTransition } = await renderList('/');
-  await typeSearch(screen);
+  const endTypingPause = await typeAcme(screen);
 
-  const menu = await openAtOnce({
+  const menu = await openModal({
     screen,
     opener: 'Open menu',
     modalName: 'Menu',
   });
 
+  endTypingPause();
   await expectSearched(requests);
   expect(startTransition).not.toHaveBeenCalled();
   await expectStaysOpen(menu);
@@ -173,12 +166,13 @@ it('searches without closing the menu just opened, or animating the list over it
 it('searches without closing the Status list just opened, unticking it or animating the cards over it', async () => {
   const { screen, requests, startTransition } = await renderList('/');
   const { getControl, getOption, getPopup } = statusList;
-  await typeSearch(screen);
+  const endTypingPause = await typeAcme(screen);
 
-  pressAtOnce(getControl(screen));
+  await getControl(screen).click();
   await expect.element(getOption(screen)).toBeVisible();
-  clickAtOnce(getOption(screen));
+  await getOption(screen).click();
 
+  endTypingPause();
   await expectSearched(requests);
   expect(startTransition).not.toHaveBeenCalled();
   await expectStaysOpen(getPopup(screen));
@@ -188,11 +182,12 @@ it('searches without closing the Status list just opened, unticking it or animat
 it('searches without closing the "Sort by" list just opened or animating the cards over it', async () => {
   const { screen, requests, startTransition } = await renderList('/');
   const { getControl, getOption, getPopup } = sortList;
-  await typeSearch(screen);
+  const endTypingPause = await typeAcme(screen);
 
-  pressAtOnce(getControl(screen));
+  await getControl(screen).click();
   await expect.element(getOption(screen)).toBeVisible();
 
+  endTypingPause();
   await expectSearched(requests);
   expect(startTransition).not.toHaveBeenCalled();
   await expectStaysOpen(getPopup(screen));
@@ -202,16 +197,16 @@ it.each([statusList, sortList])(
   'searches without animating the cards over the $name list while it closes, and animates the next search',
   async ({ getControl, getOption, getPopup }) => {
     const { screen, requests, startTransition } = await renderList('/');
-    await typeSearch(screen);
+    const endTypingPause = await typeAcme(screen);
 
-    pressAtOnce(getControl(screen));
+    await getControl(screen).click();
     await expect.element(getOption(screen)).toBeVisible();
     const popup = getPopup(screen);
-    await finishOpening(popup);
     const { expectClosingHeld, finishClosing } = await holdClosing(popup);
     await userEvent.keyboard('{Escape}');
     await expectClosingHeld();
 
+    endTypingPause();
     await expectSearched(requests);
     expect(startTransition).not.toHaveBeenCalled();
 
@@ -244,12 +239,9 @@ it('ends the animation of a filter change when a modal opens, so the cards never
   clickAtOnce(screen.getByRole('button', { name: 'Remove Offer' }));
   await slowViewTransition();
 
-  const modal = await openAtOnce({
-    screen,
-    opener: 'More filters',
-    modalName: 'Filters',
-  });
+  // What the animation draws covers the page, so a real click would miss.
+  clickAtOnce(screen.getByRole('button', { name: 'More filters' }));
 
   await expect.poll(() => document.activeViewTransition).toBeNull();
-  await expectStaysOpen(modal);
+  await expectStaysOpen(screen.getByRole('dialog', { name: 'Filters' }));
 });

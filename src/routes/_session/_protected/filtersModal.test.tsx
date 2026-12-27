@@ -16,6 +16,7 @@ import { expectStaysOpen } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { typeSearchAndHold } from '@/test/typingPause.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
@@ -386,13 +387,19 @@ it.each([
   async ({ opener, modalName }) => {
     const { screen, requests } = await renderList('/');
     const startTransition = spyOnViewTransitions();
-    await screen.getByRole('textbox', { name: 'Search' }).fill('acme');
+    const endTypingPause = await typeSearchAndHold({
+      box: screen.getByRole('textbox', { name: 'Search' }),
+      text: 'acme',
+    });
+    await screen.getByRole('button', { name: opener }).click();
+    const modal = screen.getByRole('dialog', { name: modalName });
+    await expect.element(modal).toBeVisible();
 
-    clickAtOnce(screen.getByRole('button', { name: opener }));
+    endTypingPause();
 
     await expect.poll(() => requests.at(-1)?.get('q')).toBe('acme');
     expect(startTransition).not.toHaveBeenCalled();
-    await expectStaysOpen(screen.getByRole('dialog', { name: modalName }));
+    await expectStaysOpen(modal);
   },
 );
 
