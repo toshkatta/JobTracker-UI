@@ -216,7 +216,7 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
 
 ## Testing Decisions
 
-- **What makes a good test**: it renders real UI and asserts what a **User** perceives (roles, names, states, focus) and, for theming, the observable theme on the document. It never asserts on class names, token values or pixel measurements, except to check that a loading button keeps its width, and that a button row's buttons are on one line, or one per row and equally wide (`job-applications/11`).
+- **What makes a good test**: it renders real UI and asserts what a **User** perceives (roles, names, states, focus) and, for theming, the observable theme on the document. It never asserts on class names, token values or a fixed number of pixels. Where the layout is the behaviour, it compares positions or sizes with each other: a loading button keeps its width, a button row's buttons are on one line or one per row, the header doesn't cover the focused control (`job-applications/11`).
 - **Route-level browser tests (the project-setup seam)** on the style guide route:
   - **Theme**: the first visit follows an emulated `prefers-color-scheme` in both directions; clicking the toggle switches `data-theme` and the toggle's accessible name; the choice survives a reload and wins over the OS setting.
   - **Button**: a loading button is disabled, has `aria-busy`, shows a spinner and keeps its width; an icon-only button has an accessible name.
