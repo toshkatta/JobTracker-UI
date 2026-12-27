@@ -14,6 +14,7 @@ export function ErrorScreen({ error }: ErrorComponentProps) {
   });
 
   return (
+    // scripts/screenshot.js finds a crashed page by this title.
     <CardPage
       title="Something went wrong"
       description="We couldn't show this page."

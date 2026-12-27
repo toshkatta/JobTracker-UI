@@ -14,14 +14,15 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
 theme into .screenshots/, emptied first. Delete it once the check is done.
 Warns when elements still change size a second after a capture, such as a
 popup that keeps growing, which one capture can't show, and when an input is
-too narrow for its text.
+too narrow for its text. Fails, quoting the error, when the page shows
+"Something went wrong".
 
   --hover <role>:<name>   Capture the area around that element while hovered,
   --focus <role>:<name>   or focused: a tooltip, a popup, a focus ring.
@@ -70,6 +71,8 @@ too narrow for its text.
                           --click comes last, without --hover, --focus,
                           --wait-for-load or --trace-motion.
   --reduced-motion        Capture with prefers-reduced-motion set.
+  --allow-crash           Capture the "Something went wrong" screen on purpose,
+                          instead of failing.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
   --side-by-side          Save one image with the light theme on the left and
@@ -100,6 +103,8 @@ const RETRY_WAITS_MS = 7000;
 const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
 // In <path>, stands for the account's newest Job Application.
 const FIRST_JOB_APPLICATION = '/job-applications/first';
+// The heading of the app's error screen (src/app/ErrorScreen.tsx).
+const CRASH_TITLE = 'Something went wrong';
 // A paged answer with no results, as the API sends one.
 const EMPTY_PAGE = {
   content: [],
@@ -126,6 +131,7 @@ const { values, positionals, tokens } = parseArgs({
     'mid-transition': { type: 'boolean', default: false },
     'trace-motion': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
+    'allow-crash': { type: 'boolean', default: false },
     width: { type: 'string' },
     'side-by-side': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
@@ -697,6 +703,41 @@ async function warnIfTextCutOff(page, theme) {
   }
 }
 
+async function capturePage({ page, theme }) {
+  if (account !== undefined) {
+    await logIn(page);
+  }
+  await openPage(page);
+  await runSteps(page, theme);
+  checkApiPathsMatched(theme);
+  if (state !== undefined) {
+    return captureState(page, theme);
+  }
+  // After a --click the viewport is captured: a click scrolls to its
+  // element, and what it opens (a toast, a popup) is placed in the
+  // viewport, not at the top of a full-page capture. A full-page capture
+  // would undo a --scroll too.
+  return page.screenshot({
+    fullPage: clicks.length === 0 && scrolls.length === 0,
+  });
+}
+
+// A crashed page looks like a good capture until someone opens it, and a later
+// --click would only say its element is missing (job-applications/13).
+async function checkNotCrashed({ page, theme }) {
+  const heading = page.getByRole('heading', { name: CRASH_TITLE, exact: true });
+  if (values['allow-crash'] || (await heading.count()) === 0) {
+    return;
+  }
+  // The error screen ends with the error's message on the dev server.
+  const message = await page.locator('main p').last().textContent();
+  // Not always <path>: a login or a --click may have led elsewhere.
+  const { pathname } = new URL(page.url());
+  throw new ExplainedError(
+    `${pathname} shows "${CRASH_TITLE}" in the ${theme} theme: "${message}". If the code looks right, the dev server may hold an old version of a file: save it again. --allow-crash captures this screen on purpose.`,
+  );
+}
+
 async function captureState(page, theme) {
   const element = await findElement(page, state, theme);
   // A page nobody has clicked treats script focus as keyboard focus, so
@@ -804,22 +845,10 @@ try {
       viewport,
     });
     const page = await context.newPage();
-    if (account !== undefined) {
-      await logIn(page);
-    }
-    await openPage(page);
-    await runSteps(page, theme);
-    checkApiPathsMatched(theme);
-    // After a --click the viewport is captured: a click scrolls to its
-    // element, and what it opens (a toast, a popup) is placed in the
-    // viewport, not at the top of a full-page capture. A full-page capture
-    // would undo a --scroll too.
-    const capture =
-      state === undefined
-        ? await page.screenshot({
-            fullPage: clicks.length === 0 && scrolls.length === 0,
-          })
-        : await captureState(page, theme);
+    // Checked after a failure too: a crash is the reason for whatever failed.
+    const capture = await capturePage({ page, theme }).finally(() =>
+      checkNotCrashed({ page, theme }),
+    );
     if (values['side-by-side']) {
       captures.push(capture);
     } else {
