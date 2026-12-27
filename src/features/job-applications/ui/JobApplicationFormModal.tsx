@@ -184,11 +184,17 @@ function JobApplicationForm({
           />
         )}
       />
-      <SalaryField
-        {...register('salary')}
-        label="Salary"
-        hint="Optional, in whole euros."
-        error={errors.salary?.message}
+      <Controller
+        control={control}
+        name="salary"
+        render={({ field }) => (
+          <SalaryField
+            {...field}
+            label="Salary"
+            hint="Optional, in whole euros."
+            error={errors.salary?.message}
+          />
+        )}
       />
     </FormModal>
   );

@@ -35,6 +35,7 @@
         "jobtracker/comment-length": "error",
         "jobtracker/getter-prefix": "error",
         "jobtracker/no-branching-chains": "error",
+        "jobtracker/register-before-controller": "error",
         "jobtracker/stepdown": "error",
         "no-restricted-globals": [
           "error",

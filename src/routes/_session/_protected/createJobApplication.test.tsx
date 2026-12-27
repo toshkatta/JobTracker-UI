@@ -375,6 +375,20 @@ it('keeps the open calendar the same size', async () => {
   expect(heightOf()).toBe(opened);
 });
 
+it('focuses Applied On when both it and the salary below it are invalid', async () => {
+  const { modal } = await renderCreateModal();
+  await fillGlobex(modal);
+  const appliedOn = modal.getByRole('textbox', { name: 'Applied On' });
+  const salary = modal.getByRole('textbox', { name: 'Salary' });
+  await appliedOn.fill('');
+  await salary.fill('abc');
+
+  await modal.getByRole('button', { name: 'Add job application' }).click();
+
+  await expect.element(salary).toHaveAttribute('aria-invalid', 'true');
+  await expect.element(appliedOn).toHaveFocus();
+});
+
 it('puts the API field errors on their fields, focusing the first', async () => {
   const { handler } = answersCreate(() =>
     HttpResponse.json(

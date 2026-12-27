@@ -13,6 +13,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - a character that can't be seen in the source, such as a raw no-break space, instead of a constant from `shared/text/characters.ts` (a local oxlint rule in `tools/lint/`)
 - a disable comment that no longer disables anything (oxlint and stylelint)
 - in `src/`, local oxlint rules in `tools/lint/` also catch: a helper above its first caller in a module that exports; a `switch` or `else if`; a `read…` or `load…` function that returns a value; a comment longer than two lines
+- in `src/`, a `register(…)` below a `<Controller>` in the same component, which a failed validation would focus first (a local oxlint rule in `tools/lint/`). It can't see a `<Controller>` that a child component renders, so a review checks those
 - type errors (TypeScript)
 
 **Reporting:** the project owner is experienced with React and TypeScript, and new to TanStack Router, TanStack Query and Zod. Each finding names the rule, quotes the hunk, and gives the *why* in one sentence. A finding about TanStack or Zod also links the page of their docs that explains it.
