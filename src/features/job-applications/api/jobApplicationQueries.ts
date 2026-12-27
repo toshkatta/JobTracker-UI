@@ -34,6 +34,7 @@ function fetchJobApplicationPage({
   appliedOn,
   lastUpdated,
   salary,
+  hasImportantNote,
   sort,
   direction,
   page,
@@ -50,6 +51,8 @@ function fetchJobApplicationPage({
           ...toAppliedOnBounds({ range: appliedOn, now }),
           ...toLastUpdatedBounds({ range: lastUpdated, now }),
           ...toSalaryParams(salary),
+          // `false` would ask for only those without one.
+          hasImportantNote: hasImportantNote ? true : undefined,
           page: toApiPage(page),
           size: LIST_PAGE_SIZE,
           // One `field,dir` value: separate items would send

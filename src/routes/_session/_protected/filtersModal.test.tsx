@@ -84,6 +84,9 @@ async function openFilters(screen: Screen) {
     appliedOn: getRange({ modal, name: 'Applied On' }),
     lastUpdated: getRange({ modal, name: 'Last Updated' }),
     salary: getSalaryRange(modal),
+    importantNote: modal.getByRole('checkbox', {
+      name: 'Has an important note',
+    }),
   };
 }
 
@@ -788,4 +791,93 @@ it('empties the salary range and its error with Clear', async () => {
   await expect.element(salary.min).toHaveValue('');
   await expect.element(salary.max).toHaveValue('');
   await expect.element(salary.max).not.toHaveAttribute('aria-invalid');
+});
+
+it('filters by an important Note from page 1 on Apply, and closes the modal', async () => {
+  const { screen, requests } = await renderList('/?status=interview&page=2');
+  expect(requests[0]?.has('hasImportantNote')).toBe(false);
+  const { modal, importantNote } = await openFilters(screen);
+  await expect.element(importantNote).not.toBeChecked();
+  await importantNote.click();
+
+  await apply(modal);
+
+  await expect.element(modal).not.toBeInTheDocument();
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe(
+    '/?status=interview&important=true',
+  );
+  expect(requests[1]?.get('hasImportantNote')).toBe('true');
+  expect(requests[1]?.get('page')).toBe('0');
+});
+
+it('opens the important Note filter from a link: the request, the pill, the count and the modal hold it', async () => {
+  const { screen, requests } = await renderList('/?salaryMin=0&important=true');
+
+  expect(requests).toHaveLength(1);
+  expect(requests[0]?.get('hasImportantNote')).toBe('true');
+  expect(screen.router.state.location.href).toBe(
+    '/?salaryMin=0&important=true',
+  );
+  // Its pill stands alone, with no group name before it.
+  await expect
+    .element(getAppliedFilters(screen).getByRole('list').first())
+    .toMatchTextContent(/^Salary:at least €0Has an important note$/);
+  await expect
+    .element(screen.getByRole('button', { name: 'More filters, 2 set' }))
+    .toBeVisible();
+
+  const { importantNote } = await openFilters(screen);
+
+  await expect.element(importantNote).toBeChecked();
+});
+
+it("removes the important Note filter with its pill's ✕, keeping the other filters, from page 1", async () => {
+  const { screen, requests } = await renderList(
+    '/?salaryMin=0&important=true&page=2',
+  );
+
+  await getAppliedFilters(screen)
+    .getByRole('button', { name: 'Remove Has an important note' })
+    .click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?salaryMin=0');
+  expect(requests[1]?.has('hasImportantNote')).toBe(false);
+  await expect
+    .element(getAppliedFilters(screen).getByRole('listitem').last())
+    .toMatchTextContent('at least €0');
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove at least €0' }))
+    .toHaveFocus();
+});
+
+it('unticks the important Note filter with Clear, until Apply takes it off', async () => {
+  const { screen, requests } = await renderList('/?important=true');
+  const { modal, importantNote } = await openFilters(screen);
+  await expect.element(importantNote).toBeChecked();
+
+  await modal.getByRole('button', { name: 'Clear' }).click();
+
+  await expect.element(importantNote).not.toBeChecked();
+  expect(screen.router.state.location.href).toBe('/?important=true');
+
+  await apply(modal);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/');
+});
+
+it('clears the important Note filter along with the other filters', async () => {
+  const { screen, requests } = await renderList(
+    '/?status=offer&important=true',
+  );
+
+  await getAppliedFilters(screen)
+    .getByRole('button', { name: 'Clear filters' })
+    .click();
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests[1]?.has('hasImportantNote')).toBe(false);
 });

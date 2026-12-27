@@ -16,8 +16,9 @@ export type AppliedFilterPill = {
 };
 
 export type AppliedFilterGroup = {
-  // What is filtered, as its control is labelled.
-  name: string;
+  // What is filtered, as its control is labelled. Left out for a yes/no
+  // filter, whose one pill says it all.
+  name?: string;
   pills: readonly AppliedFilterPill[];
 };
 
@@ -69,8 +70,10 @@ export function AppliedFilters({
     >
       <ul className={styles.groups}>
         {groups.map((group) => (
-          <li key={group.name} className={styles.group}>
-            <span className={styles.groupName}>{group.name}:</span>
+          <li key={toGroupKey(group)} className={styles.group}>
+            {group.name !== undefined && (
+              <span className={styles.groupName}>{group.name}:</span>
+            )}
             <ul className={styles.pills}>
               {group.pills.map((pill) => {
                 const key = toPillKey({ group, pill });
@@ -81,7 +84,7 @@ export function AppliedFilters({
                     style={{
                       viewTransitionName: toViewTransitionName([
                         lineId,
-                        group.name,
+                        toGroupKey(group),
                         pill.label,
                       ]),
                     }}
@@ -136,5 +139,9 @@ function toPillKey({
   group: AppliedFilterGroup;
   pill: AppliedFilterPill;
 }) {
-  return JSON.stringify([group.name, pill.label]);
+  return JSON.stringify([toGroupKey(group), pill.label]);
+}
+
+function toGroupKey({ name, pills }: AppliedFilterGroup) {
+  return name ?? pills.map(({ label }) => label).join();
 }

@@ -93,6 +93,8 @@ export type ListView = {
   appliedOn: AppliedOnRange;
   lastUpdated: LastUpdatedRange;
   salary: SalaryRange;
+  // Only those with an important Note; every Job Application when false.
+  hasImportantNote: boolean;
   sort: SortField;
   direction: SortDirection;
   page: number;
@@ -104,6 +106,7 @@ export const NO_FILTERS = {
   appliedOn: ANY_TIME,
   lastUpdated: ANY_TIME,
   salary: ANY_SALARY,
+  hasImportantNote: false,
 } satisfies Partial<ListView>;
 
 export function isFilteredView(view: ListView): boolean {
@@ -118,11 +121,13 @@ export function countMoreFilters({
   appliedOn,
   lastUpdated,
   salary,
+  hasImportantNote,
 }: ListView): number {
   return [
     isTimeRangeSet(appliedOn),
     isTimeRangeSet(lastUpdated),
     isSalaryRangeSet(salary),
+    hasImportantNote,
   ].filter(Boolean).length;
 }
 
@@ -133,6 +138,7 @@ export type ListSearch = AppliedOnSearch &
     q?: string;
     // Status slugs joined by commas, `interview,offer`.
     status?: string;
+    important?: true;
     sort?: SortField;
     direction?: SortDirection;
     page?: number;
@@ -163,6 +169,7 @@ export const listSearchSchema = z
     updatedTo: z.string().optional().catch(undefined),
     salaryMin: salaryParamSchema,
     salaryMax: salaryParamSchema,
+    important: z.literal(true).optional().catch(undefined),
     sort: z.enum(SORT_FIELDS).optional().catch(undefined),
     direction: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
     page: z.int().min(FIRST_PAGE).optional().catch(undefined),
@@ -172,6 +179,7 @@ export const listSearchSchema = z
 export function toListView({
   q = '',
   status,
+  important,
   sort = DEFAULT_SORT,
   direction,
   page = FIRST_PAGE,
@@ -183,6 +191,7 @@ export function toListView({
     appliedOn: toAppliedOnRange(rangeSearch),
     lastUpdated: toLastUpdatedRange(rangeSearch),
     salary: toSalaryRange(rangeSearch),
+    hasImportantNote: important === true,
     sort,
     direction: direction ?? startingDirections[sort],
     page,
@@ -203,6 +212,7 @@ export function toListSearch({
   appliedOn,
   lastUpdated,
   salary,
+  hasImportantNote,
   sort,
   direction,
   page,
@@ -213,6 +223,7 @@ export function toListSearch({
     ...toAppliedOnSearch(appliedOn),
     ...toLastUpdatedSearch(lastUpdated),
     ...toSalaryParams(salary),
+    important: hasImportantNote ? true : undefined,
     sort: sort === DEFAULT_SORT ? undefined : sort,
     direction: direction === startingDirections[sort] ? undefined : direction,
     page: page === FIRST_PAGE ? undefined : page,

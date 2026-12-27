@@ -7,6 +7,7 @@ import {
 } from 'react-hook-form';
 import { z } from 'zod';
 
+import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { DateTimeRangeField } from '@/shared/ui/DateTimeRangeField.tsx';
 import { FiltersModal } from '@/shared/ui/FiltersModal.tsx';
 import { RangeFieldset } from '@/shared/ui/RangeFieldset.tsx';
@@ -36,6 +37,7 @@ const moreFiltersSchema = z.object({
   appliedOn: appliedOnRangeSchema,
   lastUpdated: lastUpdatedRangeSchema,
   salary: salaryRangeSchema,
+  hasImportantNote: z.boolean(),
 });
 
 type MoreFilters = z.infer<typeof moreFiltersSchema>;
@@ -46,6 +48,7 @@ const NO_MORE_FILTERS: MoreFiltersFormValues = {
   appliedOn: ANY_TIME,
   lastUpdated: ANY_TIME,
   salary: toSalaryRangeFormValues(ANY_SALARY),
+  hasImportantNote: false,
 };
 
 const appliedOnPresets = APPLIED_ON_PRESETS.map((preset) => ({
@@ -90,6 +93,7 @@ function MoreFiltersForm({
       appliedOn: view.appliedOn,
       lastUpdated: view.lastUpdated,
       salary: toSalaryRangeFormValues(view.salary),
+      hasImportantNote: view.hasImportantNote,
     },
   });
 
@@ -128,6 +132,13 @@ function MoreFiltersForm({
         )}
       />
       <SalaryRangeFields register={register} errors={errors.salary} />
+      <Controller
+        control={control}
+        name="hasImportantNote"
+        render={({ field: { value, ...field } }) => (
+          <Checkbox {...field} checked={value} label="Has an important note" />
+        )}
+      />
     </FiltersModal>
   );
 }
