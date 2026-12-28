@@ -11,6 +11,9 @@ import {
 } from '../domain/returnPath.ts';
 import {
   getLastUserId,
+  isLoggedIn,
+  markSessionEnded,
+  setUserCheck,
   subscribeToSessionEvents,
   type SessionEvent,
 } from './session.ts';
@@ -47,6 +50,10 @@ export function useFollowSessionEvents({
       const user = await queryClient
         .fetchQuery({ ...userQueries.current(), staleTime: 0 })
         .catch(() => undefined);
+      // The session ended meanwhile, and that decides the page and the toast.
+      if (!isLoggedIn()) {
+        return;
+      }
       const isOnLoginPage = router.matchRoute({ to: '/login' }) !== false;
       if (user !== undefined && user.id === previousUserId) {
         if (isOnLoginPage) {
@@ -57,6 +64,7 @@ export function useFollowSessionEvents({
         }
         return;
       }
+      markSessionEnded();
       await router.navigate({
         href: HOME_PATH,
         ignoreBlocker: true,
@@ -87,7 +95,11 @@ export function useFollowSessionEvents({
         sendToLogin({ toast: 'Your session expired. Log in again.' }),
       loggedOutInAnotherTab: () =>
         sendToLogin({ toast: 'You were logged out in another tab.' }),
-      loggedInInAnotherTab: followLoginInAnotherTab,
+      loggedInInAnotherTab: () => {
+        const check = followLoginInAnotherTab();
+        setUserCheck(check);
+        return check;
+      },
     } satisfies Record<SessionEvent, () => Promise<void>>;
 
     return subscribeToSessionEvents((event) => {

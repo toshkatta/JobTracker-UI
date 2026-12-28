@@ -6,6 +6,7 @@ import {
   ACME,
   ACME_PATH,
   answersAcme,
+  answersJobApplications,
   pageOf,
 } from '@/test/jobApplications.ts';
 import {
@@ -14,12 +15,14 @@ import {
   ACCESS_TOKEN,
   ACCESS_TOKEN_REFUSAL,
   accessTokenRefusalHeaders,
+  answerProblem,
   answersCurrentUser,
   answersRefresh,
   countsLogouts,
   CURRENT_USER,
   LOGIN_ANSWER,
   logInThroughForm,
+  REFRESH_REFUSAL,
   refusesRefresh,
   USER_EMAIL,
 } from '@/test/logIn.ts';
@@ -29,13 +32,22 @@ import {
   isAnyoneWaitingForSessionLock,
   openOtherTab,
 } from '@/test/otherTab.ts';
+import {
+  answersEachUser,
+  OTHER_USER,
+  OTHER_USER_TOKEN,
+  SAME_USER_LOGIN_TOKEN,
+} from '@/test/otherUser.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
-import { getToasts } from '@/test/toasts.ts';
+import { expectOnlyToast, getToasts } from '@/test/toasts.ts';
 import { showHeaderControls } from '@/test/viewport.ts';
 
 beforeEach(showHeaderControls);
 
 // The test plays the other tab.
+
+// Long enough for an answer that shows nothing to get through.
+const ANSWER_SETTLE_MS = 200;
 
 function countsRefreshes({ accessToken = ACCESS_TOKEN } = {}) {
   const counts = { refreshes: 0 };
@@ -45,24 +57,6 @@ function countsRefreshes({ accessToken = ACCESS_TOKEN } = {}) {
   });
   return { handler, counts };
 }
-
-const SAME_USER_LOGIN_TOKEN = 'access-token-from-login-in-another-tab';
-const OTHER_USER_TOKEN = 'access-token-for-other-user';
-const OTHER_USER = {
-  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2f',
-  email: 'other-user@example.com',
-};
-
-const answersEachUser = http.get('/api/users/me', ({ request, response }) => {
-  const authorization = request.headers.get('Authorization');
-  if (authorization === `Bearer ${OTHER_USER_TOKEN}`) {
-    return response(200).json(OTHER_USER);
-  }
-  if (authorization === `Bearer ${SAME_USER_LOGIN_TOKEN}`) {
-    return response(200).json(CURRENT_USER);
-  }
-  return undefined;
-});
 
 // The other User's list answers only once allowed.
 function answersEachUsersList({
@@ -413,4 +407,90 @@ it('goes home without a toast when it cannot tell who logged in in another tab',
   await expect
     .element(screen.getByText(/^You logged in as /))
     .not.toBeInTheDocument();
+});
+
+it('says the session expired, and keeps the page to return to, when it expires before the tab knows who logged in in another tab', async () => {
+  const otherTab = openOtherTab();
+  const userCheck = holdsAnswer();
+  let checkCount = 0;
+  let isExpired = false;
+  const screen = await renderRoute({
+    url: '/',
+    handlers: [
+      http.post('/api/auth/web/refresh', ({ response }) =>
+        isExpired
+          ? response.untyped(answerProblem(REFRESH_REFUSAL))
+          : undefined,
+      ),
+      http.get('/api/users/me', async ({ request }) => {
+        if (
+          request.headers.get('Authorization') ===
+          `Bearer ${SAME_USER_LOGIN_TOKEN}`
+        ) {
+          checkCount += 1;
+          await userCheck.answerAllowed;
+        }
+        return undefined;
+      }),
+      http.get('/api/job-applications', ({ response }) =>
+        isExpired
+          ? response(401).json(ACCESS_TOKEN_REFUSAL, {
+              headers: accessTokenRefusalHeaders,
+            })
+          : undefined,
+      ),
+      answersRefresh,
+      answersEachUser,
+      answersCurrentUser,
+      answersJobApplications(pageOf({ content: [ACME] })),
+    ],
+  });
+  await expect
+    .element(screen.getByRole('link', { name: /^Acme/ }))
+    .toBeVisible();
+  await otherTab.shareLogin(SAME_USER_LOGIN_TOKEN);
+  await expect.poll(() => checkCount).toBe(1);
+
+  isExpired = true;
+  await screen.router.navigate({ to: '/', search: { sort: 'company' } });
+
+  await expectOnlyToast({
+    screen,
+    message: 'Your session expired. Log in again.',
+  });
+  expect(screen.router.state.location).toMatchObject({
+    pathname: '/login',
+    search: { returnPath: '/?sort=company' },
+  });
+});
+
+it('goes home as the other User when the session ended before the tab knew they had logged in', async () => {
+  const otherUserCheck = holdsAnswer();
+  let checkCount = 0;
+  const { screen, otherTab } = await renderLoggedOutByOtherTab({
+    handlers: [
+      http.get('/api/users/me', async ({ request }) => {
+        const authorization = request.headers.get('Authorization');
+        if (authorization === `Bearer ${OTHER_USER_TOKEN}`) {
+          checkCount += 1;
+          await otherUserCheck.answerAllowed;
+        }
+        return undefined;
+      }),
+      answersJobApplications(pageOf({ content: [ACME] })),
+    ],
+  });
+  await otherTab.shareLogin(OTHER_USER_TOKEN);
+  await expect.poll(() => checkCount).toBe(1);
+  await otherTab.logOut();
+  otherUserCheck.allowAnswer();
+  await new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS));
+
+  await otherTab.shareLogin(OTHER_USER_TOKEN);
+
+  await expectOnlyToast({
+    screen,
+    message: `You logged in as ${OTHER_USER.email} in another tab.`,
+  });
+  expect(screen.router.state.location.href).toBe('/');
 });

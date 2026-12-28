@@ -1,5 +1,5 @@
 export { authMiddleware } from './api/authMiddleware.ts';
-export { isLoggedIn } from './api/session.ts';
+export { isLoggedIn, watchForSessionEnd } from './api/session.ts';
 export { loginSearchFor, returnPathSearchSchema } from './domain/returnPath.ts';
 export { settleSession } from './api/startUpSession.ts';
 export { userQueries } from './api/userQueries.ts';

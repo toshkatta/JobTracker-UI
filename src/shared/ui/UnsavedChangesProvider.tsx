@@ -98,7 +98,7 @@ export function UnsavedChangesProvider({
         message="Your changes will be lost."
         cancelLabel="Keep editing"
         confirmLabel="Discard"
-        action={{ kind: 'immediate', run: () => question?.answer(true) }}
+        onConfirm={() => question?.answer(true)}
         onClose={keepEditing}
       />
       {children}

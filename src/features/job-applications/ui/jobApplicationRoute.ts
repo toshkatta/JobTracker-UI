@@ -5,13 +5,14 @@ import { noteQueries } from '@/features/notes/index.ts';
 import { isNotFoundFailure } from '@/shared/api/requestFailure.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
+import { isJobApplicationBeingDeleted } from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { isJobApplicationId } from '../domain/jobApplicationId.ts';
 
 // What the detail route's beforeLoad and loader hand over.
 type JobApplicationRouteContext = {
   queryClient: QueryClient;
-  // As the URL holds it, which may not be an id at all.
+  // From the URL, so it may not be an id at all.
   id: string;
 };
 
@@ -23,6 +24,17 @@ export function leaveMalformedJobApplicationId({
 }: JobApplicationRouteContext) {
   if (!isJobApplicationId(id)) {
     throw redirectFromMissingJobApplication({ queryClient, id });
+  }
+}
+
+// Back or forward can reach it while the User's own delete is unanswered. No
+// toast: the delete's own is on its way.
+export function leaveJobApplicationBeingDeleted({
+  queryClient,
+  id,
+}: JobApplicationRouteContext) {
+  if (isJobApplicationBeingDeleted({ queryClient, id })) {
+    throw redirect({ to: '/' });
   }
 }
 
@@ -59,6 +71,10 @@ export function forgetMissingJobApplication({
   id,
 }: JobApplicationRouteContext) {
   removeJobApplicationQueries({ queryClient, id });
+  notifyJobApplicationMissing();
+}
+
+export function notifyJobApplicationMissing() {
   notify.info("Couldn't find that job application. It may have been deleted.");
 }
 

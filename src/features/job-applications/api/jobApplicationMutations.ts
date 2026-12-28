@@ -1,10 +1,17 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+  type Mutation,
+  type QueryClient,
+} from '@tanstack/react-query';
 
 import { apiClient } from '@/shared/api/client.ts';
 import type { Problem } from '@/shared/api/problemErrors.ts';
 
 import type { JobApplication } from '../domain/jobApplication.ts';
 import type { JobApplicationRequest } from '../domain/jobApplicationForm.ts';
+import { leaveOutOfListPage, type ListPage } from '../domain/listPage.ts';
 import { jobApplicationQueries } from './jobApplicationQueries.ts';
 
 export type CreateOutcome =
@@ -110,24 +117,60 @@ async function editJobApplication({
 // `notFound`: deleted elsewhere already, or never the User's.
 export type DeleteOutcome = 'deleted' | 'notFound' | 'unreachable' | 'failed';
 
-// Only the lists are invalidated: the detail page is still on screen, and
-// asking for its Job Application again would find it missing.
+const DELETE_MUTATION_KEY = [...jobApplicationQueries.all(), 'delete'] as const;
+
 export function useDeleteJobApplication() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: DELETE_MUTATION_KEY,
     mutationFn: deleteJobApplication,
-    onSuccess: (outcome) => {
+    // The delete stays unanswered to the app until this has run, so the Job
+    // Application stays hidden until it is off the lists.
+    onSuccess: async (outcome, id) => {
+      const lists = { queryKey: jobApplicationQueries.lists() };
+      // An answer still on its way may hold the Job Application.
+      await queryClient.cancelQueries(lists);
       if (isGoneAfterDelete(outcome)) {
-        void queryClient.invalidateQueries({
-          queryKey: jobApplicationQueries.lists(),
-        });
+        queryClient.setQueriesData<ListPage>(
+          lists,
+          (listPage) => listPage && leaveOutOfListPage({ listPage, ids: [id] }),
+        );
       }
+      // After a failure too: only the answer may have been lost.
+      void queryClient.invalidateQueries(lists);
     },
   });
 }
 
-export function isGoneAfterDelete(outcome: DeleteOutcome | undefined) {
+export function isGoneAfterDelete(outcome: DeleteOutcome) {
   return outcome === 'deleted' || outcome === 'notFound';
+}
+
+// Those whose delete is unanswered: hidden rather than taken off the lists, so
+// a reload can't bring one back and a failure needs no undo.
+export function useIdsOfJobApplicationsBeingDeleted() {
+  return useMutationState<
+    string | undefined,
+    Mutation<DeleteOutcome, Error, string>
+  >({
+    filters: { mutationKey: DELETE_MUTATION_KEY, status: 'pending' },
+    select: ({ state }) => state.variables,
+  });
+}
+
+export function isJobApplicationBeingDeleted({
+  queryClient,
+  id,
+}: {
+  queryClient: QueryClient;
+  id: string;
+}) {
+  return (
+    queryClient.isMutating({
+      mutationKey: DELETE_MUTATION_KEY,
+      predicate: ({ state }) => state.variables === id,
+    }) > 0
+  );
 }
 
 async function deleteJobApplication(id: string): Promise<DeleteOutcome> {

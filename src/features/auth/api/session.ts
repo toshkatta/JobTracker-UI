@@ -1,3 +1,5 @@
+import { dismissAllToasts } from '@/shared/ui/notify.ts';
+
 import { listenToOtherTabs, tellOtherTabs } from './otherTabs.ts';
 
 // The access token lives only here, in memory (ADR 0002).
@@ -16,6 +18,9 @@ const ANONYMOUS: Session = { status: 'anonymous' };
 let session: Session = LOADING;
 // Kept past a logout, to tell whether a login in another tab is the same User.
 let lastUserId: string | undefined;
+let endedSessionCount = 0;
+// Settles once the tab knows who logged in in another one.
+let userCheck: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 const eventListeners = new Set<(event: SessionEvent) => void>();
 
@@ -68,14 +73,40 @@ export function clearSession() {
 }
 
 export function logOutOfSession() {
-  replaceSession(ANONYMOUS);
+  endSession();
   tellOtherTabs({ type: 'logout' });
 }
 
 // Not shared: each other tab finds out on its own next request.
 export function expireSession() {
-  replaceSession(ANONYMOUS);
+  endSession();
   announceSessionEvent('expired');
+}
+
+function endSession() {
+  replaceSession(ANONYMOUS);
+  markSessionEnded();
+}
+
+// Called alone when another User logs in in another tab: the token here is
+// already theirs, and stays.
+export function markSessionEnded() {
+  endedSessionCount += 1;
+  dismissAllToasts();
+}
+
+export function setUserCheck(check: Promise<void>) {
+  userCheck = check;
+}
+
+// For a request whose answer only the User who sent it may hear of. Call it on
+// sending, and the function it returns once the answer is in.
+export function watchForSessionEnd() {
+  const countAtStart = endedSessionCount;
+  return async function hasSessionEnded() {
+    await userCheck;
+    return endedSessionCount !== countAtStart;
+  };
 }
 
 listenToOtherTabs((message) => {
@@ -93,7 +124,7 @@ listenToOtherTabs((message) => {
     }
   }
   if (message.type === 'logout' && session.status === 'authenticated') {
-    replaceSession(ANONYMOUS);
+    endSession();
     announceSessionEvent('loggedOutInAnotherTab');
   }
 });
@@ -107,6 +138,7 @@ function announceSessionEvent(event: SessionEvent) {
 // Only for route tests, which share this module's memory.
 export function resetSession() {
   lastUserId = undefined;
+  userCheck = Promise.resolve();
   replaceSession(LOADING);
 }
 

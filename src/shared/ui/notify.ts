@@ -34,8 +34,8 @@ function showHeldToasts() {
   });
 }
 
-// Only for route tests: a newly mounted toaster shows every toast still open,
-// and one still held would show in the next test.
+// Those on screen and those held: for a session that ended, whose toasts the
+// next User mustn't see.
 export function dismissAllToasts() {
   heldToasts = [];
   toast.dismiss();

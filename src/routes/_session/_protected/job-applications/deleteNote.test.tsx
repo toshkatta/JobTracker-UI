@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { holdClosing } from '@/test/animations.ts';
+import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -26,7 +27,7 @@ import {
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import type { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
-import { expectNoToast, getToasts } from '@/test/toasts.ts';
+import { expectNoToast, expectOnlyToast, getToasts } from '@/test/toasts.ts';
 
 type Note = components['schemas']['NoteResponse'];
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
@@ -179,6 +180,30 @@ it.for([
     await expect.element(heading).not.toHaveFocus();
   },
 );
+
+it('sends one request when the User presses Delete again while the confirmation closes', async () => {
+  let requestCount = 0;
+  const screen = await renderAcmeNotes({
+    handlers: [
+      http.delete(NOTE_PATH, ({ response }) => {
+        requestCount += 1;
+        return response(204).empty();
+      }),
+    ],
+  });
+  await getDeleteButton({ screen }).click();
+  const confirmation = getConfirmation(screen);
+  const confirmDelete = confirmation.getByRole('button', { name: 'Delete' });
+  const { expectClosingHeld, finishClosing } = await holdClosing(confirmation);
+  await confirmDelete.click();
+  await expectClosingHeld();
+
+  clickAtOnce(confirmDelete);
+  finishClosing();
+
+  await expectOnlyToast({ screen, message: 'Note deleted' });
+  expect(requestCount).toBe(1);
+});
 
 it('leaves focus where the User moves it while the confirmation is still closing', async () => {
   const screen = await renderAcmeNotes({ handlers: [deletesNote] });

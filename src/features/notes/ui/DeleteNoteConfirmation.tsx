@@ -50,7 +50,7 @@ export function DeleteNoteConfirmation({
       message={`“${getNoteExcerpt(note.content)}” will be deleted. This can't be undone.`}
       cancelLabel="Cancel"
       confirmLabel="Delete"
-      action={{ kind: 'immediate', run: () => void deleteNote() }}
+      onConfirm={() => void deleteNote()}
       onClose={onClose}
       focusTargetWithoutOpener={focusTargetWithoutNote}
     />

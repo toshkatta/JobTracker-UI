@@ -4,7 +4,7 @@
 
 **Blocked by:** `notes/08` (One toast when you delete a job application yourself)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Rules this changes
 
@@ -44,17 +44,17 @@
 
 ## Acceptance criteria
 
-- [ ] Confirming sends the request and closes the confirmation. Until it has closed, pressing its "Delete" or the page's again sends nothing and doesn't keep the **User** on the page; the same holds for a **Note**'s confirmation, one request each. Once that has closed, the **User** goes to the list's default view, replacing the URL and skipping the unsaved-changes guard. A **User** who has left the page before then stays where they went. Leaving the page doesn't stop the request
-- [ ] The **Job Application** is hidden from every list view while its delete is unanswered, whatever reloads the list meanwhile, and never flashes back after a success, also when the list can't reload. Several deletes can be unanswered at once
-- [ ] While it is hidden, a loaded page that holds it shows one fewer in the count and works out its number of pages from that; a page that doesn't hold it keeps the server's numbers. With no cards left, the view shows its empty or filtered-empty state, and a page past the new last one moves to the last, replacing the URL
-- [ ] Success, or a 404: it is taken off every cached list, a page that held it counting one fewer and working out its number of pages from that, and a list request sent before the answer can't bring it back. Every list query is invalidated, and its detail and **Notes** queries are removed. Success shows the success toast "Deleted {position} at {company}"; a 404 shows the info toast "Couldn't find that job application. It may have been deleted."
-- [ ] Any other failure: it shows in the list again, and every list query is invalidated. No answer shows the error toast "Couldn't delete {position} at {company}. Check your connection."; anything else shows "Couldn't delete {position} at {company}. Try again."
-- [ ] Each of these toasts shows wherever the **User** is, once no modal is open. None shows once the session the delete was confirmed in has ended: by "Log out", by expiring (the delete's own 401 included), by a logout in another tab, or by a login there of another **User** or one the app can't confirm. After the same **User**'s login in another tab it still shows. An answer that arrives before the app knows who logged in shows its toast, or none, once it does
-- [ ] When a session ends, in any of those ways, every toast on screen or held behind a modal goes, for the whole app; the toast about the session itself ("Your session expired. Log in again.", "You were logged out in another tab.", "You logged in as {email} in another tab.") still shows. A failed "Log out" ends nothing and clears nothing
-- [ ] "Job application not found" on another request from the page the delete was confirmed on, such as a **Note**'s late answer, shows no toast and moves the **User** nowhere, whatever the delete's own answer: one toast in all
-- [ ] Back or forward to its page while the delete is unanswered goes to the list's default view, replacing the URL, with no toast. After a success it does the same with the "couldn't find" toast. After a failure the page opens as usual
-- [ ] The parent spec ("After mutations", "Cache", "Delete", "Not found", "States", "Shared confirmation", "Out of Scope", "Testing Decisions"), the design spec ("Confirmation"), the auth spec ("Ending a session"), the notes spec ("Errors", "Cache") and `docs/ui-behaviour.md` ("Forms", "Notifications", "Loading") say the new behaviour. The new toast rules there name the **Note** actions as still to follow, in `notes/11`. Code only the old behaviour needed is gone, `Confirmation`'s `async` action included
-- [ ] Route-level browser tests (MSW) cover:
+- [x] Confirming sends the request and closes the confirmation. Until it has closed, pressing its "Delete" or the page's again sends nothing and doesn't keep the **User** on the page; the same holds for a **Note**'s confirmation, one request each. Once that has closed, the **User** goes to the list's default view, replacing the URL and skipping the unsaved-changes guard. A **User** who has left the page before then stays where they went. Leaving the page doesn't stop the request
+- [x] The **Job Application** is hidden from every list view while its delete is unanswered, whatever reloads the list meanwhile, and never flashes back after a success, also when the list can't reload. Several deletes can be unanswered at once
+- [x] While it is hidden, a loaded page that holds it shows one fewer in the count and works out its number of pages from that; a page that doesn't hold it keeps the server's numbers. With no cards left, the view shows its empty or filtered-empty state, and a page past the new last one moves to the last, replacing the URL
+- [x] Success, or a 404: it is taken off every cached list, a page that held it counting one fewer and working out its number of pages from that, and a list request sent before the answer can't bring it back. Every list query is invalidated, and its detail and **Notes** queries are removed. Success shows the success toast "Deleted {position} at {company}"; a 404 shows the info toast "Couldn't find that job application. It may have been deleted."
+- [x] Any other failure: it shows in the list again, and every list query is invalidated. No answer shows the error toast "Couldn't delete {position} at {company}. Check your connection."; anything else shows "Couldn't delete {position} at {company}. Try again."
+- [x] Each of these toasts shows wherever the **User** is, once no modal is open. None shows once the session the delete was confirmed in has ended: by "Log out", by expiring (the delete's own 401 included), by a logout in another tab, or by a login there of another **User** or one the app can't confirm. After the same **User**'s login in another tab it still shows. An answer that arrives before the app knows who logged in shows its toast, or none, once it does
+- [x] When a session ends, in any of those ways, every toast on screen or held behind a modal goes, for the whole app; the toast about the session itself ("Your session expired. Log in again.", "You were logged out in another tab.", "You logged in as {email} in another tab.") still shows. A failed "Log out" ends nothing and clears nothing
+- [x] "Job application not found" on another request from the page the delete was confirmed on, such as a **Note**'s late answer, shows no toast and moves the **User** nowhere, whatever the delete's own answer: one toast in all
+- [x] Back or forward to its page while the delete is unanswered goes to the list's default view, replacing the URL, with no toast. After a success it does the same with the "couldn't find" toast. After a failure the page opens as usual
+- [x] The parent spec ("After mutations", "Cache", "Delete", "Not found", "States", "Shared confirmation", "Out of Scope", "Testing Decisions"), the design spec ("Confirmation"), the auth spec ("Ending a session"), the notes spec ("Errors", "Cache") and `docs/ui-behaviour.md` ("Forms", "Notifications", "Loading") say the new behaviour. The new toast rules there name the **Note** actions as still to follow, in `notes/11`. Code only the old behaviour needed is gone, `Confirmation`'s `async` action included
+- [x] Route-level browser tests (MSW) cover:
   - confirming lands on the list without the **Job Application** before the server answers (fails on today's code), also with text in the "New note" box, without asking
   - a list reload answered meanwhile doesn't bring it back, and neither does one that fails after the success, nor the first list request, sent before the delete was answered and answered after its success (the detail page opened by its URL, so no list is cached)
   - deleting the only one, with the reload failing after the success, still shows the empty state
@@ -70,7 +70,7 @@
   - the same **User**'s login in another tab before the answer: the toast shows; an answer that arrives while the current-**User** request is held: the toast shows only once that is answered with the same **User**, and never with another or a failure
   - a failed delete's toast on screen goes on "Log out"; one held behind the "New job application" modal never shows after a logout in another tab, whose own toast does
   - pressing "Delete" twice while the closing is held (`holdClosing`) sends one request and shows one toast, for a **Job Application** and for a **Note** (the **Note**'s fails on today's code)
-- [ ] The Playwright e2e test of deleting a **Job Application** still passes against the real backend
+- [x] The Playwright e2e test of deleting a **Job Application** still passes against the real backend
 
 ## Comments
 
@@ -80,3 +80,7 @@
 - Decisions 10 to 13 came from the review of this ticket. Offered a recommendation for each, the **User** answered "go with your recommendations".
 - Run on `2da7717` in a throwaway browser test, with a **Note**'s delete: the no-answer toast stayed on the login page after "Log out"; "Note deleted", held behind the edit modal, showed there after a logout in another tab; a second press 60 ms after the first sent two requests and showed "Note deleted" twice. Decision 12's case was read from the code, not run.
 - The same two toast rules for deleting and flagging a **Note** are `notes/11`.
+- Accepted: the two criteria about a session ending aren't met in one case, run in a throwaway browser test on `main` (`041544a`) and on this branch (`f354f84`): the same **User** logs in in another tab, and another **User** logs in there while this tab is still asking who the first login was. The second login joins the request already under way, so this tab never asks who the other **User** is, keeps showing the first one's email, and doesn't end the session. Asked whether to write an `auth` ticket, accept this case here and mark this ticket done, the **User** answered "yes, write the auth ticket and open the PR". It is `auth/12`.
+- The review found two bugs, each now with a test that failed before its fix: with a trailing slash or capitals in the URL's id, confirming left the **User** on the page; and the deleted one showed again among the dimmed cards while another view of the list loaded.
+- `addNote.test.tsx` required "Note added", held behind a modal, to show after a logout in another tab, which decision 10 rules out. It checks the order of held messages with two **Note** toasts instead.
+- Found after the pull request was opened: when the session expired while the tab was still asking who had logged in in another one, "Your session expired. Log in again." went as soon as it showed, because the unanswered check counted as another **User**'s login. On `main` it stayed. The end of the session now wins, as the **User** chose for `auth/12` ("go with your recommendations for auth/12").
