@@ -15,15 +15,17 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 const USAGE = `Usage: npm run test:on -- <commit> <file>... [<vitest option>...]
 
-Run from the repo's root, where the paths start. Checks <commit> out into a temporary folder, copies each <file> there from the
-working copy, and runs those that are tests. Name a helper the tests need and
-the commit doesn't have, such as src/test/toasts.ts, beside them. Anything from
-the first argument starting with a dash goes to Vitest: -t "<name>",
---testTimeout=7000, --silent=false.
+Run from the repo's root, where the paths start. Checks <commit> out into a
+temporary folder, copies each <file> there from the working copy, runs those
+that are tests, and lists where each failed one stopped. Name a helper the tests
+need and the commit doesn't have, such as src/test/toasts.ts, beside them.
+Anything from the first argument starting with a dash goes to Vitest:
+-t "<name>", --testTimeout=7000, --silent=false.
 
 Example: npm run test:on -- main src/routes/_session/login.test.tsx --testTimeout=7000`;
 const TEST_FILE = /\.test\.[jt]sx?$/;
 const VITEST_PATH = resolve('node_modules/vitest/vitest.mjs');
+const REPORTER_PATH = resolve('scripts/stoppedAtReporter.js');
 const LOCK_FILE = 'package-lock.json';
 
 const [commit, ...rest] = process.argv.slice(2);
@@ -63,7 +65,14 @@ try {
 function runTests() {
   const vitest = spawn(
     process.execPath,
-    [VITEST_PATH, 'run', ...testFiles, ...vitestOptions],
+    [
+      VITEST_PATH,
+      'run',
+      ...testFiles,
+      '--reporter=default',
+      `--reporter=${REPORTER_PATH}`,
+      ...vitestOptions,
+    ],
     { cwd: folder, stdio: 'inherit' },
   );
   process.on('SIGTERM', () => vitest.kill());
