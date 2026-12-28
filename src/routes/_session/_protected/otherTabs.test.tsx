@@ -13,8 +13,7 @@ import {
   acceptsLogin,
   acceptsLogout,
   ACCESS_TOKEN,
-  ACCESS_TOKEN_REFUSAL,
-  accessTokenRefusalHeaders,
+  answerAccessTokenRefusal,
   answerProblem,
   answersCurrentUser,
   answersRefresh,
@@ -139,9 +138,7 @@ it('waits for a refresh another tab started after its token expired, and retries
         }
         // The other tab's token expired too, and it started refreshing first.
         releaseSessionLock = await otherTab.holdSessionLock();
-        return response(401).json(ACCESS_TOKEN_REFUSAL, {
-          headers: accessTokenRefusalHeaders,
-        });
+        return response.untyped(answerAccessTokenRefusal());
       }),
     ],
   });
@@ -433,11 +430,7 @@ it('says the session expired, and keeps the page to return to, when it expires b
         return undefined;
       }),
       http.get('/api/job-applications', ({ response }) =>
-        isExpired
-          ? response(401).json(ACCESS_TOKEN_REFUSAL, {
-              headers: accessTokenRefusalHeaders,
-            })
-          : undefined,
+        isExpired ? response.untyped(answerAccessTokenRefusal()) : undefined,
       ),
       answersRefresh,
       answersEachUser,

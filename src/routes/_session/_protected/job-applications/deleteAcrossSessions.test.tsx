@@ -21,8 +21,7 @@ import {
 } from '@/test/jobApplications.ts';
 import {
   acceptsLogout,
-  ACCESS_TOKEN_REFUSAL,
-  accessTokenRefusalHeaders,
+  answerAccessTokenRefusal,
   answerProblem,
   answersCurrentUser,
   answersRefresh,
@@ -147,9 +146,7 @@ it("says only that the session expired when it does on the delete's own request"
   const screen = await confirmAcmeDelete([
     http.delete('/api/job-applications/{id}', ({ response }) => {
       isExpired = true;
-      return response(401).json(ACCESS_TOKEN_REFUSAL, {
-        headers: accessTokenRefusalHeaders,
-      });
+      return response.untyped(answerAccessTokenRefusal());
     }),
     http.post('/api/auth/web/refresh', ({ response }) =>
       isExpired ? response.untyped(answerProblem(REFRESH_REFUSAL)) : undefined,
