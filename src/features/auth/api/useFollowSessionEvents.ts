@@ -9,15 +9,23 @@ import {
   loginSearchFor,
   returnPathSearchSchema,
 } from '../domain/returnPath.ts';
+import { endLoginCheck, getLoginBeingChecked } from './loginCheck.ts';
 import {
+  getEndedSessionCount,
   getLastUserId,
-  isLoggedIn,
   markSessionEnded,
-  setUserCheck,
+  setLastUserId,
   subscribeToSessionEvents,
   type SessionEvent,
 } from './session.ts';
-import { userQueries } from './userQueries.ts';
+import { stopWaitingQueries } from './stopWaitingQueries.ts';
+import {
+  forgetLastUser,
+  hasUserData,
+  showUserIfNoneShown,
+  startCacheOver,
+} from './userCache.ts';
+import { fetchUserLoggedInElsewhere, type User } from './userQueries.ts';
 
 type FollowSessionEventsOptions = {
   router: RegisteredRouter;
@@ -33,9 +41,10 @@ export function useFollowSessionEvents({
   useEffect(() => {
     async function sendToLogin({ toast }: { toast: string }) {
       notify.info(toast);
+      stopWaitingQueries({ queryClient });
       await router.navigate({
         to: '/login',
-        search: loginSearchFor(router.state.location.href),
+        search: getLoginSearch(),
         // The session is gone, so unsaved changes can't be saved anyway.
         ignoreBlocker: true,
       });
@@ -43,51 +52,85 @@ export function useFollowSessionEvents({
       queryClient.clear();
     }
 
+    // The login and register pages know where the User was going already.
+    function getLoginSearch() {
+      const isOnFormPage = isOnPage('/login') || isOnPage('/register');
+      return isOnFormPage
+        ? getReturnPathSearch()
+        : loginSearchFor(router.state.location.href);
+    }
+
+    function isOnPage(path: '/login' | '/register') {
+      return router.matchRoute({ to: path }) !== false;
+    }
+
+    // The page on screen, as matchRoute reads it: a page the User is going to
+    // waits for the login's check, and has no return path of its own.
+    function getReturnPathSearch() {
+      const { resolvedLocation, location } = router.state;
+      return returnPathSearchSchema.parse(
+        (resolvedLocation ?? location).search,
+      );
+    }
+
     // One User per browser: the shared refresh cookie now belongs to whoever
     // logged in. A User the tab can't confirm is treated as someone else.
     async function followLoginInAnotherTab() {
-      const previousUserId = getLastUserId();
-      const user = await queryClient
-        .fetchQuery({ ...userQueries.current(), staleTime: 0 })
-        .catch(() => undefined);
-      // The session ended meanwhile, and that decides the page and the toast.
-      if (!isLoggedIn()) {
+      const loginCheck = getLoginBeingChecked();
+      if (loginCheck === undefined) {
         return;
       }
-      const isOnLoginPage = router.matchRoute({ to: '/login' }) !== false;
-      if (user !== undefined && user.id === previousUserId) {
-        if (isOnLoginPage) {
-          const { returnPath } = returnPathSearchSchema.parse(
-            router.state.location.search,
-          );
-          await router.navigate({ href: returnPath ?? HOME_PATH });
-        }
+      const user = await fetchUserLoggedInElsewhere(loginCheck).catch(
+        () => undefined,
+      );
+      // A later login, or the end of the session, decides instead.
+      if (getLoginBeingChecked() !== loginCheck) {
         return;
       }
-      markSessionEnded();
-      await router.navigate({
-        href: HOME_PATH,
-        ignoreBlocker: true,
-      });
-      // Everything goes, the User too: a page still on screen asks who is logged
-      // in again, or fails to the error screen, never showing the old data.
-      if (user === undefined) {
-        queryClient.clear();
-        return;
-      }
-      resetOtherQueries();
-      notify.info(`You logged in as ${user.email} in another tab.`);
+      await (user !== undefined && user.id === getLastUserId()
+        ? carryOnAsSameUser(user)
+        : startOverAsAnotherUser(user));
     }
 
-    // Reset, not cleared: the new User's page may be asking already, and a
-    // cleared query would never give it an answer.
-    function resetOtherQueries() {
-      const userQuery = queryClient
-        .getQueryCache()
-        .find({ queryKey: userQueries.current().queryKey });
-      void queryClient.resetQueries({
-        predicate: (query) => query !== userQuery,
-      });
+    async function carryOnAsSameUser(user: User) {
+      showUserIfNoneShown({ queryClient, user });
+      endLoginCheck();
+      if (isOnPage('/login')) {
+        const { returnPath } = getReturnPathSearch();
+        await router.navigate({ href: returnPath ?? HOME_PATH });
+      }
+    }
+
+    async function startOverAsAnotherUser(user: User | undefined) {
+      const isUserDataShown = hasUserData({ queryClient });
+      markSessionEnded();
+      const sessionCount = getEndedSessionCount();
+      setLastUserId(user?.id);
+      if (isUserDataShown) {
+        stopWaitingQueries({ queryClient });
+      } else {
+        // Now rather than below, where home has already asked for its own.
+        startCacheOver({ queryClient, user });
+      }
+      await router.navigate({ href: HOME_PATH, ignoreBlocker: true });
+      // The session ended again meanwhile, and what followed clears the cache.
+      if (getEndedSessionCount() !== sessionCount) {
+        return;
+      }
+      if (isUserDataShown) {
+        forgetLastUser({ queryClient, nextUser: user });
+      }
+      if (user !== undefined) {
+        notify.info(`You logged in as ${user.email} in another tab.`);
+      }
+    }
+
+    // The form goes to its return path itself.
+    function startOverAsUserLoggedInHere() {
+      if (hasUserData({ queryClient })) {
+        markSessionEnded();
+        forgetLastUser({ queryClient });
+      }
     }
 
     const followUpByEvent = {
@@ -95,12 +138,9 @@ export function useFollowSessionEvents({
         sendToLogin({ toast: 'Your session expired. Log in again.' }),
       loggedOutInAnotherTab: () =>
         sendToLogin({ toast: 'You were logged out in another tab.' }),
-      loggedInInAnotherTab: () => {
-        const check = followLoginInAnotherTab();
-        setUserCheck(check);
-        return check;
-      },
-    } satisfies Record<SessionEvent, () => Promise<void>>;
+      loggedInInAnotherTab: followLoginInAnotherTab,
+      loggedInOverAnotherTab: startOverAsUserLoggedInHere,
+    } satisfies Record<SessionEvent, () => Promise<void> | void>;
 
     return subscribeToSessionEvents((event) => {
       void followUpByEvent[event]();

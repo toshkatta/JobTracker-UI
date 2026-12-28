@@ -17,6 +17,10 @@ import {
   USER_EMAIL,
   USER_PASSWORD,
 } from '@/test/logIn.ts';
+import {
+  isAnyoneWaitingForSessionLock,
+  openOtherTab,
+} from '@/test/otherTab.ts';
 import { rateLimits } from '@/test/rateLimit.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { showHeaderControls } from '@/test/viewport.ts';
@@ -337,3 +341,33 @@ it.each(['https://evil.example/', '//evil.example/'])(
     expect(screen.router.state.location.href).toBe('/');
   },
 );
+
+// A refresh finishing after the login would share the last User's token.
+it('waits for a refresh or a logout in another tab before it sends the login', async () => {
+  const otherTab = openOtherTab();
+  let loginCount = 0;
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', ({ response }) => {
+        loginCount += 1;
+        return response(200).json(LOGIN_ANSWER);
+      }),
+      answersCurrentUser,
+    ],
+  });
+  await fillInLoginForm({ screen });
+  const releaseSessionLock = await otherTab.holdSessionLock();
+  const button = screen.getByRole('button', { name: 'Log in' });
+  await button.click();
+
+  await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
+  await expect.element(button).toHaveAttribute('aria-busy', 'true');
+  expect(loginCount).toBe(0);
+  releaseSessionLock();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(loginCount).toBe(1);
+});

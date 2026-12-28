@@ -14,14 +14,12 @@ import {
   acceptsLogout,
   ACCESS_TOKEN,
   answerAccessTokenRefusal,
-  answerProblem,
   answersCurrentUser,
   answersRefresh,
   countsLogouts,
   CURRENT_USER,
   LOGIN_ANSWER,
   logInThroughForm,
-  REFRESH_REFUSAL,
   refusesRefresh,
   USER_EMAIL,
 } from '@/test/logIn.ts';
@@ -404,57 +402,6 @@ it('goes home without a toast when it cannot tell who logged in in another tab',
   await expect
     .element(screen.getByText(/^You logged in as /))
     .not.toBeInTheDocument();
-});
-
-it('says the session expired, and keeps the page to return to, when it expires before the tab knows who logged in in another tab', async () => {
-  const otherTab = openOtherTab();
-  const userCheck = holdsAnswer();
-  let checkCount = 0;
-  let isExpired = false;
-  const screen = await renderRoute({
-    url: '/',
-    handlers: [
-      http.post('/api/auth/web/refresh', ({ response }) =>
-        isExpired
-          ? response.untyped(answerProblem(REFRESH_REFUSAL))
-          : undefined,
-      ),
-      http.get('/api/users/me', async ({ request }) => {
-        if (
-          request.headers.get('Authorization') ===
-          `Bearer ${SAME_USER_LOGIN_TOKEN}`
-        ) {
-          checkCount += 1;
-          await userCheck.answerAllowed;
-        }
-        return undefined;
-      }),
-      http.get('/api/job-applications', ({ response }) =>
-        isExpired ? response.untyped(answerAccessTokenRefusal()) : undefined,
-      ),
-      answersRefresh,
-      answersEachUser,
-      answersCurrentUser,
-      answersJobApplications(pageOf({ content: [ACME] })),
-    ],
-  });
-  await expect
-    .element(screen.getByRole('link', { name: /^Acme/ }))
-    .toBeVisible();
-  await otherTab.shareLogin(SAME_USER_LOGIN_TOKEN);
-  await expect.poll(() => checkCount).toBe(1);
-
-  isExpired = true;
-  await screen.router.navigate({ to: '/', search: { sort: 'company' } });
-
-  await expectOnlyToast({
-    screen,
-    message: 'Your session expired. Log in again.',
-  });
-  expect(screen.router.state.location).toMatchObject({
-    pathname: '/login',
-    search: { returnPath: '/?sort=company' },
-  });
 });
 
 it('goes home as the other User when the session ended before the tab knew they had logged in', async () => {

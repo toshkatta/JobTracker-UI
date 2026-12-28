@@ -15,6 +15,10 @@ import {
   USER_PASSWORD,
 } from '@/test/logIn.ts';
 import {
+  isAnyoneWaitingForSessionLock,
+  openOtherTab,
+} from '@/test/otherTab.ts';
+import {
   rateLimitHeaders,
   rateLimits,
   TOO_MANY_REQUESTS,
@@ -554,4 +558,34 @@ it('is linked from the login page, keeping the return path', async () => {
   expect(screen.router.state.location.href).toBe(
     `/register?returnPath=${encodeURIComponent(returnPath)}`,
   );
+});
+
+it('waits for a refresh or a logout in another tab before it logs the new User in', async () => {
+  const otherTab = openOtherTab();
+  let loginCount = 0;
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      acceptsRegister,
+      http.post('/api/auth/web/login', ({ response }) => {
+        loginCount += 1;
+        return response(200).json(LOGIN_ANSWER);
+      }),
+      answersCurrentUser,
+    ],
+  });
+  await fillInRegisterForm({ screen });
+  const releaseSessionLock = await otherTab.holdSessionLock();
+  const button = screen.getByRole('button', { name: 'Create account' });
+  await button.click();
+
+  await expect.poll(isAnyoneWaitingForSessionLock).toBe(true);
+  await expect.element(button).toHaveAttribute('aria-busy', 'true');
+  expect(loginCount).toBe(0);
+  releaseSessionLock();
+
+  await expect
+    .element(screen.getByRole('banner').getByText(`Signed in as ${USER_EMAIL}`))
+    .toBeVisible();
+  expect(loginCount).toBe(1);
 });

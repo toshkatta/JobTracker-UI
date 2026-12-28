@@ -11,6 +11,7 @@ import type { LoginFormValues } from '../domain/loginForm.ts';
 import { runUnderSessionLock } from './otherTabs.ts';
 import { describeRateLimit, type RateLimited } from './rateLimit.ts';
 import { logOutOfSession, startSession } from './session.ts';
+import { stopWaitingQueries } from './stopWaitingQueries.ts';
 
 export type LoginOutcome =
   | { outcome: 'loggedIn' }
@@ -23,7 +24,12 @@ export function useLogIn() {
   return useMutation({ mutationFn: logIn });
 }
 
-export async function logIn(
+// A refresh finishing after the login would bring back the last User's token.
+export function logIn(credentials: LoginFormValues) {
+  return runUnderSessionLock(() => requestLogin(credentials));
+}
+
+async function requestLogin(
   credentials: LoginFormValues,
 ): Promise<LoginOutcome> {
   // The request rejects only when no answer arrives at all.
@@ -50,7 +56,7 @@ export async function logIn(
 export type LogoutOutcome = 'loggedOut' | 'failed' | 'alreadyLoggingOut';
 
 // Shared, so every logout control shows a logout in progress.
-const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
+export const LOG_OUT_MUTATION_KEY = ['session', 'logOut'] as const;
 
 export function useLogOut() {
   const queryClient = useQueryClient();
@@ -64,6 +70,7 @@ export function useLogOut() {
       if ((await runUnderSessionLock(endSessionOnServer)) === 'failed') {
         return 'failed';
       }
+      stopWaitingQueries({ queryClient });
       // Forced: with the session gone, unsaved changes can't be saved anyway.
       await navigate({ to: '/login', ignoreBlocker: true });
       // After the protected pages are gone, so none refetches what's cleared.
