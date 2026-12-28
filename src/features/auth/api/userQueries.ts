@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/shared/api/client.ts';
 
-import { setLastUserId } from './session.ts';
+import { isLoggedIn, setLastUserId } from './session.ts';
 
 export const userQueries = {
   all: () => ['users'] as const,
@@ -22,6 +22,9 @@ async function fetchCurrentUser() {
       `The current user request failed with status ${response.status}`,
     );
   }
-  setLastUserId({ id: data.id });
+  // Once the session has ended, it may be about a User this tab never showed.
+  if (isLoggedIn()) {
+    setLastUserId({ id: data.id });
+  }
   return data;
 }

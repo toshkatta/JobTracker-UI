@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 
@@ -15,7 +15,9 @@ import { Pagination } from '@/shared/ui/Pagination.tsx';
 import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
 
+import { useIdsOfJobApplicationsBeingDeleted } from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
+import { leaveOutOfListPage } from '../domain/listPage.ts';
 import {
   countMoreFilters,
   FIRST_PAGE,
@@ -49,12 +51,27 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
   const moreFiltersRef = useRef<HTMLButtonElement>(null);
-  const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
+  // The previous view's cards stay, dimmed, until this one's arrive. If this one
+  // fails, its error state replaces them: they belong to another view.
+  const {
+    data: loadedPage,
+    error,
+    isFetching,
+    isPlaceholderData,
+    refetch,
+  } = useQuery({
     ...jobApplicationQueries.list(view),
-    // The previous view's cards stay, dimmed, until this one's arrive. If this
-    // one fails, its error state replaces them: they belong to another view.
-    placeholderData: keepPreviousData,
+    // A new function each render, or the Query library keeps its first result and
+    // a Job Application deleted meanwhile shows again.
+    placeholderData: (previousPage) => previousPage,
   });
+  const idsBeingDeleted = useIdsOfJobApplicationsBeingDeleted();
+  const data = useMemo(
+    () =>
+      loadedPage &&
+      leaveOutOfListPage({ listPage: loadedPage, ids: idsBeingDeleted }),
+    [loadedPage, idsBeingDeleted],
+  );
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
     isFetching,

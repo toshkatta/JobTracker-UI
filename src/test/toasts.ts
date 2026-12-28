@@ -14,6 +14,25 @@ export function getToasts(screen: Screen) {
     .getByRole('listitem');
 }
 
+// Waits for the toast, then long enough for a second one to join it.
+export async function expectOnlyToast({
+  screen,
+  message,
+}: {
+  screen: Screen;
+  message: string;
+}) {
+  await expect
+    .element(getToasts(screen).filter({ hasText: message }))
+    .toBeVisible();
+  await new Promise((resolve) => setTimeout(resolve, TOAST_SETTLE_MS));
+  expect(
+    getToasts(screen)
+      .all()
+      .map((toast) => toast.element().textContent),
+  ).toEqual([message]);
+}
+
 // A toast raised while a modal is open or animating out is held until it has
 // gone, so a check made sooner passes with the toast still on its way.
 export async function expectNoToast(screen: Screen) {

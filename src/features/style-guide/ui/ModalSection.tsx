@@ -52,7 +52,7 @@ export function ModalSection() {
           message="Your changes to this example will be lost."
           cancelLabel="Keep editing"
           confirmLabel="Discard"
-          action={{ kind: 'immediate', run: () => setIsModalOpen(false) }}
+          onConfirm={() => setIsModalOpen(false)}
           onClose={() => setIsConfirming(false)}
         />
       </Modal>

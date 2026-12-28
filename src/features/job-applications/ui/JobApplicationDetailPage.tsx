@@ -14,10 +14,6 @@ import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { SidePanelLayout } from '@/shared/ui/SidePanelLayout.tsx';
 import { StandaloneLink } from '@/shared/ui/StandaloneLink.tsx';
 
-import {
-  isGoneAfterDelete,
-  useDeleteJobApplication,
-} from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
 import { EditJobApplicationAction } from './EditJobApplicationAction.tsx';
@@ -49,15 +45,7 @@ export function JobApplicationDetailPage({
   });
   const [hasNoteSaveFoundItMissing, setHasNoteSaveFoundItMissing] =
     useState(false);
-  // Only a delete confirmed on this visit counts: once the User leaves, an
-  // earlier one's confirmation is gone, so it can't send them to the list.
-  const {
-    mutateAsync: deleteJobApplication,
-    isPending: isBeingDeleted,
-    data: deleteOutcome,
-  } = useDeleteJobApplication();
-  const isDeletedOrBeingDeleted =
-    isBeingDeleted || isGoneAfterDelete(deleteOutcome);
+  const [isDeleteConfirmed, setIsDeleteConfirmed] = useState(false);
   // One condition, so leaving and its toast happen once when several find out.
   useLeaveWhenMissing({
     id,
@@ -65,7 +53,7 @@ export function JobApplicationDetailPage({
       isNotFoundFailure(error) ||
       isNotFoundFailure(notesError) ||
       hasNoteSaveFoundItMissing,
-    isDeletedOrBeingDeleted,
+    isDeleteConfirmed,
   });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
     error,
@@ -93,7 +81,8 @@ export function JobApplicationDetailPage({
                   <EditJobApplicationAction jobApplication={data} />
                   <DeleteJobApplicationAction
                     jobApplication={data}
-                    deleteJobApplication={deleteJobApplication}
+                    isConfirmed={isDeleteConfirmed}
+                    onConfirm={() => setIsDeleteConfirmed(true)}
                   />
                 </>
               }
@@ -123,19 +112,19 @@ export function JobApplicationDetailPage({
 function useLeaveWhenMissing({
   id,
   isMissing,
-  isDeletedOrBeingDeleted,
+  isDeleteConfirmed,
 }: {
   id: string;
   isMissing: boolean;
   // The User's own delete on this page, which leaves for the list with its own
-  // toast.
-  isDeletedOrBeingDeleted: boolean;
+  // toast, whatever its answer.
+  isDeleteConfirmed: boolean;
 }) {
   const leaveMissingJobApplication = useLeaveMissingJobApplication();
 
   useEffect(() => {
-    if (isMissing && !isDeletedOrBeingDeleted) {
+    if (isMissing && !isDeleteConfirmed) {
       void leaveMissingJobApplication(id);
     }
-  }, [isMissing, isDeletedOrBeingDeleted, id, leaveMissingJobApplication]);
+  }, [isMissing, isDeleteConfirmed, id, leaveMissingJobApplication]);
 }

@@ -24,10 +24,12 @@ import {
 } from '@/test/logIn.ts';
 import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
+import { deleteRecruiterNote } from '@/test/noteChanges.ts';
 import {
   answersNotes,
   getNoteItems,
   INTERVIEW_NOTE,
+  NOTE_PATH,
   NOTES_PATH,
   RECRUITER_NOTE,
 } from '@/test/notes.ts';
@@ -765,18 +767,36 @@ it('still holds "Note added" when the discard confirmation closes on top of the 
 });
 
 it('shows the messages held behind the edit modal in the order they were raised', async () => {
-  const otherTab = openOtherTab();
-  const { screen, modal } = await saveNoteBehindEditModal();
+  const added = holdsAnswer();
+  const deleted = holdsAnswer();
+  const { screen, content } = await renderComposer({
+    handlers: [
+      answersNotes([RECRUITER_NOTE]),
+      acceptsNoteOnce(added.answerAllowed),
+      http.delete(NOTE_PATH, async ({ response }) => {
+        await deleted.answerAllowed;
+        return response(204).empty();
+      }),
+    ],
+  });
+  await deleteRecruiterNote(screen);
+  await expect.poll(() => screen.getByRole('dialog').all()).toHaveLength(0);
+  await content.fill(INTERVIEW_NOTE.content);
+  await getAddButton(screen).click();
+  await screen.getByRole('button', { name: 'Edit', exact: true }).click();
+  const modal = screen.getByRole('dialog', { name: 'Edit job application' });
+  await expect.element(modal).toBeVisible();
+  added.allowAnswer();
+  await expect.poll(() => getNoteItems(screen).all().length).toBe(1);
+  deleted.allowAnswer();
   await expectStaysOpen(modal);
   const toasts = getToasts(screen);
   expect(toasts.all()).toHaveLength(0);
 
-  await otherTab.logOut();
+  await modal.getByRole('button', { name: 'Cancel' }).click();
 
   await expect.poll(() => toasts.all().length).toBe(2);
   // The newest is on top of the stack, which lists it first.
-  await expect
-    .element(toasts.nth(0))
-    .toMatchTextContent('You were logged out in another tab.');
+  await expect.element(toasts.nth(0)).toMatchTextContent('Note deleted');
   await expect.element(toasts.nth(1)).toMatchTextContent('Note added');
 });
