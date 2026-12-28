@@ -1,5 +1,10 @@
 import { dismissAllToasts } from '@/shared/ui/notify.ts';
 
+import {
+  endLoginCheck,
+  startLoginCheck,
+  waitForLoginCheck,
+} from './loginCheck.ts';
 import { listenToOtherTabs, tellOtherTabs } from './otherTabs.ts';
 
 // The access token lives only here, in memory (ADR 0002).
@@ -10,7 +15,10 @@ type Session =
   | { status: 'authenticated'; accessToken: string };
 
 export type SessionEvent =
-  'expired' | 'loggedOutInAnotherTab' | 'loggedInInAnotherTab';
+  | 'expired'
+  | 'loggedOutInAnotherTab'
+  | 'loggedInInAnotherTab'
+  | 'loggedInOverAnotherTab';
 
 const LOADING: Session = { status: 'loading' };
 const ANONYMOUS: Session = { status: 'anonymous' };
@@ -19,8 +27,8 @@ let session: Session = LOADING;
 // Kept past a logout, to tell whether a login in another tab is the same User.
 let lastUserId: string | undefined;
 let endedSessionCount = 0;
-// Settles once the tab knows who logged in in another one.
-let userCheck: Promise<void> = Promise.resolve();
+// Logins and ended sessions, in any tab; a refresh keeps the User.
+let userChangeCount = 0;
 const listeners = new Set<() => void>();
 const eventListeners = new Set<(event: SessionEvent) => void>();
 
@@ -56,11 +64,23 @@ export function startSession({
   accessToken: string;
   obtainedBy: 'loggedIn' | 'refreshed';
 }) {
+  const isLogin = obtainedBy === 'loggedIn';
+  const isOverAnotherTab = isLogin && session.status === 'authenticated';
+  if (isLogin) {
+    userChangeCount += 1;
+    setLastUserId(undefined);
+    endLoginCheck();
+  }
   replaceSession({ status: 'authenticated', accessToken });
   tellOtherTabs({ type: obtainedBy, accessToken });
+  // Another tab logged this one in before this form's login was answered.
+  if (isOverAnotherTab) {
+    announceSessionEvent('loggedInOverAnotherTab');
+  }
 }
 
-export function setLastUserId({ id }: { id: string }) {
+// `undefined`: the next login in another tab can't be taken for the same User.
+export function setLastUserId(id: string | undefined) {
   lastUserId = id;
 }
 
@@ -84,19 +104,21 @@ export function expireSession() {
 }
 
 function endSession() {
+  userChangeCount += 1;
   replaceSession(ANONYMOUS);
   markSessionEnded();
 }
 
-// Called alone when another User logs in in another tab: the token here is
-// already theirs, and stays.
+// Called alone when another User has logged in: the token here is already
+// theirs, and stays.
 export function markSessionEnded() {
   endedSessionCount += 1;
+  endLoginCheck();
   dismissAllToasts();
 }
 
-export function setUserCheck(check: Promise<void>) {
-  userCheck = check;
+export function getEndedSessionCount() {
+  return endedSessionCount;
 }
 
 // For a request whose answer only the User who sent it may hear of. Call it on
@@ -104,8 +126,16 @@ export function setUserCheck(check: Promise<void>) {
 export function watchForSessionEnd() {
   const countAtStart = endedSessionCount;
   return async function hasSessionEnded() {
-    await userCheck;
+    await waitForLoginCheck();
     return endedSessionCount !== countAtStart;
+  };
+}
+
+// For an answer about the User, who may no longer be the one it was asked for.
+export function watchForUserChange() {
+  const countAtStart = userChangeCount;
+  return function hasUserChanged() {
+    return userChangeCount !== countAtStart;
   };
 }
 
@@ -115,6 +145,10 @@ listenToOtherTabs((message) => {
     const shouldFollow =
       session.status === 'anonymous' ||
       (session.status === 'authenticated' && message.type === 'loggedIn');
+    if (shouldFollow) {
+      userChangeCount += 1;
+      startLoginCheck({ accessToken: message.accessToken });
+    }
     replaceSession({
       status: 'authenticated',
       accessToken: message.accessToken,
@@ -138,7 +172,7 @@ function announceSessionEvent(event: SessionEvent) {
 // Only for route tests, which share this module's memory.
 export function resetSession() {
   lastUserId = undefined;
-  userCheck = Promise.resolve();
+  endLoginCheck();
   replaceSession(LOADING);
 }
 

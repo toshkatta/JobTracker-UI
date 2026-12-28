@@ -40,3 +40,16 @@ export async function expectNoToast(screen: Screen) {
   await new Promise((resolve) => setTimeout(resolve, TOAST_SETTLE_MS));
   expect(getToasts(screen).all()).toHaveLength(0);
 }
+
+// For a table of cases, some of which show none.
+export async function expectToast({
+  screen,
+  message,
+}: {
+  screen: Screen;
+  message: string | undefined;
+}) {
+  await (message === undefined
+    ? expectNoToast(screen)
+    : expectOnlyToast({ screen, message }));
+}

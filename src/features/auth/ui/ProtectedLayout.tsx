@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 
 import { PageLayout } from '@/shared/ui/PageLayout.tsx';
 
+import { getEndedSessionCount } from '../api/session.ts';
 import { userQueries } from '../api/userQueries.ts';
 import { ProtectedHeader } from './ProtectedHeader.tsx';
 
@@ -13,8 +14,9 @@ export function ProtectedLayout() {
 
   return (
     <PageLayout header={<ProtectedHeader email={user.email} />}>
-      {/* Another User gets fresh pages, never a form the last one half filled. */}
-      <Fragment key={user.id}>
+      {/* A new session gets fresh pages, never a form the last one half filled.
+          The count isn't reactive: replacing the User renders this again. */}
+      <Fragment key={getEndedSessionCount()}>
         <Outlet />
       </Fragment>
     </PageLayout>
