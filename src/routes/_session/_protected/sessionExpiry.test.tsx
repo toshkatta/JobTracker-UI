@@ -4,8 +4,7 @@ import { apiClient } from '@/shared/api/client.ts';
 import { http } from '@/test/http.ts';
 import {
   ACCESS_TOKEN,
-  ACCESS_TOKEN_REFUSAL,
-  accessTokenRefusalHeaders,
+  answerAccessTokenRefusal,
   answersCurrentUser,
   CURRENT_USER,
   LOGIN_ANSWER,
@@ -168,9 +167,7 @@ it('renews once and retries each request once when three requests are refused at
           releaseRefusals();
         }
         await refusalsReleased;
-        return response(401).json(ACCESS_TOKEN_REFUSAL, {
-          headers: accessTokenRefusalHeaders,
-        });
+        return response.untyped(answerAccessTokenRefusal());
       }),
     ],
   });

@@ -24,14 +24,14 @@ export const REFRESH_REFUSAL = {
   detail: 'Invalid refresh token',
 } satisfies components['schemas']['InvalidRefreshCookieProblem'];
 
-export const ACCESS_TOKEN_REFUSAL = {
+const ACCESS_TOKEN_REFUSAL = {
   title: 'Authentication failed',
   status: 401,
   detail: 'Missing, invalid or expired access token',
 } satisfies components['schemas']['UnauthorizedProblem'];
 
 // The API's Bearer challenge, naming the error when a token was sent.
-export const accessTokenRefusalHeaders = {
+const accessTokenRefusalHeaders = {
   ...problemHeaders,
   'WWW-Authenticate':
     'Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Jwt expired at 2026-12-10T09:00:00Z", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"',
@@ -89,9 +89,7 @@ export const answersCurrentUser = http.get(
   ({ request, response }) =>
     request.headers.get('Authorization') === `Bearer ${ACCESS_TOKEN}`
       ? response(200).json(CURRENT_USER)
-      : response(401).json(ACCESS_TOKEN_REFUSAL, {
-          headers: accessTokenRefusalHeaders,
-        }),
+      : response.untyped(answerAccessTokenRefusal()),
 );
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
@@ -121,7 +119,24 @@ export async function logInThroughForm({ screen }: { screen: Screen }) {
   await screen.getByRole('button', { name: 'Log in' }).click();
 }
 
-export function answerProblem(problem: components['schemas']['Problem']) {
+// A missing, invalid or expired token's 401, with the challenge header it needs.
+export function answerAccessTokenRefusal() {
+  return HttpResponse.json(ACCESS_TOKEN_REFUSAL, {
+    status: ACCESS_TOKEN_REFUSAL.status,
+    headers: accessTokenRefusalHeaders,
+  });
+}
+
+// answerAccessTokenRefusal sends the 401 left out here. A `status` typed as
+// `number` isn't checked: declare the problem with `satisfies`.
+type ProblemWithoutChallenge<Problem> = Problem extends { status: 401 }
+  ? | components['schemas']['InvalidCredentialsProblem']
+    | components['schemas']['InvalidRefreshCookieProblem']
+  : Problem;
+
+export function answerProblem<
+  const Problem extends components['schemas']['Problem'],
+>(problem: Problem & ProblemWithoutChallenge<Problem>) {
   return HttpResponse.json(problem, {
     status: problem.status,
     headers: problemHeaders,

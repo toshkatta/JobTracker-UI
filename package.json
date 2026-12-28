@@ -20,6 +20,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
+    "test:on": "node scripts/testOnCommit.js",
     "test:e2e": "playwright test",
     "check:ticket": "node scripts/checkTicketStatus.js",
     "screenshot": "node scripts/screenshot.js",
