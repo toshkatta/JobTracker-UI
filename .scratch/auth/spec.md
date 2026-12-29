@@ -1,6 +1,6 @@
 # Auth
 
-Status: done
+Status: ready-for-agent
 
 ## Problem Statement
 
