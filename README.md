@@ -67,6 +67,7 @@ The API client (`src/shared/api/client.ts`) is typed from `src/shared/api/schema
 | `npm run test:unit`    | Runs only the unit tests                                                          |
 | `npm run test:browser` | Runs only the browser tests                                                       |
 | `npm run test:e2e`     | Runs the end-to-end tests against the running backend (local only, never in CI)   |
+| `npm run wait:checks`  | Waits for CI on the commit checked out; fails unless every check passed           |
 
 ## Tests
 
