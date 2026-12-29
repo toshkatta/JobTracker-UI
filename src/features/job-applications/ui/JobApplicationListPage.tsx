@@ -37,6 +37,7 @@ import { NoMatchingJobApplications } from './NoMatchingJobApplications.tsx';
 import { SearchFilter } from './SearchFilter.tsx';
 import { SortControl } from './SortControl.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
+import { useCreateFormState } from './useCreateFormState.ts';
 import { useSearchDraft } from './useSearchDraft.ts';
 
 const PAGE_TITLE = 'Job applications';
@@ -47,7 +48,7 @@ type JobApplicationListPageProps = {
 
 export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const navigate = useNavigate();
-  const [isCreating, setIsCreating] = useState(false);
+  const createFormState = useCreateFormState();
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
   const moreFiltersRef = useRef<HTMLButtonElement>(null);
@@ -174,7 +175,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             <Button
               variant="primary"
               icon={Plus}
-              onClick={() => setIsCreating(true)}
+              onClick={createFormState.open}
             >
               New job application
             </Button>
@@ -232,7 +233,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           />
         )}
         {hasNoJobApplications && (
-          <NoJobApplications onCreate={() => setIsCreating(true)} />
+          <NoJobApplications onCreate={createFormState.open} />
         )}
         {hasNoMatches && (
           <NoMatchingJobApplications onClearFilters={clearFilters} />
@@ -256,8 +257,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
         )}
       </FilteredContent>
       <CreateJobApplicationModal
-        isOpen={isCreating}
-        onRequestClose={() => setIsCreating(false)}
+        form={createFormState}
         listSearch={listSearch}
       />
       <MoreFiltersModal

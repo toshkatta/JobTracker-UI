@@ -38,5 +38,13 @@ function showHeldToasts() {
 // next User mustn't see.
 export function dismissAllToasts() {
   heldToasts = [];
+  const ids = toast.getToasts().map(({ id }) => id);
   toast.dismiss();
+  // Again: Sonner adds a toast in a timer, so one raised just before this may
+  // not be there yet.
+  setTimeout(() => {
+    ids.forEach((id) => {
+      toast.dismiss(id);
+    });
+  });
 }

@@ -80,7 +80,10 @@ afterEach(async () => {
   localStorage.clear();
   // The session lives in module memory, which every test shares.
   resetSession();
-  // So do the toasts, open or held.
+  // Resetting it releases saves waiting for a login check, which can raise a
+  // toast.
+  await new Promise((resolve) => setTimeout(resolve));
+  // The toasts are shared too, open or held.
   dismissAllToasts();
   worker.resetHandlers();
   const unhandled = unhandledApiRequests.splice(0);

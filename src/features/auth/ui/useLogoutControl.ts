@@ -1,6 +1,7 @@
 import { notify } from '@/shared/ui/notify.ts';
 import { useUnsavedChanges } from '@/shared/ui/unsavedChanges.ts';
 
+import { watchForSessionEnd } from '../api/session.ts';
 import { useSession } from '../api/useSession.ts';
 
 type LogoutControlOptions = {
@@ -14,10 +15,14 @@ export function useLogoutControl({ onFailed }: LogoutControlOptions = {}) {
   const { leavePage } = useUnsavedChanges();
 
   async function tryLogOut() {
+    const hasSessionEnded = watchForSessionEnd();
     const outcome = await logOut();
     if (outcome === 'failed') {
       onFailed?.();
-      notify.error("Couldn't log out. Try again.");
+      // Another tab may have logged out meanwhile.
+      if (!(await hasSessionEnded())) {
+        notify.error("Couldn't log out. Try again.");
+      }
     }
   }
 
