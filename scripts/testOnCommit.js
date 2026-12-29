@@ -13,13 +13,19 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
-const USAGE = `Usage: npm run test:on -- <commit> <file>... [<vitest option>...]
+const USAGE = `Usage: npm run test:on -- <commit> <file>... [--patch <diff>] [<vitest option>...]
 
 Run from the repo's root, where the paths start. Checks <commit> out into a
 temporary folder, copies each <file> there from the working copy, runs those
 that are tests, and lists where each failed one stopped. Name a helper the tests
 need and the commit doesn't have, such as src/test/toasts.ts, beside them.
-Anything from the first argument starting with a dash goes to Vitest:
+--patch <diff> applies a diff to <commit>'s source first, to try a change. The
+named files are copied after it, so the diff can't change those. To make the
+diff, edit a copy of the source file outside the repo, then run this, keeping the
+quotes (a path can contain $):
+  diff -u --label 'a/<path>' --label 'b/<path>' '<path>' <copy> > <diff>
+Apart from --patch, everything from the first argument that starts with a dash
+goes to Vitest:
 -t "<name>", --testTimeout=7000, --silent=false.
 
 Example: npm run test:on -- main src/routes/_session/login.test.tsx --testTimeout=7000`;
@@ -28,7 +34,8 @@ const VITEST_PATH = resolve('node_modules/vitest/vitest.mjs');
 const REPORTER_PATH = resolve('scripts/stoppedAtReporter.js');
 const LOCK_FILE = 'package-lock.json';
 
-const [commit, ...rest] = process.argv.slice(2);
+const { patchPath, otherArguments } = takePatchPath(process.argv.slice(2));
+const [commit, ...rest] = otherArguments;
 const firstOption = rest.findIndex((argument) => argument.startsWith('-'));
 const files = (firstOption === -1 ? rest : rest.slice(0, firstOption)).map(
   (file) => relative(process.cwd(), resolve(file)),
@@ -53,8 +60,13 @@ try {
     );
   }
   symlinkSync(resolve('node_modules'), join(folder, 'node_modules'));
+  if (patchPath !== undefined) {
+    git(['-C', folder, 'apply', resolve(patchPath)]);
+  }
   files.forEach(copyIntoFolder);
-  console.log(`Running on ${git(['log', '-1', '--format=%h %s', commit])}`);
+  console.log(
+    `Running on ${git(['log', '-1', '--format=%h %s', commit])}${patchPath === undefined ? '' : `, with ${patchPath}`}`,
+  );
   process.exitCode = await runTests();
 } finally {
   removeFolder();
@@ -89,6 +101,17 @@ function removeFolder() {
   rmSync(dirname(folder), { recursive: true, force: true });
 }
 
+function takePatchPath(args) {
+  const index = args.indexOf('--patch');
+  return index === -1
+    ? { otherArguments: args }
+    : {
+        // Empty when nothing follows it, which findMistake reports.
+        patchPath: args[index + 1] ?? '',
+        otherArguments: args.toSpliced(index, 2),
+      };
+}
+
 function findMistake() {
   if (commit === undefined || commit.startsWith('-')) {
     return 'Name a commit.';
@@ -98,6 +121,9 @@ function findMistake() {
   }
   if (testFiles.length === 0) {
     return 'Name at least one test file.';
+  }
+  if (patchPath !== undefined && !existsSync(patchPath)) {
+    return `--patch needs a file that exists, not "${patchPath}".`;
   }
   const missingFile = files.find((file) => !existsSync(file));
   return missingFile && `${missingFile} doesn't exist in the working copy.`;
