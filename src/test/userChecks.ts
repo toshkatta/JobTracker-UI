@@ -22,6 +22,8 @@ import { renderRoute } from './renderRoute.tsx';
 
 type Handlers = NonNullable<Parameters<typeof renderRoute>[0]['handlers']>;
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
+// Keyed by token. An answer may be async, so a test can hold a repeat request.
+type CheckAnswers = Record<string, () => Response | Promise<Response>>;
 
 export const LOGGED_OUT_MESSAGE = 'You were logged out in another tab.';
 export const OTHER_USER_MESSAGE = `You logged in as ${OTHER_USER.email} in another tab.`;
@@ -58,7 +60,7 @@ export function getSignedInAs({
 export function openTabWithHeldChecks({
   checkAnswers = {},
 }: {
-  checkAnswers?: Record<string, () => Response>;
+  checkAnswers?: CheckAnswers;
 } = {}) {
   const otherTab = openOtherTab();
   const api = recordsRequests();
@@ -85,7 +87,7 @@ export async function renderWithHeldChecks({
 }: {
   url?: string;
   handlers?: Handlers;
-  checkAnswers?: Record<string, () => Response>;
+  checkAnswers?: CheckAnswers;
 } = {}) {
   const heldTab = openTabWithHeldChecks({ checkAnswers });
   const screen = await renderRoute({
@@ -107,7 +109,7 @@ export async function renderWithHeldChecks({
 type SentRequest = { request: string; token: string | undefined };
 
 // Holds the answers to who the User of each of these tokens is, one by one.
-function holdsUserChecks(answers: Record<string, () => Response>) {
+function holdsUserChecks(answers: CheckAnswers) {
   const checks = new Map(
     Object.entries(answers).map(([token, answer]) => [
       `Bearer ${token}`,
@@ -128,7 +130,7 @@ function holdsUserChecks(answers: Record<string, () => Response>) {
     }
     check.requestCount += 1;
     await check.answerAllowed;
-    return response.untyped(check.answer());
+    return response.untyped(await check.answer());
   });
   return {
     handler,

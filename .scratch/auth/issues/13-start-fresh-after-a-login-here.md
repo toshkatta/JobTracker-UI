@@ -4,7 +4,7 @@
 
 **Blocked by:** nothing
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What happens today
 
@@ -51,12 +51,12 @@ Tried in a throwaway version in which `startOverAsUserLoggedInHere` always calls
 
 ## Acceptance criteria
 
-- [ ] After a login in this tab, by the form or after registering, nothing loaded with another **User**'s token shows, also when it is answered after the login, and also when the tab never learned who that **User** was. No toast about that **User**'s data stays
-- [ ] The new **User** is asked for as soon as the login is answered, and their email and page show while a request about the other **User** is still unanswered. That request's answer or failure, whenever it arrives, changes nothing on screen
-- [ ] The page on screen asks for its data with the new **User**'s token. A 404, a 5xx, no answer, and a failed request for the new **User** end as decisions 3 and 4 say
-- [ ] A logout or a login in another tab, or the session expiring, before the new **User** is known ends as decision 5 says
-- [ ] The parent spec's "Single refresh across requests and tabs" says that a login in this tab drops what was loaded for another **User**, known or not
-- [ ] Route-level browser tests (MSW), next to those in `logInDuringCheck.test.tsx`, follow the steps above, with `holdSessionLock` holding the form's login, the check answered with a 500 and the second request held. They cover:
+- [x] After a login in this tab, by the form or after registering, nothing loaded with another **User**'s token shows, also when it is answered after the login, and also when the tab never learned who that **User** was. No toast about that **User**'s data stays
+- [x] The new **User** is asked for as soon as the login is answered, and their email and page show while a request about the other **User** is still unanswered. That request's answer or failure, whenever it arrives, changes nothing on screen
+- [x] The page on screen asks for its data with the new **User**'s token. A 404, a 5xx, no answer, and a failed request for the new **User** end as decisions 3 and 4 say
+- [x] A logout or a login in another tab, or the session expiring, before the new **User** is known ends as decision 5 says
+- [x] The parent spec's "Single refresh across requests and tabs" says that a login in this tab drops what was loaded for another **User**, known or not
+- [x] Route-level browser tests (MSW), next to those in `logInDuringCheck.test.tsx`, follow the steps above, with `holdSessionLock` holding the form's login, the check answered with a 500 and the second request held. They cover:
   - the **Job Application** answered before the form's login, and after it: never shown to the second **User**, and asked for with their token (both fail on today's code)
   - the same after registering, with step 4 three pages back (fails on today's code)
   - the second **User**'s email showing while the second request is held, with the tab left on home (fails on today's code), and still showing once that request is answered, and once it fails
@@ -68,3 +68,5 @@ Tried in a throwaway version in which `startOverAsUserLoggedInHere` always calls
 
 - Found while planning what comes after `notes/11`. Offered as a small ticket, the **User** answered "go with your recommendations, and write the auth ticket too".
 - The review of the ticket found that it didn't say what happens to toasts, or while the new **User** is being asked for. Both follow rules already written, so the **User** wasn't asked. The cases it named were then run, on `main` and on the throwaway version.
+- Compared with the written rules before coding: no conflicts.
+- The tests are in a file of their own, `logInOverUnknownUser.test.tsx`, beside `logInDuringCheck.test.tsx`: they share the setup of the steps above. Run on `70bfb74`, 10 of the 15 failed, each at the assertion for its own behaviour. The 5 that passed there end the same way on it: a 500 for the second **User**, a logout in another tab, the session expiring, a third **User**'s login, and a login here while the app's error screen shows because the first **User** couldn't be loaded. The review asked for that last one; the ticket doesn't list it.

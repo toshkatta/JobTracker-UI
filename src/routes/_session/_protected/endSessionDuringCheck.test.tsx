@@ -5,10 +5,9 @@ import { http } from '@/test/http.ts';
 import {
   acceptsLogout,
   answerAccessTokenRefusal,
-  answerProblem,
   answersRefresh,
   CURRENT_USER,
-  REFRESH_REFUSAL,
+  refusesLaterRefreshes,
   USER_EMAIL,
 } from '@/test/logIn.ts';
 import { OTHER_USER_TOKEN, SAME_USER_LOGIN_TOKEN } from '@/test/otherUser.ts';
@@ -75,17 +74,6 @@ const formPages = [
 
 function getLoginHeading(screen: Screen) {
   return screen.getByRole('heading', { level: 1, name: 'Log in' });
-}
-
-// Every refresh but the start-up's is refused, as once the cookie is no good.
-function refusesLaterRefreshes() {
-  let refreshCount = 0;
-  return http.post('/api/auth/web/refresh', ({ response }) => {
-    refreshCount += 1;
-    return refreshCount === 1
-      ? undefined
-      : response.untyped(answerProblem(REFRESH_REFUSAL));
-  });
 }
 
 it.for(sessionEndsAfterLogins)(

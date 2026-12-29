@@ -69,6 +69,17 @@ export const refusesRefresh = http.post(
     response(401).json(REFRESH_REFUSAL, { headers: problemHeaders }),
 );
 
+// Every refresh but the start-up's is refused, as once the cookie is no good.
+export function refusesLaterRefreshes() {
+  let refreshCount = 0;
+  return http.post('/api/auth/web/refresh', ({ response }) => {
+    refreshCount += 1;
+    return refreshCount === 1
+      ? undefined
+      : response.untyped(answerProblem(REFRESH_REFUSAL));
+  });
+}
+
 // The backend answers every logout with 204.
 export const acceptsLogout = http.post('/api/auth/web/logout', ({ response }) =>
   response(204).empty(),

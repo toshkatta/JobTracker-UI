@@ -127,9 +127,12 @@ export function useFollowSessionEvents({
 
     // The form goes to its return path itself.
     function startOverAsUserLoggedInHere() {
+      markSessionEnded();
       if (hasUserData({ queryClient })) {
-        markSessionEnded();
         forgetLastUser({ queryClient });
+      } else {
+        // A page may have loaded data before the tab knew whose login it had.
+        startCacheOver({ queryClient, user: undefined });
       }
     }
 
