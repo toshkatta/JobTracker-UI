@@ -244,7 +244,7 @@ it.for([
   {
     failure: 'no answer',
     answer: () => HttpResponse.error(),
-    message: "Can't reach the server. Check your connection.",
+    message: "Couldn't update the note. Check your connection.",
   },
 ])(
   'changes the flag back, with a message, when saving it gets $failure',

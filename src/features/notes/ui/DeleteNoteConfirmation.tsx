@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 
+import { watchForSessionEnd } from '@/features/auth/index.ts';
 import { Confirmation } from '@/shared/ui/Confirmation.tsx';
-import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { notify } from '@/shared/ui/notify.ts';
 
 import { useDeleteNote, type DeleteNoteOutcome } from '../api/noteMutations.ts';
@@ -31,16 +31,20 @@ export function DeleteNoteConfirmation({
     noteNotFound: notifyNoteMissing,
     // Its page leaves once the reloaded Notes aren't found either.
     jobApplicationNotFound: () => {},
-    unreachable: () => notify.error(CANT_REACH_SERVER),
+    unreachable: () =>
+      notify.error("Couldn't delete the note. Check your connection."),
     failed: () => notify.error("Couldn't delete the note. Try again."),
   } satisfies Record<DeleteNoteOutcome, () => void>;
 
-  // Goes on when the User leaves the page, so a failure is never silent.
+  // Goes on when the User leaves the page, so they can still hear of a failure.
   async function deleteNote() {
+    const hasSessionEnded = watchForSessionEnd();
     const outcome = await mutateAsync(note).catch(
       (): DeleteNoteOutcome => 'failed',
     );
-    followUps[outcome]();
+    if (!(await hasSessionEnded())) {
+      followUps[outcome]();
+    }
   }
 
   return (
