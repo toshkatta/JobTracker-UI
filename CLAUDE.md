@@ -1,5 +1,7 @@
 # JobTracker-UI
 
+When you read a doc this file points to, give it a call of its own: several in one call go over the output limit. When an output is still cut to a preview, read the rest before acting or recommending.
+
 ## UI behaviour
 
 Building or changing a modal, form, field, toast, loading state, or what a route does on an unknown URL or an error: follow `docs/ui-behaviour.md`.
