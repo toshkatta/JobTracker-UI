@@ -4,7 +4,7 @@
 
 **Blocked by:** nothing
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What happens today
 
@@ -72,14 +72,14 @@ The existing tests for creating, editing and logging out passed on it. In one of
 
 ## Acceptance criteria
 
-- [ ] Once a session has ended, by "Log out", expiry, or a logout or another **User**'s login in another tab, no toast about a save made in it shows, and the tab neither opens that **Job Application** nor leaves for the list because of it. This also holds when the session ends while the modal closes or the next page loads
-- [ ] The same holds for the toast about a **Job Application** found gone by a request on its page, and for "Couldn't log out. Try again."
-- [ ] After a login in another tab, what follows a save comes once the tab knows it was the same **User**, and never when it was another one or the tab can't find out. Meanwhile a modal whose save has gone through, or found its record gone, stays open and loading, one whose save failed shows its error, and a page that found its **Job Application** gone has already left for the list
-- [ ] "Edit" and "New job application" open their modal as soon as the last one has closed, also while the tab is finding out who logged in. While a new **Job Application**'s page is opening, "New job application" doesn't open a form
-- [ ] A second "New job application" form, unchanged, filled in or being saved, isn't closed or asked about when the first save goes on. "Added …" for the first shows once the form has closed
-- [ ] A toast raised right before a session ends isn't on screen afterwards, and the tests' clean-up leaves no toast for the next test
-- [ ] The rules and specs under "Rules this changes" say so
-- [ ] Route-level browser tests (MSW), with `renderWithHeldChecks`. Unless noted, each fails on today's code:
+- [x] Once a session has ended, by "Log out", expiry, or a logout or another **User**'s login in another tab, no toast about a save made in it shows, and the tab neither opens that **Job Application** nor leaves for the list because of it. This also holds when the session ends while the modal closes or the next page loads
+- [x] The same holds for the toast about a **Job Application** found gone by a request on its page, and for "Couldn't log out. Try again."
+- [x] After a login in another tab, what follows a save comes once the tab knows it was the same **User**, and never when it was another one or the tab can't find out. Meanwhile a modal whose save has gone through, or found its record gone, stays open and loading, one whose save failed shows its error, and a page that found its **Job Application** gone has already left for the list
+- [x] "Edit" and "New job application" open their modal as soon as the last one has closed, also while the tab is finding out who logged in. While a new **Job Application**'s page is opening, "New job application" doesn't open a form
+- [x] A second "New job application" form, unchanged, filled in or being saved, isn't closed or asked about when the first save goes on. "Added …" for the first shows once the form has closed
+- [x] A toast raised right before a session ends isn't on screen afterwards, and the tests' clean-up leaves no toast for the next test
+- [x] The rules and specs under "Rules this changes" say so
+- [x] Route-level browser tests (MSW), with `renderWithHeldChecks`. Unless noted, each fails on today's code:
   - the session ends while the modal closes, held there with `holdClosing`. By a logout in another tab: a **Job Application** edited, created, and found gone by its edit; a **Note** edited, and found gone. By another **User**'s login: a **Job Application** edited and created. By "Log out" pressed before the modal opened: one edited. By expiry: one edited, where `switchBackToTab()` makes the page ask for its detail again, answered with a 401 and a refused refresh
   - a **Job Application** created, with its detail held, and a logout in another tab before it is answered
   - a new **Note**, and the page's **Notes** asked again with `switchBackToTab()`, that find the **Job Application** gone. For the **Note**, the logout comes as the page starts to leave. For the **Notes**, with a login check held, the page has left for the list before the check is answered, and the toast comes after
@@ -95,3 +95,6 @@ The existing tests for creating, editing and logging out passed on it. In one of
 - The ticket's review found the page of a new **Job Application** loading, the failed "Log out", the login check that fails, and the two buttons that did nothing on the first trial versions. Each was then run, and is above.
 - Decisions 5 to 7 were open questions, each with this recommendation. Asked "Are you happy with my recommendation on all three?", the **User** answered "yes".
 - The review of the answers asked what "New job application" does while the new page opens. Run, it showed that decision 4, as first written, would lose a half-filled form, so it now keeps today's behaviour there.
+- Compared with the written rules before coding: no conflicts beyond "Rules this changes". Opened: `docs/ui-behaviour.md` (Modals, Forms, Notifications, Loading), `CODING_STANDARDS.md` (all), the parent spec (Implementation and Testing Decisions), the notes spec (the same), the auth spec ("Single refresh across requests and tabs", "Ending a session"), the design spec (its lines on modals, toasts, buttons and loading), ADR 0001 to 0004 (0001 and 0002 apply) and the glossary.
+- The test that failed once on the trial version: a save still waiting for a login check goes on when the clean-up resets the session, and raised its toast after the clean-up had dismissed them all. Sonner then replays it to the next test. Seen again while building, and the clean-up now lets it finish first. Separately, a dismissal that only happens in a timer would leave a toast to be replayed too, so toasts are dismissed at once and again in a timer.
+- "Note saved" and the end of the session aren't repeated, though the criterion says so: `delayTimers` makes Sonner's timer late, so today's code fails every time on one try. The **User** agreed to the late timer instead of repeating the test (2026-12-29).

@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react';
 
+import { watchForSessionEnd } from '@/features/auth/index.ts';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
 import { FormModal } from '@/shared/ui/FormModal.tsx';
 import { notify } from '@/shared/ui/notify.ts';
@@ -56,8 +57,29 @@ function EditNoteForm({
     defaultValues: { content: note.content, important: note.important },
   });
 
-  function closeThen(followUp: () => void) {
-    setAfterClose(() => followUp);
+  const followUps = {
+    saved: () => notify.success('Note saved'),
+    noteNotFound: () => {
+      if (!hasFlagFoundNoteMissing(note.id)) {
+        notifyNoteMissing();
+      }
+    },
+    jobApplicationNotFound: onJobApplicationMissing,
+  } satisfies Partial<Record<SaveNoteOutcome['outcome'], () => void>>;
+
+  function closeThen({
+    followUp,
+    hasSessionEnded,
+  }: {
+    followUp: () => void;
+    hasSessionEnded: () => Promise<boolean>;
+  }) {
+    setAfterClose(() => async () => {
+      // Again: it can end while the modal animates out.
+      if (!(await hasSessionEnded())) {
+        followUp();
+      }
+    });
     // At once, so another Note's Edit works while this modal animates out.
     onClose();
   }
@@ -68,27 +90,22 @@ function EditNoteForm({
       onClose();
       return;
     }
+    const hasSessionEnded = watchForSessionEnd();
     // A request that throws, rather than answering, can be tried again.
     const result = await mutateAsync({ note, request }).catch(
       (): SaveNoteOutcome => ({ outcome: 'failed' }),
     );
-    if (result.outcome === 'saved') {
-      closeThen(() => notify.success('Note saved'));
+    if (
+      result.outcome === 'rejected' ||
+      result.outcome === 'unreachable' ||
+      result.outcome === 'failed'
+    ) {
+      showFailure(result);
       return;
     }
-    if (result.outcome === 'noteNotFound') {
-      closeThen(() => {
-        if (!hasFlagFoundNoteMissing(note.id)) {
-          notifyNoteMissing();
-        }
-      });
-      return;
+    if (!(await hasSessionEnded())) {
+      closeThen({ followUp: followUps[result.outcome], hasSessionEnded });
     }
-    if (result.outcome === 'jobApplicationNotFound') {
-      closeThen(onJobApplicationMissing);
-      return;
-    }
-    showFailure(result);
   }
 
   return (

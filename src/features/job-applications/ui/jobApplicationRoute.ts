@@ -59,21 +59,14 @@ function redirectFromMissingJobApplication({
   queryClient,
   id,
 }: JobApplicationRouteContext) {
-  forgetMissingJobApplication({ queryClient, id });
+  removeJobApplicationQueries({ queryClient, id });
+  notifyJobApplicationMissing();
   // A redirect replaces the URL and passes any blocker: a forced navigation.
   return redirect({ to: '/' });
 }
 
 // The API answers another User's Job Application with 404 too, so the toast
 // never says "not yours".
-export function forgetMissingJobApplication({
-  queryClient,
-  id,
-}: JobApplicationRouteContext) {
-  removeJobApplicationQueries({ queryClient, id });
-  notifyJobApplicationMissing();
-}
-
 export function notifyJobApplicationMissing() {
   notify.info("Couldn't find that job application. It may have been deleted.");
 }

@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm, type Resolver } from 'react-hook-form';
 
+import { watchForSessionEnd } from '@/features/auth/index.ts';
 import {
   mapProblemToFormErrors,
   type Problem,
@@ -24,10 +25,11 @@ import {
 import { statusBadges } from '../domain/statusBadges.ts';
 import { SalaryField } from './SalaryField.tsx';
 
-// What saving ended with. Done: the modal closes, then `afterClose` runs.
-// Otherwise it stays open, with the errors shown, for another try.
+// Done: the modal closes, then `afterClose` runs, unless the session has ended.
+// Unchanged: it only closes. After a failure it stays open for another try.
 export type FormSaveResult =
   | { outcome: 'done'; afterClose: () => void }
+  | { outcome: 'unchanged' }
   | { outcome: 'rejected'; problem: Problem }
   | { outcome: 'unreachable' }
   | { outcome: 'failed' };
@@ -104,14 +106,21 @@ function JobApplicationForm({
   } = useForm({ resolver: resolveAtSubmit, defaultValues });
 
   async function saveJobApplication(request: JobApplicationRequest) {
+    const hasSessionEnded = watchForSessionEnd();
     // A request that throws, rather than answering, can be tried again.
     const result = await save({ request, hasUnsavedChanges: isDirty }).catch(
       (): FormSaveResult => ({
         outcome: 'failed',
       }),
     );
+    if (result.outcome === 'unchanged') {
+      onRequestClose();
+      return;
+    }
     if (result.outcome === 'done') {
-      setAfterClose(() => result.afterClose);
+      if (!(await hasSessionEnded())) {
+        closeThen({ followUp: result.afterClose, hasSessionEnded });
+      }
       return;
     }
     if (result.outcome === 'rejected') {
@@ -119,6 +128,24 @@ function JobApplicationForm({
       return;
     }
     setError('root', { message: failureMessages[result.outcome] });
+  }
+
+  function closeThen({
+    followUp,
+    hasSessionEnded,
+  }: {
+    followUp: () => void;
+    hasSessionEnded: () => Promise<boolean>;
+  }) {
+    setAfterClose(() => async () => {
+      // Only now: the opener has the focus back while the modal animates out, and
+      // a second press of Enter would open the form again.
+      onRequestClose();
+      // Again: the session can end while the modal animates out.
+      if (!(await hasSessionEnded())) {
+        followUp();
+      }
+    });
   }
 
   // A 400 that names no field the form has, such as a value the API couldn't

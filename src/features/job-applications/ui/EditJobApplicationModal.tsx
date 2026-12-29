@@ -17,7 +17,6 @@ type EditJobApplicationModalProps = {
   isOpen: boolean;
   // The whole record: the API replaces every field.
   jobApplication: JobApplication;
-  // Asked to close, or closed after saving.
   onClose: () => void;
 };
 
@@ -30,7 +29,6 @@ export function EditJobApplicationModal({
   const leaveMissingJobApplication = useLeaveMissingJobApplication();
 
   function showSaved({ company, position }: JobApplication) {
-    onClose();
     notify.success(`Saved changes to ${position} at ${company}`);
   }
 
@@ -40,7 +38,7 @@ export function EditJobApplicationModal({
   }: FormSubmission): Promise<FormSaveResult> {
     // The API moves Last Updated on every save, even an unchanged one.
     if (!hasUnsavedChanges) {
-      return { outcome: 'done', afterClose: onClose };
+      return { outcome: 'unchanged' };
     }
     const { id } = jobApplication;
     const result = await mutateAsync({
