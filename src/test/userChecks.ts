@@ -23,6 +23,7 @@ import { renderRoute } from './renderRoute.tsx';
 type Handlers = NonNullable<Parameters<typeof renderRoute>[0]['handlers']>;
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
+export const LOGGED_OUT_MESSAGE = 'You were logged out in another tab.';
 export const OTHER_USER_MESSAGE = `You logged in as ${OTHER_USER.email} in another tab.`;
 
 // Whose the two logins from another tab are, unless a test answers otherwise.

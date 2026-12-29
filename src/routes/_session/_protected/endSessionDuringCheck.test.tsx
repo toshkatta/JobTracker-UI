@@ -16,6 +16,7 @@ import { renderRoute } from '@/test/renderRoute.tsx';
 import { expectOnlyToast, expectToast } from '@/test/toasts.ts';
 import {
   getSignedInAs,
+  LOGGED_OUT_MESSAGE,
   openTabWithHeldChecks,
   OTHER_USER_MESSAGE,
   renderWithHeldChecks,
@@ -32,7 +33,6 @@ type HeldTab = Awaited<ReturnType<typeof renderWithHeldChecks>>;
 
 const RETURN_PATH = '/?status=interview';
 const RETURN_PATH_SEARCH = `returnPath=${encodeURIComponent(RETURN_PATH)}`;
-const LOGGED_OUT_MESSAGE = 'You were logged out in another tab.';
 const EXPIRED_MESSAGE = 'Your session expired. Log in again.';
 
 const sessionEnds = [

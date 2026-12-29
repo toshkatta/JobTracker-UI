@@ -320,7 +320,7 @@ it.for([
   {
     failure: 'no answer',
     answer: () => HttpResponse.error(),
-    message: "Can't reach the server. Check your connection.",
+    message: "Couldn't delete the note. Check your connection.",
   },
 ])(
   'shows the Note in its place again, with a message, when deleting it gets $failure',

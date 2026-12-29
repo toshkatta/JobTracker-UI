@@ -38,6 +38,7 @@ import {
 } from '@/test/otherUser.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { expectNoToast, expectOnlyToast, getToasts } from '@/test/toasts.ts';
+import { LOGGED_OUT_MESSAGE } from '@/test/userChecks.ts';
 import { showHeaderControls } from '@/test/viewport.ts';
 
 beforeEach(showHeaderControls);
@@ -47,8 +48,6 @@ type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
 // Twice the time a dismissed toast takes to go.
 const TOAST_LEAVING_MS = 400;
-
-const LOGGED_OUT_MESSAGE = 'You were logged out in another tab.';
 
 const deleteAnswers = [
   {

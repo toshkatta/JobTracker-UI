@@ -1,5 +1,6 @@
 import type { SubmitEvent } from 'react';
 
+import { watchForSessionEnd } from '@/features/auth/index.ts';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
@@ -43,9 +44,10 @@ export function NoteComposer({
   });
 
   async function submitNote(event: SubmitEvent<HTMLFormElement>) {
+    const hasSessionEnded = watchForSessionEnd();
     let isAdded = false;
     await handleSubmit(async (request) => {
-      isAdded = await addNote(request);
+      isAdded = await addNote({ request, hasSessionEnded });
     })(event);
     // Only once the submit has settled, which would otherwise mark the empty
     // form submitted, and so validate the next Note while it's being typed.
@@ -53,11 +55,19 @@ export function NoteComposer({
       // First: a reset form can't find its fields until it renders again.
       setFocus('content');
       reset();
-      notify.success('Note added');
+      if (!(await hasSessionEnded())) {
+        notify.success('Note added');
+      }
     }
   }
 
-  async function addNote(request: NoteRequest) {
+  async function addNote({
+    request,
+    hasSessionEnded,
+  }: {
+    request: NoteRequest;
+    hasSessionEnded: () => Promise<boolean>;
+  }) {
     // A request that throws, rather than answering, can be tried again.
     const result = await mutateAsync({ jobApplicationId, request }).catch(
       (): AddNoteOutcome => ({ outcome: 'failed' }),
@@ -66,7 +76,9 @@ export function NoteComposer({
       return true;
     }
     if (result.outcome === 'jobApplicationNotFound') {
-      onJobApplicationMissing();
+      if (!(await hasSessionEnded())) {
+        onJobApplicationMissing();
+      }
       return false;
     }
     showFailure(result);
