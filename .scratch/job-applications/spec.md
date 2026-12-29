@@ -1,6 +1,6 @@
 # Job applications
 
-Status: done
+Status: ready-for-agent
 
 ## Problem Statement
 
