@@ -50,7 +50,7 @@ it('unfolds a new Note into the list, and moves no other', async () => {
     .toEqual([
       {
         text: expect.stringContaining(INTERVIEW_NOTE.content),
-        motions: ['fade', 'fold'],
+        motions: ['fade', 'fold', 'slide'],
       },
     ]);
 });
@@ -67,7 +67,7 @@ it('folds a deleted Note away, then takes it off the page', async () => {
     .toEqual([
       {
         text: expect.stringContaining(RECRUITER_NOTE.content),
-        motions: ['fade', 'fold'],
+        motions: ['fade', 'fold', 'slide'],
       },
     ]);
   await expect

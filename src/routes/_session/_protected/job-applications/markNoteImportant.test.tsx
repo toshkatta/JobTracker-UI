@@ -609,7 +609,7 @@ it('fades and scales the badge out, and each new icon in, when the flag changes'
   const screen = await renderAcmeNotes({ handlers: [handler] });
   const note = getNote({ screen, content: INTERVIEW_NOTE.content });
   const animations = recordAnimations(note);
-  const badge = { text: 'Important', motions: ['fade', 'scale'] };
+  const badge = { text: 'Important', motions: ['fade', 'scale', 'slide'] };
   const icon = { text: '', motions: ['fade', 'scale'] };
 
   await getUnflagButton(note).click();

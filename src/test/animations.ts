@@ -1,9 +1,11 @@
 import { expect, onTestFinished, vi } from 'vitest';
 import type { Locator } from 'vitest/browser';
 
-// What a User sees move, whatever CSS properties do it.
-const MOTIONS: Record<string, 'fade' | 'fold' | 'scale'> = {
+// What each property's animation looks like. A margin slides what is below, if
+// anything there has to move.
+const MOTIONS: Record<string, 'fade' | 'fold' | 'scale' | 'slide'> = {
   gridTemplateRows: 'fold',
+  marginBottom: 'slide',
   opacity: 'fade',
   transform: 'scale',
 };
