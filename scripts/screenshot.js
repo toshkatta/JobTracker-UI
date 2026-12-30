@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -83,6 +83,9 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           instead of failing.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
+  --text-size <px>        The browser's text size (default 16), as a User who
+                          needs larger text sets it: what wraps, is cut off or
+                          runs off the page then.
   --side-by-side          Save one image with the light theme on the left and
                           the dark one on the right, instead of two.
   --help                  Print this.
@@ -142,6 +145,7 @@ const { values, positionals, tokens } = parseArgs({
     'reduced-motion': { type: 'boolean', default: false },
     'allow-crash': { type: 'boolean', default: false },
     width: { type: 'string' },
+    'text-size': { type: 'string' },
     'side-by-side': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
@@ -163,6 +167,7 @@ const steps = tokens
   .filter(({ kind, name }) => kind === 'option' && name in STEP_READERS)
   .map(({ name, value }) => ({ kind: name, ...STEP_READERS[name](value) }));
 const viewport = readViewport(values.width);
+const textSize = readTextSize(values['text-size']);
 // Who --login or --demo logs in as; undefined for a logged-out capture.
 const account = values.demo
   ? DEMO_ACCOUNT
@@ -191,6 +196,7 @@ if (
   newValues.includes(null) ||
   fills.includes(null) ||
   viewport === null ||
+  textSize === null ||
   [
     values.hold,
     values.fail,
@@ -270,6 +276,15 @@ function readViewport(width) {
   return /^[1-9][0-9]*$/.test(width)
     ? { ...DEFAULT_VIEWPORT, width: Number(width) }
     : null;
+}
+
+// The pixels from `--text-size 20`; undefined for the browser's own size, null
+// when it isn't a whole number of pixels.
+function readTextSize(size) {
+  if (size === undefined) {
+    return undefined;
+  }
+  return /^[1-9][0-9]*$/.test(size) ? Number(size) : null;
 }
 
 // The label and value from `Email=dev@example.com`; null when there is no
@@ -946,6 +961,13 @@ try {
       viewport,
     });
     const page = await context.newPage();
+    if (textSize !== undefined) {
+      // The browser's own setting, which breakpoints in rem follow too.
+      const session = await context.newCDPSession(page);
+      await session.send('Page.setFontSizes', {
+        fontSizes: { standard: textSize },
+      });
+    }
     // Checked after a failure too: a crash is the reason for whatever failed.
     const capture = await capturePage({ page, theme }).finally(() =>
       checkNotCrashed({ page, theme }),
