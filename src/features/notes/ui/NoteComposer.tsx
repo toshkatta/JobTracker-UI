@@ -18,13 +18,15 @@ import { useNoteForm } from './useNoteForm.ts';
 type NoteComposerProps = {
   jobApplicationId: string;
   onJobApplicationMissing: () => void;
+  onNoteChangeSettled: () => void;
 };
 
 export function NoteComposer({
   jobApplicationId,
   onJobApplicationMissing,
+  onNoteChangeSettled,
 }: NoteComposerProps) {
-  const { mutateAsync } = useAddNote();
+  const { mutateAsync } = useAddNote({ onSettled: onNoteChangeSettled });
   const {
     form: {
       register,

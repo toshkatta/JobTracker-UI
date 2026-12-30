@@ -68,6 +68,30 @@ function getRightEdges(card: Locator) {
   );
 }
 
+// One pixel apart, so the flag comes to every place a line can break.
+const HEADING_WIDTHS = Array.from({ length: 160 }, (_, index) => 80 + index);
+
+function isBesideLastLetter({
+  heading,
+  flag,
+}: {
+  heading: Element;
+  flag: Element;
+}) {
+  const letters = document.createRange();
+  letters.selectNodeContents(heading);
+  letters.setEndBefore(flag);
+  const lastLine = [...letters.getClientRects()].at(-1);
+  const { left, right, top, bottom } = flag.getBoundingClientRect();
+  return (
+    lastLine !== undefined &&
+    top >= lastLine.top &&
+    bottom <= lastLine.bottom &&
+    left >= lastLine.right &&
+    right <= heading.getBoundingClientRect().right
+  );
+}
+
 it('shows each detail at the same height across a row, with or without a salary and when a position wraps', async () => {
   const cards = await renderCards({
     width: THREE_COLUMNS_WIDTH,
@@ -177,3 +201,33 @@ it('keeps the height of the cards when they take the place of their skeletons', 
   await expect.element(list.getByRole('heading').first()).toBeVisible();
   expect(getHeight(list)).toBe(skeletonsHeight);
 });
+
+it.for([
+  {
+    name: 'several words',
+    company: 'Globex Corporation of Greater Cypress Creek',
+  },
+  {
+    name: 'one word longer than the card',
+    company: 'Wolfeschlegelsteinhausenbergerdorff'.repeat(2),
+  },
+])(
+  "keeps the flag beside the last letter of a company whose name is $name, at every width of the card's heading",
+  async ({ company }) => {
+    const cards = await renderCards({
+      width: PHONE_WIDTH,
+      jobApplications: [{ ...ACME, company, hasImportantNote: true }],
+    });
+    const heading = cards.first().getByRole('heading').element();
+    const flag = cards.first().getByRole('img', {
+      name: 'Has an important note',
+    });
+
+    const misplacedAt = HEADING_WIDTHS.filter((width) => {
+      heading.setAttribute('style', `inline-size: ${width}px`);
+      return !isBesideLastLetter({ heading, flag: flag.element() });
+    });
+
+    expect(misplacedAt).toEqual([]);
+  },
+);

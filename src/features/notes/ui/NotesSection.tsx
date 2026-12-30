@@ -27,11 +27,14 @@ type NotesSectionProps = {
   // Saving a Note, new or edited, found the Job Application gone; the page
   // itself watches the list request for that.
   onJobApplicationMissing: () => void;
+  // Called after every request to change a Note, failed ones included.
+  onNoteChangeSettled: () => void;
 };
 
 export function NotesSection({
   jobApplicationId,
   onJobApplicationMissing,
+  onNoteChangeSettled,
 }: NotesSectionProps) {
   const {
     data: savedNotes,
@@ -90,12 +93,18 @@ export function NotesSection({
         />
       )}
       {notes !== undefined && (
-        <NoteList notes={notes} onEdit={openEditModal} onDelete={askToDelete} />
+        <NoteList
+          notes={notes}
+          onEdit={openEditModal}
+          onDelete={askToDelete}
+          onNoteChangeSettled={onNoteChangeSettled}
+        />
       )}
       {notes !== undefined && (
         <NoteComposer
           jobApplicationId={jobApplicationId}
           onJobApplicationMissing={onJobApplicationMissing}
+          onNoteChangeSettled={onNoteChangeSettled}
         />
       )}
       {/* Both outlive the Note's own card, so they can animate out. */}
@@ -106,6 +115,7 @@ export function NotesSection({
           onClose={() => setIsEditing(false)}
           focusTargetWithoutNote={headingRef}
           onJobApplicationMissing={onJobApplicationMissing}
+          onNoteChangeSettled={onNoteChangeSettled}
         />
       )}
       {noteToDelete !== undefined && (
@@ -114,6 +124,7 @@ export function NotesSection({
           isOpen={isAskingToDelete}
           onClose={() => setIsAskingToDelete(false)}
           focusTargetWithoutNote={headingRef}
+          onNoteChangeSettled={onNoteChangeSettled}
         />
       )}
     </Section>

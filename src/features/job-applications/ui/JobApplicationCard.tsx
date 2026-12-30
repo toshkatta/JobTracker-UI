@@ -1,6 +1,7 @@
 import { formatDate, parseInstant } from '@/shared/time/instants.ts';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { EuroAmount } from '@/shared/ui/EuroAmount.tsx';
+import { Flag } from '@/shared/ui/icons.ts';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 
 import type { JobApplication } from '../domain/jobApplication.ts';
@@ -18,8 +19,16 @@ export function JobApplicationCard({
   jobApplication,
   listSearch,
 }: JobApplicationCardProps) {
-  const { id, company, position, status, salary, appliedOn, updatedAt } =
-    jobApplication;
+  const {
+    id,
+    company,
+    position,
+    status,
+    salary,
+    appliedOn,
+    updatedAt,
+    hasImportantNote,
+  } = jobApplication;
 
   return (
     <SummaryCard
@@ -29,6 +38,11 @@ export function JobApplicationCard({
         state: { listSearch },
       }}
       title={company}
+      titleIcon={
+        hasImportantNote
+          ? { tone: 'accent', icon: Flag, label: 'Has an important note' }
+          : undefined
+      }
       subtitle={position}
       corner={<Badge {...statusBadges[status]} />}
       details={[

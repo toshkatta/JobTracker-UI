@@ -13,9 +13,15 @@ type NoteCardProps = {
   note: Note;
   onEdit: () => void;
   onDelete: () => void;
+  onNoteChangeSettled: () => void;
 };
 
-export function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
+export function NoteCard({
+  note,
+  onEdit,
+  onDelete,
+  onNoteChangeSettled,
+}: NoteCardProps) {
   const { content, important, createdAt, updatedAt } = note;
 
   return (
@@ -42,7 +48,10 @@ export function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
       }
       actions={
         <>
-          <ImportantToggle note={note} />
+          <ImportantToggle
+            note={note}
+            onNoteChangeSettled={onNoteChangeSettled}
+          />
           <Button
             icon={Pencil}
             iconTone="blue"

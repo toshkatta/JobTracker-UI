@@ -1,7 +1,7 @@
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Card } from '@/shared/ui/Card.tsx';
 import { CardGrid } from '@/shared/ui/CardGrid.tsx';
-import { Info } from '@/shared/ui/icons.ts';
+import { Flag, Info } from '@/shared/ui/icons.ts';
 import { LinkCard } from '@/shared/ui/LinkCard.tsx';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 
@@ -27,7 +27,9 @@ export function CardSection() {
       <h3>Summary link cards in a card grid</h3>
       <p className={pageStyles.label}>
         1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, the
-        cards in a row share one height, and their details line up.
+        cards in a row share one height, and their details line up. An icon
+        after the title stays with its last word, and hovering it says what it
+        means.
       </p>
       <CardGrid label="Summary cards">
         <li>
@@ -46,6 +48,7 @@ export function CardSection() {
           <SummaryCard
             link={{ to: '/style-guide', hash: 'cards' }}
             title="A title long enough to wrap onto a second line"
+            titleIcon={{ tone: 'accent', icon: Flag, label: 'What it means' }}
             subtitle="A subtitle that is also long enough to wrap onto more lines"
             corner={<Badge tone="neutral" icon={Info} label="Neutral" />}
             details={[

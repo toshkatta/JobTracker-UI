@@ -189,3 +189,16 @@ async function deleteJobApplication(id: string): Promise<DeleteOutcome> {
   }
   return 'failed';
 }
+
+// For a change outside this feature that the lists show, such as a Note's flag.
+export function useReloadJobApplicationLists() {
+  const queryClient = useQueryClient();
+
+  return async function reloadJobApplicationLists() {
+    const lists = { queryKey: jobApplicationQueries.lists() };
+    // Without this, a list on its first load isn't asked for again, and shows an
+    // answer from before the change.
+    await queryClient.cancelQueries(lists);
+    await queryClient.invalidateQueries(lists);
+  };
+}

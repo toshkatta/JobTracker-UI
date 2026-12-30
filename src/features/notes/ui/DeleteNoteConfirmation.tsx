@@ -16,6 +16,7 @@ type DeleteNoteConfirmationProps = {
   // Gets focus after closing if the Note was deleted: the button that opened
   // this went with it.
   focusTargetWithoutNote: RefObject<HTMLElement | null>;
+  onNoteChangeSettled: () => void;
 };
 
 export function DeleteNoteConfirmation({
@@ -23,8 +24,12 @@ export function DeleteNoteConfirmation({
   isOpen,
   onClose,
   focusTargetWithoutNote,
+  onNoteChangeSettled,
 }: DeleteNoteConfirmationProps) {
-  const { mutateAsync } = useDeleteNote(note.id);
+  const { mutateAsync } = useDeleteNote({
+    noteId: note.id,
+    onSettled: onNoteChangeSettled,
+  });
 
   const followUps = {
     deleted: () => notify.success('Note deleted'),
