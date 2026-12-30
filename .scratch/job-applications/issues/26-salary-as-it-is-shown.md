@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -22,14 +22,33 @@ Tried in the running app (2026-12-30): cards show "55 000", but `55 000`, with a
 
 ## Acceptance criteria
 
-- [ ] The form and both ends of the salary filter read a salary as decided
-- [ ] Every amount the app shows can be pasted back and gives the same number, the narrow no-break space other sites use included
-- [ ] The limit and its message stay; the filter's pill and the URL hold the plain number
-- [ ] The hint fits at 350px, on two lines if it must
-- [ ] The spec says so
-- [ ] Unit tests: each accepted and refused form above, empty, only spaces, only "€", 0, the limit and one past it
-- [ ] Route-level browser test (MSW): `55 000` is sent as 55000 from the form and from the filter
+- [x] The form and both ends of the salary filter read a salary as decided
+- [x] Every amount the app shows can be pasted back and gives the same number, the narrow no-break space other sites use included
+- [x] The limit and its message stay; the filter's pill and the URL hold the plain number
+- [x] The hint fits at 350px, on two lines if it must
+- [x] The spec says so
+- [x] Unit tests: each accepted and refused form above, empty, only spaces, only "€", 0, the limit and one past it
+- [x] Route-level browser test (MSW): `55 000` is sent as 55000 from the form and from the filter
 
 ## Comments
 
 From a design critique of the add and edit form, the detail page and the login and register pages (2026-12-30), whose findings the **User** went through. They chose gross per year (2026-12-30).
+
+Sends no new kind of request, so its failure outcomes stay as they were.
+
+Compared with the written rules before coding (Claude, 2026-12-30), no conflicts beyond the two sections this ticket names. The spec's "Filters" now says how its salary is read too.
+
+- `.scratch/job-applications/spec.md`: "List URL state", "Filters", "Formatting", "Form", and stories 22, 23, 32 and 80.
+- `.scratch/design/spec.md`: "Range fieldset" and "Euro amount".
+- `docs/ui-behaviour.md`: "Forms" (every way to fill a field, unsaved changes, full stops).
+- `CODING_STANDARDS.md`: "Functional style", "Naming", "Tests". `GLOSSARY.md` has no entry for a salary.
+- ADR 0001 (feature folders) and 0004 (Base UI) hold nothing on amounts. 0002 and 0003 (the session, the API's origin) weren't opened: no request changes.
+
+Run in the app (2026-12-30): an amount copied from a detail page reaches the field as `110 000`, or as `€ 110 000` when its hidden € is selected too, and both are sent as 110000.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- Spaces are ignored wherever they stand between digits, even unevenly, since the decision sets no pattern for them. Spaces around the € and at the ends are no separator, so `55.000 €` is read.
+- `0.500` is read as 500: it fits the decided pattern of groups.
+- Text stays in the field as typed or pasted. It isn't rewritten on leaving the field, as a date's is.
+- Unsaved changes are still judged by the text, as they are for the other text fields. Pasting `55 000` over a saved 55000 therefore counts as a change, and saving it moves **Last Updated** (run in the app: the request goes out).

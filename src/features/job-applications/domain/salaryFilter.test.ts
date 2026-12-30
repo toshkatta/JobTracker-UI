@@ -45,6 +45,10 @@ it.each([
   // Compared as numbers: as text, "9000" comes after "10000".
   { typed: { min: '9000', max: '10000' }, range: { min: 9000, max: 10_000 } },
   {
+    typed: { min: '€60 000', max: '80.000' },
+    range: { min: 60_000, max: 80_000 },
+  },
+  {
     typed: { min: '', max: '2147483647' },
     range: { min: null, max: 2_147_483_647 },
   },

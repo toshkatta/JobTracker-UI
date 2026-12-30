@@ -17,23 +17,16 @@ export async function typeOver({
   await expect.element(field).toHaveValue(text);
 }
 
-// Pastes over what a field holds. The text is cut from `source`, another field
-// on the page, to get it on the clipboard.
+// Changes the text in one go, as a paste does, but fires no paste event. The
+// real clipboard is shared by test files running at the same time.
 export async function pasteOver({
   field,
   text,
-  source,
 }: {
   field: Locator;
   text: string;
-  source: Locator;
 }) {
-  await source.fill(text);
-  await source.click();
-  await userEvent.keyboard(SELECT_ALL);
-  await userEvent.cut();
   await field.click();
-  await userEvent.keyboard(SELECT_ALL);
-  await userEvent.paste();
+  await field.fill(text);
   await expect.element(field).toHaveValue(text);
 }
