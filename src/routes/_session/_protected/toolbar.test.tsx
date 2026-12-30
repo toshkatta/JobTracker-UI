@@ -8,6 +8,7 @@ import {
 } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { setBrowserTextSize } from '@/test/textSize.ts';
 import { setViewport } from '@/test/viewport.ts';
 
 const WIDE_WIDTH = 1280;
@@ -220,3 +221,23 @@ it('keeps "Clear filters" beside the pills where it fits', async () => {
   expect(getBox(clearFilters).left).toBeGreaterThan(lastPill.right);
   expect(getBox(clearFilters).top).toBeLessThan(lastPill.bottom);
 });
+
+it.each([16, 24])(
+  'keeps a pill with both ends of a date range inside a 320px window, with %i pixel text',
+  async (textSize) => {
+    await setBrowserTextSize(textSize);
+    const { screen } = await renderToolbar({
+      width: NARROW_PHONE_WIDTH,
+      query: '?appliedFrom=2026-11-01T08:00Z&appliedTo=2026-12-10T15:00Z',
+    });
+    const line = screen.getByRole('region', { name: 'Applied filters' });
+    const list = getBox(screen.getByRole('list', { name: 'Job applications' }));
+    const remove = getBox(line.getByRole('button', { name: /^Remove 1 Nov/ }));
+
+    expectNoSidewaysScroll();
+    expect(list.right).toBeCloseTo(NARROW_PHONE_WIDTH - list.left);
+    expect(remove.right).toBeLessThan(list.right);
+    // Not squeezed by the text.
+    expect(remove.width).toBeCloseTo(remove.height);
+  },
+);

@@ -15,7 +15,8 @@ type SummaryCardProps<TLinkOptions> = {
   // Sits after the title's last word.
   titleIcon?: TextIcon;
   subtitle: string;
-  // Sits in the top-right corner, such as a badge.
+  // Such as a badge: in the top-right corner, or under the title when the text
+  // is large for the window.
   corner: ReactNode;
   details: SummaryDetail[];
 };

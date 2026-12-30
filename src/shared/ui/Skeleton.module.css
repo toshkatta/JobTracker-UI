@@ -33,6 +33,12 @@
   border-radius: var(--radius-full);
 }
 
+/* As large as the grid area it is in. */
+.fill {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .block {
   inline-size: 100%;
   block-size: var(--space-16);

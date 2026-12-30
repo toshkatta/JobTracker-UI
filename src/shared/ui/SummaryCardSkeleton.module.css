@@ -24,3 +24,25 @@
 .details {
   composes: details from './Summary.module.css';
 }
+
+.detail {
+  display: grid;
+}
+
+.detail > * {
+  grid-area: 1 / 1;
+}
+
+.sample {
+  composes: detail from './Summary.module.css';
+  visibility: hidden;
+}
+
+.sampleValue {
+  composes: value from './Summary.module.css';
+}
+
+/* Drawn by CSS, so it isn't part of the page's text. */
+.sample > span::before {
+  content: attr(data-text);
+}

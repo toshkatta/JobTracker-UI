@@ -13,12 +13,14 @@ import {
 } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { setBrowserTextSize } from '@/test/textSize.ts';
 import { setViewport } from '@/test/viewport.ts';
 
 type JobApplication = components['schemas']['JobApplicationResponse'];
 
 const THREE_COLUMNS_WIDTH = 1280;
 const PHONE_WIDTH = 350;
+const NARROW_PHONE_WIDTH = 320;
 
 const DETAIL_LABELS = ['Applied On', 'Salary', 'Last Updated'];
 
@@ -169,38 +171,47 @@ it('breaks a word longer than the card, keeping the badge and the details inside
   expect(getRightEdges(longPosition)).toEqual(getRightEdges(short));
 });
 
-it('keeps the height of the cards when they take the place of their skeletons', async () => {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  await setViewport({ width: THREE_COLUMNS_WIDTH });
-  const screen = await renderRoute({
-    url: '/',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.get('/api/job-applications', async ({ response }) => {
-        await answerAllowed;
-        return response(200).json(
-          pageOf({
-            content: [ACME, GLOBEX, INITECH, ACME, GLOBEX, INITECH].map(
-              (jobApplication, index) => ({
-                ...jobApplication,
-                id: `0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1b0${index}`,
-              }),
-            ),
-          }),
-        );
-      }),
-    ],
-  });
-  const list = screen.getByRole('list', { name: 'Job applications' });
-  await expect.element(list).toHaveAttribute('aria-busy', 'true');
-  const skeletonsHeight = getHeight(list);
+it.for([
+  { width: THREE_COLUMNS_WIDTH, textSize: 16 },
+  { width: NARROW_PHONE_WIDTH, textSize: 24 },
+])(
+  'keeps the height of the cards when they take the place of their skeletons, $width pixels wide with $textSize pixel text',
+  async ({ width, textSize }) => {
+    const { answerAllowed, allowAnswer } = holdsAnswer();
+    await setBrowserTextSize(textSize);
+    await setViewport({ width });
+    const screen = await renderRoute({
+      url: '/',
+      handlers: [
+        answersRefresh,
+        answersCurrentUser,
+        http.get('/api/job-applications', async ({ response }) => {
+          await answerAllowed;
+          return response(200).json(
+            pageOf({
+              content: [ACME, GLOBEX, INITECH, ACME, GLOBEX, INITECH].map(
+                (jobApplication, index) => ({
+                  ...jobApplication,
+                  id: `0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1b0${index}`,
+                  // One line, as in the skeleton, with the larger text too.
+                  position: 'Developer',
+                }),
+              ),
+            }),
+          );
+        }),
+      ],
+    });
+    const list = screen.getByRole('list', { name: 'Job applications' });
+    await expect.element(list).toHaveAttribute('aria-busy', 'true');
+    const skeletonsHeight = getHeight(list);
 
-  allowAnswer();
+    allowAnswer();
 
-  await expect.element(list.getByRole('heading').first()).toBeVisible();
-  expect(getHeight(list)).toBe(skeletonsHeight);
-});
+    await expect.element(list.getByRole('heading').first()).toBeVisible();
+    expect(getHeight(list)).toBe(skeletonsHeight);
+  },
+);
 
 it.for([
   {

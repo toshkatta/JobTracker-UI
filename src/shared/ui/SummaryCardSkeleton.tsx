@@ -3,13 +3,20 @@ import { Skeleton } from './Skeleton.tsx';
 
 import styles from './SummaryCardSkeleton.module.css';
 
+export type SkeletonDetail = {
+  label: string;
+  // About as wide as the values that will load.
+  sampleValue: string;
+};
+
 type SummaryCardSkeletonProps = {
-  // How many labelled values the loaded card shows.
-  detailCount: number;
+  // Stand-ins for the card's labelled values. Their text isn't seen: it makes
+  // each block wrap about where a loaded value would, with larger text.
+  details: readonly SkeletonDetail[];
 };
 
 // A SummaryCard's shape while its content loads.
-export function SummaryCardSkeleton({ detailCount }: SummaryCardSkeletonProps) {
+export function SummaryCardSkeleton({ details }: SummaryCardSkeletonProps) {
   return (
     <Card>
       <div className={styles.summary}>
@@ -25,8 +32,14 @@ export function SummaryCardSkeleton({ detailCount }: SummaryCardSkeletonProps) {
           </div>
         </div>
         <div className={styles.details}>
-          {Array.from({ length: detailCount }, (_, index) => (
-            <Skeleton key={index} shape="text" />
+          {details.map(({ label, sampleValue }) => (
+            <div key={label} className={styles.detail}>
+              <div className={styles.sample}>
+                <span data-text={label} />
+                <span className={styles.sampleValue} data-text={sampleValue} />
+              </div>
+              <Skeleton shape="fill" />
+            </div>
           ))}
         </div>
       </div>

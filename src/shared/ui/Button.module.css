@@ -8,11 +8,11 @@
   align-items: center;
   justify-content: center;
   min-block-size: var(--button-height);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--button-padding-inline);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-sm);
-  white-space: nowrap;
+  white-space: var(--button-white-space);
   cursor: pointer;
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
@@ -24,7 +24,7 @@
 /* Half the spinner and its gap on each side, so the label stays centred. */
 .spinnerRoom {
   padding-inline: calc(
-    var(--space-4) + (var(--icon-size-sm) + var(--space-2)) / 2
+    var(--button-padding-inline) + (var(--icon-size-sm) + var(--space-2)) / 2
   );
 }
 

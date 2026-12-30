@@ -19,3 +19,17 @@
     gap: 0;
   }
 }
+
+/* Larger text than the window has room for: "Page X of Y" doesn't fit
+   between the buttons. */
+@media (width < 19.5rem) {
+  .pagination {
+    flex-wrap: wrap;
+  }
+
+  .position {
+    flex-basis: 100%;
+    order: -1;
+    text-align: center;
+  }
+}

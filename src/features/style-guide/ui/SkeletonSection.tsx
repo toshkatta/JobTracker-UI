@@ -27,7 +27,13 @@ export function SkeletonSection() {
       <h3>A summary card's skeleton beside the card</h3>
       <CardGrid label="Summary card skeleton">
         <li aria-hidden>
-          <SummaryCardSkeleton detailCount={3} />
+          <SummaryCardSkeleton
+            details={[
+              { label: 'First label', sampleValue: '2 Dec 2026' },
+              { label: 'Second label', sampleValue: '55 000' },
+              { label: 'Third label', sampleValue: '9 Dec 2026' },
+            ]}
+          />
         </li>
         <li>
           <SummaryCard
