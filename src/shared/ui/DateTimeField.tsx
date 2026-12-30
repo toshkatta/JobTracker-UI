@@ -36,6 +36,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import styles from './DateTimeField.module.css';
 
 const DEFAULT_TIME_STEP_MINUTES = 15;
+const MONDAY = 1;
 
 class KeyboardFriendlyDatePicker extends DatePicker {
   // On closing, the picker focuses the field from a timer but blurs it on the
@@ -268,6 +269,7 @@ export function DateTimeField({
             selected={selected}
             onChange={pickDate}
             onChangeRaw={enterTypedText}
+            calendarStartDay={MONDAY}
             showTimeSelect
             timeFormat={TIME_FORMAT}
             timeIntervals={timeStepMinutes}

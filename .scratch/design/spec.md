@@ -80,10 +80,11 @@ All text pairs below meet WCAG AA (4.5:1 for normal text) in both themes, includ
 | `--color-text` | `#18181B` | `#EDEDEF` | body text |
 | `--color-text-muted` | `#56565E` | `#A1A1AA` | secondary text, labels, placeholders |
 | `--color-accent` | `#1F6F50` | `#4CB98A` | primary buttons, focus, selected states |
-| `--color-accent-hover` | `#185A41` | `#63C89C` | primary button hover |
+| `--color-accent-hover` | `#185A41` | `#63C89C` | primary button and picked day or time, hovered |
 | `--color-on-accent` | `#FFFFFF` | `#082016` | text and icons on the accent |
 | `--color-accent-text` | `#1A6447` | `#6FCC9F` | links and accent-coloured text |
-| `--color-accent-soft` | `#E3EFE8` | `#193126` | selected option background |
+| `--color-accent-soft` | `#E3EFE8` | `#193126` | selected option background, days between a range's ends |
+| `--color-accent-soft-highlight` | accent-soft with 12% accent | accent-soft with 12% accent | the same, highlighted |
 | `--color-focus-ring` | accent at 20% | accent at 33% | soft ring around a focused input |
 | `--color-danger` | `#B93A2E` | `#EE7A6E` | destructive buttons, field errors |
 | `--color-danger-hover` | `#9E3127` | `#F28F85` | destructive button hover |
@@ -137,7 +138,7 @@ Olive, not green, for **Accepted**: next to the pine accent, a regular green wou
 ### Focus and states
 
 - **Focus**: buttons, links and link cards get a 2px pine outline with a 2px offset on `:focus-visible`. Inputs get a pine border plus the soft focus ring, on `:focus-visible`, so clicking a select's trigger, which moves focus into its list, shows no ring.
-- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface. The highlighted option (hover or arrow keys) gets the alt surface (in the dark theme, where the list itself is the alt surface, the border colour: `--color-floating-highlight`); the selected option gets `--color-accent-soft` and a check mark, a shade deeper while highlighted.
+- **Hover**: primary and danger buttons use their hover colours. Secondary and ghost buttons and the options of a select get the alt surface. The highlighted option (hover or arrow keys) gets the alt surface (in the dark theme, where the list itself is the alt surface, the border colour: `--color-floating-highlight`); the selected option gets `--color-accent-soft` and a check mark, a shade deeper while highlighted (`--color-accent-soft-highlight`). The highlight alone marks an option; it gets no outline (`design/11`).
 - **Disabled**: 50% opacity and `cursor: not-allowed`. A loading button keeps its full colour, because its spinner already shows the state.
 - **Invalid fields**: a danger border, and the error text under the field in the danger colour with a `CircleAlert` icon.
 - **Links**: links inside running text are underlined. Standalone links, such as "Back to the list" with an arrow icon, are underlined on hover.
@@ -209,7 +210,7 @@ Each is a small React component with a CSS Module. Features compose them and add
 
 Modal, confirmation, toast and date-time field styling follow the rules above, but each is built by the feature spec that first needs its behaviour (modal and date picker in job-applications, toaster in auth), using these tokens:
 
-- **Date-time field**: a leading `Calendar` icon, as a text field's (`design/09`, at the **User**'s request). react-datepicker's popup gets the floating shadow, 12px radius and token colours. The time column fades at its top and bottom edges with a CSS mask. Times use the 24-hour clock. There is no confirm footer: picking fills the field at once, as the job-applications spec says. The calendar opens below the field, aligned with its start (above when there's no room), with the same gap on either side; the time list steps in 15 minutes, or whole hours in a range. Enter in the field with the calendar open closes it and keeps the focus in the field, so a second Enter submits the form, an empty field stays empty, and text that can't be read stays with its error; picking a day leaves the calendar open for a time. Built in `job-applications/05`.
+- **Date-time field**: a leading `Calendar` icon, as a text field's (`design/09`, at the **User**'s request). react-datepicker's popup gets the floating shadow, 12px radius and token colours. The time column fades at its top or bottom edge, with a CSS mask, only while there is more to scroll to on that side (`design/11`); a browser without scroll-driven animations shows no fade. Times use the 24-hour clock. There is no confirm footer: picking fills the field at once, as the job-applications spec says. The week starts on Monday, and the month's name, the arrows and "Time" are centred on one line. The picked day and time are the accent, in its hover shade under the pointer; a typed one that can't be picked is the accent too, with no hover. The days between the ends of a range keep their band there, a shade deeper. A day of another month that can be picked has the muted text colour; only what can't be picked is faded, and it has no hover (`design/11`). The calendar opens below the field, aligned with its start (above when there's no room), with the same gap on either side. On a window too narrow for it under a full-width field, its days get narrower, down to 24px; where it still doesn't fit, as under a "To" beside its "From", it moves towards the window's start, to end where the field does (`design/11`). The time list steps in 15 minutes, or whole hours in a range. Enter in the field with the calendar open closes it and keeps the focus in the field, so a second Enter submits the form, an empty field stays empty, and text that can't be read stays with its error; picking a day leaves the calendar open for a time. Built in `job-applications/05`.
 
 ### Style guide page
 
@@ -226,6 +227,7 @@ Modal, confirmation, toast and date-time field styling follow the rules above, b
   - **Multi-select**: the trigger is named by its label and reads the placeholder, the one option or the count; ticking changes nothing until Apply; Apply reports the ticked values in order and closes; Cancel, Escape and clicking outside discard the draft; Clear unticks all without applying; closing returns focus to the trigger.
   - **Applied filters**: each group's name shows once; a pill's ✕ is named for its value, removes it and moves focus to the next ✕, or the previous one when it was last.
   - **Date-time range field and filters modal**: the ends are named "From" and "To"; whole-hour times; days before "From" greyed out in "To", and days after "To" in "From"; a typed "To" before "From" is refused on Apply, and so is text that is no date in either end; a preset and a date turn each other off; the button's name carries its count; Clear, Cancel and Escape as described.
+  - **Calendar**: the week starts on Monday; the whole calendar is inside a window 320px or 350px wide, below and above the field; the month's name and the arrow are on one line; the picked day and time keep a contrast of 4.5:1 at rest, under the pointer and with keyboard focus, in both themes; only what can't be picked is faded; what can't be picked has no hover; a range's band stays under the pointer.
   - **Tooltip**: hovering or keyboard-focusing an icon-only button shows its label as a tooltip, and Escape or leaving hides it; a disabled icon-only button shows none.
   - **Fields**: an invalid field exposes `aria-invalid` and its error through `aria-describedby`.
   - **Spinner**: the delayed spinner is absent before its delay and present after.

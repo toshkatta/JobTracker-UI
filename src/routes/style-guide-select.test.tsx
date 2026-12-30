@@ -8,6 +8,7 @@ async function renderSelectState(state: string) {
   const group = screen
     .getByRole('region', { name: 'Select' })
     .getByRole('group', { name: state });
+  await expect.element(group).toBeVisible();
   return { screen, group };
 }
 
@@ -83,4 +84,19 @@ it('opens with the selected option in view, marked selected and in its place', a
   await expect.element(options.nth(9)).toHaveAccessibleName('09:00');
   await expect.element(options.nth(9)).toHaveAttribute('aria-selected', 'true');
   await expect.element(options.nth(9)).toBeInViewport();
+});
+
+it('marks the option the arrow keys reach by its highlight alone, with no outline', async () => {
+  const { screen, group } = await renderSelectState('Filled');
+  group.getByRole('combobox', { name: 'Size' }).element().focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(screen.getByRole('option', { name: 'Medium' }))
+    .toHaveFocus();
+
+  await userEvent.keyboard('{ArrowDown}');
+
+  const option = screen.getByRole('option', { name: 'Large' });
+  await expect.element(option).toHaveFocus();
+  await expect.element(option).toHaveStyle({ outlineStyle: 'none' });
 });

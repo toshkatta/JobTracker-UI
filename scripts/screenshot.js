@@ -753,13 +753,15 @@ async function captureState(page, theme) {
     await reach();
   }
   await page.waitForTimeout(SETTLE_MS);
-  // Spinners and shimmers loop forever; only animations that end are awaited.
+  // Only animations that end are awaited: spinners and shimmers loop forever,
+  // and one that follows a scroll position may never end.
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(
         (animation) =>
           animation.playState !== 'running' ||
+          animation.timeline !== document.timeline ||
           animation.effect?.getComputedTiming().iterations === Infinity,
       ),
   );

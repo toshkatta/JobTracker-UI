@@ -30,6 +30,7 @@ const COLOR_TOKENS = [
   '--color-on-accent',
   '--color-accent-text',
   '--color-accent-soft',
+  '--color-accent-soft-highlight',
   '--color-focus-ring',
   '--color-danger',
   '--color-danger-hover',

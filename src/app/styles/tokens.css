@@ -108,6 +108,9 @@
   /* The widest a drawer grows */
   --drawer-max-width: 20rem;
 
+  /* The widest a calendar gets on a phone: as wide as a full-width field */
+  --calendar-max-width: calc(100vw - 2 * var(--space-6));
+
   /* The tallest a select's list grows before it scrolls */
   --select-list-max-height: min(20rem, 50dvh);
 
@@ -129,6 +132,11 @@
   --color-on-accent: #fff;
   --color-accent-text: #1a6447;
   --color-accent-soft: #e3efe8;
+  --color-accent-soft-highlight: color-mix(
+    in srgb,
+    var(--color-accent-soft),
+    var(--color-accent) 12%
+  );
   --color-focus-ring: color-mix(in srgb, var(--color-accent) 20%, transparent);
   --color-danger: #b93a2e;
   --color-danger-hover: #9e3127;
@@ -188,6 +196,11 @@
   --color-on-accent: #082016;
   --color-accent-text: #6fcc9f;
   --color-accent-soft: #193126;
+  --color-accent-soft-highlight: color-mix(
+    in srgb,
+    var(--color-accent-soft),
+    var(--color-accent) 12%
+  );
   --color-focus-ring: color-mix(in srgb, var(--color-accent) 33%, transparent);
   --color-danger: #ee7a6e;
   --color-danger-hover: #f28f85;
