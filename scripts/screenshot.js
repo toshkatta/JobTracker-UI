@@ -33,8 +33,8 @@ modal reaches past its column. Fails, quoting the error, when the page shows
                           "region:Textarea" of /style-guide. In a modal whose
                           fields scroll, only what fits there shows. Not with
                           --hover, --focus, --scroll or --mid-transition.
-  --login                 Log in as the dev account (README) first, for a page
-                          only a logged-in User can see.
+  --login                 Log in as the dev account (docs/development.md) first,
+                          for a page only a logged-in User can see.
   --demo                  Log in as the demo account \`npm run seed:demo\` fills,
                           for a page that needs data, such as the list.
   With --login or --demo, /job-applications/first in <path> or an <api-path>
@@ -119,7 +119,7 @@ modal reaches past its column. Fails, quoting the error, when the page shows
 
 Example: npm run screenshot -- / --login --fail /api/auth/web/logout --click "button:Log out"`;
 
-// The local dev account (README, "Running the app"). It is registered on the
+// The local dev account (docs/development.md). It is registered on the
 // first --login and reused after that, so local data doesn't fill up with
 // throwaway Users.
 const DEV_ACCOUNT = {

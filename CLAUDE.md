@@ -12,14 +12,14 @@ The look (tokens, both themes, the shared building blocks in `shared/ui`) is in 
 
 ## Tests
 
-Writing, changing or reviewing a test: `docs/testing.md`. Running or debugging one: the README's "Tests" section, which also says how to see a browser test's `console.log`.
+Writing, changing or reviewing a test: `docs/testing.md`. Running or debugging one: the "Tests" section of `docs/development.md`, which also says how to see a browser test's `console.log`.
 
 ## Before finishing work
 
 Run these and fix whatever they report; CI runs the same scripts:
 
 - `npm run check`: oxlint, stylelint, the Prettier check and type checking. `npm run format` fixes formatting and import order.
-- `npm test`: the unit tests and the browser route tests, headless. Once per ticket, on the finished code (the README's "Tests").
+- `npm test`: the unit tests, the lint rules' tests and the browser route tests, headless. While working, run only the test file you are changing; run the full suite once per ticket, on the finished code: after the fixes from the branch's first review. CI covers the small commits after that. Ask the **User** before repeating runs to chase a random failure, and start from the code and CI's screenshots instead.
 
 CI doesn't run the end-to-end tests. After changing a label, a message, or the order of what a page shows, or adding a control, search `e2e/` for the words involved: a second "From" on a page breaks a test that looks for the only one (found in `job-applications/18`). Fix those tests, and run each test you change with the backend up: `npx playwright test <file>` (`job-applications/17`).
 
