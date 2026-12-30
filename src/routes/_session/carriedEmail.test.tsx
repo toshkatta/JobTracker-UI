@@ -40,8 +40,8 @@ async function expectPage({ screen, name }: { screen: Screen; name: string }) {
     .toBeVisible();
 }
 
-// Gives the history entry gone to as the browser hands it over, before the app
-// can change it.
+// Returns the path and state of the entry it goes to. The state is the event's,
+// because the app may clear the entry's own right after.
 async function goInHistory({ screen, by }: { screen: Screen; by: number }) {
   const entry = new Promise<{ pathname: string; state: unknown }>((resolve) => {
     window.addEventListener(
