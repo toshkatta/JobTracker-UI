@@ -1,9 +1,27 @@
 import { http } from './http.ts';
-import { CURRENT_USER, USER_EMAIL, USER_PASSWORD } from './logIn.ts';
+import {
+  CURRENT_USER,
+  problemHeaders,
+  USER_EMAIL,
+  USER_PASSWORD,
+} from './logIn.ts';
 import type { renderRoute } from './renderRoute.tsx';
 
 export const acceptsRegister = http.post('/api/auth/register', ({ response }) =>
   response(201).json(CURRENT_USER),
+);
+
+export const refusesTakenEmail = http.post(
+  '/api/auth/register',
+  ({ response }) =>
+    response(409).json(
+      {
+        title: 'Email already registered',
+        status: 409,
+        detail: `Email ${USER_EMAIL} is already registered`,
+      },
+      { headers: problemHeaders },
+    ),
 );
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;

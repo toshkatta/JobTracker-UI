@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import type { RegisteredRouter } from '@tanstack/react-router';
+import type { NavigateOptions, RegisteredRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 import { notify } from '@/shared/ui/notify.ts';
@@ -9,6 +9,7 @@ import {
   loginSearchFor,
   returnPathSearchSchema,
 } from '../domain/returnPath.ts';
+import { forgetCarriedEmail } from './forgetCarriedEmail.ts';
 import { endLoginCheck, getLoginBeingChecked } from './loginCheck.ts';
 import {
   getEndedSessionCount,
@@ -42,7 +43,7 @@ export function useFollowSessionEvents({
     async function sendToLogin({ toast }: { toast: string }) {
       notify.info(toast);
       stopWaitingQueries({ queryClient });
-      await router.navigate({
+      await leaveWithoutCarriedEmail({
         to: '/login',
         search: getLoginSearch(),
         // The session is gone, so unsaved changes can't be saved anyway.
@@ -50,6 +51,12 @@ export function useFollowSessionEvents({
       });
       // After the protected pages are gone, so none refetches what's cleared.
       queryClient.clear();
+    }
+
+    // Somebody has logged in by now, so login gives up the email it holds.
+    function leaveWithoutCarriedEmail(options: NavigateOptions) {
+      forgetCarriedEmail(router.history);
+      return router.navigate(options);
     }
 
     // The login and register pages know where the User was going already.
@@ -97,7 +104,7 @@ export function useFollowSessionEvents({
       endLoginCheck();
       if (isOnPage('/login')) {
         const { returnPath } = getReturnPathSearch();
-        await router.navigate({ href: returnPath ?? HOME_PATH });
+        await leaveWithoutCarriedEmail({ href: returnPath ?? HOME_PATH });
       }
     }
 
@@ -112,7 +119,7 @@ export function useFollowSessionEvents({
         // Now rather than below, where home has already asked for its own.
         startCacheOver({ queryClient, user });
       }
-      await router.navigate({ href: HOME_PATH, ignoreBlocker: true });
+      await leaveWithoutCarriedEmail({ href: HOME_PATH, ignoreBlocker: true });
       // The session ended again meanwhile, and what followed clears the cache.
       if (getEndedSessionCount() !== sessionCount) {
         return;

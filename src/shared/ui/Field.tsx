@@ -68,7 +68,8 @@ export function Field({
       {hasError && (
         <p id={errorId} className={styles.error} data-error>
           <CircleAlert aria-hidden className={styles.errorIcon} />
-          {error}
+          {/* One flex item, so an error with a link inside still wraps as text. */}
+          <span>{error}</span>
         </p>
       )}
     </div>

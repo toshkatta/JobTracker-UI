@@ -1,6 +1,7 @@
 import {
   createBrowserHistory,
   createMemoryHistory,
+  type RouterHistory,
 } from '@tanstack/react-router';
 import type { RequestHandler } from 'msw';
 import { onTestFinished } from 'vitest';
@@ -18,8 +19,8 @@ type RenderRouteOptions = {
   url: string;
   // Built with `http` from `./http.ts`; reset after each test.
   handlers?: RequestHandler[];
-  // The browser's own history, for a test of the back button against the
-  // unsaved-changes guard: a memory history's back asks no blocker.
+  // For a test of the unsaved-changes guard, which a memory history's back
+  // never asks, or of what a history entry holds.
   shouldUseBrowserHistory?: boolean;
 };
 
@@ -31,15 +32,27 @@ export async function renderRoute({
   shouldUseBrowserHistory = false,
 }: RenderRouteOptions) {
   worker.use(...handlers);
+  return startApp(
+    shouldUseBrowserHistory
+      ? createTestPageHistory(url)
+      : createMemoryHistory({ initialEntries: [url] }),
+  );
+}
+
+// Loads the page again on the history entry on screen, with the same handlers.
+export async function renderAgain({
+  router,
+  unmount,
+}: Awaited<ReturnType<typeof renderRoute>>) {
+  await unmount();
+  return startApp(router.history);
+}
+
+async function startApp(history: RouterHistory) {
   forgetSessionStartUp();
   const queryClient = createAppQueryClient({ shouldRetry: false });
   trackRenderedRoute(queryClient);
-  const router = createAppRouter({
-    queryClient,
-    history: shouldUseBrowserHistory
-      ? createTestPageHistory(url)
-      : createMemoryHistory({ initialEntries: [url] }),
-  });
+  const router = createAppRouter({ queryClient, history });
   // The router loads once rendered, as the app's does.
   const screen = await render(
     <AppProviders queryClient={queryClient} router={router} />,
