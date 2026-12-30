@@ -33,6 +33,13 @@
   box-shadow: var(--shadow-popup);
 }
 
+/* Sonner turns the outline off and changes the shadow. */
+.toast[data-sonner-toast]:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: var(--focus-outline-offset);
+  box-shadow: var(--shadow-popup);
+}
+
 .success {
   --toast-bg: var(--color-tone-olive-bg);
   --toast-border: var(--color-tone-olive-border);
@@ -85,6 +92,10 @@
   background-color: transparent;
   border: none;
   border-radius: var(--radius-md);
+}
+
+/* Sonner sets a transition on each part of a toast; one class only ties with it. */
+.toast > .closeButton {
   transition-timing-function: var(--ease-out);
   transition-duration: var(--duration-fast);
   transition-property: background-color, color;

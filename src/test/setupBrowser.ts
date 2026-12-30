@@ -1,3 +1,10 @@
+// The app's global styles, before the components' as in main.tsx, so components
+// look in tests as they do in the app.
+import '@fontsource-variable/inter';
+import '@/app/styles/tokens.css';
+import '@/app/styles/reset.css';
+import '@/app/styles/base.css';
+
 import { afterEach, beforeAll, expect } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 
@@ -12,13 +19,6 @@ import {
   isAnyRenderedRouteFetching,
 } from './renderedRoutes.ts';
 import { worker } from './worker.ts';
-
-// The app's global styles, as main.tsx loads them, so components lay out in
-// tests as they do in the app.
-import '@fontsource-variable/inter';
-import '@/app/styles/tokens.css';
-import '@/app/styles/reset.css';
-import '@/app/styles/base.css';
 
 // Only API requests are faked; the app's modules come from the test server.
 const API_PATH_PREFIX = '/api/';

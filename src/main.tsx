@@ -1,12 +1,14 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-
-import { App } from '@/app/App.tsx';
-
+// Loaded before the components' styles, so those win over a base rule that is
+// equally specific.
 import '@fontsource-variable/inter';
 import '@/app/styles/tokens.css';
 import '@/app/styles/reset.css';
 import '@/app/styles/base.css';
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import { App } from '@/app/App.tsx';
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) {
