@@ -17,15 +17,20 @@ it.each([
   { tone: 'success', message: 'Job application saved' },
   { tone: 'info', message: 'Your session expired. Log in again.' },
   { tone: 'error', message: ERROR_MESSAGE },
-])('shows the $tone toast with its message', async ({ tone, message }) => {
-  const { screen, demo } = await renderToasts();
+])(
+  "shows the $tone toast with its message, in the page's font",
+  async ({ tone, message }) => {
+    const { screen, demo } = await renderToasts();
 
-  await demo.getByRole('button', { name: `Show ${tone} toast` }).click();
+    await demo.getByRole('button', { name: `Show ${tone} toast` }).click();
 
-  await expect
-    .element(screen.getByText(message, { exact: true }))
-    .toBeVisible();
-});
+    const text = screen.getByText(message, { exact: true });
+    await expect.element(text).toBeVisible();
+    await expect
+      .element(text)
+      .toHaveStyle({ fontFamily: getComputedStyle(document.body).fontFamily });
+  },
+);
 
 it('closes a toast with its close button', async () => {
   const { screen, demo } = await renderToasts();

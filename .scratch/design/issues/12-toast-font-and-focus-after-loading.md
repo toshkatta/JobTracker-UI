@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -24,13 +24,20 @@ Seen in the running app (2026-12-30):
 
 ## Acceptance criteria
 
-- [ ] Toasts of every tone use the app's font
-- [ ] The focus as decided, in the shared button, so no caller does anything for it
-- [ ] The focus never comes back to a button in a modal that is closing, nor scrolls the page
-- [ ] A button that is gone, or disabled for another reason once loading ends, gets nothing
-- [ ] Both documents say so
-- [ ] Browser tests: Space twice on the important toggle marks and unmarks it; after a failed save the button has the focus; focus moved elsewhere while loading stays there
+- [x] Toasts of every tone use the app's font
+- [x] The focus as decided, in the shared button, so no caller does anything for it
+- [x] The focus never comes back to a button in a modal that is closing, nor scrolls the page
+- [x] A button that is gone, or disabled for another reason once loading ends, gets nothing
+- [x] Both documents say so
+- [x] Browser tests: Space twice on the important toggle marks and unmarks it; after a failed save the button has the focus; focus moved elsewhere while loading stays there
 
 ## Comments
 
 From a design critique of the add and edit form, the detail page and the login and register pages (2026-12-30), whose findings the **User** went through.
+
+Rules compared before coding (2026-12-30), no conflicts: `docs/ui-behaviour.md`, "Modals and forms" and "Notifications and loading"; the design spec, "Font", "Toast tones", "Focus and states", "Button" and "Tooltip"; `CODING_STANDARDS.md`, "Structure", "Functional style", "Styling and accessibility", "Tests" and "Comments"; `auth/14`, which leaves every failure but a refused login to this ticket. Left out: the ADRs and the other features' specs, as nothing about data, sessions or requests changes.
+
+Implemented without the **User** at hand (2026-12-30). Choices Claude made:
+
+- "Nothing else has taken it since" counts an element that had the focus and lost it again: when the **User** tabs on while the button loads and then clicks on plain text, the focus stays on no element.
+- A rate-limited login or registration keeps its button disabled for the wait. If the button had the focus, it doesn't get it back, even when the wait ends: this follows from "disabled for another reason once loading ends, gets nothing".

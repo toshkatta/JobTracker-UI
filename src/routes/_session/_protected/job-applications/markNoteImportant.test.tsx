@@ -28,6 +28,8 @@ import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import type { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { expectNoToast, getToasts } from '@/test/toasts.ts';
+import { waitOutTooltipDelay } from '@/test/tooltips.ts';
+import { setViewport } from '@/test/viewport.ts';
 
 type Note = components['schemas']['NoteResponse'];
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
@@ -54,6 +56,13 @@ function getUnflagButton(note: ReturnType<typeof getNote>) {
     name: 'Unmark as important',
     exact: true,
   });
+}
+
+// By keyboard, so the button shows its outline and its tooltip.
+async function focusFlagButton(note: ReturnType<typeof getNote>) {
+  note.getByRole('button', { name: 'Edit note' }).element().focus();
+  await userEvent.tab({ shift: true });
+  await expect.element(getFlagButton(note)).toHaveFocus();
 }
 
 // The badge and the button, which always change together.
@@ -88,6 +97,24 @@ function holdsFlagAnswer(answer: () => Response) {
     return response.untyped(answer());
   });
   return { handler, allowAnswer, getRequestCount: () => requestCount };
+}
+
+// Saves each flag at once, or once allowed after `holdNextAnswer`.
+function savesFlags() {
+  const sentFlags: boolean[] = [];
+  let answerAllowed = Promise.resolve();
+  const handler = http.put(NOTE_PATH, async ({ request, response }) => {
+    const isImportant = (await request.json()).important === true;
+    sentFlags.push(isImportant);
+    await answerAllowed;
+    return response(200).json({ ...FLAGGED_NOTE, important: isImportant });
+  });
+  function holdNextAnswer() {
+    const held = holdsAnswer();
+    answerAllowed = held.answerAllowed;
+    return held.allowAnswer;
+  }
+  return { handler, sentFlags, holdNextAnswer };
 }
 
 it('marks a Note important before the API answers, sending its text unchanged, and shows no toast', async () => {
@@ -169,6 +196,118 @@ it('disables the button, with a spinner, while the flag is saving, and Tab carri
   await expect
     .element(note.getByRole('button', { name: 'Edit note' }))
     .toHaveFocus();
+});
+
+it('marks and unmarks a Note with Space pressed twice, showing no tooltip again', async () => {
+  const { handler, sentFlags, holdNextAnswer } = savesFlags();
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getRecruiterNote(screen);
+  await focusFlagButton(note);
+  const allowAnswer = holdNextAnswer();
+
+  await userEvent.keyboard(' ');
+  await expect.poll(() => document.activeElement).toBe(document.body);
+  allowAnswer();
+
+  await expect.element(getUnflagButton(note)).toHaveFocus();
+  await expect
+    .element(getUnflagButton(note))
+    .not.toHaveStyle({ outlineStyle: 'none' });
+  await waitOutTooltipDelay();
+  // The tooltip is aria-hidden, so it is found by its text.
+  await expect
+    .element(screen.getByText('Unmark as important', { exact: true }))
+    .not.toBeInTheDocument();
+
+  await userEvent.keyboard(' ');
+
+  await expectNotImportant(note);
+  await expect.element(getFlagButton(note)).toBeEnabled();
+  await expect.element(getFlagButton(note)).toHaveFocus();
+  expect(sentFlags).toEqual([true, false]);
+});
+
+it('shows no tooltip when Space, on a button focused by a click, has finished saving', async () => {
+  const { handler, holdNextAnswer } = savesFlags();
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getRecruiterNote(screen);
+  await getFlagButton(note).click();
+  await expect.element(getUnflagButton(note)).toBeEnabled();
+  await expect.element(getUnflagButton(note)).toHaveFocus();
+  await getUnflagButton(note).unhover();
+  const allowAnswer = holdNextAnswer();
+  await userEvent.keyboard(' ');
+  await expect.poll(() => document.activeElement).toBe(document.body);
+
+  allowAnswer();
+
+  await expect.element(getFlagButton(note)).toHaveFocus();
+  await waitOutTooltipDelay();
+  await expect
+    .element(screen.getByText('Mark as important', { exact: true }))
+    .not.toBeInTheDocument();
+});
+
+it('leaves the focus where the User moved it while the flag was saving', async () => {
+  const { handler, allowAnswer } = holdsFlagAnswer(() =>
+    HttpResponse.json(FLAGGED_NOTE),
+  );
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getRecruiterNote(screen);
+  await focusFlagButton(note);
+  await userEvent.keyboard(' ');
+  await expect.element(getUnflagButton(note)).toBeDisabled();
+  await userEvent.keyboard('{Tab}');
+  const editButton = note.getByRole('button', { name: 'Edit note' });
+  await expect.element(editButton).toHaveFocus();
+
+  allowAnswer();
+
+  await expect.element(getUnflagButton(note)).toBeEnabled();
+  await waitTwoFrames();
+  await expect.element(editButton).toHaveFocus();
+});
+
+it('leaves the focus on no element when the User moved it away and then clicked beside every control while the flag was saving', async () => {
+  const { handler, allowAnswer } = holdsFlagAnswer(() =>
+    HttpResponse.json(FLAGGED_NOTE),
+  );
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getRecruiterNote(screen);
+  await focusFlagButton(note);
+  await userEvent.keyboard(' ');
+  await expect.element(getUnflagButton(note)).toBeDisabled();
+  await userEvent.keyboard('{Tab}');
+  await expect
+    .element(note.getByRole('button', { name: 'Edit note' }))
+    .toHaveFocus();
+  await note.getByText(RECRUITER_NOTE.content).click();
+
+  allowAnswer();
+
+  await expect.element(getUnflagButton(note)).toBeEnabled();
+  await waitTwoFrames();
+  expect(document.activeElement).toBe(document.body);
+});
+
+it('leaves the page where the User scrolled it while the flag was saving', async () => {
+  await setViewport({ height: 300 });
+  const { handler, allowAnswer } = holdsFlagAnswer(() =>
+    HttpResponse.json(FLAGGED_NOTE),
+  );
+  const screen = await renderAcmeNotes({ handlers: [handler] });
+  const note = getRecruiterNote(screen);
+  await focusFlagButton(note);
+  await userEvent.keyboard(' ');
+  await expect.element(getUnflagButton(note)).toBeDisabled();
+  window.scrollTo({ top: 0 });
+  await waitTwoFrames();
+  await expect.element(getUnflagButton(note)).not.toBeInViewport();
+
+  allowAnswer();
+
+  await expect.element(getUnflagButton(note)).toHaveFocus();
+  expect(window.scrollY).toBe(0);
 });
 
 it('keeps the button disabled when the User leaves the page and comes back while the flag is saving', async () => {

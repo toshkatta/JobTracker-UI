@@ -2,6 +2,7 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { fakeClock } from '@/test/fakeClock.ts';
+import { waitTwoFrames } from '@/test/frames.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -203,6 +204,25 @@ it('counts the wait down and enables the button again when it ends', async () =>
   await expect
     .element(screen.getByRole('button', { name: 'Log in' }))
     .toBeEnabled();
+});
+
+it('leaves the focus on no element when a rate limit keeps the button disabled after loading, also once the wait has ended', async () => {
+  const clock = fakeClock();
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [rateLimits({ path: '/api/auth/web/login', retryAfter: '61' })],
+  });
+  await fillInLoginForm({ screen });
+  const logIn = screen.getByRole('button', { name: 'Log in' });
+  await logIn.click();
+  await expect.element(screen.getByRole('alert')).toBeVisible();
+  await expect.element(logIn).not.toHaveAttribute('aria-busy');
+
+  clock.advance(61_000);
+
+  await expect.element(logIn).toBeEnabled();
+  await waitTwoFrames();
+  expect(document.activeElement).toBe(document.body);
 });
 
 it('says to try again later, with the button enabled, when a rate-limited login gives no wait', async () => {
