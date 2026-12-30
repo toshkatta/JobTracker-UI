@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--press <key>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--press <key>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--touch] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -86,6 +86,11 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           --click comes last, without --hover, --focus,
                           --wait-for-load or --trace-motion.
   --reduced-motion        Capture with prefers-reduced-motion set.
+  --touch                 Capture as a touch screen, where CSS sees \`hover: none\`
+                          and \`pointer: coarse\`: what looks or measures
+                          different under a finger. --click taps instead of
+                          clicking. A narrow --width alone still has a mouse.
+                          Not with --hover.
   --scrollbars            Show scrollbars, which take up width as they do for a
                           User with a mouse, to see what narrows or wraps
                           beside one. Other captures, and the browser tests,
@@ -157,6 +162,7 @@ const { values, positionals, tokens } = parseArgs({
     'mid-transition': { type: 'boolean', default: false },
     'trace-motion': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
+    touch: { type: 'boolean', default: false },
     scrollbars: { type: 'boolean', default: false },
     'allow-crash': { type: 'boolean', default: false },
     width: { type: 'string' },
@@ -201,6 +207,8 @@ if (
   !givenPath.startsWith('/') ||
   (usesFirstJobApplication() && account === undefined) ||
   state === null ||
+  // A finger can't hover.
+  (values.touch && state?.action === 'hover') ||
   clicks.includes(null) ||
   (values['wait-for-load'] && clicks.length === 0) ||
   (values['trace-motion'] &&
@@ -698,7 +706,7 @@ async function runSteps(page, theme) {
       await reachWithoutScrolling({
         page,
         theme,
-        reach: () => element.click({ trial: true }),
+        reach: () => pressElement({ element, isTrial: true }),
       });
     }
     const endTrace =
@@ -709,7 +717,7 @@ async function runSteps(page, theme) {
       values['mid-transition'] && index === lastClick
         ? await holdNextTransition(page, theme)
         : undefined;
-    await element.click();
+    await pressElement({ element });
     if (endTrace !== undefined) {
       printMotion({ movements: describeMotion(await endTrace()), theme });
     }
@@ -720,6 +728,12 @@ async function runSteps(page, theme) {
     await page.waitForTimeout(SETTLE_MS);
     await checkTransitionHeld?.();
   }
+}
+
+// A click would reach the page as a mouse's, even on the emulated touch screen.
+function pressElement({ element, isTrial = false }) {
+  const options = { trial: isTrial };
+  return values.touch ? element.tap(options) : element.click(options);
 }
 
 function printMotion({ movements, theme }) {
@@ -996,6 +1010,7 @@ try {
       reducedMotion: values['reduced-motion'] ? 'reduce' : 'no-preference',
       deviceScaleFactor: state === undefined ? 1 : CLOSE_UP_SCALE,
       viewport,
+      hasTouch: values.touch,
     });
     const page = await context.newPage();
     if (textSize !== undefined) {
