@@ -8,9 +8,15 @@ type NoteListProps = {
   notes: Note[];
   onEdit: (note: Note) => void;
   onDelete: (note: Note) => void;
+  onNoteChangeSettled: () => void;
 };
 
-export function NoteList({ notes, onEdit, onDelete }: NoteListProps) {
+export function NoteList({
+  notes,
+  onEdit,
+  onDelete,
+  onNoteChangeSettled,
+}: NoteListProps) {
   return (
     <CardStack
       label="Notes"
@@ -21,6 +27,7 @@ export function NoteList({ notes, onEdit, onDelete }: NoteListProps) {
             note={note}
             onEdit={() => onEdit(note)}
             onDelete={() => onDelete(note)}
+            onNoteChangeSettled={onNoteChangeSettled}
           />
         ),
       }))}

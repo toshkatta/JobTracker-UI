@@ -14,6 +14,7 @@ import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { SidePanelLayout } from '@/shared/ui/SidePanelLayout.tsx';
 import { StandaloneLink } from '@/shared/ui/StandaloneLink.tsx';
 
+import { useReloadJobApplicationLists } from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
 import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
 import { EditJobApplicationAction } from './EditJobApplicationAction.tsx';
@@ -32,6 +33,7 @@ export function JobApplicationDetailPage({
 }: JobApplicationDetailPageProps) {
   const router = useRouter();
   const listSearch = useReturnListSearch();
+  const reloadJobApplicationLists = useReloadJobApplicationLists();
   const { data, error, isFetching } = useQuery({
     ...jobApplicationQueries.detail(id),
     // The loader has just asked; asking again on mount would only repeat it.
@@ -92,6 +94,7 @@ export function JobApplicationDetailPage({
           <NotesSection
             jobApplicationId={id}
             onJobApplicationMissing={() => setHasNoteSaveFoundItMissing(true)}
+            onNoteChangeSettled={() => void reloadJobApplicationLists()}
           />
         </SidePanelLayout>
       )}

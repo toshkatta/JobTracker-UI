@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 
+import { TextWithIcon, type TextIcon } from './TextWithIcon.tsx';
+
 import styles from './Summary.module.css';
 
 export type SummaryDetail = { label: string; value: ReactNode };
 
 type SummaryProps = {
   title: string;
+  // Sits after the title's last word.
+  titleIcon?: TextIcon;
   // 1 when the summary heads its page, 2 when it is one of many.
   titleLevel: 1 | 2;
   subtitle: string;
@@ -18,6 +22,7 @@ type SummaryProps = {
 // What a summary card and a details panel share, inside their own card.
 export function Summary({
   title,
+  titleIcon,
   titleLevel,
   subtitle,
   corner,
@@ -29,7 +34,13 @@ export function Summary({
     <div className={styles.summary}>
       <div className={styles.heading}>
         <div className={styles.top}>
-          <Title className={styles.title}>{title}</Title>
+          <Title className={styles.title}>
+            {titleIcon === undefined ? (
+              title
+            ) : (
+              <TextWithIcon text={title} {...titleIcon} />
+            )}
+          </Title>
           <div className={styles.corner}>{corner}</div>
         </div>
         <p className={styles.subtitle}>{subtitle}</p>

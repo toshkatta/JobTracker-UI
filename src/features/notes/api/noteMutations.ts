@@ -25,10 +25,17 @@ export type AddNoteOutcome =
 
 type AddNoteRequest = { jobApplicationId: string; request: NoteRequest };
 
-export function useAddNote() {
+type ChangeNoteOptions = {
+  // Called after a failure too, as the change may be saved and only its answer
+  // lost. Also called when the User has left the page.
+  onSettled: () => void;
+};
+
+export function useAddNote({ onSettled }: ChangeNoteOptions) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: addNote,
+    onSettled,
     onSuccess: async (result) => {
       if (result.outcome === 'added') {
         await appendNote({ queryClient, note: result.note });
@@ -121,12 +128,15 @@ type FlagNoteRequest = { note: Note; isImportant: boolean };
 
 const FLAG_NOTE_MUTATION_KEY = [...noteQueries.all(), 'flag'] as const;
 
-export function useFlagNote(noteId: string) {
+type ChangeOneNoteOptions = ChangeNoteOptions & { noteId: string };
+
+export function useFlagNote({ noteId, onSettled }: ChangeOneNoteOptions) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: [...FLAG_NOTE_MUTATION_KEY, noteId],
     mutationFn: flagNote,
     scope: getSaveScope(noteId),
+    onSettled,
     // Awaited while the new flag still shows, so the old one never flashes.
     onSuccess: async (result, { note }) => {
       await updateNotesAfterSave({ queryClient, note, result });
@@ -251,11 +261,12 @@ function replaceNote({ queryClient, note }: NoteChange) {
   });
 }
 
-export function useEditNote(noteId: string) {
+export function useEditNote({ noteId, onSettled }: ChangeOneNoteOptions) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: saveNote,
     scope: getSaveScope(noteId),
+    onSettled,
     onSuccess: (result, { note }) =>
       updateNotesAfterSave({ queryClient, note, result }),
   });
@@ -272,11 +283,12 @@ export type DeleteNoteOutcome =
 
 const DELETE_NOTE_MUTATION_KEY = [...noteQueries.all(), 'delete'] as const;
 
-export function useDeleteNote(noteId: string) {
+export function useDeleteNote({ noteId, onSettled }: ChangeOneNoteOptions) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: [...DELETE_NOTE_MUTATION_KEY, noteId],
     mutationFn: deleteNote,
+    onSettled,
     // Awaited while the Note is still hidden, so it never shows in between.
     onSuccess: async (outcome, note) => {
       if (outcome === 'unreachable' || outcome === 'failed') {

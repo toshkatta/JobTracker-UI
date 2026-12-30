@@ -1,0 +1,9 @@
+.end {
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}

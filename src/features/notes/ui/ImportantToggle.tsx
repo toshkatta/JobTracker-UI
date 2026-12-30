@@ -14,6 +14,7 @@ import { notifyNoteMissing } from './notifyNoteMissing.ts';
 
 type ImportantToggleProps = {
   note: Note;
+  onNoteChangeSettled: () => void;
 };
 
 const FAILED_MESSAGE = "Couldn't update the note. Try again.";
@@ -30,9 +31,15 @@ const followUps = {
   failed: () => notify.error(FAILED_MESSAGE),
 } satisfies Record<SaveNoteOutcome['outcome'], () => void>;
 
-export function ImportantToggle({ note }: ImportantToggleProps) {
+export function ImportantToggle({
+  note,
+  onNoteChangeSettled,
+}: ImportantToggleProps) {
   const { id, important } = note;
-  const { mutateAsync } = useFlagNote(id);
+  const { mutateAsync } = useFlagNote({
+    noteId: id,
+    onSettled: onNoteChangeSettled,
+  });
   const isFlagBeingSaved = useIsFlagBeingSaved(id);
   const isDeletedOrBeingDeleted = useDeletedNoteCheck();
 

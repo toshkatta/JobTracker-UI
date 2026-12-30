@@ -27,6 +27,7 @@ type EditNoteModalProps = {
   // this went with it.
   focusTargetWithoutNote: RefObject<HTMLElement | null>;
   onJobApplicationMissing: () => void;
+  onNoteChangeSettled: () => void;
 };
 
 // Stays mounted while closed, so it can animate out.
@@ -41,8 +42,12 @@ function EditNoteForm({
   onClose,
   focusTargetWithoutNote,
   onJobApplicationMissing,
+  onNoteChangeSettled,
 }: EditNoteModalProps) {
-  const { mutateAsync } = useEditNote(note.id);
+  const { mutateAsync } = useEditNote({
+    noteId: note.id,
+    onSettled: onNoteChangeSettled,
+  });
   const hasFlagFoundNoteMissing = useFlagFoundNoteMissingCheck();
   const [afterClose, setAfterClose] = useState<() => void>();
   const {
