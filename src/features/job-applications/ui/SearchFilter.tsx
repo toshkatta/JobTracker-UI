@@ -12,7 +12,8 @@ type SearchFilterProps = {
   text: string;
   onChange: (text: string) => void;
   onEnter: () => void;
-  // The ✕ disappears once the box is empty, so this moves focus to the box.
+  // Called by the ✕ and Escape. The ✕ disappears once the box is empty, so this
+  // moves focus to the box.
   onClear: () => void;
   onLeave: () => void;
 };
@@ -25,10 +26,16 @@ export function SearchFilter({
   onClear,
   onLeave,
 }: SearchFilterProps) {
-  function reportEnter(event: KeyboardEvent<HTMLInputElement>) {
-    // An Enter that picks a word in an input method isn't meant for the search.
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+  function searchOrClear(event: KeyboardEvent<HTMLInputElement>) {
+    // A key that picks or drops a word in an input method isn't for the search.
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
+    if (event.key === 'Enter') {
       onEnter();
+    }
+    if (event.key === 'Escape' && text !== '') {
+      onClear();
     }
   }
 
@@ -46,7 +53,7 @@ export function SearchFilter({
           onChange={(event) => {
             onChange(event.target.value);
           }}
-          onKeyDown={reportEnter}
+          onKeyDown={searchOrClear}
           onBlur={onLeave}
           action={
             text === '' ? undefined : (
