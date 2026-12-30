@@ -2,7 +2,7 @@
 
 **What to build:** A card whose **Job Application** has an important **Note** shows a small flag after the company's name, so the **User** finds it without filtering.
 
-**Blocked by:** 17 (Cards in a row line up). Also waits for the API: every **Job Application** in a list says whether it has an important **Note**, which its docs don't offer yet (2026-12-29)
+**Blocked by:** 17 (Cards in a row line up)
 
 **Status:** needs-info
 
@@ -21,7 +21,7 @@
 
 ## Acceptance criteria
 
-- [ ] The API types are regenerated and the flag comes from the list's own answer, with no request per card
+- [ ] The flag comes from the list's own answer (`hasImportantNote`), with no request per card
 - [ ] The flag as decided, in both themes, with a long company name at 350px too
 - [ ] After a **Note** is added, edited, flagged, unflagged or deleted, the list shows the right flag once it has reloaded. A **Note** request answered after the **User** is back on the list reloads the list again
 - [ ] The notes feature doesn't import from job-applications, which already imports it: the page that shows the **Notes** passes in what reloads the lists
@@ -41,4 +41,6 @@ The **Note** requests themselves fail as today. New is when the list reloads: af
 
 From a design critique of the list (2026-12-29), whose findings the **User** went through one by one. They asked for the icon and saw it in a mockup (2026-12-29).
 
-Set to `ready-for-agent` once the API offers the value and the table's open cells have been run.
+The API offers the value since 2026-12-30: every **Job Application** has a `hasImportantNote`, and the types were regenerated in `job-applications/25`.
+
+Set to `ready-for-agent` once the table's open cells have been run.

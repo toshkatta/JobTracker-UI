@@ -378,6 +378,11 @@ export interface components {
              * @example 2026-01-01T12:00:00Z
              */
             updatedAt: string;
+            /**
+             * @description Whether at least one of the job application's notes is flagged important, set by the server; false when it has no notes. The list's filter of the same name means the same. Changes to its notes can change this without moving updatedAt.
+             * @example true
+             */
+            hasImportantNote: boolean;
         };
         WebTokenResponse: {
             /** @description JWT to send as 'Authorization: Bearer <token>' on protected requests */

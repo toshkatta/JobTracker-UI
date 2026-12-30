@@ -23,6 +23,7 @@ import {
   getDiscardConfirmation,
 } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { pasteOver, typeOver } from '@/test/replaceText.ts';
 
 type Request = components['schemas']['JobApplicationRequest'];
 
@@ -128,6 +129,29 @@ async function fillGlobex(modal: ReturnType<typeof getCreateModal>) {
   await modal
     .getByRole('textbox', { name: 'Position' })
     .fill('Frontend Developer');
+}
+
+// Long enough for the form to check its values again.
+const FORM_CHECK_MS = 300;
+
+const UNREADABLE_APPLIED_ON = 'Enter when you applied, like 2 Dec 2026, 09:30.';
+
+// The create modal at NOW, filled in except for the Applied On to try.
+async function renderFilledModal() {
+  freezeDateAt(NOW);
+  const { requests, handler } = answersCreate();
+  const { screen, modal } = await renderCreateModal({
+    handlers: [handler, answersGlobex],
+  });
+  await fillGlobex(modal);
+  return {
+    screen,
+    modal,
+    requests,
+    appliedOn: modal.getByRole('textbox', { name: 'Applied On' }),
+    times: modal.getByRole('listbox', { name: 'Time' }),
+    submit: modal.getByRole('button', { name: 'Add job application' }),
+  };
 }
 
 it('opens the create modal from the list, with the company focused and the URL left as it was', async () => {
@@ -561,4 +585,234 @@ it('hides a tooltip on the first Escape, and asks to discard a half-filled form 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(getDiscardConfirmation(screen)).toBeVisible();
+});
+
+it.for([
+  // Midnight in Sofia, UTC+2.
+  { text: '01.12.2026', shown: '1 Dec 2026, 00:00', sent: '2026-11-30T22:00' },
+  {
+    text: '01/12/2026 09:30',
+    shown: '1 Dec 2026, 09:30',
+    sent: '2026-12-01T07:30',
+  },
+  {
+    text: '1 Dec 26, 09:30',
+    shown: '1 Dec 2026, 09:30',
+    sent: '2026-12-01T07:30',
+  },
+  { text: '2026-12-01', shown: '1 Dec 2026, 00:00', sent: '2026-11-30T22:00' },
+])(
+  'shows a typed Applied On of $text as $shown on leaving, and sends that day',
+  async ({ text, shown, sent }) => {
+    const { screen, modal, requests, appliedOn, submit } =
+      await renderFilledModal();
+    await typeOver({ field: appliedOn, text });
+    await expect
+      .element(modal.getByRole('gridcell', { selected: true }))
+      .toHaveAccessibleName('Choose Tuesday, December 1st, 2026');
+
+    await userEvent.tab();
+
+    await expect.element(appliedOn).toHaveValue(shown);
+
+    await submit.click();
+
+    await expect
+      .element(screen.getByRole('heading', { level: 1, name: 'Globex' }))
+      .toBeVisible();
+    expect(requests.map(({ appliedOn: instant }) => instant)).toEqual([
+      `${sent}:00.000Z`,
+    ]);
+  },
+);
+
+it.for([
+  { way: 'typed', enter: typeOver, text: 'yesterday' },
+  { way: 'typed', enter: typeOver, text: '31 Feb 2026, 09:30' },
+  { way: 'typed', enter: typeOver, text: '1 Dec 2026, 9.30am' },
+  { way: 'pasted', enter: pasteOver, text: 'yesterday' },
+])(
+  'keeps "$text" $way over a date, with an error once the User leaves it, and sends nothing',
+  async ({ enter, text }) => {
+    const { modal, requests, appliedOn, submit } = await renderFilledModal();
+
+    await enter({
+      field: appliedOn,
+      text,
+      source: modal.getByRole('textbox', { name: 'Salary' }),
+    });
+
+    await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+    expect(modal.getByRole('gridcell', { selected: true }).all()).toHaveLength(
+      0,
+    );
+
+    await userEvent.tab();
+
+    await expect
+      .element(appliedOn)
+      .toHaveAccessibleDescription(UNREADABLE_APPLIED_ON);
+    await expect.element(appliedOn).toHaveValue(text);
+
+    await submit.click();
+
+    await expect.element(appliedOn).toHaveFocus();
+
+    await expect.element(appliedOn).toHaveValue(text);
+    expect(requests).toEqual([]);
+  },
+);
+
+it('shows the error on leaving an Applied On that is no date, until it can be read', async () => {
+  const { modal, appliedOn } = await renderFilledModal();
+  await appliedOn.fill('');
+  await typeOver({ field: appliedOn, text: '15.12' });
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+
+  await modal.getByRole('heading', { name: 'New job application' }).click();
+
+  await expect
+    .element(appliedOn)
+    .toHaveAccessibleDescription(UNREADABLE_APPLIED_ON);
+  await expect.element(appliedOn).toHaveValue('15.12');
+
+  await appliedOn.fill('');
+  await expect.element(appliedOn).toHaveAttribute('aria-invalid', 'true');
+  await appliedOn.fill('1 De');
+  await expect.element(appliedOn).toHaveAttribute('aria-invalid', 'true');
+  await appliedOn.fill('1 Dec 2026');
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+});
+
+// Once submitted, the form checks its values again after each change.
+it('waits for the User to finish typing Applied On again after a refused submit', async () => {
+  const { modal, appliedOn, submit } = await renderFilledModal();
+  const company = modal.getByRole('textbox', { name: 'Company' });
+  await company.fill('');
+  await submit.click();
+  await expect.element(company).toHaveAttribute('aria-invalid', 'true');
+
+  await typeOver({ field: appliedOn, text: '1 De' });
+  await new Promise((resolve) => setTimeout(resolve, FORM_CHECK_MS));
+
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+
+  await userEvent.tab();
+
+  await expect
+    .element(appliedOn)
+    .toHaveAccessibleDescription(UNREADABLE_APPLIED_ON);
+});
+
+it('closes the calendar on Enter over text that is no date, showing the error and picking nothing', async () => {
+  const { modal, requests, appliedOn, times } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: 'yesterday' });
+  await expect.element(times).toBeVisible();
+
+  await userEvent.keyboard('{Enter}');
+
+  await expect.element(times).not.toBeInTheDocument();
+  await expect
+    .element(appliedOn)
+    .toHaveAccessibleDescription(UNREADABLE_APPLIED_ON);
+  await expect.element(appliedOn).toHaveValue('yesterday');
+  await expect.element(appliedOn).toHaveFocus();
+  await expectStaysOpen(modal);
+
+  await userEvent.keyboard('{Enter}');
+
+  await expectStaysOpen(modal);
+  await expect.element(appliedOn).toHaveFocus();
+  expect(requests).toEqual([]);
+});
+
+it('shows no error while the User is still in the calendar of the field, and shows it once they leave both', async () => {
+  const { modal, appliedOn, times } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: 'yesterday' });
+  await expect.element(times).toBeVisible();
+
+  await modal.getByRole('button', { name: 'Previous Month' }).click();
+  // This press removes the button, as no later month can be picked.
+  await modal.getByRole('button', { name: 'Next Month' }).click();
+  await modal.getByRole('heading', { name: 'December 2026' }).click();
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+  await expect.element(times).toBeVisible();
+
+  await modal.getByRole('heading', { name: 'New job application' }).click();
+
+  await expect
+    .element(appliedOn)
+    .toHaveAccessibleDescription(UNREADABLE_APPLIED_ON);
+});
+
+it('closes only the calendar on Escape after presses on its other parts', async () => {
+  const { modal, appliedOn, times } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: 'yesterday' });
+  await expect.element(times).toBeVisible();
+  await modal.getByRole('button', { name: 'Previous Month' }).click();
+  // This press removes the button, as no later month can be picked.
+  await modal.getByRole('button', { name: 'Next Month' }).click();
+  await modal.getByRole('heading', { name: 'December 2026' }).click();
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+  await expect.element(appliedOn).toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(times).not.toBeInTheDocument();
+  await expectStaysOpen(modal);
+  await expect.element(appliedOn).toHaveFocus();
+});
+
+it('returns to the field with its text and no error when Escape closes the calendar', async () => {
+  const { modal, appliedOn, times } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: 'yesterday' });
+  await expect.element(times).toBeVisible();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(appliedOn).not.toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(times).not.toBeInTheDocument();
+  await expect.element(appliedOn).toHaveFocus();
+  await expect.element(appliedOn).toHaveValue('yesterday');
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+  await expectStaysOpen(modal);
+});
+
+it('fills in now, never a later time, when the User picks today over a later time of day', async () => {
+  const { modal, appliedOn } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: '2 Dec 2026, 21:15' });
+
+  await modal
+    .getByRole('gridcell', { name: 'Choose Thursday, December 10th, 2026' })
+    .click();
+
+  await expect.element(appliedOn).toHaveValue('10 Dec 2026, 12:30');
+});
+
+it('replaces text that is no date, and its error, with a picked day', async () => {
+  const { modal, appliedOn } = await renderFilledModal();
+  await appliedOn.fill('yesterday');
+  await userEvent.tab();
+  await expect.element(appliedOn).toHaveAttribute('aria-invalid', 'true');
+
+  await appliedOn.click();
+  await modal
+    .getByRole('gridcell', { name: 'Choose Thursday, December 3rd, 2026' })
+    .click();
+
+  await expect.element(appliedOn).toHaveValue('3 Dec 2026, 00:00');
+  await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');
+});
+
+it('fills in the start of a day picked by keyboard over text that is no date', async () => {
+  const { appliedOn, times } = await renderFilledModal();
+  await typeOver({ field: appliedOn, text: 'yesterday' });
+  await expect.element(times).toBeVisible();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(appliedOn).not.toHaveFocus();
+
+  await userEvent.keyboard('{ArrowLeft}{Enter}');
+
+  await expect.element(appliedOn).toHaveValue('9 Dec 2026, 00:00');
 });

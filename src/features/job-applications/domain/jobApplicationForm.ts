@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { countCharacters } from '@/shared/text/countCharacters.ts';
+import {
+  enteredDateTimeSchema,
+  type EnteredDateTime,
+} from '@/shared/time/enteredDateTime.ts';
 import { parseInstant } from '@/shared/time/instants.ts';
 
 import {
@@ -23,13 +27,16 @@ export const JOB_APPLICATION_FIELDS = [
   'salary',
 ] as const satisfies readonly (keyof JobApplicationFormValues)[];
 
-// As the fields hold them: Applied On is null while empty or unreadable, and
-// the salary is the text typed.
+// Shown for an empty Applied On and for one that can't be read.
+export const APPLIED_ON_ERROR =
+  'Enter when you applied, like 2 Dec 2026, 09:30.';
+
+// As the fields hold them: the salary is the text typed.
 export type JobApplicationFormValues = {
   company: string;
   position: string;
   status: Status;
-  appliedOn: Date | null;
+  appliedOn: EnteredDateTime;
   salary: string;
 };
 
@@ -43,15 +50,12 @@ export function createJobApplicationFormSchema({ now }: { now: Date }) {
     company: requiredText('Enter the company.'),
     position: requiredText('Enter the position.'),
     status: z.enum(STATUSES),
-    appliedOn: z
-      .date()
-      .nullable()
-      .pipe(
-        z
-          .date({ error: 'Enter when you applied, like 2 Dec 2026, 09:30.' })
-          .max(now, { error: "Can't be later than now." })
-          .transform((appliedOn) => appliedOn.toISOString()),
-      ),
+    appliedOn: enteredDateTimeSchema.pipe(
+      z
+        .date({ error: APPLIED_ON_ERROR })
+        .max(now, { error: "Can't be later than now." })
+        .transform((appliedOn) => appliedOn.toISOString()),
+    ),
     salary: salaryTextSchema,
   }) satisfies z.ZodType<JobApplicationRequest, JobApplicationFormValues>;
 }

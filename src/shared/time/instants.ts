@@ -2,7 +2,7 @@ import {
   addMinutes as addMinutesTo,
   format,
   isValid,
-  parse,
+  startOfDay,
   startOfMinute,
   subDays,
   subMonths,
@@ -11,7 +11,7 @@ import {
 // One fixed format everywhere, never the browser's locale, with the month as a
 // word so day and month can't be misread.
 const DATE_FORMAT = 'd MMM yyyy';
-export const DATE_TIME_FORMAT = 'd MMM yyyy, HH:mm';
+const DATE_TIME_FORMAT = 'd MMM yyyy, HH:mm';
 // The time list of the date-time field.
 export const TIME_FORMAT = 'HH:mm';
 
@@ -34,6 +34,10 @@ export function formatDateTime(date: Date): string {
 // slightly fast clock, and dates that look the same are equal.
 export function roundDownToMinute(date: Date): Date {
   return startOfMinute(date);
+}
+
+export function getStartOfDay(date: Date): Date {
+  return startOfDay(date);
 }
 
 // A UTC instant without seconds, `2026-12-01T08:00Z`, as the URL holds one.
@@ -76,22 +80,61 @@ export function subtractMonths({
   return subMonths(date, months);
 }
 
-// A date and time typed in the fixed format, in the viewer's time zone;
-// `undefined` when the text isn't one.
-export function parseDateTime(text: string): Date | undefined {
-  const date = parse(text, DATE_TIME_FORMAT, new Date(0));
-  return isValid(date) ? date : undefined;
-}
-
-// The date picker also accepts looser text of 8 characters or more, such as
-// "2 Dec 2026". This accepts the same, so both read a typed date alike.
+// A date typed day first, at 00:00 without a time, in the viewer's time zone.
+// `undefined` for any other text: no part is guessed or dropped.
 export function parseTypedDateTime(text: string): Date | undefined {
-  const exact = parseDateTime(text);
-  if (exact !== undefined || text.length < LOOSE_DATE_MIN_LENGTH) {
-    return exact;
+  const parts = TYPED_FORMATS.map(
+    (typedFormat) => typedFormat.exec(text.trim())?.groups,
+  ).find((groups) => groups !== undefined);
+  if (parts === undefined) {
+    return undefined;
   }
-  const loose = new Date(text);
-  return isValid(loose) ? loose : undefined;
+  const year =
+    Number(parts.year) + (parts.year?.length === 2 ? TWO_DIGIT_YEAR_BASE : 0);
+  const month = getMonthIndex(parts.month ?? '');
+  const day = Number(parts.day);
+  const hour = Number(parts.hour ?? 0);
+  const minute = Number(parts.minute ?? 0);
+  const date = new Date(year, month, day, hour, minute);
+  // `Date` moves 31 Feb, 24:00 and an hour the clocks skip to another moment.
+  const isAsTyped =
+    date.getMonth() === month &&
+    date.getDate() === day &&
+    date.getHours() === hour &&
+    date.getMinutes() === minute;
+  return isAsTyped && year >= OLDEST_TYPED_YEAR ? date : undefined;
 }
 
-const LOOSE_DATE_MIN_LENGTH = 8;
+const TWO_DIGIT_YEAR_BASE = 2000;
+const OLDEST_TYPED_YEAR = 1970;
+
+const TYPED_TIME = String.raw`(?:(?:\s|,\s?)(?<hour>\d{1,2}):(?<minute>\d{2}))?`;
+const TYPED_FORMATS = [
+  String.raw`(?<day>\d{1,2})\s(?<month>[a-z]+)\s(?<year>\d{4}|\d{2})`,
+  String.raw`(?<day>\d{1,2})(?<separator>[./])(?<month>\d{1,2})\k<separator>(?<year>\d{4}|\d{2})`,
+  String.raw`(?<year>\d{4})-(?<month>\d{1,2})-(?<day>\d{1,2})`,
+].map((typedDate) => new RegExp(`^${typedDate}${TYPED_TIME}$`, 'iu'));
+
+// From a name, whole or its first three letters, or a number; NaN for other text.
+function getMonthIndex(month: string): number {
+  const name = month.toLowerCase();
+  const index = MONTH_NAMES.findIndex(
+    (monthName) => monthName === name || monthName.slice(0, 3) === name,
+  );
+  return index === -1 ? Number(month) - 1 : index;
+}
+
+const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];

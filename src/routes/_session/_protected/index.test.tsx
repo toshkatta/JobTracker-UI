@@ -41,6 +41,7 @@ const GLOBEX = {
   appliedOn: '2026-11-20T12:00:00Z',
   createdAt: '2026-11-20T12:00:00Z',
   updatedAt: '2026-11-20T12:00:00Z',
+  hasImportantNote: false,
 } satisfies JobApplication;
 
 const INITECH = {
@@ -52,6 +53,7 @@ const INITECH = {
   appliedOn: '2026-10-01T12:00:00Z',
   createdAt: '2026-10-01T12:00:00Z',
   updatedAt: '2026-10-15T12:00:00Z',
+  hasImportantNote: false,
 } satisfies JobApplication;
 
 function withStatus({

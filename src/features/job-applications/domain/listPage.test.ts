@@ -11,6 +11,7 @@ const ACME = {
   appliedOn: '2026-12-02T12:00:00Z',
   createdAt: '2026-12-02T12:05:00Z',
   updatedAt: '2026-12-09T12:30:00Z',
+  hasImportantNote: false,
 } satisfies ListPage['content'][number];
 const GLOBEX = {
   ...ACME,

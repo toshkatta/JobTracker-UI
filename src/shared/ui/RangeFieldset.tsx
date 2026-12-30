@@ -8,8 +8,6 @@ type RangeFieldsetProps = {
   hint?: ReactNode;
   // Sits above the ends.
   presets?: ReactNode;
-  // Also when focus moves from one end to the other.
-  onEndBlur?: () => void;
   disabled?: boolean;
   // The two ends, each a field.
   children: ReactNode;
@@ -19,7 +17,6 @@ export function RangeFieldset({
   label,
   hint,
   presets,
-  onEndBlur,
   disabled,
   children,
 }: RangeFieldsetProps) {
@@ -33,9 +30,7 @@ export function RangeFieldset({
       <legend className={styles.label}>{label}</legend>
       <div className={styles.content}>
         {presets}
-        <div className={styles.ends} onBlur={onEndBlur}>
-          {children}
-        </div>
+        <div className={styles.ends}>{children}</div>
         {hint !== undefined && (
           <p id={hintId} className={styles.hint}>
             {hint}

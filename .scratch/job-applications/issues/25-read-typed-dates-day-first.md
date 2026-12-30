@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -42,19 +42,38 @@ Picking today in the calendar keeps the time the field had: at 00:13, over `2 No
 
 ## Acceptance criteria
 
-- [ ] The picker and the form read the same text the same way, while typing too: the calendar never shows a day the form wouldn't save
-- [ ] Every row of the table under "Today" gives the day typed, or the error, and nothing else is sent
-- [ ] Enter on unreadable text with the calendar open closes the calendar, shows the error and picks nothing
-- [ ] An error goes as soon as the text can be read or, in a range, is cleared
-- [ ] Typing a date later than now, or a reversed range, still gives today's own errors
-- [ ] An **Applied On** nobody touched still goes back exactly as the API sent it
-- [ ] Every way to fill the field is tried, as `docs/ui-behaviour.md`, "Forms", asks: picking, typing, clearing, Enter and leaving it
-- [ ] Both specs say so
-- [ ] Unit tests: each format with and without a time; one- and two-digit days, months and hours; 29 Feb in a leap year and in another; two-digit years; 1969 and 1970; 24:00 and 23:60; a skipped hour, in a named time zone; each row of the table
-- [ ] Browser tests, in the form and in a range: `01.12.2026` is sent as 1 December; unreadable text over a date, typed and pasted, shows the error, keeps the text and sends nothing; an unreadable "From" gets the focus on Apply, and "Clear" empties it; picking today never fills in a later time (fixed clock)
+- [x] The picker and the form read the same text the same way, while typing too: the calendar never shows a day the form wouldn't save
+- [x] Every row of the table under "Today" gives the day typed, or the error, and nothing else is sent
+- [x] Enter on unreadable text with the calendar open closes the calendar, shows the error and picks nothing
+- [x] An error goes as soon as the text can be read or, in a range, is cleared
+- [x] Typing a date later than now, or a reversed range, still gives today's own errors
+- [x] An **Applied On** nobody touched still goes back exactly as the API sent it
+- [x] Every way to fill the field is tried, as `docs/ui-behaviour.md`, "Forms", asks: picking, typing, clearing, Enter and leaving it
+- [x] Both specs say so
+- [x] Unit tests: each format with and without a time; one- and two-digit days, months and hours; 29 Feb in a leap year and in another; two-digit years; 1969 and 1970; 24:00 and 23:60; a skipped hour, in a named time zone; each row of the table
+- [x] Browser tests, in the form and in a range: `01.12.2026` is sent as 1 December; unreadable text over a date, typed and pasted, shows the error, keeps the text and sends nothing; an unreadable "From" gets the focus on Apply, and "Clear" empties it; picking today never fills in a later time (fixed clock)
 
 ## Comments
 
 From a design critique of the add and edit form, the detail page and the login and register pages (2026-12-30), whose findings the **User** went through. Sends no new kind of request.
 
 Chosen while planning: the list of formats, the oldest year and the range's message.
+
+Compared with the written rules before coding (Claude, 2026-12-30), no conflicts beyond the two this ticket names:
+
+- `.scratch/job-applications/spec.md`: "**Applied On** handling", "Shared date-time field", "Form", "Filters".
+- `.scratch/design/spec.md`: "Date-time range field", "Date-time field", "Range fieldset", "Filters modal", the tests of the range.
+- `docs/ui-behaviour.md`: "Modals" (Escape closes only the topmost popup), "Forms" (Enter, focus on a failed validation, full stops).
+- `CODING_STANDARDS.md`: "Time" (parsing only in `shared/time/instants.ts`), "Libraries", "Tests". `GLOSSARY.md`: **Applied On**.
+- ADR 0001 (feature folders) and 0004 (Base UI) hold nothing on dates. 0002 and 0003 (the session, the API's origin) weren't opened: no request changes.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- `2026-12-02` takes only a four-digit year: `26-12-02` could be read two ways.
+- **Applied On**'s error stays when the text is cleared, since an empty field is the same mistake; a range's goes.
+- After a refused submit, an end that is typed again shows no error until the **User** has finished typing it, as before the submit. An error already on screen stays until the text can be read.
+- Enter with the calendar open and nothing typed closes it and changes nothing. It used to pick the highlighted day, the field's own unless the arrow keys had moved.
+- While a field holds no date, ↓ in its open calendar goes to the day it would open on. Before, emptying a field with its calendar open left ↓ with nowhere to go.
+- A day picked by keyboard while the field holds no date starts at 00:00, as one picked by mouse does. It took the time of the clock.
+- Pressing the calendar anywhere but on a day or a time, such as on the month's name or its arrows, leaves the focus where it is. Pressing the month's name, or an arrow that then goes, used to drop the focus, and the next Escape closed the modal (run on `main`).
+- The API types were regenerated here too, at the **User**'s request (2026-12-30). They gain `hasImportantNote` on every **Job Application**, which only the test fixtures needed; showing it is `job-applications/24`.

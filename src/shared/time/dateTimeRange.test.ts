@@ -26,3 +26,16 @@ it('refuses an end before the start, naming the end', () => {
     { path: ['to'], message: 'Must be on or after the start.' },
   ]);
 });
+
+it('refuses each end that is text rather than a date, under its own name', () => {
+  const result = rangeSchema.safeParse({
+    preset: null,
+    from: 'yesterday',
+    to: '31 Feb 2026',
+  });
+
+  expect(result.error?.issues).toMatchObject([
+    { path: ['from'], message: 'Enter a date, like 2 Dec 2026, 09:30.' },
+    { path: ['to'], message: 'Enter a date, like 2 Dec 2026, 09:30.' },
+  ]);
+});
