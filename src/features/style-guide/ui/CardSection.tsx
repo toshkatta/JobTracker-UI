@@ -7,6 +7,7 @@ import { Summary } from '@/shared/ui/Summary.tsx';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 
 import { CardStackDemo } from './CardStackDemo.tsx';
+import { NarrowTextCardDemo } from './NarrowTextCardDemo.tsx';
 
 import styles from './CardSection.module.css';
 import pageStyles from './StyleGuidePage.module.css';
@@ -97,6 +98,7 @@ export function CardSection() {
         </li>
       </CardGrid>
       <CardStackDemo />
+      <NarrowTextCardDemo />
     </section>
   );
 }

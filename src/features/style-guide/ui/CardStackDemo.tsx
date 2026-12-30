@@ -37,7 +37,7 @@ export function CardStackDemo() {
           content: (
             <TextCard
               caption="2 Dec 2026, 14:00"
-              corner={
+              badge={
                 id === 2 && <Badge tone="accent" icon={Info} label="Accent" />
               }
               actions={

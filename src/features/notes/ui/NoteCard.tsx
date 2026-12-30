@@ -1,5 +1,5 @@
 import { formatDateTime, parseInstant } from '@/shared/time/instants.ts';
-import { Appearing } from '@/shared/ui/Appearing.tsx';
+import { AppearingBadge } from '@/shared/ui/AppearingBadge.tsx';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Flag, Pencil, Trash2 } from '@/shared/ui/icons.ts';
@@ -41,10 +41,10 @@ export function NoteCard({
           )}
         </>
       }
-      corner={
-        <Appearing isShown={important}>
+      badge={
+        <AppearingBadge isShown={important}>
           <Badge tone="accent" icon={Flag} label="Important" />
-        </Appearing>
+        </AppearingBadge>
       }
       actions={
         <>

@@ -3,18 +3,18 @@ import { useState, type ReactNode } from 'react';
 import { joinTokens } from './joinTokens.ts';
 import { usePhaseEnd } from './usePhaseEnd.ts';
 
-import styles from './Appearing.module.css';
+import styles from './AppearingBadge.module.css';
 
-type AppearingProps = {
+type AppearingBadgeProps = {
   isShown: boolean;
   children: ReactNode;
 };
 
 type Phase = 'still' | 'entering' | 'leaving' | 'gone';
 
-// Fades and scales its content in and out as it comes and goes. Content there
-// from the start doesn't animate, so a page loads without motion.
-export function Appearing({ isShown, children }: AppearingProps) {
+// Fades and scales a badge in and out; when it has a line of its own, what is
+// below slides. A badge there from the start doesn't animate.
+export function AppearingBadge({ isShown, children }: AppearingBadgeProps) {
   const [phase, setPhase] = useState<Phase>(isShown ? 'still' : 'gone');
   const [wasShown, setWasShown] = useState(isShown);
   if (isShown !== wasShown) {

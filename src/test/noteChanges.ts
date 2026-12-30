@@ -51,3 +51,14 @@ export function fakesAcmeGone() {
   }
   return { handlers, answerGone };
 }
+
+export function holdsFlagAnswer(answer: () => Response) {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  let requestCount = 0;
+  const handler = http.put(NOTE_PATH, async ({ response }) => {
+    requestCount += 1;
+    await answerAllowed;
+    return response.untyped(answer());
+  });
+  return { handler, allowAnswer, getRequestCount: () => requestCount };
+}

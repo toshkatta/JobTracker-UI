@@ -113,12 +113,18 @@ export async function holdClosing(closing: Locator) {
         .toBeGreaterThan(0),
     finishClosing: () => {
       stopHolding();
-      element
-        .getAnimations({ subtree: true })
-        .filter(isPaused)
-        .forEach((animation) => animation.finish());
+      finishHeldAnimations(element);
     },
   };
+}
+
+// Ends the animations `holdAnimationsAt` has stopped.
+export function finishHeldAnimations(element: Element) {
+  getHeldAnimations(element).forEach((animation) => animation.finish());
+}
+
+export function getHeldAnimations(element: Element) {
+  return element.getAnimations({ subtree: true }).filter(isPaused);
 }
 
 function isPaused({ playState }: Animation) {

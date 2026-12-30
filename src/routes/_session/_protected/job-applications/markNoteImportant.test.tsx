@@ -14,7 +14,11 @@ import {
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
 import { answerProblem } from '@/test/logIn.ts';
-import { deleteRecruiterNote, fakesAcmeGone } from '@/test/noteChanges.ts';
+import {
+  deleteRecruiterNote,
+  fakesAcmeGone,
+  holdsFlagAnswer,
+} from '@/test/noteChanges.ts';
 import {
   getNote,
   getNoteItems,
@@ -86,17 +90,6 @@ const UNFLAGGED_NOTE = { ...INTERVIEW_NOTE, important: false } satisfies Note;
 async function goBackToList(screen: Screen) {
   await screen.getByRole('link', { name: 'Back to the list' }).click();
   await expect.element(screen.getByRole('heading', LIST_HEADING)).toBeVisible();
-}
-
-function holdsFlagAnswer(answer: () => Response) {
-  const { answerAllowed, allowAnswer } = holdsAnswer();
-  let requestCount = 0;
-  const handler = http.put(NOTE_PATH, async ({ response }) => {
-    requestCount += 1;
-    await answerAllowed;
-    return response.untyped(answer());
-  });
-  return { handler, allowAnswer, getRequestCount: () => requestCount };
 }
 
 // Saves each flag at once, or once allowed after `holdNextAnswer`.

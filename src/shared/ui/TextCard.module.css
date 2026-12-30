@@ -1,31 +1,38 @@
-/* As tall as a badge, so cards with and without one line up. */
+/* Aligned to the top, so a caption that wraps doesn't move the buttons down. */
 .top {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  align-items: center;
-  justify-content: space-between;
-  min-block-size: var(--badge-height);
+  gap: var(--space-4);
+  align-items: flex-start;
 }
 
+/* No gap between the lines: the caption's padding is enough, and a gap would
+   jump in at once while the badge's line slides open. */
+.lead {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+/* A one-line caption is as tall as a badge, so the text below starts at the same
+   height with or without a badge beside it. */
 .caption {
+  padding-block: calc((var(--badge-height) - var(--line-height-sm)) / 2);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--color-text-muted);
 }
 
-/* Beside each other even when the row wraps. */
-.corner {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-}
-
-/* Icon buttons reach into the card's padding, so the row stays as tall as a
-   badge and the icons sit close to the edge of the text. */
+/* The taller icon buttons reach past a badge's height and into the card's
+   padding, so the icons sit close to the edge of the text. */
 .actions {
   display: flex;
-  margin: calc(-1 * var(--space-2));
+  align-items: center;
+  block-size: var(--badge-height);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 /* A long word or link wraps rather than push out of the card. */
