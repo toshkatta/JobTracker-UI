@@ -1,5 +1,7 @@
 .button {
   --button-icon-size: var(--icon-size-sm);
+  --button-icon-color: currentcolor;
+  --button-hover-bg: var(--color-surface-alt);
 
   display: inline-flex;
   gap: var(--space-2);
@@ -58,18 +60,38 @@
   flex-shrink: 0;
   inline-size: var(--button-icon-size);
   block-size: var(--button-icon-size);
+  color: var(--button-icon-color);
 }
 
 .accent {
-  color: var(--color-tone-accent-text);
+  --button-icon-color: var(--color-tone-accent-text);
+  --button-tone-bg: var(--color-tone-accent-bg);
 }
 
 .blue {
-  color: var(--color-tone-blue-text);
+  --button-icon-color: var(--color-tone-blue-text);
+  --button-tone-bg: var(--color-tone-blue-bg);
 }
 
 .red {
-  color: var(--color-tone-red-text);
+  --button-icon-color: var(--color-tone-red-text);
+  --button-tone-bg: var(--color-tone-red-bg);
+}
+
+.tonedIconOnly {
+  --button-hover-bg: var(--button-tone-bg);
+}
+
+.tonedIconOnly .icon {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Without a hover to bring the full colour back, a touch screen always has it.
+   A disabled button doesn't react to the pointer. */
+@media (hover: hover) {
+  .tonedIconOnly:is(:disabled, :not(:hover, :focus-visible)) .icon {
+    opacity: var(--opacity-icon-rest);
+  }
 }
 
 .primary {
@@ -103,7 +125,7 @@
 
 .secondary:hover:not(:disabled),
 .ghost:hover:not(:disabled) {
-  background-color: var(--color-surface-alt);
+  background-color: var(--button-hover-bg);
 }
 
 .button:focus-visible {

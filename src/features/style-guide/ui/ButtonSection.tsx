@@ -66,7 +66,8 @@ export function ButtonSection() {
       <section className={pageStyles.section} aria-labelledby="icon-only">
         <h3 id="icon-only">Icon-only buttons</h3>
         <p className={pageStyles.label}>
-          Always transparent: a tone colours the icon, not the background.
+          Transparent at rest. An icon with a tone is softer until the button is
+          hovered or focused, and hovering adds the tone’s background.
         </p>
         <div className={pageStyles.row}>
           <Button icon={Mail} label="Email" />

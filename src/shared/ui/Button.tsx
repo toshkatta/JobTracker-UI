@@ -15,7 +15,8 @@ import { useFocusAfterLoading } from './useFocusAfterLoading.ts';
 
 import styles from './Button.module.css';
 
-// Colours the icon alone; the label and the spinner keep the text colour.
+// Colours the icon, and an icon-only button's background under the pointer;
+// the label and the spinner keep the text colour.
 type IconTone = 'accent' | 'blue' | 'red';
 
 // With only an icon, the label is the accessible name and tooltip. A filled
@@ -99,13 +100,7 @@ export function Button({
     <Spinner size={iconSize} />
   ) : (
     LeadingIcon !== undefined && (
-      <LeadingIcon
-        aria-hidden
-        className={joinTokens([
-          styles.icon,
-          iconTone !== undefined && styles[iconTone],
-        ])}
-      />
+      <LeadingIcon aria-hidden className={styles.icon} />
     )
   );
 
@@ -123,6 +118,8 @@ export function Button({
         styles.button,
         styles[look],
         isIconOnly && styles.iconOnly,
+        iconTone !== undefined && styles[iconTone],
+        isIconOnly && iconTone !== undefined && styles.tonedIconOnly,
         iconSize === 'medium' && styles.mediumIcon,
         isFullWidth && styles.fullWidth,
         isStartAligned && styles.startAligned,
