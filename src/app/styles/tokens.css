@@ -60,6 +60,9 @@
   --opacity-pulse: 40%;
   --opacity-stale: 60%;
 
+  /* A coloured icon-only button's icon at rest: 60% is under 3:1 on a light card */
+  --opacity-icon-rest: 65%;
+
   /* Motion */
   --duration-fast: 150ms;
   --duration-popup: 300ms;

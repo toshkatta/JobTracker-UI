@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -23,12 +23,20 @@ The icons always have their full colour, and hovering adds the grey every ghost 
 
 ## Acceptance criteria
 
-- [ ] As decided, in both themes, with the change of colour over `--duration-fast`
-- [ ] While the flag is being saved, its spinner keeps the text colour, as today
-- [ ] New colours or strengths are tokens
-- [ ] The style guide shows them at rest and hovered; the design spec says so
-- [ ] The look is checked by eye with `npm run screenshot`, with and without `--hover`: the design spec has no tests of colours
+- [x] As decided, in both themes, with the change of colour over `--duration-fast`
+- [x] While the flag is being saved, its spinner keeps the text colour, as today
+- [x] New colours or strengths are tokens
+- [x] The style guide shows them at rest and hovered; the design spec says so
+- [x] The look is checked by eye with `npm run screenshot`, with and without `--hover`: the design spec has no tests of colours
 
 ## Comments
 
 From a design critique of the add and edit form, the detail page and the login and register pages (2026-12-30), whose findings the **User** went through. They like the colours and chose the softer version from a mockup, with the stronger blue and the full colour on touch (2026-12-30).
+
+Rules compared before coding (2026-12-30), no conflicts beyond the ones "Written rules this changes" names: the design spec, "Colour", "Focus and states", "Motion", "Button" and "Testing Decisions"; `docs/ui-behaviour.md`, "Loading"; `CODING_STANDARDS.md`, "Styling and accessibility", "Tests" and "Comments". Left out: the ADRs, the glossary and the other features' specs, as nothing about data, sessions, requests or wording changes.
+
+Implemented without the **User** at hand (2026-12-30). Choices Claude made:
+
+- The softer shade is the icon at 65% opacity, one token (`--opacity-icon-rest`) for all three tones in both themes. By calculation the lowest is 3.18:1 on a card, the green in the light theme.
+- A disabled icon-only button with a tone keeps the softer shade under its usual 50%, also under the pointer (on touch, the full colour under it). Only the style guide has one.
+- The style guide shows the hovered look live, under the pointer, as it already does for every button, instead of a copy drawn as if hovered.
