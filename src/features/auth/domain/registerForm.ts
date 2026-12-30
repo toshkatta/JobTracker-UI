@@ -6,6 +6,8 @@ const EMAIL_MAX_LENGTH = 255;
 export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
 
+export const PASSWORD_TOO_SHORT = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+
 export const REGISTER_FIELDS = ['email', 'password'] as const;
 
 export const registerFormSchema = z
@@ -22,7 +24,7 @@ export const registerFormSchema = z
       .string()
       .min(1, { error: 'Enter a password.' })
       .refine((password) => countCharacters(password) >= PASSWORD_MIN_LENGTH, {
-        error: `Use at least ${PASSWORD_MIN_LENGTH} characters.`,
+        error: PASSWORD_TOO_SHORT,
       })
       .refine((password) => countCharacters(password) <= PASSWORD_MAX_LENGTH, {
         error: `Use at most ${PASSWORD_MAX_LENGTH} characters.`,

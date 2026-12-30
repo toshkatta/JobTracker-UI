@@ -17,6 +17,7 @@ import { TextField } from '@/shared/ui/TextField.tsx';
 import { useRegister, type RegisterOutcome } from '../api/userMutations.ts';
 import {
   PASSWORD_MIN_LENGTH,
+  PASSWORD_TOO_SHORT,
   REGISTER_FIELDS,
   registerFormSchema,
   type RegisterFormValues,
@@ -116,14 +117,15 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
         error={errors.email?.message}
       />
       <PasswordField
-        {...register('password')}
+        {...register('password', { deps: 'passwordConfirmation' })}
         label="Password"
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        isHintHidden={errors.password?.message === PASSWORD_TOO_SHORT}
         autoComplete="new-password"
         error={errors.password?.message}
       />
       <PasswordField
-        {...register('passwordConfirmation')}
+        {...register('passwordConfirmation', { deps: 'password' })}
         label="Confirm password"
         autoComplete="new-password"
         error={errors.passwordConfirmation?.message}

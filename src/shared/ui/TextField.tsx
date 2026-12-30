@@ -12,11 +12,14 @@ type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children'> &
     icon?: Icon;
     // A control at the end of the input, such as the password field's toggle.
     action?: ReactNode;
+    // While an error says the same as the hint.
+    isHintHidden?: boolean;
   };
 
 export function TextField({
   label,
   hint,
+  isHintHidden,
   error,
   icon: LeadingIcon,
   action,
@@ -25,7 +28,13 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   return (
-    <Field id={id} label={label} hint={hint} error={error}>
+    <Field
+      id={id}
+      label={label}
+      hint={hint}
+      isHintHidden={isHintHidden}
+      error={error}
+    >
       {(control) => (
         <div className={styles.wrapper}>
           {LeadingIcon !== undefined && (

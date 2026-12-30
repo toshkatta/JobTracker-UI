@@ -7,6 +7,7 @@ import { Mail } from '@/shared/ui/icons.ts';
 import { CANT_REACH_SERVER } from '@/shared/ui/messages.ts';
 import { PasswordField } from '@/shared/ui/PasswordField.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
+import { watchFocus } from '@/shared/ui/watchFocus.ts';
 
 import { useLogIn, type LoginOutcome } from '../api/sessionMutations.ts';
 import { loginFormSchema, type LoginFormValues } from '../domain/loginForm.ts';
@@ -25,6 +26,7 @@ export function LoginForm({ returnPath }: LoginFormProps) {
     register,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -35,18 +37,23 @@ export function LoginForm({ returnPath }: LoginFormProps) {
   });
 
   async function submitLogin(values: LoginFormValues) {
+    const focusWatch = watchFocus();
     const result = await logIn(values);
+    const { hasMoved: hasMovedFocus } = focusWatch.stop();
     if (result.outcome === 'rateLimited') {
       showRateLimit(result.retryAfterSeconds);
       return;
     }
-    await showLoginOutcome[result.outcome]();
+    await showLoginOutcome[result.outcome]({ hasMovedFocus });
   }
 
   const showLoginOutcome = {
     loggedIn: () => goToReturnPath(returnPath),
-    invalidCredentials: () => {
+    invalidCredentials: ({ hasMovedFocus }) => {
       setError('root', { message: 'The email or password is incorrect.' });
+      if (!hasMovedFocus) {
+        setFocus('password', { shouldSelect: true });
+      }
     },
     unreachable: () => {
       setError('root', {
@@ -61,7 +68,7 @@ export function LoginForm({ returnPath }: LoginFormProps) {
     },
   } satisfies Record<
     Exclude<LoginOutcome['outcome'], 'rateLimited'>,
-    () => unknown
+    (options: { hasMovedFocus: boolean }) => unknown
   >;
 
   return (

@@ -18,6 +18,10 @@ export function PasswordField({ disabled, ...fieldProps }: PasswordFieldProps) {
       disabled={disabled}
       type={isShown ? 'text' : 'password'}
       icon={Lock}
+      // A shown password is plain text, which a phone's keyboard would change.
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
       action={
         // Named for what pressing it does, so its tooltip is never wrong.
         <Button

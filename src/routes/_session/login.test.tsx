@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { SPINNER_DELAY_MS } from '@/shared/ui/Spinner.tsx';
 import { fakeClock } from '@/test/fakeClock.ts';
@@ -108,6 +109,95 @@ it('says the email or password is wrong, without saying which, when the credenti
     .element(screen.getByLabelText('Password', { exact: true }))
     .not.toHaveAttribute('aria-invalid');
   expect(screen.router.state.location.pathname).toBe('/login');
+});
+
+it('replaces the refused password with what the User types next, after a press of the button', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [refusesLogin],
+  });
+  const password = screen.getByLabelText('Password', { exact: true });
+
+  await logInThroughForm({ screen });
+  await expect.element(screen.getByRole('alert')).toBeVisible();
+  await expect.element(password).toHaveFocus();
+  await userEvent.keyboard('another-try');
+
+  await expect.element(password).toHaveValue('another-try');
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('The email or password is incorrect.');
+});
+
+it('moves the focus to the password after a refused login sent with Enter from the email field', async () => {
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [refusesLogin],
+  });
+
+  await fillInLoginForm({ screen });
+  await screen.getByRole('textbox', { name: 'Email' }).click();
+  await userEvent.keyboard('{Enter}');
+
+  await expect
+    .element(screen.getByLabelText('Password', { exact: true }))
+    .toHaveFocus();
+});
+
+it('selects the refused password when the User left the window and came back meanwhile', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', async () => {
+        await answerAllowed;
+        return undefined;
+      }),
+      refusesLogin,
+    ],
+  });
+  const password = screen.getByLabelText('Password', { exact: true });
+  await fillInLoginForm({ screen });
+  await password.click();
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .element(screen.getByRole('button', { name: 'Log in' }))
+    .toHaveAttribute('aria-busy', 'true');
+
+  // What the browser fires on the focused field once the window is back.
+  password
+    .element()
+    .dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  allowAnswer();
+  await expect.element(screen.getByRole('alert')).toBeVisible();
+  await userEvent.keyboard('another-try');
+
+  await expect.element(password).toHaveValue('another-try');
+});
+
+it('leaves the focus in the field the User moved to before the login was refused', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderRoute({
+    url: '/login',
+    handlers: [
+      http.post('/api/auth/web/login', async () => {
+        await answerAllowed;
+        return undefined;
+      }),
+      refusesLogin,
+    ],
+  });
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  await logInThroughForm({ screen });
+
+  await email.click();
+  allowAnswer();
+
+  const logIn = screen.getByRole('button', { name: 'Log in' });
+  await expect.element(screen.getByRole('alert')).toBeVisible();
+  await expect.element(logIn).not.toHaveAttribute('aria-busy');
+  await waitTwoFrames();
+  await expect.element(email).toHaveFocus();
 });
 
 it('shows a general message when the server fails', async () => {

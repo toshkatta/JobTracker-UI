@@ -1,7 +1,9 @@
 import { beforeEach, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
+import { waitTwoFrames } from '@/test/frames.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -176,6 +178,29 @@ it('shows the backend’s field errors next to their fields, the first one per f
   await expect
     .element(screen.getByLabelText('Password', { exact: true }))
     .toHaveAccessibleDescription('must not be blank At least 8 characters.');
+});
+
+it('checks the first password again when the second one changes', async () => {
+  const screen = await renderRoute({
+    url: '/register',
+    handlers: [
+      answersRegisterWith400({
+        title: 'Validation failed',
+        status: 400,
+        detail: 'Request validation failed',
+        errors: [{ field: 'password', message: 'must not be blank' }],
+      }),
+    ],
+  });
+  const refusal = screen.getByText('must not be blank', { exact: true });
+
+  await registerThroughForm({ screen });
+  await expect.element(refusal).toBeVisible();
+  await screen
+    .getByLabelText('Confirm password', { exact: true })
+    .fill(`${USER_PASSWORD}x`);
+
+  await expect.element(refusal).not.toBeInTheDocument();
 });
 
 it('shows a backend 400 without field errors as a form-level message', async () => {
@@ -423,7 +448,11 @@ it('refuses an email longer than 255 characters, and sends nothing', async () =>
 
 it.each([
   ['shorter than 8', 'a'.repeat(7), 'Use at least 8 characters.'],
-  ['longer than 128', 'a'.repeat(129), 'Use at most 128 characters.'],
+  [
+    'longer than 128',
+    'a'.repeat(129),
+    'Use at most 128 characters. At least 8 characters.',
+  ],
   [
     'of 7 emoji (14 UTF-16 units) as shorter than 8',
     EMOJI.repeat(7),
@@ -431,7 +460,7 @@ it.each([
   ],
 ])(
   'refuses a password %s characters, and sends nothing',
-  async (_case, password, message) => {
+  async (_case, password, description) => {
     const { handler, counts } = countsRegisterRequests();
     const screen = await renderRoute({
       url: '/register',
@@ -443,10 +472,27 @@ it.each([
 
     await expect
       .element(screen.getByLabelText('Password', { exact: true }))
-      .toHaveAccessibleDescription(`${message} At least 8 characters.`);
+      .toHaveAccessibleDescription(description);
     expect(counts.registers).toBe(0);
   },
 );
+
+it('never shows the hint about the length together with its error', async () => {
+  const screen = await renderRoute({ url: '/register' });
+  const password = screen.getByLabelText('Password', { exact: true });
+  const hint = screen.getByText('At least 8 characters.', { exact: true });
+  const error = screen.getByText('Use at least 8 characters.', { exact: true });
+  await expect.element(hint).toBeVisible();
+
+  await fillInRegisterForm({ screen, password: 'short' });
+  await screen.getByRole('button', { name: 'Create account' }).click();
+  await expect.element(error).toBeVisible();
+  await expect.element(hint).not.toBeVisible();
+
+  await password.fill(USER_PASSWORD);
+  await expect.element(error).not.toBeInTheDocument();
+  await expect.element(hint).toBeVisible();
+});
 
 it.each([
   ['of 128 characters', 'a'.repeat(128)],
@@ -497,6 +543,36 @@ it('says the passwords don’t match, and sends nothing, when the confirmation d
     .toHaveAccessibleDescription("The passwords don't match.");
   await expect.element(confirmation).toHaveFocus();
   expect(counts.registers).toBe(0);
+});
+
+it('checks the confirmation again when a mismatch is corrected in the first password, and not before the first submit', async () => {
+  const screen = await renderRoute({ url: '/register' });
+  const password = screen.getByLabelText('Password', { exact: true });
+  const confirmation = screen.getByLabelText('Confirm password', {
+    exact: true,
+  });
+  const mismatch = screen.getByText("The passwords don't match.", {
+    exact: true,
+  });
+
+  await fillInRegisterForm({
+    screen,
+    password: `${USER_PASSWORD}x`,
+    passwordConfirmation: USER_PASSWORD,
+  });
+  await password.click();
+  await userEvent.keyboard('y');
+  await waitTwoFrames();
+  await expect.element(mismatch).not.toBeInTheDocument();
+  await screen.getByRole('button', { name: 'Create account' }).click();
+  await expect.element(mismatch).toBeVisible();
+
+  await password.fill(USER_PASSWORD);
+  await expect.element(mismatch).not.toBeInTheDocument();
+  await password.fill(`${USER_PASSWORD}x`);
+  await expect.element(mismatch).toBeVisible();
+  await confirmation.fill(`${USER_PASSWORD}x`);
+  await expect.element(mismatch).not.toBeInTheDocument();
 });
 
 it('disables the submit button and marks it busy while registering', async () => {
