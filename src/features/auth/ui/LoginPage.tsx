@@ -1,5 +1,6 @@
 import { Link, useLocation, useRouter } from '@tanstack/react-router';
 
+import { useTabTitle } from '@/shared/page/tabTitle.ts';
 import { CardPage } from '@/shared/ui/CardPage.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
@@ -12,6 +13,7 @@ type LoginPageProps = {
 };
 
 export function LoginPage({ returnPath }: LoginPageProps) {
+  useTabTitle('Log in');
   const { history } = useRouter();
   const carriedEmail = useLocation({
     select: ({ state }) => getCarriedEmail(state),

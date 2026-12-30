@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 
+import { useTabTitle } from '@/shared/page/tabTitle.ts';
 import { CardPage } from '@/shared/ui/CardPage.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
@@ -10,6 +11,8 @@ type RegisterPageProps = {
 };
 
 export function RegisterPage({ returnPath }: RegisterPageProps) {
+  useTabTitle('Create an account');
+
   return (
     <CardPage
       title="Create an account"

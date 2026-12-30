@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 
 import { getLoadFailureReason } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
+import { useTabTitle } from '@/shared/page/tabTitle.ts';
 import { Button } from '@/shared/ui/Button.tsx';
 import { FilteredContent } from '@/shared/ui/FilteredContent.tsx';
 import { Plus } from '@/shared/ui/icons.ts';
@@ -52,6 +53,7 @@ type JobApplicationListPageProps = {
 };
 
 export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
+  useTabTitle(PAGE_TITLE);
   const navigate = useNavigate();
   const createFormState = useCreateFormState();
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
