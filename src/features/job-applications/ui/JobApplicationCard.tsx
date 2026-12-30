@@ -8,6 +8,7 @@ import type { JobApplication } from '../domain/jobApplication.ts';
 import type { ListSearch } from '../domain/listSearch.ts';
 import { formatSalary } from '../domain/salary.ts';
 import { statusBadges } from '../domain/statusBadges.ts';
+import { useQuietTime } from './useQuietTime.ts';
 
 type JobApplicationCardProps = {
   jobApplication: JobApplication;
@@ -29,6 +30,7 @@ export function JobApplicationCard({
     updatedAt,
     hasImportantNote,
   } = jobApplication;
+  const quietTime = useQuietTime({ status, updatedAt });
 
   return (
     <SummaryCard
@@ -54,7 +56,11 @@ export function JobApplicationCard({
             <EuroAmount amount={formatSalary(salary)} missingText="not set" />
           ),
         },
-        { label: 'Last Updated', value: formatDate(parseInstant(updatedAt)) },
+        {
+          label: 'Last Updated',
+          value: quietTime ?? formatDate(parseInstant(updatedAt)),
+          tone: quietTime === undefined ? undefined : 'orange',
+        },
       ]}
     />
   );

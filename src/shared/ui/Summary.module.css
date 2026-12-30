@@ -61,3 +61,8 @@
 .value {
   font-weight: var(--font-weight-medium);
 }
+
+/* A badge's tone class sets --badge-text; the value takes it as its colour. */
+.toned {
+  color: var(--badge-text);
+}

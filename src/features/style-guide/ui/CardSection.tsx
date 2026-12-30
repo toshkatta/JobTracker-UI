@@ -29,7 +29,7 @@ export function CardSection() {
         1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, the
         cards in a row share one height, and their details line up. An icon
         after the title stays with its last word, and hovering it says what it
-        means.
+        means. A value can take a badge tone&apos;s text colour.
       </p>
       <CardGrid label="Summary cards">
         <li>
@@ -53,7 +53,7 @@ export function CardSection() {
             corner={<Badge tone="neutral" icon={Info} label="Neutral" />}
             details={[
               { label: 'First label', value: '2 Dec 2026' },
-              { label: 'Second label', value: '9 Dec 2026' },
+              { label: 'Second label', value: '27 days ago', tone: 'orange' },
             ]}
           />
         </li>

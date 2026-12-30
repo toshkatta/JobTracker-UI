@@ -5,6 +5,7 @@ import type { components } from '@/shared/api/schema.d.ts';
 import { waitForViewTransition } from '@/test/animations.ts';
 import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { loseConnection } from '@/test/connection.ts';
+import { fakeClock } from '@/test/fakeClock.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -193,6 +194,8 @@ it('opens the view a link holds, asking the API for the Status as its code and t
 });
 
 it('shows each Job Application as a card, in the order the API sends them, with the total', async () => {
+  // The day after Acme was last updated, so its card shows the date.
+  fakeClock({ now: new Date('2026-12-10T12:00:00Z') });
   const screen = await renderHome([
     answersJobApplications(
       pageOf({ content: [ACME, GLOBEX, INITECH], totalElements: 14 }),

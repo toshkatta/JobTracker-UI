@@ -1,10 +1,18 @@
 import type { ReactNode } from 'react';
 
+import type { BadgeTone } from './Badge.tsx';
+import { joinTokens } from './joinTokens.ts';
 import { TextWithIcon, type TextIcon } from './TextWithIcon.tsx';
 
+import badgeStyles from './Badge.module.css';
 import styles from './Summary.module.css';
 
-export type SummaryDetail = { label: string; value: ReactNode };
+export type SummaryDetail = {
+  label: string;
+  value: ReactNode;
+  // Makes the value stand out, in the tone's text colour.
+  tone?: BadgeTone;
+};
 
 type SummaryProps = {
   title: string;
@@ -46,10 +54,18 @@ export function Summary({
         <p className={styles.subtitle}>{subtitle}</p>
       </div>
       <dl className={styles.details}>
-        {details.map(({ label, value }) => (
+        {details.map(({ label, value, tone }) => (
           <div key={label} className={styles.detail}>
             <dt className={styles.label}>{label}</dt>
-            <dd className={styles.value}>{value}</dd>
+            <dd
+              className={joinTokens([
+                styles.value,
+                tone !== undefined && styles.toned,
+                tone !== undefined && badgeStyles[tone],
+              ])}
+            >
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
