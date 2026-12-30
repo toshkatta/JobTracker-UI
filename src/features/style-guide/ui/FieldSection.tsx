@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 
-import type { DateTimeRange } from '@/shared/time/dateTimeRange.ts';
+import type { EnteredDateTimeRange } from '@/shared/time/dateTimeRange.ts';
+import type { EnteredDateTime } from '@/shared/time/enteredDateTime.ts';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Checkbox } from '@/shared/ui/Checkbox.tsx';
@@ -129,6 +130,9 @@ export function FieldSection() {
         </State>
         <State name="Disabled">
           <DateTimeDemo label="Applied On" initialValue={APPLIED_ON} disabled />
+        </State>
+        <State name="Unreadable">
+          <DateTimeDemo label="Applied On" initialValue="yesterday" />
         </State>
       </FieldStates>
       <FieldStates id="date-time-range-field" title="Date-time range field">
@@ -318,7 +322,7 @@ const APPLIED_ON_PRESETS = [
   { value: 'last-30-days', text: 'Last 30 days' },
 ] as const;
 
-type AppliedOnRange = DateTimeRange<
+type AppliedOnRange = EnteredDateTimeRange<
   (typeof APPLIED_ON_PRESETS)[number]['value']
 >;
 
@@ -326,7 +330,7 @@ function DateTimeDemo({
   initialValue = null,
   ...props
 }: Omit<ComponentProps<typeof DateTimeField>, 'value' | 'onChange'> & {
-  initialValue?: Date | null;
+  initialValue?: EnteredDateTime;
 }) {
   const [value, setValue] = useState(initialValue);
   return <DateTimeField {...props} value={value} onChange={setValue} />;

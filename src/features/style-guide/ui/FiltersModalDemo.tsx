@@ -108,7 +108,10 @@ function FiltersForm({
             {...field}
             label="Applied On"
             presets={APPLIED_ON_PRESETS}
-            error={errors.appliedOn?.to?.message}
+            errors={{
+              from: errors.appliedOn?.from?.message,
+              to: errors.appliedOn?.to?.message,
+            }}
           />
         )}
       />
@@ -120,7 +123,10 @@ function FiltersForm({
             {...field}
             label="Last Updated"
             presets={LAST_UPDATED_PRESETS}
-            error={errors.lastUpdated?.to?.message}
+            errors={{
+              from: errors.lastUpdated?.from?.message,
+              to: errors.lastUpdated?.to?.message,
+            }}
           />
         )}
       />

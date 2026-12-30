@@ -9,14 +9,18 @@ import {
 import {
   isRangeReversed,
   REVERSED_RANGE_ERROR,
-  type DateTimeRange,
+  type EnteredDateTimeRange,
 } from '@/shared/time/dateTimeRange.ts';
+import {
+  getEnteredDate,
+  isUnreadable,
+  type EnteredDateTime,
+} from '@/shared/time/enteredDateTime.ts';
 
 import { Button } from './Button.tsx';
 import { ButtonRow } from './ButtonRow.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
 import { RangeFieldset } from './RangeFieldset.tsx';
-import { runAfterPress } from './runAfterPress.ts';
 
 import styles from './DateTimeRangeField.module.css';
 
@@ -24,10 +28,11 @@ type DateTimeRangeFieldProps<Preset extends string> = {
   // Names the two ends as a group.
   label: string;
   hint?: ReactNode;
-  // Shown under "To". The field shows a reversed range's error by itself.
-  error?: ReactNode;
-  value: DateTimeRange<Preset>;
-  onChange: (value: DateTimeRange<Preset>) => void;
+  // Each under its own end. The field shows the error of a reversed range, or
+  // of text that can't be read, by itself.
+  errors?: { from?: ReactNode; to?: ReactNode };
+  value: EnteredDateTimeRange<Preset>;
+  onChange: (value: EnteredDateTimeRange<Preset>) => void;
   onBlur?: () => void;
   name?: string;
   presets?: readonly { value: Preset; text: string }[];
@@ -40,7 +45,7 @@ type DateTimeRangeFieldProps<Preset extends string> = {
 export function DateTimeRangeField<Preset extends string = never>({
   label,
   hint,
-  error,
+  errors,
   value,
   onChange,
   onBlur,
@@ -49,27 +54,31 @@ export function DateTimeRangeField<Preset extends string = never>({
   disabled,
   ref,
 }: DateTimeRangeFieldProps<Preset>) {
+  const { preset: pressedPreset, from, to } = value;
+  const fromDate = getEnteredDate(from);
+  const toDate = getEnteredDate(to);
+  const fromRef = useRef<{ focus: () => void }>(null);
   const toRef = useRef<{ focus: () => void }>(null);
-  // A form focuses a field for its error, which is always the end's.
+  // A form focuses a field for its first error. Only text that can't be read
+  // is an error under "From".
   useImperativeHandle(ref, () => ({
-    focus: () => toRef.current?.focus(),
+    focus: () => (isUnreadable(from) ? fromRef : toRef).current?.focus(),
   }));
 
-  const { preset: pressedPreset, from, to } = value;
   // A half-typed date can already read as one, so the check waits for the rest.
   const [isEditing, setIsEditing] = useState(false);
   const reversedError =
-    isRangeReversed(value) && !isEditing ? REVERSED_RANGE_ERROR : undefined;
+    isRangeReversed({ from: fromDate, to: toDate }) && !isEditing
+      ? REVERSED_RANGE_ERROR
+      : undefined;
 
-  function changeEnds(ends: { from: Date | null; to: Date | null }) {
+  function changeEnds(ends: { from: EnteredDateTime; to: EnteredDateTime }) {
     setIsEditing(true);
     onChange({ preset: null, ...ends });
   }
 
   function finishEditing() {
-    runAfterPress(() => {
-      setIsEditing(false);
-    });
+    setIsEditing(false);
   }
 
   function togglePreset(preset: Preset) {
@@ -103,10 +112,10 @@ export function DateTimeRangeField<Preset extends string = never>({
           </ButtonRow>
         )
       }
-      onEndBlur={finishEditing}
       disabled={disabled}
     >
       <DateTimeField
+        ref={fromRef}
         label="From"
         name={name === undefined ? undefined : `${name}.from`}
         value={from}
@@ -114,8 +123,10 @@ export function DateTimeRangeField<Preset extends string = never>({
           changeEnds({ from: changed, to });
         }}
         onBlur={onBlur}
+        onFinishTyping={finishEditing}
         timeStepMinutes={TIME_STEP_MINUTES}
-        range={{ end: 'from', otherEnd: to }}
+        range={{ end: 'from', otherEnd: toDate }}
+        error={errors?.from}
         disabled={disabled}
       />
       <DateTimeField
@@ -127,9 +138,10 @@ export function DateTimeRangeField<Preset extends string = never>({
           changeEnds({ from, to: changed });
         }}
         onBlur={onBlur}
+        onFinishTyping={finishEditing}
         timeStepMinutes={TIME_STEP_MINUTES}
-        range={{ end: 'to', otherEnd: from }}
-        error={error ?? reversedError}
+        range={{ end: 'to', otherEnd: fromDate }}
+        error={errors?.to ?? reversedError}
         disabled={disabled}
       />
     </RangeFieldset>

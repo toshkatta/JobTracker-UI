@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { EnteredDateTime } from '@/shared/time/enteredDateTime.ts';
 import { Button } from '@/shared/ui/Button.tsx';
 import { Confirmation } from '@/shared/ui/Confirmation.tsx';
 import { DateTimeField } from '@/shared/ui/DateTimeField.tsx';
@@ -26,7 +27,7 @@ type Size = (typeof SIZES)[number]['value'];
 export function ModalSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [when, setWhen] = useState<Date | null>(null);
+  const [when, setWhen] = useState<EnteredDateTime>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [size, setSize] = useState<Size>('medium');
 

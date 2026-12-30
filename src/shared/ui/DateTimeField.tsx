@@ -1,14 +1,24 @@
 import {
   useImperativeHandle,
   useRef,
+  useState,
+  type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type Ref,
 } from 'react';
-import DatePicker from 'react-datepicker';
+import DatePicker, { type DatePickerProps } from 'react-datepicker';
 
 import {
-  DATE_TIME_FORMAT,
-  parseTypedDateTime,
+  formatEnteredDateTime,
+  getEnteredDate,
+  isUnreadable,
+  parseEnteredDateTime,
+  UNREADABLE_DATE_ERROR,
+  type EnteredDateTime,
+} from '@/shared/time/enteredDateTime.ts';
+import {
+  getStartOfDay,
   roundDownToMinute,
   TIME_FORMAT,
 } from '@/shared/time/instants.ts';
@@ -16,6 +26,7 @@ import {
 import { Field, type FieldMessages } from './Field.tsx';
 import { Calendar } from './icons.ts';
 import { joinTokens } from './joinTokens.ts';
+import { runAfterPress } from './runAfterPress.ts';
 
 import fieldStyles from './Field.module.css';
 import textFieldStyles from './TextField.module.css';
@@ -26,17 +37,32 @@ import styles from './DateTimeField.module.css';
 
 const DEFAULT_TIME_STEP_MINUTES = 15;
 
-// On closing, the picker focuses the field from a timer but blurs it on the
-// next frame: a late frame would take the focus away, so it never blurs.
-class FocusKeepingDatePicker extends DatePicker {
+class KeyboardFriendlyDatePicker extends DatePicker {
+  // On closing, the picker focuses the field from a timer but blurs it on the
+  // next frame: a late frame would take the focus away, so it never blurs.
   override deferBlur = () => {};
+
+  // While the field holds no date, ↓ still needs a day to move to: the one the
+  // picker opens on.
+  constructor(props: DatePickerProps) {
+    super(props);
+    const highlightDay = this.setPreSelection;
+    this.setPreSelection = (date) => {
+      highlightDay(date ?? this.getPreSelection());
+    };
+  }
 }
 
 type DateTimeFieldProps = FieldMessages & {
-  // null while empty, or while what was typed can't be read as a date.
-  value: Date | null;
-  onChange: (value: Date | null) => void;
+  value: EnteredDateTime;
+  onChange: (value: EnteredDateTime) => void;
+  // Once focus has left both the field and its calendar.
   onBlur?: () => void;
+  // When `onBlur` is called, and on Enter in the field.
+  onFinishTyping?: () => void;
+  // For a field that can't stay empty. Text that can't be read shows it too,
+  // and clearing that text keeps it.
+  requiredError?: string;
   name?: string;
   // Days after today and times later than now can't be picked; a typed one is
   // left to the form's own validation.
@@ -61,6 +87,8 @@ export function DateTimeField({
   value,
   onChange,
   onBlur,
+  onFinishTyping,
+  requiredError,
   name,
   canBeLaterThanNow = true,
   timeStepMinutes = DEFAULT_TIME_STEP_MINUTES,
@@ -68,14 +96,30 @@ export function DateTimeField({
   disabled,
   ref,
 }: DateTimeFieldProps) {
-  const pickerRef = useRef<FocusKeepingDatePicker>(null);
+  const pickerRef = useRef<KeyboardFriendlyDatePicker>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => ({
     focus: () => wrapperRef.current?.querySelector('input')?.focus(),
   }));
+  // Kept while typing: a date that can be read would be rewritten at each key.
+  const [typedText, setTypedText] = useState<string>();
+  const [isEntryErrorDue, setIsEntryErrorDue] = useState(isUnreadable(value));
 
+  const selected = getEnteredDate(value);
+  const shownError = getShownError();
   const earliest = range?.end === 'to' ? range.otherEnd : null;
   const latest = range?.end === 'from' ? range.otherEnd : null;
+
+  // A form that has been submitted once reports an error at every key, but one
+  // about text that can't be read waits until the User has finished typing it.
+  function getShownError() {
+    if (isUnreadable(value)) {
+      return isEntryErrorDue
+        ? (error ?? requiredError ?? UNREADABLE_DATE_ERROR)
+        : undefined;
+    }
+    return value === null && isEntryErrorDue ? (error ?? requiredError) : error;
+  }
 
   function canPickTime(time: Date) {
     return (
@@ -85,82 +129,129 @@ export function DateTimeField({
     );
   }
 
-  // A typed date is passed on as it is, for the form's validation to check.
-  function passChange(date: Date | null, event?: { type: string }) {
-    const isTyped = event?.type === 'change';
-    onChange(date === null || isTyped ? date : adjustPickedDate(date));
+  // The picker passes an event for a day, none for a time.
+  function pickDate(date: Date | null, dayEvent?: object) {
+    if (date !== null) {
+      setTypedText(undefined);
+      // A day picked by keyboard in a field with no date comes with a time the
+      // User never chose: the clock's, or the range's other end's.
+      const isDayWithoutTime = dayEvent !== undefined && selected === null;
+      onChange(adjustPickedDate(isDayWithoutTime ? getStartOfDay(date) : date));
+    }
   }
 
-  // A picked day keeps the time the field had, or midnight, which on the day
-  // of the range's other end can be on the wrong side of it.
+  // A picked day keeps the time the field had, or midnight, which can be past
+  // the range's other end, or later than now.
   function adjustPickedDate(date: Date) {
     // A time picked in an empty field has the clock's milliseconds, which
     // would make ends that look equal differ.
     const picked = roundDownToMinute(date);
+    const now = roundDownToMinute(new Date());
     if (earliest !== null && picked < earliest) {
       return earliest;
     }
-    return latest !== null && picked > latest ? latest : picked;
+    if (latest !== null && picked > latest) {
+      return latest;
+    }
+    return !canBeLaterThanNow && picked > now ? now : picked;
   }
 
-  // The picker drops a typed day it greys out, keeping the old value, so a
-  // typed date reaches the form here and its validation names the problem.
-  function passTypedDate(event?: { type: string; target: EventTarget | null }) {
-    // Enter that picks a day is reported here too, with nothing typed.
-    if (event?.type === 'change' && event.target instanceof HTMLInputElement) {
-      const typed = parseTypedDateTime(event.target.value);
-      if (typed !== undefined) {
-        onChange(typed);
-      }
+  // The picker reads some text as another day, so it never sees what is typed.
+  function enterTypedText(event?: {
+    type: string;
+    target: EventTarget | null;
+    preventDefault: () => void;
+  }) {
+    // A picked day is reported here too, with nothing typed.
+    if (
+      event?.type !== 'change' ||
+      !(event.target instanceof HTMLInputElement)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const entered = parseEnteredDateTime(event.target.value);
+    setTypedText(event.target.value);
+    // An error already shown stays until the text can be read.
+    setIsEntryErrorDue(selected === null && shownError !== undefined);
+    onChange(entered);
+    if (entered instanceof Date) {
+      pickerRef.current?.setPreSelection(entered);
     }
   }
 
-  // The calendar opens on a click or ↓, never on focus, so Enter in the closed
-  // field submits the form instead of opening it.
+  function finishTyping() {
+    runAfterPress(() => {
+      setTypedText(undefined);
+      if (isUnreadable(value)) {
+        setIsEntryErrorDue(true);
+      }
+      onFinishTyping?.();
+    });
+  }
+
+  function leave() {
+    onBlur?.();
+    finishTyping();
+  }
+
+  function leaveOnBlur({
+    currentTarget,
+    relatedTarget,
+  }: FocusEvent<HTMLElement>) {
+    if (!currentTarget.contains(relatedTarget)) {
+      leave();
+    }
+  }
+
+  // Only the field, a day or a time may take the focus when pressed. If another
+  // part dropped it, Escape would close the modal, not the calendar.
+  function keepFocusOnPress(event: MouseEvent<HTMLElement>) {
+    const { currentTarget, target } = event;
+    const focusable =
+      target instanceof Element ? target.closest('input, [tabindex]') : null;
+    if (!currentTarget.contains(focusable)) {
+      event.preventDefault();
+    }
+  }
+
+  function finishTypingOnEnter(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+      finishTyping();
+    }
+  }
+
+  // The calendar never opens on focus, so Enter in the closed field submits. The
+  // picker's own Enter would pick the highlighted day, and its Escape blurs.
   function openOrCloseByKey(event: KeyboardEvent<HTMLElement>) {
     const picker = pickerRef.current;
-    if (event.key === 'ArrowDown' && picker && !picker.isCalendarOpen()) {
-      event.preventDefault();
-      picker.setOpen(true);
+    if (picker === null || !(event.target instanceof HTMLInputElement)) {
+      return;
     }
-    // Keys pressed in the calendar come here too. The picker handles Enter
-    // there: a picked day leaves the calendar open for a time.
-    const isInField = event.target instanceof HTMLInputElement;
-    // On Enter the picker blurs the field, which would undo a close made now,
-    // and leaves the calendar open when nothing was typed.
-    if (event.key === 'Enter' && isInField && picker?.isCalendarOpen()) {
-      queueMicrotask(() => {
-        picker.setOpen(false);
-        picker.sendFocusBackToInput();
-      });
-    }
-  }
-
-  // Caught before the picker sees it: it would fill in the day it highlights,
-  // which nobody chose.
-  function closeEmptyOnEnter(event: KeyboardEvent<HTMLElement>) {
-    const picker = pickerRef.current;
-    if (
-      event.key === 'Enter' &&
-      event.target instanceof HTMLInputElement &&
-      event.target.value === '' &&
-      picker?.isCalendarOpen()
-    ) {
+    const isOpen = picker.isCalendarOpen();
+    const isOpening = event.key === 'ArrowDown' && !isOpen;
+    const isClosing = isOpen && ['Enter', 'Escape'].includes(event.key);
+    if (isOpening || isClosing) {
       event.preventDefault();
       event.stopPropagation();
-      picker.setOpen(false, true);
+      picker.setOpen(isOpening, true);
     }
   }
 
   return (
-    <Field id={id} label={label} hint={hint} error={error}>
+    <Field id={id} label={label} hint={hint} error={shownError}>
       {(control) => (
         <div
           ref={wrapperRef}
           className={textFieldStyles.wrapper}
-          onKeyDownCapture={closeEmptyOnEnter}
+          onKeyDownCapture={(event) => {
+            finishTypingOnEnter(event);
+            openOrCloseByKey(event);
+          }}
+          onBlur={leaveOnBlur}
+          onMouseDownCapture={keepFocusOnPress}
         >
-          <FocusKeepingDatePicker
+          <KeyboardFriendlyDatePicker
             ref={pickerRef}
             id={control.id}
             name={name}
@@ -173,28 +264,30 @@ export function DateTimeField({
             wrapperClassName={styles.wrapper}
             calendarClassName={styles.calendar}
             popperClassName={styles.popper}
-            selected={value}
-            onChange={passChange}
-            onChangeRaw={passTypedDate}
-            onBlur={onBlur}
-            onKeyDown={openOrCloseByKey}
-            dateFormat={DATE_TIME_FORMAT}
+            value={typedText ?? formatEnteredDateTime(value)}
+            selected={selected}
+            onChange={pickDate}
+            onChangeRaw={enterTypedText}
             showTimeSelect
             timeFormat={TIME_FORMAT}
             timeIntervals={timeStepMinutes}
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? (latest ?? undefined) : new Date()}
             minDate={earliest ?? undefined}
-            // Without it, an empty end lists today's times, not those of the
-            // day the other end is on.
+            // Without it, an end with no date lists today's times, not those
+            // of the day the other end is on.
             openToDate={
-              value === null ? (range?.otherEnd ?? undefined) : undefined
+              selected === null ? (range?.otherEnd ?? undefined) : undefined
             }
             filterTime={canPickTime}
             selectsStart={range?.end === 'from'}
             selectsEnd={range?.end === 'to'}
-            startDate={range && (range.end === 'to' ? range.otherEnd : value)}
-            endDate={range && (range.end === 'from' ? range.otherEnd : value)}
+            startDate={
+              range && (range.end === 'to' ? range.otherEnd : selected)
+            }
+            endDate={
+              range && (range.end === 'from' ? range.otherEnd : selected)
+            }
             disabled={disabled}
             preventOpenOnFocus
             popperPlacement="bottom-start"

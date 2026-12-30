@@ -16,6 +16,7 @@ export const ACME = {
   appliedOn: '2026-12-02T12:00:00Z',
   createdAt: '2026-12-02T12:05:00Z',
   updatedAt: '2026-12-09T12:30:00.123456Z',
+  hasImportantNote: false,
 } satisfies JobApplication;
 
 // Its detail page.

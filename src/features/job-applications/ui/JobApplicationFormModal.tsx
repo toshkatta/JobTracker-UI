@@ -17,6 +17,7 @@ import { useOpenCount } from '@/shared/ui/useOpenCount.ts';
 
 import { STATUSES } from '../domain/jobApplication.ts';
 import {
+  APPLIED_ON_ERROR,
   createJobApplicationFormSchema,
   JOB_APPLICATION_FIELDS,
   type JobApplicationFormValues,
@@ -207,6 +208,7 @@ function JobApplicationForm({
             {...field}
             label="Applied On"
             canBeLaterThanNow={false}
+            requiredError={APPLIED_ON_ERROR}
             error={errors.appliedOn?.message}
           />
         )}

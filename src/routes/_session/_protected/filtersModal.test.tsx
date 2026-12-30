@@ -16,6 +16,7 @@ import { expectStaysOpen } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { pasteOver, typeOver } from '@/test/replaceText.ts';
 import { typeSearchAndHold } from '@/test/typingPause.ts';
 import { setViewport } from '@/test/viewport.ts';
 
@@ -120,6 +121,8 @@ function getSentBounds(request: URLSearchParams | undefined) {
     [...(request ?? [])].filter(([key]) => /(From|Before)$/.test(key)),
   );
 }
+
+const UNREADABLE_DATE = 'Enter a date, like 2 Dec 2026, 09:30.';
 
 async function apply(modal: Locator) {
   await modal.getByRole('button', { name: 'Apply' }).click();
@@ -880,4 +883,114 @@ it('clears the important Note filter along with the other filters', async () => 
   await expect.poll(() => requests).toHaveLength(2);
   expect(screen.router.state.location.href).toBe('/');
   expect(requests[1]?.has('hasImportantNote')).toBe(false);
+});
+
+it('reads "01.12.2026" as 1 December, not 12 January', async () => {
+  const { screen, requests } = await renderList('/');
+  const { modal, appliedOn } = await openFilters(screen);
+  await appliedOn.from.fill('01.12.2026');
+  await appliedOn.to.fill('1/12/26 09:00');
+
+  await apply(modal);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  // Midnight and 09:00 in Sofia, UTC+2; the end is sent as the minute after.
+  expect(getSentBounds(requests[1])).toEqual({
+    appliedOnFrom: '2026-11-30T22:00:00.000Z',
+    appliedOnBefore: '2026-12-01T07:01:00.000Z',
+  });
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent('Applied On:1 Dec 2026, 00:00 – 1 Dec 2026, 09:00');
+});
+
+it.each([
+  { end: 'from', way: 'typed', enter: typeOver },
+  { end: 'from', way: 'pasted', enter: pasteOver },
+  { end: 'to', way: 'typed', enter: typeOver },
+] as const)(
+  'shows an error for text that is no date $way over "$end", which Apply refuses with the focus on that end, until Clear empties it',
+  async ({ end, enter }) => {
+    const { screen, requests } = await renderList(APPLIED_RANGE_URL);
+    const { modal, appliedOn, salary } = await openFilters(screen);
+    const otherEnd = appliedOn[end === 'from' ? 'to' : 'from'];
+    await enter({
+      field: appliedOn[end],
+      text: 'yesterday',
+      source: salary.min,
+    });
+    await expect.element(appliedOn[end]).not.toHaveAttribute('aria-invalid');
+    // Closes the calendar, which can lie over the buttons.
+    await userEvent.tab();
+
+    await apply(modal);
+
+    await expect
+      .element(appliedOn[end])
+      .toHaveAccessibleDescription(UNREADABLE_DATE);
+    await expect.element(appliedOn[end]).toHaveFocus();
+    await expect.element(appliedOn[end]).toHaveValue('yesterday');
+    await expect.element(otherEnd).not.toHaveAttribute('aria-invalid');
+    await expectStaysOpen(modal);
+    expect(screen.router.state.location.href).toBe(APPLIED_RANGE_URL);
+    expect(requests).toHaveLength(1);
+
+    await modal.getByRole('button', { name: 'Clear' }).click();
+
+    await expect.element(appliedOn[end]).toHaveValue('');
+    await expect.element(appliedOn[end]).not.toHaveAttribute('aria-invalid');
+  },
+);
+
+it('shows an error for text that is no date on leaving the end, until the end is emptied', async () => {
+  const { screen, requests } = await renderList(APPLIED_RANGE_URL);
+  const { modal, appliedOn } = await openFilters(screen);
+  await appliedOn.from.fill('31 Feb 2026');
+
+  await appliedOn.to.click();
+
+  await expect
+    .element(appliedOn.from)
+    .toHaveAccessibleDescription(UNREADABLE_DATE);
+  await expect.element(appliedOn.to).not.toHaveAttribute('aria-invalid');
+
+  await appliedOn.from.fill('');
+
+  await expect.element(appliedOn.from).not.toHaveAttribute('aria-invalid');
+
+  await apply(modal);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(getSentBounds(requests[1])).toEqual({ appliedOnBefore: SENT_BEFORE });
+});
+
+it('removes text that is no date, and its error, when a preset is pressed', async () => {
+  const { screen } = await renderList('/');
+  const { appliedOn } = await openFilters(screen);
+  await appliedOn.from.fill('yesterday');
+  await userEvent.tab();
+  await expect.element(appliedOn.from).toHaveAttribute('aria-invalid', 'true');
+
+  await appliedOn.getPreset('Last 7 days').click();
+
+  await expect.element(appliedOn.from).toHaveValue('');
+  await expect.element(appliedOn.from).not.toHaveAttribute('aria-invalid');
+  await expect
+    .element(appliedOn.getPreset('Last 7 days'))
+    .toHaveAttribute('aria-pressed', 'true');
+});
+
+it('shows the error of text that is no date on Enter with the calendar closed, applying nothing', async () => {
+  const { screen, requests } = await renderList('/');
+  const { modal, appliedOn } = await openFilters(screen);
+  await appliedOn.from.fill('yesterday');
+
+  await userEvent.keyboard('{Enter}');
+
+  await expect
+    .element(appliedOn.from)
+    .toHaveAccessibleDescription(UNREADABLE_DATE);
+  await expect.element(appliedOn.from).toHaveFocus();
+  await expectStaysOpen(modal);
+  expect(requests).toHaveLength(1);
 });

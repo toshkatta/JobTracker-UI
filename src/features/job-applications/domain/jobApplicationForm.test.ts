@@ -14,11 +14,13 @@ const NOW = new Date(2026, 11, 10, 9, 30, 45);
 const ONE_MINUTE = 60_000;
 const EMOJI = '🚀';
 
+const APPLIED_ON = new Date(2026, 11, 10, 9, 30);
+
 const VALID: JobApplicationFormValues = {
   company: 'Acme',
   position: 'Backend Developer',
   status: 'APPLIED',
-  appliedOn: new Date(2026, 11, 10, 9, 30),
+  appliedOn: APPLIED_ON,
   salary: '',
 };
 
@@ -32,6 +34,7 @@ const SAVED: JobApplication = {
   appliedOn: '2026-12-02T12:00:00.123456Z',
   createdAt: '2026-12-02T12:05:00Z',
   updatedAt: '2026-12-09T12:30:00Z',
+  hasImportantNote: false,
 };
 
 function validate(changes: Partial<JobApplicationFormValues>) {
@@ -61,7 +64,7 @@ it('turns valid values into the request body, sending Applied On as a UTC instan
     company: 'Acme',
     position: 'Backend Developer',
     status: 'APPLIED',
-    appliedOn: VALID.appliedOn?.toISOString(),
+    appliedOn: APPLIED_ON.toISOString(),
     salary: 55_000,
   });
 });
@@ -146,11 +149,14 @@ it('refuses an Applied On one minute later than now', () => {
   );
 });
 
-it('refuses an Applied On that is empty or could not be read', () => {
-  expect(errorsOf({ appliedOn: null })).toEqual({
-    appliedOn: 'Enter when you applied, like 2 Dec 2026, 09:30.',
-  });
-});
+it.for([null, 'yesterday'])(
+  'refuses an Applied On of %j, which is empty or no date',
+  (appliedOn) => {
+    expect(errorsOf({ appliedOn })).toEqual({
+      appliedOn: 'Enter when you applied, like 2 Dec 2026, 09:30.',
+    });
+  },
+);
 
 it('fills the form from a saved Job Application, its salary as text', () => {
   expect(toJobApplicationFormValues(SAVED)).toEqual({

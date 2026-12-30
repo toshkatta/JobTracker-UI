@@ -115,7 +115,10 @@ function MoreFiltersForm({
             {...field}
             label="Applied On"
             presets={appliedOnPresets}
-            error={errors.appliedOn?.to?.message}
+            errors={{
+              from: errors.appliedOn?.from?.message,
+              to: errors.appliedOn?.to?.message,
+            }}
           />
         )}
       />
@@ -127,7 +130,10 @@ function MoreFiltersForm({
             {...field}
             label="Last Updated"
             presets={lastUpdatedPresets}
-            error={errors.lastUpdated?.to?.message}
+            errors={{
+              from: errors.lastUpdated?.from?.message,
+              to: errors.lastUpdated?.to?.message,
+            }}
           />
         )}
       />
