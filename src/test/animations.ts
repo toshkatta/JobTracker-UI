@@ -102,11 +102,8 @@ export function holdAnimationsAt({
 // await `expectClosingHeld()`, act, then call `finishClosing()`.
 export async function holdClosing(closing: Locator) {
   const element = closing.element();
-  // Base UI marks a list until it starts to open. Closed before then, the list
-  // doesn't animate.
-  await expect.element(closing).not.toHaveAttribute('data-starting-style');
-  // Wait for the opening to end first: the hold would freeze it too.
-  await Promise.all(element.getAnimations().map(({ finished }) => finished));
+  // The hold would freeze the opening too.
+  await waitForOpening(closing);
   const stopHolding = holdAnimationsAt({ container: closing, ms: 50 });
   return {
     expectClosingHeld: () =>
@@ -118,6 +115,18 @@ export async function holdClosing(closing: Locator) {
       finishHeldAnimations(element);
     },
   };
+}
+
+// Waits until a modal or a list has finished opening. Base UI marks a list until
+// it starts to open: closed before then, the list goes at once, with no animation.
+export async function waitForOpening(opening: Locator) {
+  await expect.element(opening).not.toHaveAttribute('data-starting-style');
+  await Promise.all(
+    opening
+      .element()
+      .getAnimations()
+      .map(({ finished }) => finished),
+  );
 }
 
 // Ends the animations `holdAnimationsAt` has stopped.

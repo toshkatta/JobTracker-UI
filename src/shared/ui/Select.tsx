@@ -52,10 +52,12 @@ export function Select<Value extends string>({
   ref,
 }: SelectProps<Value>) {
   const { container, positionMethod } = usePopupPlacement();
-  const { reportOpenChange, reportOpenChangeComplete } = usePopupOnScreen();
+  const { isOnScreen, reportOpenChange, reportOpenChangeComplete } =
+    usePopupOnScreen();
   // Focus moves into the open list, so only a blur while it's closed leaves the
   // select; otherwise opening it would mark the form field touched.
   const [isOpen, setIsOpen] = useState(false);
+  const isClosing = isOnScreen && !isOpen;
 
   return (
     <Field id={id} label={label} hint={hint} error={error}>
@@ -65,7 +67,8 @@ export function Select<Value extends string>({
           name={name}
           value={value}
           onValueChange={(next) => {
-            if (next !== null) {
+            // The list keeps the focus while it closes, so a key could still pick.
+            if (next !== null && !isClosing) {
               onChange(next);
             }
           }}
@@ -82,6 +85,12 @@ export function Select<Value extends string>({
           <BaseSelect.Trigger
             {...control}
             ref={ref}
+            onKeyDown={(event) => {
+              // An Enter still held once the list has gone would open it again.
+              if (event.key === 'Enter' && event.repeat) {
+                event.preventDefault();
+              }
+            }}
             onBlur={() => {
               if (!isOpen) {
                 onBlur?.();

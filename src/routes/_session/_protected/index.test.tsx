@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
-import { waitForViewTransition } from '@/test/animations.ts';
+import { holdClosing, waitForViewTransition } from '@/test/animations.ts';
 import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { loseConnection } from '@/test/connection.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
@@ -24,6 +24,7 @@ import {
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { getSelectPopup } from '@/test/selectList.ts';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
 import { typeSearchAndHold, TYPING_PAUSE_MS } from '@/test/typingPause.ts';
@@ -1375,6 +1376,42 @@ it('sorts by last updated from page 1, stalest first', async () => {
   await expect
     .element(screen.getByRole('combobox', { name: 'Sort by' }))
     .toHaveTextContent('Last Updated');
+});
+
+it('keeps the sort and asks for no new list on Enter right after Escape in "Sort by"', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+  screen.getByRole('combobox', { name: 'Sort by' }).element().focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(screen.getByRole('option', { name: 'Applied On' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(screen.getByRole('option', { name: 'Company' }))
+    .toHaveFocus();
+  const { expectClosingHeld, finishClosing } = await holdClosing(
+    getSelectPopup(screen),
+  );
+  await userEvent.keyboard('{Escape}');
+  await expectClosingHeld();
+
+  await userEvent.keyboard('{Enter}');
+
+  finishClosing();
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+  expect(screen.router.state.location.href).toBe('/?page=2');
+
+  // The next request is the direction's, so Enter sent none before it.
+  await screen.getByRole('button', { name: 'Sort ascending' }).click();
+  await expect.poll(() => requests.at(-1)?.get('sort')).toBe('appliedOn,asc');
+  expect(requests).toHaveLength(2);
 });
 
 it('reverses the sort from page 1, and names the toggle for what pressing it does', async () => {

@@ -15,5 +15,9 @@ export function usePopupOnScreen() {
     }
   }
 
-  return { reportOpenChange, reportOpenChangeComplete: setIsOnScreen };
+  return {
+    isOnScreen,
+    reportOpenChange,
+    reportOpenChangeComplete: setIsOnScreen,
+  };
 }
