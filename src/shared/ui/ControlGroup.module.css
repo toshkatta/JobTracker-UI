@@ -7,3 +7,15 @@
 .field {
   inline-size: var(--toolbar-field-width);
 }
+
+/* On a phone the field takes the room its row has left. */
+@media (width < 40rem) {
+  .group,
+  .field {
+    flex: auto;
+  }
+
+  .field {
+    inline-size: auto;
+  }
+}

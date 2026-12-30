@@ -119,11 +119,17 @@ export function AppliedFilters({
           </li>
         ))}
       </ul>
+      <span className={styles.space}> </span>
       <span
         className={styles.clear}
         style={{ viewTransitionName: toViewTransitionName([lineId, 'clear']) }}
       >
-        <Button variant="ghost" icon={X} onClick={onClear}>
+        <Button
+          variant="ghost"
+          icon={X}
+          className={styles.clearButton}
+          onClick={onClear}
+        >
           Clear filters
         </Button>
       </span>

@@ -1,0 +1,26 @@
+/* Room for a one-digit count, so the controls after the button never move. */
+.label {
+  display: inline-grid;
+  justify-items: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.label > * {
+  grid-area: 1 / 1;
+}
+
+.countRoom {
+  visibility: hidden;
+}
+
+/* Drawn by CSS, so it isn't part of the button's text. */
+.countRoom::before {
+  content: attr(data-text);
+}
+
+/* Narrow enough to share a row with a field in a 320px window. */
+@media (width < 40rem) {
+  .button {
+    padding-inline: var(--space-2);
+  }
+}

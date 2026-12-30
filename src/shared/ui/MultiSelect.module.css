@@ -17,6 +17,7 @@
 
 .popup {
   composes: popup from './Select.module.css';
+  max-inline-size: var(--available-width);
 }
 
 .options {
@@ -40,11 +41,21 @@
   background-color: var(--color-floating-highlight);
 }
 
+/* With larger text the buttons wrap; the last ones stay at the end. */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  justify-content: flex-end;
   padding: var(--space-2) var(--space-3);
   border-block-start: var(--border-width) solid var(--color-border);
+}
+
+/* Without the room kept for a spinner, the three fit one line at 320px. */
+@media (width < 40rem) {
+  .action {
+    padding-inline: var(--space-4);
+  }
 }
 
 /* Clear empties the draft; Cancel and Apply close, so they sit apart. */

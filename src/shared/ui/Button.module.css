@@ -46,6 +46,14 @@
   );
 }
 
+.fieldHeight {
+  min-block-size: var(--field-height);
+}
+
+.iconOnly.fieldHeight {
+  min-inline-size: var(--field-height);
+}
+
 .icon {
   flex-shrink: 0;
   inline-size: var(--button-icon-size);

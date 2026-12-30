@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 import styles from './Toolbar.module.css';
 
 type ToolbarProps = {
-  // Control groups, each a field and the buttons that act on it, then a
-  // button that opens more of them, such as "More filters".
+  // Control groups, and a `ToolbarRow` around a control group and a button that
+  // share a row on a phone.
   children: ReactNode;
 };
 
-// A row of controls above the content they shape, wrapping on narrow screens.
+// Controls above the content they shape: in a line that wraps when it is too
+// long, and on a phone in rows at the full width.
 export function Toolbar({ children }: ToolbarProps) {
   return <div className={styles.toolbar}>{children}</div>;
 }

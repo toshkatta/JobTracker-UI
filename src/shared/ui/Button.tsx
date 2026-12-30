@@ -48,6 +48,8 @@ type ButtonProps = Omit<
     isFullWidth?: boolean;
     // The label at the start of a full-width button, as in a menu's row.
     isStartAligned?: boolean;
+    // As tall as a field, for a button beside one.
+    isFieldHeight?: boolean;
     // Names the icon of a button whose icon changes, to animate each change.
     iconName?: string;
   };
@@ -62,6 +64,7 @@ export function Button({
   iconTone,
   isFullWidth = false,
   isStartAligned = false,
+  isFieldHeight = false,
   iconName,
   disabled = false,
   type = 'button',
@@ -106,6 +109,7 @@ export function Button({
         iconSize === 'medium' && styles.mediumIcon,
         isFullWidth && styles.fullWidth,
         isStartAligned && styles.startAligned,
+        isFieldHeight && styles.fieldHeight,
         shouldReserveSpinnerRoom && styles.spinnerRoom,
         className,
       ])}

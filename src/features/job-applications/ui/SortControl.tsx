@@ -58,6 +58,7 @@ export function SortControl({
         <Button
           icon={toggle.icon}
           label={toggle.label}
+          isFieldHeight
           onClick={() => {
             onDirectionChange(toggle.next);
           }}
