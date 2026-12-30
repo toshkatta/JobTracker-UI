@@ -20,7 +20,7 @@ import { DeleteJobApplicationAction } from './DeleteJobApplicationAction.tsx';
 import { EditJobApplicationAction } from './EditJobApplicationAction.tsx';
 import { JobApplicationDetails } from './JobApplicationDetails.tsx';
 import { useLeaveMissingJobApplication } from './useLeaveMissingJobApplication.ts';
-import { useReturnListSearch } from './useReturnListSearch.ts';
+import { useWayBackToList } from './useWayBackToList.ts';
 
 type JobApplicationDetailPageProps = {
   id: string;
@@ -32,7 +32,7 @@ export function JobApplicationDetailPage({
   id,
 }: JobApplicationDetailPageProps) {
   const router = useRouter();
-  const listSearch = useReturnListSearch();
+  const wayBackToList = useWayBackToList();
   const reloadJobApplicationLists = useReloadJobApplicationLists();
   const { data, error, isFetching } = useQuery({
     ...jobApplicationQueries.detail(id),
@@ -71,7 +71,7 @@ export function JobApplicationDetailPage({
 
   return (
     <PageContent>
-      <StandaloneLink to="/" search={listSearch} icon={ArrowLeft}>
+      <StandaloneLink to="/" {...wayBackToList} icon={ArrowLeft}>
         Back to the list
       </StandaloneLink>
       {data !== undefined && (

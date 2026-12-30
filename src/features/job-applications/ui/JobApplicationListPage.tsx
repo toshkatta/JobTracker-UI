@@ -42,6 +42,7 @@ import { SortControl } from './SortControl.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
 import { useCreateFormState } from './useCreateFormState.ts';
 import { useIsShownListFiltered } from './useIsShownListFiltered.ts';
+import { useScrollBackInList } from './useScrollBackInList.ts';
 import { useSearchDraft } from './useSearchDraft.ts';
 
 const PAGE_TITLE = 'Job applications';
@@ -103,6 +104,9 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const hasNoMatches = isEmpty && isFiltered;
   const cards = data?.content ?? [];
   const listSearch = useMemo(() => toListSearch(view), [view]);
+  useScrollBackInList({
+    hasOwnCards: answer !== undefined && !isPastLastPage && cards.length > 0,
+  });
   const isLoadingFirstCards =
     shownError === undefined && answer === undefined && cards.length === 0;
 
@@ -174,6 +178,8 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       <Navigate
         to="/"
         search={toListSearch({ ...view, page: totalPages })}
+        // Keeps the position "Back to the list" brought for the last page.
+        state
         replace
       />
     );
