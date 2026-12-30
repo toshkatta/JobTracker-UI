@@ -149,6 +149,8 @@
   --color-border: #e4e4e7;
   --color-text: #18181b;
   --color-text-muted: #56565e;
+
+  /* public/favicon.svg repeats this colour and --color-on-accent. */
   --color-accent: #1f6f50;
   --color-accent-hover: #185a41;
   --color-on-accent: #fff;

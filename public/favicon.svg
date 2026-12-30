@@ -1,0 +1,10 @@
+<!-- The app mark (src/shared/ui/AppMark.tsx) in the light theme's accent colours.
+     Redrawn, not copied: at 16px Lucide's lines blur, and these fall on whole pixels. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#1f6f50" />
+  <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="11" width="22" height="14" rx="2" />
+    <path d="M11 11V9a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+    <path d="M5 17a24 24 0 0 0 22 0" />
+  </g>
+</svg>

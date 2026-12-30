@@ -7,7 +7,8 @@ type AppMarkProps = {
   size?: 'small' | 'large';
 };
 
-// Decorative: the app name always sits near it.
+// Decorative: the app name always sits near it. public/favicon.svg is the same
+// mark, so a change here goes there too.
 export function AppMark({ size = 'large' }: AppMarkProps) {
   return (
     <span className={styles[size]}>

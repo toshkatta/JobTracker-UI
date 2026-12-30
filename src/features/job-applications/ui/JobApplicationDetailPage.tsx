@@ -8,6 +8,7 @@ import {
   isNotFoundFailure,
 } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
+import { useTabTitle } from '@/shared/page/tabTitle.ts';
 import { ArrowLeft } from '@/shared/ui/icons.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
 import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
@@ -40,6 +41,7 @@ export function JobApplicationDetailPage({
     refetchOnMount: false,
     retryOnMount: false,
   });
+  useTabTitle(data && `${data.position} at ${data.company}`);
   // The section's own request, shared: its 404 means the Job Application is gone.
   const { error: notesError } = useQuery({
     ...noteQueries.list(id),

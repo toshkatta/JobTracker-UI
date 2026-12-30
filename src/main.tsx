@@ -9,12 +9,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from '@/app/App.tsx';
+import { keepTabTitle } from '@/shared/page/tabTitle.ts';
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) {
   throw new Error('The #root element is missing from index.html');
 }
 
+keepTabTitle();
 createRoot(rootElement).render(
   <StrictMode>
     <App />
