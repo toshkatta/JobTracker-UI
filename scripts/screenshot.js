@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--press <key>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -59,10 +59,17 @@ too narrow for its text. Fails, quoting the error, when the page shows
   --fill <label>=<value>  Type into the field with that label. Repeatable.
   --click <role>:<name>   Press that element once the page has loaded, such as a
                           button that shows a toast. Repeatable.
-                          --fill, --click and --scroll run in the order given,
-                          so a form in a modal a --click opens can be filled.
+                          --fill, --click, --press and --scroll run in the
+                          order given, so a form in a modal a --click opens can
+                          be filled.
                           With a modal open, --fill, --click, --hover and
                           --focus look inside it first.
+  --press <key>           Press that key where the focus is, by its Playwright
+                          name, such as Tab, ArrowDown or Shift+Tab. Shows the
+                          focus outline a User on a keyboard sees; --focus after
+                          a --click shows none, as after a mouse. Captures the
+                          window, as after a --click. After a --scroll, a key
+                          that scrolls the page fails. Repeatable.
   --scroll <px>           Scroll the page down and capture the window rather than
                           the whole page: what sticks, and what scrolls under
                           it. Stops at the page's end. Repeatable. An element
@@ -144,6 +151,7 @@ const { values, positionals, tokens } = parseArgs({
     set: { type: 'string', multiple: true, default: [] },
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
+    press: { type: 'string', multiple: true, default: [] },
     scroll: { type: 'string', multiple: true, default: [] },
     'wait-for-load': { type: 'boolean', default: false },
     'mid-transition': { type: 'boolean', default: false },
@@ -169,8 +177,13 @@ const answers = values.answer.map(readAnswer);
 const newValues = values.set.map(readNewValue);
 const fills = values.fill.map(readFill);
 const scrolls = values.scroll.map(readScroll);
-const STEP_READERS = { fill: readFill, click: readTarget, scroll: readScroll };
-// Every --fill, --click and --scroll, in the order given.
+const STEP_READERS = {
+  fill: readFill,
+  click: readTarget,
+  press: (key) => ({ key }),
+  scroll: readScroll,
+};
+// Every --fill, --click, --press and --scroll, in the order given.
 const steps = tokens
   .filter(({ kind, name }) => kind === 'option' && name in STEP_READERS)
   .map(({ name, value }) => ({ kind: name, ...STEP_READERS[name](value) }));
@@ -582,6 +595,15 @@ async function fillField(page, { label, value }, theme) {
   await field.fill(value);
 }
 
+async function pressKey(page, { key }) {
+  try {
+    await page.keyboard.press(key);
+  } catch (error) {
+    throw new ExplainedError(`--press ${key} failed: ${error.message}`);
+  }
+  await page.waitForTimeout(SETTLE_MS);
+}
+
 async function scrollPage(page, { distance }, theme) {
   const moved = await page.evaluate((y) => {
     const before = window.scrollY;
@@ -604,7 +626,7 @@ async function reachWithoutScrolling({ page, theme, reach }) {
   await reach();
   if ((await getScrollY()) !== before) {
     throw new ExplainedError(
-      `Reaching an element named after --scroll on ${path} scrolled the page in the ${theme} theme: it isn't fully in view there. Choose another distance or element.`,
+      `Reaching an element after --scroll on ${path} scrolled the page in the ${theme} theme: it isn't fully in view there. Choose another distance or element.`,
     );
   }
 }
@@ -648,19 +670,19 @@ async function holdNextTransition(page, theme) {
   };
 }
 
-// Each step in the order given, each click given time to show what it opens.
-// With --wait-for-load, the last click also waits for the page it loads to
-// settle.
+// Each step in the order given. With --wait-for-load, the last click also waits
+// for the page it loads to settle.
 async function runSteps(page, theme) {
   const lastClick = steps.findLastIndex(({ kind }) => kind === 'click');
   const firstScroll = steps.findIndex(({ kind }) => kind === 'scroll');
   for (const [index, step] of steps.entries()) {
     const isScrolled = firstScroll !== -1 && index > firstScroll;
-    if (step.kind === 'fill') {
-      const fill = () => fillField(page, step, theme);
+    const runInput = { fill: fillField, press: pressKey }[step.kind];
+    if (runInput !== undefined) {
+      const reach = () => runInput(page, step, theme);
       await (isScrolled
-        ? reachWithoutScrolling({ page, theme, reach: fill })
-        : fill());
+        ? reachWithoutScrolling({ page, theme, reach })
+        : reach());
       continue;
     }
     if (step.kind === 'scroll') {
@@ -831,12 +853,13 @@ async function capturePage({ page, theme }) {
   if (state !== undefined) {
     return captureState(page, theme);
   }
-  // After a --click the viewport is captured: a click scrolls to its
+  // After a --click or --press the viewport is captured: both can scroll to an
   // element, and what it opens (a toast, a popup) is placed in the
   // viewport, not at the top of a full-page capture. A full-page capture
   // would undo a --scroll too.
   return page.screenshot({
-    fullPage: clicks.length === 0 && scrolls.length === 0,
+    fullPage:
+      clicks.length === 0 && values.press.length === 0 && scrolls.length === 0,
   });
 }
 
@@ -927,6 +950,7 @@ await mkdir(OUTPUT_DIR);
 const pageStem = [
   slug(givenPath) || 'index',
   ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
+  ...values.press.map((key) => `press-${slug(key)}`),
   ...scrolls.map(({ distance }) => `scroll-${distance}`),
   ...(values['mid-transition'] ? ['mid-transition'] : []),
   ...(values.scrollbars ? ['scrollbars'] : []),
