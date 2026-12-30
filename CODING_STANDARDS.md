@@ -141,6 +141,7 @@ Where these rules say nothing, follow Robert C. Martin's *Clean Code*. They repl
 - **A test of a search that goes out after something has opened or closed types it with `typeSearchAndHold`** (`src/test/typingPause.ts`), and lets it out once the modal or list is open, or held closing with `holdClosing`. Without the hold, a slow run sent the search first, and the test passed with the behaviour broken (found in the `job-applications/15` retro).
 - **A test that has to press something before a delay ends, and doesn't hold that delay, uses `clickAtOnce`** (`src/test/clickAtOnce.ts`). A real click can come too late on a slow machine, and it moves the focus, which can hide a missing reset (`job-applications/09`).
 - **A test that changes the list's view twice waits for the first change to be drawn**: for its request, which goes out after the URL changes. When the second change animates too (a search, a filter), it also awaits `waitForViewTransition` (`src/test/animations.ts`). Any sooner fails at random (`job-applications/09`).
+- **A test of what a phone shows sets a narrow window and a touch screen** (`setViewport` in `src/test/viewport.ts`, `emulateTouchScreen` in `src/test/touchScreen.ts`) when buttons or fields decide what fits. A narrow window alone still has a mouse, and its smaller sizes: in `design/10` "Page 1 of 3" wrapped at 320px on a touch screen only.
 - **Test names read as sentences** describing behaviour: `shows the "Note deleted" toast after the delete succeeds`.
 
 ## Comments
