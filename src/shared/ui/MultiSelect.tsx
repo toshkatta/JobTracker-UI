@@ -1,5 +1,5 @@
 import { Popover } from '@base-ui/react/popover';
-import { useState, type Ref } from 'react';
+import { useRef, useState, type KeyboardEvent, type Ref } from 'react';
 
 import { Button } from './Button.tsx';
 import { Checkbox } from './Checkbox.tsx';
@@ -16,7 +16,7 @@ import styles from './MultiSelect.module.css';
 type MultiSelectProps<Value extends string> = {
   label: string;
   options: readonly SelectOption<Value>[];
-  // The applied choice; ticking only changes a draft until Apply.
+  // The applied choice; ticking only changes a draft until it is applied.
   value: readonly Value[];
   // The ticked values, in the options' order.
   onChange: (value: Value[]) => void;
@@ -31,6 +31,8 @@ type MultiSelectProps<Value extends string> = {
 // --space-1: Base UI takes the gap between the trigger and its popup in pixels.
 const POPUP_OFFSET_PX = 4;
 
+const OPTION_KEYS = ['ArrowDown', 'ArrowUp', 'Enter'] as const;
+
 export function MultiSelect<Value extends string>({
   label,
   options,
@@ -44,30 +46,97 @@ export function MultiSelect<Value extends string>({
   const { container, positionMethod } = usePopupPlacement();
   const { reportOpenChange, reportOpenChangeComplete } = usePopupOnScreen();
   const [isOpen, setIsOpen] = useState(false);
-  const [draft, setDraft] = useState<readonly Value[]>(value);
+  // Undefined until something is ticked, unticked or applied.
+  const [draft, setDraft] = useState<readonly Value[]>();
+  const checkboxes = useRef(new Map<Value, HTMLInputElement>());
+  const ticked = draft ?? value;
   const chosen = options.filter((option) => value.includes(option.value));
 
   // However it closes, the draft is thrown away: reopening starts afresh.
   function changeOpen(isOpening: boolean) {
     if (isOpening) {
-      setDraft(value);
+      setDraft(undefined);
     }
     setIsOpen(isOpening);
     reportOpenChange(isOpening);
   }
 
+  function openWithKeys(event: KeyboardEvent<HTMLButtonElement>) {
+    // The Enter that applied may still be held down, and would reopen the list.
+    if (event.key === 'Enter' && event.repeat) {
+      event.preventDefault();
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      // Base UI then opens it as it does for Enter and Space.
+      event.currentTarget.click();
+    }
+  }
+
   function toggle(optionValue: Value) {
     setDraft(
-      draft.includes(optionValue)
-        ? draft.filter((ticked) => ticked !== optionValue)
-        : [...draft, optionValue],
+      ticked.includes(optionValue)
+        ? ticked.filter((tickedValue) => tickedValue !== optionValue)
+        : [...ticked, optionValue],
     );
   }
 
-  function apply() {
+  function clear() {
+    if (ticked.length > 0) {
+      setDraft([]);
+    }
+  }
+
+  // A press on a part without focus of its own leaves the focus on the popup.
+  function enterOptions(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'ArrowDown' && event.target === event.currentTarget) {
+      event.preventDefault();
+      focusOption(options[0]);
+    }
+  }
+
+  function moveOrApply({
+    event,
+    option,
+  }: {
+    event: KeyboardEvent<HTMLInputElement>;
+    option: SelectOption<Value>;
+  }) {
+    const index = options.indexOf(option);
+    const actions = {
+      ArrowDown: () => focusOption(options[index + 1]),
+      ArrowUp: () => focusOption(options[index - 1]),
+      Enter: () => {
+        // The Enter that opened the list may still be held down.
+        if (!event.repeat) {
+          // With nothing changed yet, it picks the option, as in a select.
+          apply(draft ?? [...value, option.value]);
+        }
+      },
+    } satisfies Record<(typeof OPTION_KEYS)[number], () => void>;
+    const key = OPTION_KEYS.find((optionKey) => optionKey === event.key);
+    if (key !== undefined) {
+      event.preventDefault();
+      actions[key]();
+    }
+  }
+
+  function focusOption(option: SelectOption<Value> | undefined) {
+    if (option !== undefined) {
+      checkboxes.current.get(option.value)?.focus();
+    }
+  }
+
+  function apply(tickedValues: readonly Value[]) {
+    // The list keeps the focus while it animates out, after Escape too.
+    if (!isOpen) {
+      return;
+    }
+    // Shows the option Enter picked as ticked while the list animates out.
+    setDraft(tickedValues);
     onChange(
       options
-        .filter((option) => draft.includes(option.value))
+        .filter((option) => tickedValues.includes(option.value))
         .map((option) => option.value),
     );
     setIsOpen(false);
@@ -87,6 +156,7 @@ export function MultiSelect<Value extends string>({
           <Popover.Trigger
             {...control}
             ref={ref}
+            onKeyDown={openWithKeys}
             className={joinTokens([fieldStyles.control, styles.trigger])}
           >
             <span
@@ -106,13 +176,28 @@ export function MultiSelect<Value extends string>({
               align="start"
               sideOffset={POPUP_OFFSET_PX}
             >
-              <Popover.Popup aria-label={label} className={styles.popup}>
+              <Popover.Popup
+                aria-label={label}
+                onKeyDown={enterOptions}
+                className={styles.popup}
+              >
                 <ul className={styles.options}>
                   {options.map((option) => (
                     <li key={option.value}>
                       <Checkbox
+                        ref={(checkbox) => {
+                          if (checkbox !== null) {
+                            checkboxes.current.set(option.value, checkbox);
+                          }
+                          return () => {
+                            checkboxes.current.delete(option.value);
+                          };
+                        }}
                         className={styles.option}
-                        checked={draft.includes(option.value)}
+                        checked={ticked.includes(option.value)}
+                        onKeyDown={(event) => {
+                          moveOrApply({ event, option });
+                        }}
                         onChange={() => {
                           toggle(option.value);
                         }}
@@ -130,9 +215,7 @@ export function MultiSelect<Value extends string>({
                   <Button
                     variant="ghost"
                     className={joinTokens([styles.action, styles.clear])}
-                    onClick={() => {
-                      setDraft([]);
-                    }}
+                    onClick={clear}
                   >
                     Clear
                   </Button>
@@ -147,7 +230,9 @@ export function MultiSelect<Value extends string>({
                   <Button
                     variant="primary"
                     className={styles.action}
-                    onClick={apply}
+                    onClick={() => {
+                      apply(ticked);
+                    }}
                   >
                     Apply
                   </Button>

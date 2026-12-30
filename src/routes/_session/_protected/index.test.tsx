@@ -26,7 +26,7 @@ import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
-import { TYPING_PAUSE_MS } from '@/test/typingPause.ts';
+import { typeSearchAndHold, TYPING_PAUSE_MS } from '@/test/typingPause.ts';
 import { setViewport } from '@/test/viewport.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
@@ -159,6 +159,17 @@ async function tickStatuses({
   for (const name of names) {
     await popup.getByRole('checkbox', { name }).click();
   }
+  return popup;
+}
+
+async function openStatusListWithArrowDown(screen: Screen) {
+  await expect.element(getStatusFilter(screen)).toBeVisible();
+  getStatusFilter(screen).element().focus();
+  await userEvent.keyboard('{ArrowDown}');
+  const popup = screen.getByRole('dialog', { name: 'Status' });
+  await expect
+    .element(popup.getByRole('checkbox', { name: 'Applied' }))
+    .toHaveFocus();
   return popup;
 }
 
@@ -475,6 +486,56 @@ it('filters by several Statuses on Apply, from page 1, asking the API for each c
   screen.router.history.back();
 
   expect((await backResolved).href).toBe('/?page=2');
+});
+
+it.each([
+  {
+    case: 'two Statuses ticked with Space',
+    keys: '{ArrowDown} {ArrowDown} {Enter}',
+    href: '/?status=interview,offer',
+    codes: ['INTERVIEW', 'OFFER'],
+  },
+  {
+    case: 'the Status it is on when nothing is ticked',
+    keys: '{ArrowDown}{Enter}',
+    href: '/?status=interview',
+    codes: ['INTERVIEW'],
+  },
+])('applies $case with the arrows and Enter', async ({ keys, href, codes }) => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await expect.poll(() => requests).toHaveLength(1);
+  const popup = await openStatusListWithArrowDown(screen);
+
+  await userEvent.keyboard(keys);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe(href);
+  expect(requests[1]?.getAll('status')).toEqual(codes);
+  await expect.element(popup).not.toBeInTheDocument();
+  await expect.element(getStatusFilter(screen)).toHaveFocus();
+});
+
+it('applies nothing on Enter on Cancel in the Status list', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderHome([handler]);
+  await expect.poll(() => requests).toHaveLength(1);
+  const popup = await openStatusListWithArrowDown(screen);
+  await userEvent.keyboard(' ');
+  popup.getByRole('button', { name: 'Cancel' }).element().focus();
+
+  await userEvent.keyboard('{Enter}');
+
+  await expect.element(popup).not.toBeInTheDocument();
+  await expect
+    .element(getStatusFilter(screen))
+    .toHaveTextContent('All statuses');
+  expect(screen.router.state.location.href).toBe('/');
+  expect(requests).toHaveLength(1);
 });
 
 it('changes neither the URL nor the request while Statuses are only ticked', async () => {
@@ -990,6 +1051,81 @@ it("clears the search with the box's ✕ at once, from page 1, keeping the Statu
   expect(clearSearchButton.all()).toHaveLength(0);
 });
 
+it("clears the search on Escape as the box's ✕ does: from page 1, keeping the Statuses and the focus", async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME], totalElements: 30 }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=acme&status=interview&page=2',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+  await getSearchBox(screen).click();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe('/?status=interview');
+  expect(requests[1]?.has('q')).toBe(false);
+  expect(requests[1]?.get('page')).toBe('0');
+  await expect.element(getSearchBox(screen)).toHaveValue('');
+  await expect.element(getSearchBox(screen)).toHaveFocus();
+});
+
+it('does nothing on Escape in a box just emptied, whose search still waits for the pause in typing', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=acme',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+  const endTypingPause = await typeSearchAndHold({
+    box: getSearchBox(screen),
+    text: '',
+  });
+
+  await userEvent.keyboard('{Escape}');
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+  expect(screen.router.state.location.href).toBe('/?q=acme');
+  expect(requests).toHaveLength(1);
+  endTypingPause();
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(requests[1]?.has('q')).toBe(false);
+});
+
+it('keeps the search on an Escape that ends the composition of an input method', async () => {
+  const { requests, handler } = recordsListRequests(
+    pageOf({ content: [ACME] }),
+  );
+  const screen = await renderRoute({
+    url: '/?q=acme',
+    handlers: [answersRefresh, answersCurrentUser, handler],
+  });
+  await expect.poll(() => requests).toHaveLength(1);
+
+  getSearchBox(screen)
+    .element()
+    .dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, SEARCH_SETTLE_MS);
+  });
+  await expect.element(getSearchBox(screen)).toHaveValue('acme');
+  expect(requests).toHaveLength(1);
+});
+
 it('puts the previous search back in the box with the back button, over text typed since', async () => {
   const { requests, handler } = recordsListRequests(
     pageOf({ content: [ACME] }),
@@ -1082,6 +1218,19 @@ it.each([
     act: async (screen: Screen) => {
       await getSearchBox(screen).fill('acme');
       await screen.getByRole('button', { name: 'Clear search' }).click();
+    },
+  },
+  {
+    action: 'Escape on text never applied',
+    url: '/?page=2',
+    act: async (screen: Screen) => {
+      const endTypingPause = await typeSearchAndHold({
+        box: getSearchBox(screen),
+        text: 'acme',
+      });
+      await userEvent.keyboard('{Escape}');
+      await expect.element(getSearchBox(screen)).toHaveValue('');
+      endTypingPause();
     },
   },
 ])('stays on the page after $action', async ({ url, act }) => {
