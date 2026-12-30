@@ -69,7 +69,7 @@ Compared with the written rules before coding (Claude, 2026-12-30), no conflicts
 
 Chosen by Claude while implementing, during a run without the **User**:
 
-- `2026-12-02` takes only a four-digit year: `26-12-02` could be read two ways.
+- `2026-12-02` takes only a four-digit year: `26-12-02` could be read two ways. The **User** agreed (2026-12-30).
 - **Applied On**'s error stays when the text is cleared, since an empty field is the same mistake; a range's goes.
 - After a refused submit, an end that is typed again shows no error until the **User** has finished typing it, as before the submit. An error already on screen stays until the text can be read.
 - Enter with the calendar open and nothing typed closes it and changes nothing. It used to pick the highlighted day, the field's own unless the arrow keys had moved.

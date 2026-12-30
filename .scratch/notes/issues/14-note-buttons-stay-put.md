@@ -22,7 +22,7 @@ Measured at 350px (2026-12-30): on an important **Note** the badge and the butto
 ## Acceptance criteria
 
 - [x] On cards with and without the badge, and with and without "updated", the buttons are at the same place from the card's top right corner, at 350px and at 320px
-- [ ] Marking and unmarking a **Note** doesn't move its buttons; the text below slides as the badge's line comes and goes, and with reduced motion moves at once
+- [x] Marking and unmarking a **Note** doesn't move its buttons; the text below slides as the badge's line comes and goes, and with reduced motion moves in one step, as the badge comes or once it has faded out
 - [x] The badge still animates as the design spec's "Badge that comes and goes" says
 - [x] The style guide shows a narrow card; the design spec says so
 - [x] Browser test at 350px: the toggle is at the same place before and after it is pressed, and after the answer
@@ -49,4 +49,4 @@ Chosen by Claude while implementing, during a run without the **User**:
 - The badge's wrapper in `shared/ui` is now called `AppearingBadge`, because its slide is worked out from a badge's height.
 - The style guide's "Badge that comes and goes" is now shown inside the narrow card, instead of on its own.
 
-Open question for the **User**, and why the second criterion isn't ticked: with reduced motion, unmarking a **Note** on a phone moves the text up in one step, but only once the badge has faded out (300 ms), as a stack's cards do. Moving it at the press would put the text over the badge, in its final place, for the whole fade. Is the wait fine, or should the badge go without a fade? The design spec's "Badge that comes and goes" describes the wait, and changes with the answer. Everything else in that criterion is met.
+The **User** agreed (2026-12-30) that with reduced motion, unmarking a **Note** on a phone moves the text up in one step once the badge has faded out (300 ms), as a stack's cards do. Moving it at the press would put the text over the fading badge.
