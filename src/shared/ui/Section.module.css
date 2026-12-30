@@ -17,3 +17,13 @@
   font-size: var(--font-size-lg);
   line-height: var(--line-height-lg);
 }
+
+/* Larger text than the window has room for. The title may need two lines beside
+   the action, so there is room for them without it too, and nothing moves. */
+@media (width < 19.5rem) {
+  .header {
+    --button-padding-inline: var(--space-2);
+
+    min-block-size: calc(2 * var(--line-height-lg));
+  }
+}

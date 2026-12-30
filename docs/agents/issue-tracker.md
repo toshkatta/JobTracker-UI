@@ -68,6 +68,7 @@ Every test a ticket requires names the page or action that produces it, so the t
 - **Writing a ticket**: when no page can produce a required test yet, the ticket says how the test produces it instead, or which later ticket owns it. Each new behaviour gets a required test that fails on today's code; when the ticket claims how the code behaves today ("Zod counts UTF-16 units"), run it to check.
 - **A ticket for something that opens from a part that stays mounted between pages**, such as the header, says what a page change does to it: back, forward and a redirect. `app-shell/04` left this out, and its menu would have stayed open over the next page.
 - **A criterion that sends the User to a page** ("lands on home") also says what happens when they are already on it, and gets a required test for that case: the page stays mounted, with its open modals, half-filled forms and data.
+- **A ticket about what fits on a screen** measures every state of each page it covers (loading, empty, no matches, a failed load, every filter set), and says which it leaves out. `design/15` measured only the full list; the empty one and a date range's filter pill scrolled sideways too, and came out during its review.
 - **Implementing a ticket**: check each required test has its producer before writing code; when one has none, ask the **User** how to produce it, and record the answer in the ticket. When a required test passes before the change, record why in the ticket.
 
 ## Decisions that change a written rule

@@ -6,6 +6,7 @@ import { holdClosing, waitForViewTransition } from '@/test/animations.ts';
 import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { loseConnection } from '@/test/connection.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
+import { expectFitsWindow } from '@/test/fitsWindow.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -1345,15 +1346,12 @@ it('wraps a search of 100 characters without a space in the message, in a 350px 
     ],
   });
 
-  await expect
-    .element(
-      screen.getByText(`No job applications match “${longSearch}”.`, {
-        exact: true,
-      }),
-    )
-    .toBeVisible();
-  const { scrollWidth, clientWidth } = document.documentElement;
-  expect(scrollWidth).toBe(clientWidth);
+  const message = screen.getByText(
+    `No job applications match “${longSearch}”.`,
+    { exact: true },
+  );
+  await expect.element(message).toBeVisible();
+  expectFitsWindow(message);
 });
 
 it('sorts by last updated from page 1, stalest first', async () => {
