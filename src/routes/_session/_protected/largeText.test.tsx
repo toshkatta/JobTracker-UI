@@ -1,12 +1,16 @@
 import { beforeEach, expect, it } from 'vitest';
 import type { Locator } from 'vitest/browser';
 
+import { expectFitsWindow } from '@/test/fitsWindow.ts';
+import { http } from '@/test/http.ts';
 import {
   ACME,
   answersJobApplications,
   pageOf,
 } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
+import { deleteRecruiterNote } from '@/test/noteChanges.ts';
+import { getNoteItems, NOTE_PATH, RECRUITER_NOTE } from '@/test/notes.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { setBrowserTextSize } from '@/test/textSize.ts';
@@ -44,11 +48,6 @@ function getCutOffTexts(control: Locator) {
     .map((part) => part.textContent);
 }
 
-function expectNoSidewaysScroll() {
-  const { scrollWidth, clientWidth } = document.documentElement;
-  expect(scrollWidth).toBe(clientWidth);
-}
-
 function expectBadgeUnderCompany({
   company,
   badge,
@@ -79,13 +78,7 @@ it.for([
     await expect
       .element(screen.getByText('Page 2 of 3', { exact: true }))
       .toBeVisible();
-    expectNoSidewaysScroll();
-    // A control that is too wide widens the list into the page's side padding
-    // before the page scrolls.
-    const list = getBox(screen.getByRole('list', { name: 'Job applications' }));
-    expect(document.documentElement.clientWidth - list.right).toBeCloseTo(
-      list.left,
-    );
+    expectFitsWindow(screen.getByRole('list', { name: 'Job applications' }));
     expect(getCutOffTexts(sortBy)).toEqual([]);
   },
 );
@@ -107,16 +100,9 @@ it('fits the page in the window when there are no Job Applications', async () =>
     )
     .toBeVisible();
   await document.fonts.ready;
-  const button = getBox(
-    screen.getByRole('button', { name: 'New job application' }),
-  );
 
-  expectNoSidewaysScroll();
-  // A button that is too wide widens the dashed box into the page's side padding
-  // before the page scrolls.
-  expect(document.documentElement.clientWidth - button.right).toBeCloseTo(
-    button.left,
-  );
+  // Centred in the dashed box, so it is off-centre once it widens the box.
+  expectFitsWindow(screen.getByRole('button', { name: 'New job application' }));
 });
 
 it('shows "Page X of Y" on a line of its own above the four buttons, which share one', async () => {
@@ -156,4 +142,59 @@ it("shows the detail page's badge under the company, at the start", async () => 
     company: screen.getByRole('heading', { level: 1, name: 'Acme' }),
     badge: statuses.first(),
   });
+});
+
+it('fits the Notes in the window beside "New note", on a touch screen', async () => {
+  await emulateTouchScreen();
+  const screen = await renderAcmeNotes();
+  await document.fonts.ready;
+  await expect
+    .element(screen.getByRole('button', { name: 'New note' }))
+    .toBeVisible();
+
+  expectFitsWindow(screen.getByRole('list', { name: 'Notes' }));
+});
+
+it("shows a Note's date under its buttons, which stay in the card's corner, on a touch screen", async () => {
+  await emulateTouchScreen();
+  const screen = await renderAcmeNotes();
+  await document.fonts.ready;
+  const note = getNoteItems(screen).first();
+  const caption = getBox(note.getByRole('time').first());
+  const buttons = note
+    .getByRole('button')
+    .elements()
+    .map((button) => button.getBoundingClientRect());
+
+  expect(buttons).toHaveLength(3);
+  for (const button of buttons) {
+    expect(button.bottom).toBeLessThanOrEqual(caption.top);
+  }
+  // The last one reaches into the card's padding, as at every other size.
+  const { left, right } = getBox(note);
+  const lastRight = Math.max(...buttons.map((button) => button.right));
+  expect(right - lastRight).toBeLessThan(caption.left - left);
+});
+
+it('keeps the line of the Notes title as tall when "New note" goes, on a touch screen', async () => {
+  await emulateTouchScreen();
+  const screen = await renderAcmeNotes({
+    notes: [RECRUITER_NOTE],
+    handlers: [http.delete(NOTE_PATH, ({ response }) => response(204).empty())],
+  });
+  await document.fonts.ready;
+  const section = screen.getByRole('region', { name: /^Notes \(/ });
+  // The title is centred on its line, on one line of text or two.
+  const getTitleCentre = () => {
+    const title = getBox(section.getByRole('heading', { name: /^Notes \(/ }));
+    return (title.top + title.bottom) / 2 - getBox(section).top;
+  };
+  const centreWithButton = getTitleCentre();
+
+  await deleteRecruiterNote(screen);
+
+  await expect
+    .element(screen.getByRole('button', { name: 'New note' }))
+    .not.toBeInTheDocument();
+  expect(getTitleCentre()).toBeCloseTo(centreWithButton);
 });

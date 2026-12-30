@@ -1,6 +1,7 @@
-import { expect, it, onTestFinished } from 'vitest';
+import { expect, it } from 'vitest';
 import { userEvent, type Locator } from 'vitest/browser';
 
+import { expectFitsWindow } from '@/test/fitsWindow.ts';
 import {
   ACME,
   answersJobApplications,
@@ -66,19 +67,6 @@ function getCutOffTexts(control: Locator) {
     .map((part) => part.textContent);
 }
 
-// As a User who has made the browser's text larger.
-function setTextSize(size: string) {
-  document.documentElement.style.fontSize = size;
-  onTestFinished(() => {
-    document.documentElement.style.fontSize = '';
-  });
-}
-
-function expectNoSidewaysScroll() {
-  const { scrollWidth, clientWidth } = document.documentElement;
-  expect(scrollWidth).toBe(clientWidth);
-}
-
 it.each([WIDE_WIDTH, PHONE_WIDTH])(
   'goes with Tab from Search through the filters to "Sort by" and its direction, %ipx wide',
   async (width) => {
@@ -120,7 +108,10 @@ it.each([PHONE_WIDTH, NARROW_PHONE_WIDTH])(
     const moreFiltersBox = getBox(moreFilters);
     const sortByBox = getBox(sortBy);
     const directionBox = getBox(direction);
-    const list = getBox(screen.getByRole('list', { name: 'Job applications' }));
+    const jobApplications = screen.getByRole('list', {
+      name: 'Job applications',
+    });
+    const list = getBox(jobApplications);
 
     expect(searchBox.left).toBe(list.left);
     expect(searchBox.right).toBe(list.right);
@@ -144,7 +135,7 @@ it.each([PHONE_WIDTH, NARROW_PHONE_WIDTH])(
     await expect.element(sortBy).toHaveTextContent('Last Updated');
     expect(getCutOffTexts(status)).toEqual([]);
     expect(getCutOffTexts(sortBy)).toEqual([]);
-    expectNoSidewaysScroll();
+    expectFitsWindow(jobApplications);
   },
 );
 
@@ -172,10 +163,10 @@ it('keeps "Sort by" in place when "More filters" loses its count', async () => {
   expect(getBox(sortBy).left).toBe(left);
 });
 
-it.each(['100%', '125%'])(
-  'keeps the open Status list and its buttons inside a 320px window, with the text at %s',
+it.each([16, 20])(
+  'keeps the open Status list and its buttons inside a 320px window, with %i pixel text',
   async (textSize) => {
-    setTextSize(textSize);
+    await setBrowserTextSize(textSize);
     const { screen, status } = await renderToolbar({
       width: NARROW_PHONE_WIDTH,
     });
@@ -190,7 +181,13 @@ it.each(['100%', '125%'])(
     }
     expect(getBox(list).left).toBeGreaterThanOrEqual(0);
     expect(getBox(list).right).toBeLessThanOrEqual(NARROW_PHONE_WIDTH);
-    expectNoSidewaysScroll();
+    // The page behind the open list is hidden from roles.
+    expectFitsWindow(
+      screen.getByRole('list', {
+        name: 'Job applications',
+        includeHidden: true,
+      }),
+    );
   },
 );
 
@@ -231,12 +228,11 @@ it.each([16, 24])(
       query: '?appliedFrom=2026-11-01T08:00Z&appliedTo=2026-12-10T15:00Z',
     });
     const line = screen.getByRole('region', { name: 'Applied filters' });
-    const list = getBox(screen.getByRole('list', { name: 'Job applications' }));
+    const list = screen.getByRole('list', { name: 'Job applications' });
     const remove = getBox(line.getByRole('button', { name: /^Remove 1 Nov/ }));
 
-    expectNoSidewaysScroll();
-    expect(list.right).toBeCloseTo(NARROW_PHONE_WIDTH - list.left);
-    expect(remove.right).toBeLessThan(list.right);
+    expectFitsWindow(list);
+    expect(remove.right).toBeLessThan(getBox(list).right);
     // Not squeezed by the text.
     expect(remove.width).toBeCloseTo(remove.height);
   },

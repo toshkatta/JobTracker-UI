@@ -41,3 +41,20 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+/* Larger text than the window has room for: beside the buttons the caption would
+   be so narrow that its words run under them. */
+@media (width < 19.5rem) {
+  .top {
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+  }
+
+  .lead {
+    inline-size: 100%;
+  }
+
+  .actions {
+    align-self: flex-end;
+  }
+}

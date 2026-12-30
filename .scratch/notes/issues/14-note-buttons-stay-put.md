@@ -50,3 +50,5 @@ Chosen by Claude while implementing, during a run without the **User**:
 - The style guide's "Badge that comes and goes" is now shown inside the narrow card, instead of on its own.
 
 The **User** agreed (2026-12-30) that with reduced motion, unmarking a **Note** on a phone moves the text up in one step once the badge has faded out (300 ms), as a stack's cards do. Moving it at the press would put the text over the fading badge.
+
+The **User** agreed (2026-12-31) that below 19.5rem, where the text is large for the window, the date stands under the buttons instead of wrapping beside them: at 24px text in a 320px window on a touch screen it was drawn underneath the flag button. The buttons stay in the corner. This replaces "The date wraps beside them" only at that size.

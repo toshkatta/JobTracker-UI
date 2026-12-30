@@ -20,8 +20,9 @@ const HELP = `${USAGE}
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
 theme into .screenshots/, emptied first. Delete it once the check is done.
 Warns when elements still change size a second after a capture, such as a
-popup that keeps growing, which one capture can't show, and when an input is
-too narrow for its text. Fails, quoting the error, when the page shows
+popup that keeps growing, which one capture can't show, when an input is too
+narrow for its text, and when the page scrolls sideways or content outside a
+modal reaches past its column. Fails, quoting the error, when the page shows
 "Something went wrong".
 
   --hover <role>:<name>   Capture the area around that element while hovered,
@@ -876,6 +877,92 @@ async function warnIfTextCutOff(page, theme) {
   }
 }
 
+// What is too wide first takes the space at the page's side, where no scrollbar
+// gives it away, and then makes the page scroll sideways (design/15).
+async function warnIfTooWide({ page, theme }) {
+  const { scrolledPx, pastColumnPx, widest } = await page.evaluate(() => {
+    const ROUNDING_PX = 0.5;
+    const root = document.documentElement;
+    const main = document.querySelector('main');
+    // A modal has its own width, and what a parent cuts off or scrolls stays in it.
+    const isInPageFlow = (element) => {
+      for (let node = element; node !== main; node = node.parentElement) {
+        if (
+          node.matches('dialog') ||
+          (node !== element && getComputedStyle(node).overflowX !== 'visible')
+        ) {
+          return false;
+        }
+      }
+      return true;
+    };
+    const getInnerWidth = (element) => {
+      const { paddingLeft, paddingRight } = getComputedStyle(element);
+      return (
+        element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+      );
+    };
+    const getRight = (element) => element.getBoundingClientRect().right;
+    const columnWidth = main && getInnerWidth(main);
+    const getInnerRight = (element) => {
+      const { paddingRight, borderRightWidth } = getComputedStyle(element);
+      return (
+        getRight(element) -
+        parseFloat(paddingRight) -
+        parseFloat(borderRightWidth)
+      );
+    };
+    const columnRight = main && getInnerRight(main);
+    const pastColumn = [...(main?.querySelectorAll('*') ?? [])].filter(
+      (element) =>
+        getRight(element) > columnRight + ROUNDING_PX && isInPageFlow(element),
+    );
+    // An element stretched by a too wide one reaches as far, but fits at its
+    // narrowest, so it isn't the cause.
+    const isCulprit = (element) => {
+      const style = element.getAttribute('style');
+      element.style.setProperty('width', 'min-content', 'important');
+      const { width } = element.getBoundingClientRect();
+      if (style === null) {
+        element.removeAttribute('style');
+      } else {
+        element.setAttribute('style', style);
+      }
+      return width > columnWidth + ROUNDING_PX;
+    };
+    const culprits = pastColumn.filter(isCulprit);
+    return {
+      scrolledPx: root.scrollWidth - root.clientWidth,
+      pastColumnPx:
+        Math.max(columnRight, ...pastColumn.map(getRight)) - columnRight,
+      widest: culprits
+        .filter(
+          (element) =>
+            !culprits.some(
+              (other) => other !== element && element.contains(other),
+            ),
+        )
+        .slice(0, 3)
+        .map(
+          (element) =>
+            element.ariaLabel ||
+            element.textContent.trim().slice(0, 40) ||
+            element.tagName.toLowerCase(),
+        ),
+    };
+  });
+  if (scrolledPx > 0) {
+    console.warn(
+      `Warning: in the ${theme} theme, the page scrolls sideways by ${scrolledPx}px.`,
+    );
+  }
+  if (pastColumnPx > 0) {
+    console.warn(
+      `Warning: in the ${theme} theme, content reaches ${pastColumnPx.toFixed(1)}px past its column, into the space at the page's side. Too wide: ${widest.map((text) => `"${text}"`).join(', ') || 'cause not found'}.`,
+    );
+  }
+}
+
 async function capturePage({ page, theme }) {
   if (account !== undefined) {
     await logIn(page);
@@ -1070,6 +1157,7 @@ try {
       await save(`${fileStem}-${theme}.png`, capture);
     }
     await warnIfTextCutOff(page, theme);
+    await warnIfTooWide({ page, theme });
     await warnIfStillChanging(page, theme);
     await context.close();
   }
