@@ -221,7 +221,7 @@ it('shows each Job Application as a card, in the order the API sends them, with 
     .toBeVisible();
   await expect.element(acme).toMatchTextContent('Applied On2 Dec 2026');
   await expect.element(acme).toMatchTextContent('Salary€55 000');
-  await expect.element(acme).toMatchTextContent('Last updated9 Dec 2026');
+  await expect.element(acme).toMatchTextContent('Last Updated9 Dec 2026');
 });
 
 it('names one Job Application in the singular', async () => {
@@ -274,8 +274,8 @@ it('shows a salary of 0 as "0", and only a missing salary as "not set"', async (
 
   await expect
     .element(cards.first())
-    .toMatchTextContent('Salarynot setLast updated');
-  await expect.element(cards.nth(1)).toMatchTextContent('Salary€0Last updated');
+    .toMatchTextContent('Salarynot setLast Updated');
+  await expect.element(cards.nth(1)).toMatchTextContent('Salary€0Last Updated');
 });
 
 it('shows skeleton cards while the first page loads', async () => {
@@ -1150,7 +1150,7 @@ it('sorts by last updated from page 1, stalest first', async () => {
   await expect.poll(() => requests).toHaveLength(1);
 
   await screen.getByRole('combobox', { name: 'Sort by' }).click();
-  await screen.getByRole('option', { name: 'Last updated' }).click();
+  await screen.getByRole('option', { name: 'Last Updated' }).click();
 
   await expect.poll(() => requests).toHaveLength(2);
   expect(screen.router.state.location.href).toBe('/?sort=updatedAt');
@@ -1158,7 +1158,7 @@ it('sorts by last updated from page 1, stalest first', async () => {
   expect(requests[1]?.get('page')).toBe('0');
   await expect
     .element(screen.getByRole('combobox', { name: 'Sort by' }))
-    .toHaveTextContent('Last updated');
+    .toHaveTextContent('Last Updated');
 });
 
 it('reverses the sort from page 1, and names the toggle for what pressing it does', async () => {

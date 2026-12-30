@@ -166,10 +166,10 @@ it('saves a Status moved back from Rejected to Applied, sending Applied On as re
   // The toast shows only once the modal has gone.
   expect(modal.query()).toBeNull();
   expect(requests).toEqual([{ ...REJECTED_ACME_REQUEST, status: 'APPLIED' }]);
-  // The Status badge follows the title and position.
+  // The Status badge sits between the title and the position.
   await expect
     .element(screen.getByRole('main'))
-    .toMatchTextContent('AcmeBackend DeveloperApplied');
+    .toMatchTextContent('AcmeAppliedBackend Developer');
   expect(screen.router.state.location.pathname).toBe(ACME_PATH);
 
   await screen.getByRole('link', { name: 'Back to the list' }).click();

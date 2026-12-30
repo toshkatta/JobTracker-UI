@@ -3,14 +3,22 @@
   composes: summary from './Summary.module.css';
 }
 
+.heading {
+  composes: heading from './Summary.module.css';
+}
+
 .top {
   composes: top from './Summary.module.css';
 }
 
-.heading {
-  composes: heading from './Summary.module.css';
+/* Each block is shorter than the line of text it stands in for. */
+.title {
   flex-grow: 1;
   padding-block: calc((var(--line-height-lg) - var(--line-height-md)) / 2);
+}
+
+.subtitle {
+  padding-block: calc((var(--line-height-md) - var(--line-height-sm)) / 2);
 }
 
 .details {

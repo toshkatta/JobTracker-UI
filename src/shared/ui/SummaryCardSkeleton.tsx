@@ -13,12 +13,16 @@ export function SummaryCardSkeleton({ detailCount }: SummaryCardSkeletonProps) {
   return (
     <Card>
       <div className={styles.summary}>
-        <div className={styles.top}>
-          <div className={styles.heading}>
-            <Skeleton shape="heading" />
+        <div className={styles.heading}>
+          <div className={styles.top}>
+            <div className={styles.title}>
+              <Skeleton shape="heading" />
+            </div>
+            <Skeleton shape="badge" />
+          </div>
+          <div className={styles.subtitle}>
             <Skeleton shape="text" />
           </div>
-          <Skeleton shape="badge" />
         </div>
         <div className={styles.details}>
           {Array.from({ length: detailCount }, (_, index) => (
