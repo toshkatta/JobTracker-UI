@@ -1,0 +1,55 @@
+/* No gap: the space around the fields is inside the scroller, so it scrolls
+   with them. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-block-size: 0;
+}
+
+.error {
+  flex-shrink: 0;
+  margin-block: var(--space-6) var(--space-2);
+}
+
+/* Out to the modal's sides, so the scrollbar is at its edge and the focus rings
+   aren't cut off. */
+.scroller {
+  /* In a very short window the fields stop shrinking and the modal scrolls. */
+  min-block-size: calc(2 * var(--space-16));
+  padding-block: var(--space-6) var(--space-4);
+  padding-inline: var(--space-6);
+  margin-inline: calc(-1 * var(--space-6));
+  overflow-y: auto;
+}
+
+.error + .scroller {
+  padding-block-start: var(--space-2);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The modal has its full width here, so the fields get theirs too, whether or
+   not a scrollbar takes some of the space beside them. */
+@media (width >= 40rem) {
+  .scroller {
+    padding-inline-end: 0;
+  }
+
+  .fields {
+    inline-size: calc(
+      var(--modal-max-width) - 2 * (var(--space-6) + var(--border-width))
+    );
+  }
+}
+
+.actions {
+  flex-shrink: 0;
+  padding-block-start: var(--space-4);
+  padding-inline: var(--space-6);
+  margin-inline: calc(-1 * var(--space-6));
+  border-block-start: var(--border-width) solid var(--color-border);
+}

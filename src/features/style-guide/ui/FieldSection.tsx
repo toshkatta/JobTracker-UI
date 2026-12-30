@@ -318,8 +318,8 @@ const APPLIED_ON = new Date(2026, 11, 2, 9, 30);
 const APPLIED_BY = new Date(2026, 11, 10, 8);
 
 const APPLIED_ON_PRESETS = [
-  { value: 'last-7-days', text: 'Last 7 days' },
-  { value: 'last-30-days', text: 'Last 30 days' },
+  { value: 'last-7-days', text: 'Last 7 days', shortText: '7 days' },
+  { value: 'last-30-days', text: 'Last 30 days', shortText: '30 days' },
 ] as const;
 
 type AppliedOnRange = EnteredDateTimeRange<

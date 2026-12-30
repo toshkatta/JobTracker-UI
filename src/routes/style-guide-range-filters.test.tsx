@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { userEvent, type Locator } from 'vitest/browser';
 
+import { waitTwoFrames } from '@/test/frames.ts';
 import { expectStaysOpen, getDiscardConfirmation } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { setViewport } from '@/test/viewport.ts';
@@ -491,7 +492,7 @@ it('shows a calendar opened in the filters modal whole, and Escape closes only t
 });
 
 it('gives each button of the filters modal a row of its own, all equally wide, once they no longer fit on one', async () => {
-  await setViewport({ width: 350, height: 896 });
+  await setViewport({ width: 220, height: 896 });
   const { modal, appliedOn } = await openFilters();
   const presets = getPresets(appliedOn);
   const footerButtons = getFooterButtons(modal);
@@ -507,3 +508,16 @@ it('gives each button of the filters modal a row of its own, all equally wide, o
     await expect.poll(() => countRows(buttons)).toBe(1);
   }
 });
+
+it.each([320, 350])(
+  "keeps the filters modal's buttons on one line in a %ipx wide window",
+  async (width) => {
+    await setViewport({ width });
+    await document.fonts.ready;
+    const { modal } = await openFilters();
+    // Buttons that don't fit are stacked once the modal has been laid out.
+    await waitTwoFrames();
+
+    expect(countRows(getFooterButtons(modal))).toBe(1);
+  },
+);

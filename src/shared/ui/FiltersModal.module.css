@@ -18,3 +18,11 @@
   content: '';
   border-block-end: var(--border-width) solid var(--color-border);
 }
+
+/* The three fit one line at 320px. They send nothing, so they need no room for
+   the spinner. */
+@media (width < 40rem) {
+  .action {
+    padding-inline: var(--space-3);
+  }
+}

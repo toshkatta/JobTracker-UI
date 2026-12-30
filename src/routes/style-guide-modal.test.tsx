@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { holdClosing } from '@/test/animations.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 
@@ -113,6 +114,22 @@ it('closes the confirmation at once when its action needs no waiting', async () 
   await expect.element(confirmation).not.toBeInTheDocument();
   await expect.element(modal).not.toBeInTheDocument();
   await expect.element(opener).toHaveFocus();
+});
+
+it('keeps the fields under the title while a form modal closes', async () => {
+  const form = await openExampleForm();
+  const title = form.getByRole('heading', { name: 'Example form' });
+  const field = form.getByRole('textbox', { name: 'Title' });
+  const { expectClosingHeld, finishClosing } = await holdClosing(form);
+
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await expectClosingHeld();
+
+  expect(field.element().getBoundingClientRect().left).toBeCloseTo(
+    title.element().getBoundingClientRect().left,
+    0,
+  );
+  finishClosing();
 });
 
 it('starts a new line on Enter in a multi-line field, keeping the form open', async () => {

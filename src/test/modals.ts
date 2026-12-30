@@ -25,3 +25,16 @@ export async function expectCannotClose(modal: Locator) {
   await userEvent.keyboard('{Escape}{Escape}{Escape}');
   await expectStaysOpen(modal);
 }
+
+// Whether a popup hides the middle of an element it opened over.
+export function isDrawnOver({
+  popup,
+  covered,
+}: {
+  popup: Element;
+  covered: Element;
+}) {
+  const { left, top, width, height } = covered.getBoundingClientRect();
+  const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+  return popup.contains(hit);
+}

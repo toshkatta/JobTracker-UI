@@ -7,6 +7,8 @@ import { Modal } from './Modal.tsx';
 import { ModalActions } from './ModalActions.tsx';
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard.ts';
 
+import styles from './FormModal.module.css';
+
 type FormModalProps = {
   isOpen: boolean;
   title: string;
@@ -19,6 +21,8 @@ type FormModalProps = {
   submitLabel: string;
   // Sits apart from Cancel and the submit, such as a filter form's Clear.
   startAction?: ReactNode;
+  // Restyles Cancel and the submit, such as to fit another button beside them.
+  actionClassName?: string;
   isSubmitting: boolean;
   // The values differ from the ones the form opened with: leaving asks first.
   hasUnsavedChanges: boolean;
@@ -27,8 +31,8 @@ type FormModalProps = {
   children: ReactNode;
 };
 
-// A modal holding a form, its fields first and its buttons last; it fills the
-// screen on phones.
+// A modal holding a form. Unless the window is very short, only the fields
+// scroll, so the error above them and the buttons below stay in view.
 export function FormModal({
   isOpen,
   title,
@@ -38,6 +42,7 @@ export function FormModal({
   onSubmit,
   submitLabel,
   startAction,
+  actionClassName,
   isSubmitting,
   hasUnsavedChanges,
   formError,
@@ -57,19 +62,36 @@ export function FormModal({
       onRequestClose={() => void requestClose()}
       onClosed={onClosed}
       focusTargetWithoutOpener={focusTargetWithoutOpener}
-      shouldFillNarrowScreen
+      hasForm
     >
-      <Form onSubmit={onSubmit}>
-        {formError !== undefined && <ErrorMessage>{formError}</ErrorMessage>}
-        {children}
-        <ModalActions startAction={startAction}>
-          <Button onClick={() => void requestClose()} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" isLoading={isSubmitting}>
-            {submitLabel}
-          </Button>
-        </ModalActions>
+      <Form onSubmit={onSubmit} className={styles.form}>
+        {formError !== undefined && (
+          <div className={styles.error}>
+            <ErrorMessage>{formError}</ErrorMessage>
+          </div>
+        )}
+        <div className={styles.scroller}>
+          <div className={styles.fields}>{children}</div>
+        </div>
+        <div className={styles.actions}>
+          <ModalActions startAction={startAction}>
+            <Button
+              className={actionClassName}
+              onClick={() => void requestClose()}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              className={actionClassName}
+              isLoading={isSubmitting}
+            >
+              {submitLabel}
+            </Button>
+          </ModalActions>
+        </div>
       </Form>
     </Modal>
   );

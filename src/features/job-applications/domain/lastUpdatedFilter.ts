@@ -28,6 +28,13 @@ export const lastUpdatedPresetNames = {
   'over-1-month': 'Over a month ago',
 } satisfies Record<LastUpdatedPreset, string>;
 
+// For the filters modal, when either range's names don't fit on one line.
+export const lastUpdatedPresetShortNames = {
+  'over-1-week': '> 1 week',
+  'over-2-weeks': '> 2 weeks',
+  'over-1-month': '> 1 month',
+} satisfies Record<LastUpdatedPreset, string>;
+
 export const lastUpdatedRangeSchema =
   createDateTimeRangeSchema(LAST_UPDATED_PRESETS);
 

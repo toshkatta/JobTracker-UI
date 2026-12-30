@@ -22,9 +22,11 @@ import {
   expectCannotClose,
   expectStaysOpen,
   getDiscardConfirmation,
+  isDrawnOver,
 } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { pasteOver, typeOver } from '@/test/replaceText.ts';
+import { setViewport } from '@/test/viewport.ts';
 
 type Request = components['schemas']['JobApplicationRequest'];
 
@@ -498,6 +500,50 @@ it.for([
     await expect.element(modal).toBeVisible();
   },
 );
+
+it('shows what failed in view in a short window, however far the fields are scrolled', async () => {
+  await setViewport({ width: 350, height: 450 });
+  const { modal } = await renderCreateModal({
+    handlers: [
+      http.post('/api/job-applications', () =>
+        HttpResponse.json(SERVER_ERROR, {
+          status: 500,
+          headers: problemHeaders,
+        }),
+      ),
+    ],
+  });
+  await fillGlobex(modal);
+  const salary = modal.getByRole('textbox', { name: 'Salary' });
+  await salary.click();
+  await expect
+    .element(modal.getByRole('textbox', { name: 'Company' }))
+    .not.toBeInViewport();
+
+  await modal.getByRole('button', { name: 'Add job application' }).click();
+
+  const message = modal.getByRole('alert');
+  await expect
+    .element(message)
+    .toHaveTextContent("Couldn't save the job application. Try again.");
+  await expect.element(message).toBeInViewport({ ratio: 1 });
+});
+
+it('opens the Status list over the buttons', async () => {
+  await setViewport({ width: 350, height: 600 });
+  const { modal } = await renderCreateModal();
+  const submit = modal.getByRole('button', { name: 'Add job application' });
+
+  await modal.getByRole('combobox', { name: 'Status' }).click();
+
+  const list = modal.getByRole('listbox');
+  await expect.element(list).toBeVisible();
+  await expect
+    .poll(() =>
+      isDrawnOver({ popup: list.element(), covered: submit.element() }),
+    )
+    .toBe(true);
+});
 
 it('shows the submit button loading and refuses to close while saving', async () => {
   const { answerAllowed, allowAnswer } = holdsAnswer();

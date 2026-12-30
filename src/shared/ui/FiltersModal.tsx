@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 
 import { Button } from './Button.tsx';
 import { FormModal } from './FormModal.tsx';
+import { useShortLabels } from './useShortLabels.ts';
 
 import styles from './FiltersModal.module.css';
 
@@ -25,6 +26,7 @@ export function FiltersModal({
   onSubmit,
   children,
 }: FiltersModalProps) {
+  const filtersRef = useShortLabels();
   return (
     <FormModal
       isOpen={isOpen}
@@ -33,14 +35,17 @@ export function FiltersModal({
       onSubmit={onSubmit}
       submitLabel="Apply"
       startAction={
-        <Button variant="ghost" onClick={onClear}>
+        <Button variant="ghost" className={styles.action} onClick={onClear}>
           Clear
         </Button>
       }
+      actionClassName={styles.action}
       isSubmitting={false}
       hasUnsavedChanges={false}
     >
-      <div className={styles.filters}>{children}</div>
+      <div ref={filtersRef} className={styles.filters}>
+        {children}
+      </div>
     </FormModal>
   );
 }
