@@ -6,6 +6,7 @@ The rules a review checks a diff against. App-wide behaviour (modals, forms, toa
 - no type assertions except `as const`, no `any`, no non-null `!` and no default exports outside tool config files (oxlint)
 - CSS conventions, raw colours, raw size units (except rem in a width media query, a breakpoint) and easing keywords outside the token stylesheet (stylelint)
 - properties out of Recess order: position, display, the box, the type, the visuals, then motion (`stylelint-config-recess-order`; `npm run lint:css -- --fix` reorders them)
+- flex and grid properties set on `[open]`, which a closing dialog loses while it still shows; of the layout, only `display` belongs there (stylelint)
 - boolean names without an `is`/`has`/`can`/`should` prefix, wherever the code shows the value is a boolean (a local oxlint rule in `tools/lint/`)
 - a second exported component in one file (a local oxlint rule in `tools/lint/`)
 - in `src/`, importing a package that isn't used directly outside its wrapper module, a test tool outside tests, or a package `.oxlintrc.json` doesn't place yet (a local oxlint rule in `tools/lint/`)

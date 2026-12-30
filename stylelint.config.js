@@ -38,6 +38,19 @@ export default {
       ['focus'],
       { message: 'Use :focus-visible, so a mouse click shows no focus ring' },
     ],
+    // A closing dialog loses `[open]` at once and still shows while it animates
+    // out. Its transition keeps `display` until the end, but not these.
+    'rule-selector-property-disallowed-list': [
+      {
+        '/\\[open\\]/': [
+          '/^(flex|grid|align|justify|place|gap|row-gap|column-gap)/',
+        ],
+      },
+      {
+        message:
+          'Set flex and grid properties without [open]; only `display` belongs with it',
+      },
+    ],
     // CSS Modules' `composes` reuses another module's class.
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
     // CSS Modules' `global()` names keyframes base.css shares with every module.

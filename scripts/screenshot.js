@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -79,6 +79,10 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           --click comes last, without --hover, --focus,
                           --wait-for-load or --trace-motion.
   --reduced-motion        Capture with prefers-reduced-motion set.
+  --scrollbars            Show scrollbars, which take up width as they do for a
+                          User with a mouse, to see what narrows or wraps
+                          beside one. Other captures, and the browser tests,
+                          hide them.
   --allow-crash           Capture the "Something went wrong" screen on purpose,
                           instead of failing.
   --width <px>            The window's width (default 1280), for a layout below
@@ -145,6 +149,7 @@ const { values, positionals, tokens } = parseArgs({
     'mid-transition': { type: 'boolean', default: false },
     'trace-motion': { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
+    scrollbars: { type: 'boolean', default: false },
     'allow-crash': { type: 'boolean', default: false },
     width: { type: 'string' },
     height: { type: 'string' },
@@ -924,13 +929,18 @@ const pageStem = [
   ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
   ...scrolls.map(({ distance }) => `scroll-${distance}`),
   ...(values['mid-transition'] ? ['mid-transition'] : []),
+  ...(values.scrollbars ? ['scrollbars'] : []),
 ].join('-');
 const fileStem =
   state === undefined
     ? pageStem
     : `${pageStem}-${state.action}-${slug(`${state.role} ${state.name}`)}`;
 // The installed Chrome, the browser the tests run in (vitest.config.ts).
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({
+  channel: 'chrome',
+  // Playwright hides them in a headless browser.
+  ignoreDefaultArgs: values.scrollbars ? ['--hide-scrollbars'] : [],
+});
 // Found before any page opens, when an option names FIRST_JOB_APPLICATION.
 let firstJobApplicationId;
 // The <api-path>s no request of the page on screen has matched yet.
