@@ -84,3 +84,13 @@
     column-gap: var(--space-8);
   }
 }
+
+/* Larger text than the window has room for: the corner goes under the title, so
+   the title gets the full width before a word breaks. */
+@media (width < 19.5rem) {
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

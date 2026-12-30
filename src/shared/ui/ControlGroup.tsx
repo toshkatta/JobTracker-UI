@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { joinTokens } from './joinTokens.ts';
+
 import styles from './ControlGroup.module.css';
 
 type ControlGroupProps = {
@@ -11,7 +13,12 @@ type ControlGroupProps = {
 
 export function ControlGroup({ field, actions }: ControlGroupProps) {
   return (
-    <div className={styles.group}>
+    <div
+      className={joinTokens([
+        styles.group,
+        actions !== undefined && styles.withActions,
+      ])}
+    >
       <div className={styles.field}>{field}</div>
       {actions}
     </div>

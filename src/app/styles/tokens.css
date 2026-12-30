@@ -90,9 +90,12 @@
 
   /*
    * Layout: the page width; the least height of a button and of a one-line
-   * field; a badge's height; the page header's, also used to place what sticks
-   * below it; the narrowest column of a card or field grid; a field in a
-   * toolbar; the narrowest an end of a range gets before the two stack
+   * field; the padding at a button's sides, and whether its label wraps; the
+   * padding at a select's sides, and the room it keeps for its chevron; a
+   * badge's height, and whether its text wraps; the page header's height, also
+   * used to place what sticks below it; the narrowest column of a card or field
+   * grid; a field in a toolbar; the narrowest an end of a range gets before the
+   * two stack
    */
   --content-max-width: 75rem;
   --button-height: calc(
@@ -101,6 +104,11 @@
   --field-height: calc(
     var(--line-height-md) + 2 * (var(--space-2) + var(--border-width))
   );
+  --button-padding-inline: var(--space-4);
+  --button-white-space: nowrap;
+  --select-padding-inline: var(--space-3);
+  --select-chevron-room: calc(var(--icon-size-sm) + var(--space-2));
+  --badge-white-space: nowrap;
   --badge-height: calc(
     var(--line-height-sm) + 2 * (var(--space-1) + var(--border-width))
   );

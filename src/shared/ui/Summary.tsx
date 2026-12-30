@@ -21,7 +21,8 @@ type SummaryProps = {
   // Also makes the title larger, and on a tablet sets the details in two columns.
   isPageHeading?: boolean;
   subtitle: string;
-  // Sits in the top-right corner, such as a badge.
+  // Such as a badge: in the top-right corner, or under the title when the text
+  // is large for the window.
   corner: ReactNode;
   // Labelled values under the title.
   details: SummaryDetail[];

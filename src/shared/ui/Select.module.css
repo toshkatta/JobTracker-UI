@@ -2,9 +2,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding-inline-end: calc(
-    var(--space-3) + var(--icon-size-sm) + var(--space-2)
-  );
+  padding-inline: var(--select-padding-inline)
+    calc(var(--select-padding-inline) + var(--select-chevron-room));
   text-align: start;
   cursor: pointer;
 }
@@ -36,7 +35,7 @@
 .chevron {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: var(--space-3);
+  inset-inline-end: var(--select-padding-inline);
   inline-size: var(--icon-size-sm);
   block-size: var(--icon-size-sm);
   color: var(--color-text-muted);

@@ -7,7 +7,7 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-sm);
   color: var(--badge-text);
-  white-space: nowrap;
+  white-space: var(--badge-white-space);
   background-color: var(--badge-bg);
   border: var(--border-width) solid var(--badge-border);
   border-radius: var(--radius-full);

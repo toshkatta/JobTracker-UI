@@ -27,3 +27,11 @@
 .hint {
   color: var(--color-text-muted);
 }
+
+/* Larger text than the window has room for: a long label wraps instead of making
+   the page wider. */
+@media (width < 19.5rem) {
+  .emptyState {
+    --button-white-space: normal;
+  }
+}

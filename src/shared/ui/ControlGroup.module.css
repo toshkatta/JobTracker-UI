@@ -19,3 +19,14 @@
     inline-size: auto;
   }
 }
+
+/* Larger text than the window has room for: a select's longest option still fits
+   whole beside the buttons. */
+@media (width < 19.5rem) {
+  .withActions {
+    --select-padding-inline: var(--space-2);
+    --select-chevron-room: var(--icon-size-sm);
+
+    gap: 0;
+  }
+}

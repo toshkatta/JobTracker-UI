@@ -34,7 +34,11 @@
 
 /* Global styles in base.css fade and scale a pill in and out by this class. */
 .pill {
+  text-wrap: balance;
   view-transition-class: pill;
+
+  /* So a pill wider than a whole line wraps instead of widening the page. */
+  --badge-white-space: normal;
 }
 
 /* The space between groups is wider than the space between pills. */
@@ -62,6 +66,7 @@
   --press-room: calc((var(--space-6) - var(--icon-size-sm)) / 2);
 
   position: relative;
+  flex-shrink: 0;
   min-inline-size: 0;
   min-block-size: 0;
   padding: 0;
@@ -80,8 +85,9 @@
 }
 
 /*
- * On a touch screen each line is as tall as a button, and a ✕ takes a press on
- * all of its line's height, and at its sides up to halfway to the next pill.
+ * On a touch screen each line is as tall as a button, and taller only around a
+ * pill that wraps. A ✕ takes a press on a button's height, and at its sides up
+ * to halfway to the next pill.
  */
 @media (pointer: coarse) {
   .line {

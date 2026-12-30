@@ -23,3 +23,10 @@
 .reloading {
   opacity: var(--opacity-stale);
 }
+
+/* Larger text than the window has room for: the action still fits on one line. */
+@media (width < 19.5rem) {
+  .pageTitle {
+    --button-padding-inline: var(--space-2);
+  }
+}
