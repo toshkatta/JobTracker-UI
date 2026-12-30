@@ -1,4 +1,5 @@
-// The repo's own oxlint rules, each enforcing a line of CODING_STANDARDS.md.
+// The repo's own oxlint rules, each enforcing a line of CODING_STANDARDS.md or
+// docs/testing.md.
 import { booleanPrefix } from './booleanPrefix.js';
 import { commentLength } from './commentLength.js';
 import { exactTextQuery } from './exactTextQuery.js';

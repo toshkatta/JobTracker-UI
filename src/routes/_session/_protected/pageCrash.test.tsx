@@ -14,7 +14,7 @@ import { showHeaderControls } from '@/test/viewport.ts';
 beforeEach(showHeaderControls);
 
 // Only a bug crashes a page inside the layout, and no API answer can cause
-// one, so this file makes home and detail throw (CODING_STANDARDS.md, "Tests").
+// one, so this file makes home and detail throw (docs/testing.md).
 vi.mock('@/features/job-applications/index.ts', async (importOriginal) => ({
   ...(await importOriginal<
     typeof import('@/features/job-applications/index.ts')
