@@ -216,6 +216,29 @@
         "no-restricted-globals": "off",
         "no-restricted-properties": "off"
       }
+    },
+    {
+      "files": ["src/test/**", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "userEvent",
+            "property": "copy",
+            "message": "Test files running at the same time share the clipboard, so a paste can get nothing or another test's text. Use pasteOver (src/test/replaceText.ts)."
+          },
+          {
+            "object": "userEvent",
+            "property": "cut",
+            "message": "Test files running at the same time share the clipboard, so a paste can get nothing or another test's text. Use pasteOver (src/test/replaceText.ts)."
+          },
+          {
+            "object": "userEvent",
+            "property": "paste",
+            "message": "Test files running at the same time share the clipboard, so a paste can get nothing or another test's text. Use pasteOver (src/test/replaceText.ts)."
+          }
+        ]
+      }
     }
   ]
 }
