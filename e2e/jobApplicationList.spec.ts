@@ -112,8 +112,13 @@ test('a User filters their list by when they applied and finds the Job Applicati
 
   await page.getByRole('button', { name: 'More filters' }).click();
   const modal = page.getByRole('dialog', { name: 'Filters' });
-  await modal.getByRole('textbox', { name: 'From' }).fill('1 Nov 2026, 09:00');
-  await modal.getByRole('textbox', { name: 'To' }).fill('10 Nov 2026, 17:00');
+  const appliedOn = modal.getByRole('group', { name: 'Applied On' });
+  await appliedOn
+    .getByRole('textbox', { name: 'From' })
+    .fill('1 Nov 2026, 09:00');
+  await appliedOn
+    .getByRole('textbox', { name: 'To' })
+    .fill('10 Nov 2026, 17:00');
   await modal.getByRole('button', { name: 'Apply' }).click();
 
   await expect(
