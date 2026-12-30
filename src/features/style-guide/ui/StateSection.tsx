@@ -42,6 +42,13 @@ export function StateSection() {
       <Section title="A section">
         <SectionLoading label="Loading the section" />
       </Section>
+      <h3>Titled section with an action</h3>
+      <Section
+        title="A section with an action"
+        action={<Button icon={Plus}>New thing</Button>}
+      >
+        <p>Its heading is on one line with the action.</p>
+      </Section>
       <h3>Error message</h3>
       <ErrorMessage>Something failed. Try again.</ErrorMessage>
       <h3>Load error</h3>

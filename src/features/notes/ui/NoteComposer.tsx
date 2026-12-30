@@ -1,4 +1,4 @@
-import type { SubmitEvent } from 'react';
+import type { RefObject, SubmitEvent } from 'react';
 
 import { watchForSessionEnd } from '@/features/auth/index.ts';
 import { Button } from '@/shared/ui/Button.tsx';
@@ -9,6 +9,7 @@ import { Form } from '@/shared/ui/Form.tsx';
 import { FormFooter } from '@/shared/ui/FormFooter.tsx';
 import { notify } from '@/shared/ui/notify.ts';
 import { useUnsavedChangesGuard } from '@/shared/ui/useUnsavedChangesGuard.ts';
+import { watchWritingBox } from '@/shared/ui/writingBox.ts';
 
 import { useAddNote, type AddNoteOutcome } from '../api/noteMutations.ts';
 import { EMPTY_NOTE_FORM, type NoteRequest } from '../domain/noteForm.ts';
@@ -17,12 +18,14 @@ import { useNoteForm } from './useNoteForm.ts';
 
 type NoteComposerProps = {
   jobApplicationId: string;
+  boxRef: RefObject<HTMLDivElement | null>;
   onJobApplicationMissing: () => void;
   onNoteChangeSettled: () => void;
 };
 
 export function NoteComposer({
   jobApplicationId,
+  boxRef,
   onJobApplicationMissing,
   onNoteChangeSettled,
 }: NoteComposerProps) {
@@ -33,7 +36,6 @@ export function NoteComposer({
       control,
       handleSubmit,
       reset,
-      setFocus,
       formState: { errors, isSubmitting, isDirty },
     },
     showFailure,
@@ -47,19 +49,21 @@ export function NoteComposer({
 
   async function submitNote(event: SubmitEvent<HTMLFormElement>) {
     const hasSessionEnded = watchForSessionEnd();
+    const boxWatch = boxRef.current && watchWritingBox(boxRef.current);
     let isAdded = false;
     await handleSubmit(async (request) => {
       isAdded = await addNote({ request, hasSessionEnded });
     })(event);
+    if (!isAdded) {
+      boxWatch?.stopWatching();
+      return;
+    }
+    boxWatch?.returnToBox();
     // Only once the submit has settled, which would otherwise mark the empty
     // form submitted, and so validate the next Note while it's being typed.
-    if (isAdded) {
-      // First: a reset form can't find its fields until it renders again.
-      setFocus('content');
-      reset();
-      if (!(await hasSessionEnded())) {
-        notify.success('Note added');
-      }
+    reset();
+    if (!(await hasSessionEnded())) {
+      notify.success('Note added');
     }
   }
 
@@ -88,7 +92,7 @@ export function NoteComposer({
   }
 
   return (
-    <Card>
+    <Card ref={boxRef}>
       <Form onSubmit={(event) => void submitNote(event)}>
         {errors.root?.message !== undefined && (
           <ErrorMessage>{errors.root.message}</ErrorMessage>

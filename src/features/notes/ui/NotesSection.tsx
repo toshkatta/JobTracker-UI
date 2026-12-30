@@ -6,9 +6,12 @@ import {
   isNotFoundFailure,
 } from '@/shared/api/requestFailure.ts';
 import { useShownLoadError } from '@/shared/api/useShownLoadError.ts';
+import { Button } from '@/shared/ui/Button.tsx';
+import { Plus } from '@/shared/ui/icons.ts';
 import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Section } from '@/shared/ui/Section.tsx';
 import { SectionLoading } from '@/shared/ui/SectionLoading.tsx';
+import { goToWritingBox } from '@/shared/ui/writingBox.ts';
 
 import {
   useFlagsBeingSaved,
@@ -53,6 +56,7 @@ export function NotesSection({
     isFetching,
   });
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const newNoteBoxRef = useRef<HTMLDivElement>(null);
   // Kept while the modal closes, as the form still shows it.
   const [noteToEdit, setNoteToEdit] = useState<Note>();
   const [isEditing, setIsEditing] = useState(false);
@@ -65,6 +69,12 @@ export function NotesSection({
   function retryNotes() {
     keepErrorWhileRetrying();
     void refetch();
+  }
+
+  function goToNewNoteBox() {
+    if (newNoteBoxRef.current !== null) {
+      goToWritingBox(newNoteBoxRef.current);
+    }
   }
 
   function openEditModal(note: Note) {
@@ -81,6 +91,15 @@ export function NotesSection({
     <Section
       title={notes === undefined ? 'Notes' : `Notes (${notes.length})`}
       headingRef={headingRef}
+      action={
+        // Without any Note, the box is right there.
+        notes !== undefined &&
+        notes.length > 0 && (
+          <Button icon={Plus} onClick={goToNewNoteBox}>
+            New note
+          </Button>
+        )
+      }
     >
       {notes === undefined && loadError === undefined && (
         <SectionLoading label="Loading the notes" />
@@ -104,6 +123,7 @@ export function NotesSection({
       {notes !== undefined && (
         <NoteComposer
           jobApplicationId={jobApplicationId}
+          boxRef={newNoteBoxRef}
           onJobApplicationMissing={onJobApplicationMissing}
           onNoteChangeSettled={onNoteChangeSettled}
         />

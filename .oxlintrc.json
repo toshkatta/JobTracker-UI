@@ -207,6 +207,7 @@
     {
       "files": [
         "src/shared/page/hasCommandKey.ts",
+        "src/shared/page/isReducedMotionPreferred.ts",
         "src/shared/page/reloadPage.ts",
         "src/shared/theme/*.ts",
         "src/shared/ui/useOnMediaMatch.ts",

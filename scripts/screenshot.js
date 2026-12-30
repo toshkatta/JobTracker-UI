@@ -603,15 +603,18 @@ async function findElement(page, { role, name }, theme) {
 }
 
 async function fillField(page, { label, value }, theme) {
+  // A button can have the same name, such as "New note".
+  const fields = page.locator('input, textarea');
   const inModal = page
     .locator('dialog:modal')
     .last()
     .getByLabel(label, { exact: true })
+    .and(fields)
     .first();
   const field =
     (await inModal.count()) > 0
       ? inModal
-      : page.getByLabel(label, { exact: true }).first();
+      : page.getByLabel(label, { exact: true }).and(fields).first();
   if ((await field.count()) === 0) {
     throw new ExplainedError(
       `No field labelled "${label}" on ${path} in the ${theme} theme.`,

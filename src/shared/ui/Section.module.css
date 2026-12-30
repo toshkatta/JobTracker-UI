@@ -3,9 +3,17 @@
   gap: var(--space-4);
 }
 
-/* As wide as its text, so the focus outline is too. */
+/* As tall without an action as with one, so nothing moves when it comes or goes.
+   The title stays as wide as its text, so its focus outline is too. */
+.header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--button-height);
+}
+
 .title {
-  justify-self: start;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-lg);
 }
