@@ -27,7 +27,7 @@ export function SummaryCard<TLinkOptions>({
 }: SummaryCardProps<TLinkOptions>) {
   return (
     <LinkCard {...link}>
-      <Summary titleLevel={2} {...summary} />
+      <Summary {...summary} />
     </LinkCard>
   );
 }
