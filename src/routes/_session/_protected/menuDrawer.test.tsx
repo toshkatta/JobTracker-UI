@@ -3,6 +3,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { waitForAnimations } from '@/shared/ui/waitForAnimations.ts';
 import { holdAnimationsAt, holdClosing } from '@/test/animations.ts';
+import { waitTwoFrames } from '@/test/frames.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -274,6 +275,41 @@ it('closes when the window widens during a logout, which the header then shows',
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
     .toBeVisible();
+});
+
+it('leaves the focus to the home link when a logout fails while the widened window closes the menu', async () => {
+  const { answerAllowed, allowAnswer } = holdsAnswer();
+  const screen = await renderOnPhone({
+    handlers: [
+      http.post('/api/auth/web/logout', async ({ response }) => {
+        await answerAllowed;
+        return response.untyped(new Response(null, { status: 500 }));
+      }),
+    ],
+  });
+  await openMenu(screen);
+  const closing = await holdClosing(getDrawer(screen));
+  const logOut = getLogOutRow(screen);
+  await logOut.click();
+  await expect.element(logOut).toBeDisabled();
+  await setViewport({ width: HEADER_CONTROLS_WIDTH });
+  await closing.expectClosingHeld();
+
+  allowAnswer();
+
+  await expect
+    .element(
+      screen.getByRole('banner').getByRole('button', { name: 'Log out' }),
+    )
+    .toBeEnabled();
+  await waitTwoFrames();
+  expect(document.activeElement).toBe(document.body);
+  closing.finishClosing();
+  await expect
+    .element(
+      screen.getByRole('banner').getByRole('link', { name: 'JobTracker' }),
+    )
+    .toHaveFocus();
 });
 
 it('closes when back leaves the page under it', async () => {

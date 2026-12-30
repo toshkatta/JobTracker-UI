@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
+import { userEvent, type Locator } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
 import { http } from '@/test/http.ts';
@@ -288,6 +289,46 @@ it('says the save failed after a 500, keeping the modal open with no toast', asy
   await expectStaysOpen(modal);
   expect(getToasts(screen).all()).toHaveLength(0);
 });
+
+it.for([
+  {
+    way: 'a click',
+    outline: 'no outline',
+    hasOutline: false,
+    press: (save: Locator) => save.click(),
+  },
+  {
+    way: 'Enter',
+    outline: 'an outline',
+    hasOutline: true,
+    press: async (save: Locator) => {
+      save.element().focus();
+      await userEvent.keyboard('{Enter}');
+    },
+  },
+])(
+  'gives the save button the focus back, with $outline, when a save sent with $way fails',
+  async ({ hasOutline, press }) => {
+    const { handler } = answersEdit(() =>
+      HttpResponse.json(SERVER_ERROR, { status: 500, headers: problemHeaders }),
+    );
+    const { modal } = await renderEditModal({ handlers: [handler] });
+    // Typing first: the browser could then outline the button even after a click.
+    await userEvent.type(
+      modal.getByRole('textbox', { name: 'Company' }),
+      ' Corp',
+    );
+    const save = modal.getByRole('button', { name: 'Save changes' });
+
+    await press(save);
+
+    await expect.element(modal.getByRole('alert')).toBeVisible();
+    await expect.element(save).toHaveFocus();
+    expect(getComputedStyle(save.element()).outlineStyle !== 'none').toBe(
+      hasOutline,
+    );
+  },
+);
 
 it('sends back the Applied On the form opened with, untouched, after a refetch brings another', async () => {
   let saved: JobApplication = REJECTED_ACME;

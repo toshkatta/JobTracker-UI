@@ -1,10 +1,17 @@
-import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
+import {
+  useId,
+  useImperativeHandle,
+  useRef,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 
 import type { Icon } from './icons.ts';
 import { IconSwap } from './IconSwap.tsx';
 import { joinTokens } from './joinTokens.ts';
 import { Spinner } from './Spinner.tsx';
 import { Tooltip } from './Tooltip.tsx';
+import { useFocusAfterLoading } from './useFocusAfterLoading.ts';
 
 import styles from './Button.module.css';
 
@@ -69,9 +76,18 @@ export function Button({
   disabled = false,
   type = 'button',
   className,
+  ref,
   ...buttonProps
 }: ButtonProps) {
   const labelId = useId();
+  // The hook below needs a ref, whether or not the caller passes one.
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useImperativeHandle<HTMLButtonElement | null, HTMLButtonElement | null>(
+    ref,
+    () => buttonRef.current,
+    [],
+  );
+  useFocusAfterLoading({ buttonRef, isLoading });
   const isIconOnly = children === undefined;
   const look = isIconOnly ? 'ghost' : (variant ?? 'secondary');
   // A loading button's spinner sits beside the label. A button with no icon
@@ -96,6 +112,7 @@ export function Button({
   const button = (
     <button
       {...buttonProps}
+      ref={buttonRef}
       type={type}
       disabled={isUnavailable}
       aria-busy={isLoading || undefined}

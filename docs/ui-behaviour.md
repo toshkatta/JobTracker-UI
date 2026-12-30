@@ -55,6 +55,7 @@ App-wide rules for every modal, form, toast, loading state and route. Build each
 ### Loading
 
 - While a button's request runs, the button is disabled, shows a small spinner beside its label, keeps its width, and sets `aria-busy`.
+- When its loading ends, the button gets the focus back if it had it when loading began and nothing else has taken it since, so a second Space or Enter works. The page doesn't scroll, the button's tooltip doesn't open again, and after a click no outline shows. A form that moves the focus itself, to a field with an error, decides. A button in a modal that is closing, or one that is gone or still disabled, gets nothing. The shared `Button` does this; callers do nothing for it (`design/12`).
 - A confirmation closes as soon as it is confirmed, and what it started goes on without it, so it has no loading state. Pressing it again while it animates out does nothing.
 - The menu drawer can't be closed while it logs out, except by widening the window.
 - Waiting for a page or section shows the shared spinner after about 300 ms, so fast responses never flash it. The list shows skeleton cards on its first load instead.
