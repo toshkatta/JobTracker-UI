@@ -57,6 +57,7 @@
  */
 .control {
   inline-size: 100%;
+  min-block-size: var(--field-height);
   padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);

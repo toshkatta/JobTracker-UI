@@ -19,7 +19,7 @@
   );
 }
 
-/* Room for an icon-only button (its icon and padding) and a small inset. */
+/* Room for an icon-only button and the space after it, on touch too. */
 .hasAction {
   padding-inline-end: calc(
     var(--icon-size-sm) + var(--space-4) + var(--space-3)
@@ -32,4 +32,13 @@
   inset-inline-end: var(--space-1);
   display: flex;
   transform: translateY(-50%);
+}
+
+/* On a touch screen the button fills the field's height, up to its border. */
+@media (pointer: coarse) {
+  .action {
+    --button-height: calc(var(--field-height) - 2 * var(--border-width));
+
+    inset-inline-end: var(--border-width);
+  }
 }

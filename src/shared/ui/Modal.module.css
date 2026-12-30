@@ -39,8 +39,9 @@
   justify-content: space-between;
 }
 
+/* Its first line is level with the close button. */
 .title {
-  padding-block-start: var(--space-1);
+  padding-block-start: calc((var(--button-height) - var(--line-height-lg)) / 2);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-lg);
   overflow-wrap: anywhere;
