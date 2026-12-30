@@ -150,7 +150,7 @@ it.for([
     left: 'other Notes are left',
     notes: [RECRUITER_NOTE, INTERVIEW_NOTE],
     title: 'Notes (1)',
-    nextControl: { role: 'button', name: 'Unmark as important' },
+    nextControl: { role: 'button', name: 'New note' },
   },
   {
     left: 'it was the last one',

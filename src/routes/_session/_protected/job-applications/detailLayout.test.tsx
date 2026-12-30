@@ -49,3 +49,17 @@ it.for([
     expect(countDetailLines(screen.getByRole('main'))).toBe(lines);
   },
 );
+
+it('takes a press on "Back to the list" only on its arrow and text, not on the space after them', async () => {
+  const screen = await renderAcmeNotes();
+  const link = screen.getByRole('link', { name: 'Back to the list' }).element();
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  const { left, right, top, height } = text.getBoundingClientRect();
+  const getPressed = (x: number) =>
+    document.elementFromPoint(x, top + height / 2);
+
+  expect(link.contains(getPressed(left + 1))).toBe(true);
+  expect(link.contains(getPressed(right - 1))).toBe(true);
+  expect(link.contains(getPressed(right + 5))).toBe(false);
+});
