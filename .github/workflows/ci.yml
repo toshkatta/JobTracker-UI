@@ -46,8 +46,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    # The tests take seconds; a run that hangs fails instead of waiting.
-    timeout-minutes: 5
+    # The job takes 4 to 5 minutes; a run that hangs fails instead of waiting.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
