@@ -4,7 +4,7 @@
 
 **Blocked by:** `job-applications/25` (A typed date is never saved as another day), which changes the same field
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -32,15 +32,33 @@ Seen and measured in the running app (2026-12-30):
 
 ## Acceptance criteria
 
-- [ ] As decided, in both themes, in the single field and in a range, where the days between the ends keep their band
-- [ ] The picked day is readable (4.5:1) at rest, under the pointer and with keyboard focus
-- [ ] The week starts on Monday in every calendar
-- [ ] The month's name and the arrows are centred on one line
-- [ ] At 350px and 320px the whole calendar is inside the window with a margin, also when it opens above the field
-- [ ] The calendar still doesn't grow or move while open (`job-applications/05`)
-- [ ] The style guide shows it; the design spec says so
-- [ ] Browser tests: the first column is Monday; at 320px the calendar is inside the window
+- [x] As decided, in both themes, in the single field and in a range, where the days between the ends keep their band
+- [x] The picked day is readable (4.5:1) at rest, under the pointer and with keyboard focus
+- [x] The week starts on Monday in every calendar
+- [x] The month's name and the arrows are centred on one line
+- [x] At 350px and 320px the whole calendar is inside the window with a margin, also when it opens above the field
+- [x] The calendar still doesn't grow or move while open (`job-applications/05`)
+- [x] The style guide shows it; the design spec says so
+- [x] Browser tests: the first column is Monday; at 320px the calendar is inside the window
 
 ## Comments
 
 From a design critique of the add and edit form, the detail page and the login and register pages (2026-12-30), whose findings the **User** went through.
+
+Compared with the written rules before coding (Claude, 2026-12-30), no conflicts beyond the ones this ticket names:
+
+- `.scratch/design/spec.md`: "Colour", "Focus and states", "Select", "Date-time range field", "Date-time field", "Testing Decisions".
+- `.scratch/job-applications/spec.md`: "Shared date-time field", "Styling". Its "time column fading at its edges" is reworded too.
+- `docs/ui-behaviour.md`: "Modals" (a popup inside a modal is placed against the window). `CODING_STANDARDS.md`: "Libraries", "Styling and accessibility", "Tests".
+- `.scratch/design/issues/10-room-for-a-finger.md` leaves the calendar's days as they are, so narrower days don't go against it.
+- ADR 0001 (feature folders) and 0004 (Base UI) hold nothing on the calendar. 0002 and 0003 (the session, the API's origin) weren't opened: no request changes.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- The days shrink to at least 24px and stay 32px tall. At 320px and 350px the calendar is as wide as a full-width field, so it keeps the field's margins. Below about 315px it no longer fits under one and moves.
+- The time column is 80px wide instead of 85px, which leaves the days more room.
+- The days between a range's ends keep their band under the pointer and with keyboard focus, a shade deeper, as the selected option of a select has. That shade became a token, `--color-accent-soft-highlight`.
+- What can't be picked has no hover, so it doesn't look as if it could be.
+- A date typed later than now keeps the full accent in the calendar, though it can't be picked there, and has no hover.
+- `npm run screenshot` no longer waits for animations that follow a scroll position: it would wait forever on that fade.
+- The time list's fade follows its scroll position in plain CSS. A browser without scroll-driven animations shows no fade.

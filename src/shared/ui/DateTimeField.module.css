@@ -14,8 +14,23 @@
   margin-block-start: 0;
 }
 
-/* The floating-layer look, as the select's list has. */
+/*
+ * The floating-layer look, as the select's list has. On a narrow window its
+ * days get narrower, down to 24px, the least that is still easy to press.
+ */
 .calendar {
+  --time-width: calc(2 * var(--space-10));
+  --month-padding: var(--space-2);
+  --day-width: clamp(
+    var(--space-6),
+    (
+        var(--calendar-max-width) - var(--time-width) - 2 *
+          var(--month-padding) - 2 * var(--border-width)
+      ) /
+      7,
+    var(--space-8)
+  );
+
   display: flex;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-sm);
@@ -27,7 +42,7 @@
 }
 
 .calendar :global(.react-datepicker__header) {
-  padding-block-start: var(--space-3);
+  padding-block: var(--space-2);
   background-color: var(--color-surface-alt);
   border-block-end: var(--border-width) solid var(--color-floating-border);
 }
@@ -50,16 +65,22 @@
   border-end-start-radius: var(--radius-lg);
 }
 
+.calendar :global(.react-datepicker__month) {
+  margin: var(--month-padding);
+}
+
+/* One line for the month's name, the arrows and the time list's heading. */
 .calendar :global(.react-datepicker__current-month),
 .calendar :global(.react-datepicker-time__header) {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--space-8);
   color: var(--color-text);
 }
 
 .calendar :global(.react-datepicker__day-name),
 .calendar :global(.react-datepicker__day) {
-  inline-size: var(--space-8);
+  inline-size: var(--day-width);
   margin: var(--space-1) 0;
   line-height: var(--space-8);
   color: var(--color-text);
@@ -69,19 +90,12 @@
   color: var(--color-text-muted);
 }
 
-.calendar :global(.react-datepicker__day:hover),
-.calendar :global(.react-datepicker__time-list-item:hover) {
-  background-color: var(--color-floating-highlight) !important;
-  border-radius: var(--radius-md);
-}
-
+/*
+ * Later rules win here, so `:where` keeps them all equally specific.
+ * `!important` beats the library's own, which are more specific.
+ */
 .calendar :global(.react-datepicker__day--today) {
   font-weight: var(--font-weight-semibold);
-}
-
-.calendar :global(.react-datepicker__day--keyboard-selected) {
-  background-color: var(--color-floating-highlight);
-  border-radius: var(--radius-md);
 }
 
 /* The days of a range, one band between its ends. */
@@ -92,22 +106,90 @@
   border-radius: 0;
 }
 
+.calendar :global(.react-datepicker__day--outside-month) {
+  color: var(--color-text-muted) !important;
+}
+
+.calendar :global(.react-datepicker__day--keyboard-selected),
+.calendar :global(.react-datepicker__day:where(:hover)),
+.calendar :global(.react-datepicker__time-list-item:where(:hover)) {
+  color: var(--color-text) !important;
+  background-color: var(--color-floating-highlight) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.calendar :global(.react-datepicker__day--in-range:where(:hover)),
+.calendar :global(.react-datepicker__day--in-selecting-range:where(:hover)),
+.calendar
+  :global(
+    .react-datepicker__day--in-range:where(
+      .react-datepicker__day--keyboard-selected
+    )
+  ) {
+  background-color: var(--color-accent-soft-highlight) !important;
+  border-radius: 0 !important;
+}
+
+.calendar :global(.react-datepicker__day--disabled),
+.calendar :global(.react-datepicker__time-list-item--disabled) {
+  color: var(--color-text-muted) !important;
+  background-color: transparent !important;
+  opacity: var(--opacity-disabled);
+}
+
 .calendar :global(.react-datepicker__day--selected),
 .calendar :global(.react-datepicker__time-list-item--selected) {
   color: var(--color-on-accent) !important;
   background-color: var(--color-accent) !important;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-md) !important;
+  opacity: 1;
 }
 
-.calendar :global(.react-datepicker__day--disabled),
-.calendar :global(.react-datepicker__day--outside-month),
-.calendar :global(.react-datepicker__time-list-item--disabled) {
-  color: var(--color-text-muted) !important;
-  opacity: var(--opacity-disabled);
+.calendar
+  :global(
+    .react-datepicker__day--selected:where(:hover:not([aria-disabled='true']))
+  ),
+.calendar
+  :global(
+    .react-datepicker__time-list-item--selected:where(
+      :hover:not([aria-disabled='true'])
+    )
+  ) {
+  background-color: var(--color-accent-hover) !important;
+}
+
+/* Over the day after it, whose band would cut the outline's side off. */
+.calendar :global(.react-datepicker__day:focus-visible) {
+  position: relative;
+}
+
+.calendar :global(.react-datepicker__navigation) {
+  inset-block-start: var(--space-2);
+  block-size: var(--space-8);
+}
+
+.calendar :global(.react-datepicker__navigation--next--with-time) {
+  inset-inline-end: var(--time-width) !important;
+}
+
+/* The arrow is a turned square with two borders; this centres it. */
+.calendar :global(.react-datepicker__navigation-icon) {
+  position: absolute;
+  inset: 0;
+  inline-size: auto;
 }
 
 .calendar :global(.react-datepicker__navigation-icon::before) {
+  inset: 0;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  margin: auto;
   border-color: var(--color-text-muted);
+}
+
+.calendar :global(.react-datepicker__time-container),
+.calendar :global(.react-datepicker__time-box) {
+  inline-size: var(--time-width) !important;
 }
 
 .calendar :global(.react-datepicker__time-container) {
@@ -120,13 +202,53 @@
   border-end-end-radius: var(--radius-lg);
 }
 
+/*
+ * An edge fades only while there is more to scroll to on that side. A browser
+ * without scroll-driven animations shows no fade.
+ */
 .calendar :global(.react-datepicker__time-list) {
   mask-image: linear-gradient(
     transparent,
-    var(--color-text) var(--space-4),
-    var(--color-text) calc(100% - var(--space-4)),
+    var(--color-text) var(--fade-above),
+    var(--color-text) calc(100% - var(--fade-below)),
     transparent
   );
+}
+
+@supports (animation-timeline: scroll(self)) {
+  .calendar :global(.react-datepicker__time-list) {
+    animation-name: fade-above, fade-below;
+    animation-timing-function: var(--ease-linear);
+    animation-fill-mode: both;
+    animation-timeline: scroll(self);
+    animation-range:
+      0 var(--space-4),
+      calc(100% - var(--space-4)) 100%;
+  }
+}
+
+@property --fade-above {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --fade-below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes fade-above {
+  to {
+    --fade-above: var(--space-4);
+  }
+}
+
+@keyframes fade-below {
+  from {
+    --fade-below: var(--space-4);
+  }
 }
 
 .calendar :global(.react-datepicker__time-list-item) {

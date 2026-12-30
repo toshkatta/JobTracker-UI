@@ -92,6 +92,10 @@
   padding: var(--space-2) var(--space-3);
   cursor: pointer;
   user-select: none;
+}
+
+/* The list would cut the outline's sides off, and the highlight is enough. */
+.option:focus-visible {
   outline: none;
 }
 
@@ -105,11 +109,7 @@
 
 /* The selected option still shows when it is highlighted. */
 .option[data-selected][data-highlighted] {
-  background-color: color-mix(
-    in srgb,
-    var(--color-accent-soft),
-    var(--color-accent) 12%
-  );
+  background-color: var(--color-accent-soft-highlight);
 }
 
 .check {
