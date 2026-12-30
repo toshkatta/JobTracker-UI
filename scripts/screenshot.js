@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--press <key>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--touch] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--press <key>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--touch] [--scrollbars] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name> | --only <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -26,6 +26,12 @@ too narrow for its text. Fails, quoting the error, when the page shows
 
   --hover <role>:<name>   Capture the area around that element while hovered,
   --focus <role>:<name>   or focused: a tooltip, a popup, a focus ring.
+  --only <role>:<name>    Capture just that element, however tall, after any
+                          --fill, --click and --press: one section of a long
+                          page, whose whole capture is too tall to read, such as
+                          "region:Textarea" of /style-guide. In a modal whose
+                          fields scroll, only what fits there shows. Not with
+                          --hover, --focus, --scroll or --mid-transition.
   --login                 Log in as the dev account (README) first, for a page
                           only a logged-in User can see.
   --demo                  Log in as the demo account \`npm run seed:demo\` fills,
@@ -62,8 +68,8 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           --fill, --click, --press and --scroll run in the
                           order given, so a form in a modal a --click opens can
                           be filled.
-                          With a modal open, --fill, --click, --hover and
-                          --focus look inside it first.
+                          With a modal open, --fill, --click, --hover,
+                          --focus and --only look inside it first.
   --press <key>           Press that key where the focus is, by its Playwright
                           name, such as Tab, ArrowDown or Shift+Tab. Shows the
                           focus outline a User on a keyboard sees; --focus after
@@ -150,6 +156,7 @@ const { values, positionals, tokens } = parseArgs({
   options: {
     hover: { type: 'string' },
     focus: { type: 'string' },
+    only: { type: 'string' },
     login: { type: 'boolean', default: false },
     demo: { type: 'boolean', default: false },
     hold: { type: 'string' },
@@ -182,6 +189,9 @@ if (values.help) {
 }
 const [givenPath] = positionals;
 const state = readState(values);
+// The element a capture is cut down to; null for an argument with no role.
+const onlyTarget =
+  values.only === undefined ? undefined : readTarget(values.only);
 const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
 const newValues = values.set.map(readNewValue);
@@ -213,6 +223,9 @@ if (
   state === null ||
   // A finger can't hover.
   (values.touch && state?.action === 'hover') ||
+  onlyTarget === null ||
+  (onlyTarget !== undefined &&
+    (state !== undefined || values['mid-transition'] || scrolls.length > 0)) ||
   clicks.includes(null) ||
   (values['wait-for-load'] && clicks.length === 0) ||
   (values['trace-motion'] &&
@@ -568,9 +581,9 @@ function readApiRoute(option) {
     : { method: match[1], pathname: match[2] };
 }
 
-// The element named by `--hover`, `--focus` or `--click`: inside the topmost
-// open modal when there is one, since the page behind it is inert; otherwise
-// the first on the page.
+// The element an option such as `--click` names: inside the topmost open modal
+// when there is one, since the page behind it is inert; otherwise the first on
+// the page.
 async function findElement(page, { role, name }, theme) {
   const inModal = page
     .locator('dialog:modal')
@@ -871,6 +884,9 @@ async function capturePage({ page, theme }) {
   if (state !== undefined) {
     return captureState(page, theme);
   }
+  if (onlyTarget !== undefined) {
+    return captureElement({ page, theme });
+  }
   // After a --click or --press the viewport is captured: both can scroll to an
   // element, and what it opens (a toast, a popup) is placed in the
   // viewport, not at the top of a full-page capture. A full-page capture
@@ -895,6 +911,20 @@ async function checkNotCrashed({ page, theme }) {
   throw new ExplainedError(
     `${pathname} shows "${CRASH_TITLE}" in the ${theme} theme: "${message}". If the code looks right, the dev server may hold an old version of a file: save it again. --allow-crash captures this screen on purpose.`,
   );
+}
+
+// Cut out of the whole page scrolled to its top: anywhere else, the sticky
+// header is drawn over what is captured.
+async function captureElement({ page, theme }) {
+  const element = await findElement(page, onlyTarget, theme);
+  // Into view first, for an element in something that scrolls by itself, such
+  // as a modal's fields.
+  await element.evaluate((node) => node.scrollIntoView());
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  return page.screenshot({
+    fullPage: true,
+    clip: await element.boundingBox(),
+  });
 }
 
 async function captureState(page, theme) {
@@ -970,6 +1000,9 @@ const pageStem = [
   ...clicks.map((click) => `click-${slug(`${click.role} ${click.name}`)}`),
   ...values.press.map((key) => `press-${slug(key)}`),
   ...scrolls.map(({ distance }) => `scroll-${distance}`),
+  ...(onlyTarget === undefined
+    ? []
+    : [`only-${slug(`${onlyTarget.role} ${onlyTarget.name}`)}`]),
   ...(values['mid-transition'] ? ['mid-transition'] : []),
   ...(values.scrollbars ? ['scrollbars'] : []),
 ].join('-');
