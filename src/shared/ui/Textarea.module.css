@@ -2,3 +2,32 @@
   display: block;
   resize: vertical;
 }
+
+/* `field-sizing` ignores `rows`, so the first height is set here as well.
+   A browser without `field-sizing` can't grow the box: it keeps its handle. */
+@supports (field-sizing: content) {
+  .textarea {
+    min-block-size: var(--textarea-min-height);
+    max-block-size: var(--textarea-max-height);
+    field-sizing: content;
+    resize: none;
+  }
+}
+
+/* Hidden rather than gone, so nothing moves when the focus shows it. */
+.saveHint {
+  visibility: hidden;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
+}
+
+.textarea:focus-visible + .saveHint {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .saveHint {
+    display: none;
+  }
+}
