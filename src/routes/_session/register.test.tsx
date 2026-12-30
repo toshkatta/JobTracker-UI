@@ -28,6 +28,7 @@ import {
 import {
   acceptsRegister,
   fillInRegisterForm,
+  refusesTakenEmail,
   registerThroughForm,
 } from '@/test/register.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -122,18 +123,7 @@ it('sends a logged-in User who opens the register page to home', async () => {
 it('says on the email field that an account already exists when the email is taken', async () => {
   const screen = await renderRoute({
     url: '/register',
-    handlers: [
-      http.post('/api/auth/register', ({ response }) =>
-        response(409).json(
-          {
-            title: 'Email already registered',
-            status: 409,
-            detail: `Email ${USER_EMAIL} is already registered`,
-          },
-          { headers: problemHeaders },
-        ),
-      ),
-    ],
+    handlers: [refusesTakenEmail],
   });
 
   await registerThroughForm({ screen });
@@ -314,6 +304,12 @@ it.each([
     await expect
       .element(screen.getByRole('heading', { level: 1, name: 'Log in' }))
       .toBeVisible();
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Email' }))
+      .toHaveValue(USER_EMAIL);
+    const password = screen.getByLabelText('Password', { exact: true });
+    await expect.element(password).toHaveFocus();
+    await expect.element(password).toHaveValue('');
     expect(screen.router.state.location.href).toBe(
       `/login?returnPath=${encodeURIComponent(returnPath)}`,
     );

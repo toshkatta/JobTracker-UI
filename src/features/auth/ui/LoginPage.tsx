@@ -1,8 +1,10 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation, useRouter } from '@tanstack/react-router';
 
 import { CardPage } from '@/shared/ui/CardPage.tsx';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle.tsx';
 
+import { forgetCarriedEmail } from '../api/forgetCarriedEmail.ts';
+import { getCarriedEmail } from '../domain/carriedEmail.ts';
 import { LoginForm } from './LoginForm.tsx';
 
 type LoginPageProps = {
@@ -10,6 +12,11 @@ type LoginPageProps = {
 };
 
 export function LoginPage({ returnPath }: LoginPageProps) {
+  const { history } = useRouter();
+  const carriedEmail = useLocation({
+    select: ({ state }) => getCarriedEmail(state),
+  });
+
   return (
     <CardPage
       title="Log in"
@@ -18,13 +25,19 @@ export function LoginPage({ returnPath }: LoginPageProps) {
       footer={
         <>
           New to JobTracker?{' '}
-          <Link to="/register" search={{ returnPath }}>
+          <Link
+            to="/register"
+            search={{ returnPath }}
+            onClick={() => {
+              forgetCarriedEmail(history);
+            }}
+          >
             Create an account
           </Link>
         </>
       }
     >
-      <LoginForm returnPath={returnPath} />
+      <LoginForm returnPath={returnPath} carriedEmail={carriedEmail} />
     </CardPage>
   );
 }

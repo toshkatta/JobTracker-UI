@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { logIn, newUserEmail, register } from './session.ts';
+import { createUser, logIn, newUserEmail, register } from './session.ts';
 
 test('a visitor who registers lands logged in, stays so across a reload, and after logging out a protected URL sends them to login', async ({
   page,
@@ -57,4 +57,29 @@ test('a visitor who registers with a password of 37 × é lands logged in', asyn
   await expect(
     page.getByRole('banner').getByText(`Signed in as ${email}`),
   ).toBeVisible();
+});
+
+test('a visitor whose email is taken finds it filled in on login, also after a reload, but not after leaving by the address bar', async ({
+  page,
+  request,
+}) => {
+  const email = await createUser({ request });
+  const emailField = page.getByRole('textbox', { name: 'Email' });
+  await page.goto('/register');
+  await register({ page, email });
+
+  await page.getByRole('link', { name: 'Log in instead' }).click();
+  await expect(page).toHaveURL('/login');
+  await expect(emailField).toHaveValue(email);
+  await page.reload();
+  await expect(emailField).toHaveValue(email);
+  await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
+
+  await page.goto('/register');
+  await page.goBack();
+  await expect(page).toHaveURL('/login');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Log in' }),
+  ).toBeVisible();
+  await expect(emailField).toHaveValue('');
 });

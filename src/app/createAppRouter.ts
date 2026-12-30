@@ -6,6 +6,8 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 
+import { forgetCarriedEmailOnReturn } from '@/features/auth/index.ts';
+
 import { ErrorScreen } from './ErrorScreen.tsx';
 import { routeTree } from './routeTree.gen.ts';
 
@@ -18,7 +20,7 @@ type AppRouterOptions = {
 // Each route catches its own errors, so a layout above a page that fails stays
 // on screen.
 export function createAppRouter({ queryClient, history }: AppRouterOptions) {
-  return createRouter({
+  const router = createRouter({
     routeTree,
     context: { queryClient },
     history,
@@ -26,6 +28,8 @@ export function createAppRouter({ queryClient, history }: AppRouterOptions) {
     parseSearch: parseSearchAsText,
     stringifySearch: stringifySearchReadably,
   });
+  forgetCarriedEmailOnReturn(router.history);
+  return router;
 }
 
 // Without the router's default JSON step, which reads `?q=1e3` as 1000 and puts

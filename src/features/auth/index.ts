@@ -1,5 +1,6 @@
 export { authMiddleware } from './api/authMiddleware.ts';
 export { isLoggedIn, watchForSessionEnd } from './api/session.ts';
+export { forgetCarriedEmailOnReturn } from './api/forgetCarriedEmail.ts';
 export { loginSearchFor, returnPathSearchSchema } from './domain/returnPath.ts';
 export { settleSession } from './api/startUpSession.ts';
 export { userQueries } from './api/userQueries.ts';

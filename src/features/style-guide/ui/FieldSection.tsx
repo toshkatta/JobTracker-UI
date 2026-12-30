@@ -46,6 +46,19 @@ export function FieldSection() {
             error="Enter a valid email address."
           />
         </State>
+        <State name="Invalid, with a link">
+          <TextField
+            label="Email"
+            icon={Mail}
+            defaultValue="ada@example.com"
+            error={
+              <>
+                An account with this email already exists.{' '}
+                <a href="#fields">Log in instead</a>.
+              </>
+            }
+          />
+        </State>
         <State name="Disabled">
           <TextField
             label="Email"

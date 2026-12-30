@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -30,8 +30,12 @@ type RegisterFormProps = {
   returnPath?: string;
 };
 
+// Its error holds a link, so it is shown by type rather than by message.
+const EMAIL_TAKEN = 'emailTaken';
+
 export function RegisterForm({ returnPath }: RegisterFormProps) {
-  const { mutateAsync: registerAndLogIn } = useRegister();
+  const { mutateAsync: registerAndLogIn, variables: sentValues } =
+    useRegister();
   const goToReturnPath = useGoToReturnPath();
   const navigate = useNavigate();
   const {
@@ -57,24 +61,22 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
       showRateLimit(result.retryAfterSeconds);
       return;
     }
-    await showRegisterOutcome[result.outcome]();
+    await showRegisterOutcome[result.outcome]({ email: values.email });
   }
 
   const showRegisterOutcome = {
     loggedIn: () => goToReturnPath(returnPath),
     emailTaken: () => {
-      setError(
-        'email',
-        {
-          message: 'An account with this email already exists. Log in instead.',
-        },
-        { shouldFocus: true },
-      );
+      setError('email', { type: EMAIL_TAKEN }, { shouldFocus: true });
     },
     // The User now exists, so registering again would only be refused.
-    registeredButNotLoggedIn: async () => {
+    registeredButNotLoggedIn: async ({ email }) => {
       notify.info('Your account was created. Log in to continue.');
-      await navigate({ to: '/login', search: { returnPath } });
+      await navigate({
+        to: '/login',
+        search: { returnPath },
+        state: { carriedEmail: email },
+      });
     },
     unreachable: () => {
       setError('root', {
@@ -89,7 +91,7 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
     },
   } satisfies Record<
     Exclude<RegisterOutcome['outcome'], 'rejected' | 'rateLimited'>,
-    () => unknown
+    (options: { email: string }) => unknown
   >;
 
   function showBackendErrors(problem: Problem) {
@@ -114,7 +116,23 @@ export function RegisterForm({ returnPath }: RegisterFormProps) {
         type="email"
         icon={Mail}
         autoComplete="email"
-        error={errors.email?.message}
+        error={
+          errors.email?.type === EMAIL_TAKEN ? (
+            <>
+              An account with this email already exists.{' '}
+              <Link
+                to="/login"
+                search={{ returnPath }}
+                state={{ carriedEmail: sentValues?.email }}
+              >
+                Log in instead
+              </Link>
+              .
+            </>
+          ) : (
+            errors.email?.message
+          )
+        }
       />
       <PasswordField
         {...register('password', { deps: 'passwordConfirmation' })}
