@@ -3,6 +3,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { components } from '@/shared/api/schema.d.ts';
+import { NO_BREAK_SPACE } from '@/shared/text/characters.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import {
@@ -338,6 +339,26 @@ it('refuses a company of only spaces without sending anything', async () => {
   expect(requests).toEqual([]);
 });
 
+it('sends a salary pasted as the cards show it as the plain number', async () => {
+  freezeDateAt(NOW);
+  const { requests, handler } = answersCreate();
+  const { screen, modal } = await renderCreateModal({
+    handlers: [handler, answersGlobex],
+  });
+  await pasteOver({
+    field: modal.getByRole('textbox', { name: 'Salary' }),
+    text: `55${NO_BREAK_SPACE}000`,
+  });
+  await fillGlobex(modal);
+
+  await modal.getByRole('button', { name: 'Add job application' }).click();
+
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Globex' }))
+    .toBeVisible();
+  expect(requests).toEqual([{ ...GLOBEX_REQUEST, salary: 55_000 }]);
+});
+
 it('focuses the first invalid field on Enter and sends nothing', async () => {
   const { requests, handler } = answersCreate();
   const { modal } = await renderCreateModal({ handlers: [handler] });
@@ -354,7 +375,7 @@ it('focuses the first invalid field on Enter and sends nothing', async () => {
   await expect
     .element(salary)
     .toHaveAccessibleDescription(
-      'Enter a whole number of euros, or leave it empty. Optional, in whole euros.',
+      'Enter a whole number of euros, or leave it empty. Optional, gross per year, in whole euros.',
     );
   expect(requests).toEqual([]);
 });
@@ -639,7 +660,6 @@ it.for([
     await enter({
       field: appliedOn,
       text,
-      source: modal.getByRole('textbox', { name: 'Salary' }),
     });
 
     await expect.element(appliedOn).not.toHaveAttribute('aria-invalid');

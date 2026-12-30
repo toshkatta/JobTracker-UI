@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent, type Locator } from 'vitest/browser';
 
+import { NO_BREAK_SPACE } from '@/shared/text/characters.ts';
 import {
   holdClosing,
   spyOnViewTransitions,
@@ -665,6 +666,30 @@ it('filters by a salary range from page 1 on Apply, and closes the modal', async
     .toMatchTextContent(`Status:InterviewSalary:${SALARY_RANGE_TEXT}`);
 });
 
+it('filters by a salary range pasted as the app shows it, with plain numbers in the URL and the request', async () => {
+  const { screen, requests } = await renderList('/');
+  const { modal, salary } = await openFilters(screen);
+  await pasteOver({
+    field: salary.min,
+    text: `55${NO_BREAK_SPACE}000`,
+  });
+  await pasteOver({ field: salary.max, text: `€80${NO_BREAK_SPACE}000` });
+
+  await apply(modal);
+
+  await expect.poll(() => requests).toHaveLength(2);
+  expect(screen.router.state.location.href).toBe(
+    '/?salaryMin=55000&salaryMax=80000',
+  );
+  expect(getSentSalaries(requests[1])).toEqual({
+    salaryMin: '55000',
+    salaryMax: '80000',
+  });
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent('Salary:€55 000 – €80 000');
+});
+
 it.each([
   {
     name: 'a minimum of 0',
@@ -912,12 +937,11 @@ it.each([
   'shows an error for text that is no date $way over "$end", which Apply refuses with the focus on that end, until Clear empties it',
   async ({ end, enter }) => {
     const { screen, requests } = await renderList(APPLIED_RANGE_URL);
-    const { modal, appliedOn, salary } = await openFilters(screen);
+    const { modal, appliedOn } = await openFilters(screen);
     const otherEnd = appliedOn[end === 'from' ? 'to' : 'from'];
     await enter({
       field: appliedOn[end],
       text: 'yesterday',
-      source: salary.min,
     });
     await expect.element(appliedOn[end]).not.toHaveAttribute('aria-invalid');
     // Closes the calendar, which can lie over the buttons.

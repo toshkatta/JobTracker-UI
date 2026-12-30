@@ -120,18 +120,16 @@ it.for([
   { salary: '0', sent: 0 },
   { salary: '2147483647', sent: 2_147_483_647 },
   { salary: ' 5000 ', sent: 5000 },
+  { salary: '5,000', sent: 5000 },
 ])('accepts a salary of "$salary"', ({ salary, sent }) => {
   expect(validate({ salary }).data?.salary).toBe(sent);
 });
 
-it.for(['-1', '1.5', '5,000', '1e3', 'abc'])(
-  'refuses a salary of "%s"',
-  (salary) => {
-    expect(errorsOf({ salary })).toEqual({
-      salary: 'Enter a whole number of euros, or leave it empty.',
-    });
-  },
-);
+it.for(['-1', '1.5', '1e3', 'abc'])('refuses a salary of "%s"', (salary) => {
+  expect(errorsOf({ salary })).toEqual({
+    salary: 'Enter a whole number of euros, or leave it empty.',
+  });
+});
 
 it('refuses a salary of 2,147,483,648, one past the largest the API stores', () => {
   expect(errorsOf({ salary: '2147483648' })).toEqual({

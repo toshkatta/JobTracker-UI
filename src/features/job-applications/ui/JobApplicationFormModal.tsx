@@ -220,7 +220,7 @@ function JobApplicationForm({
           <SalaryField
             {...field}
             label="Salary"
-            hint="Optional, in whole euros."
+            hint="Optional, gross per year, in whole euros."
             error={errors.salary?.message}
           />
         )}
