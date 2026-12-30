@@ -51,4 +51,4 @@ Chosen by Claude while implementing, during a run without the **User**:
 - Spaces are ignored wherever they stand between digits, even unevenly, since the decision sets no pattern for them. Spaces around the € and at the ends are no separator, so `55.000 €` is read.
 - `0.500` is read as 500: it fits the decided pattern of groups.
 - Text stays in the field as typed or pasted. It isn't rewritten on leaving the field, as a date's is.
-- Unsaved changes are still judged by the text, as they are for the other text fields. Pasting `55 000` over a saved 55000 therefore counts as a change, and saving it moves **Last Updated** (run in the app: the request goes out).
+- Unsaved changes are still judged by the text, as they are for the other text fields. Pasting `55 000` over a saved 55000 therefore counts as a change, and saving it moves **Last Updated** (run in the app: the request goes out). The **User** agreed (2026-12-30).

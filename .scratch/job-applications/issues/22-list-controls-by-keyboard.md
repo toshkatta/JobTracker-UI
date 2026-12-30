@@ -17,7 +17,7 @@ Tried in the running app (2026-12-29): Escape in the search box leaves its text.
 
 ## Acceptance criteria
 
-- [ ] Escape in a search box with text does what the box's ✕ does; in an empty one it does nothing. Before the search has gone out, it empties the box and sends nothing
+- [x] Escape in a search box with text does what the box's ✕ does; in an empty one it does nothing. Before the first search has gone out, it empties the box and sends nothing
 - [x] An Escape that ends an input method's composition doesn't clear the box
 - [x] ↓ on the closed **Status** field opens its list
 - [x] In the open **Status** list ↓ and ↑ move between the options, stopping at the first and the last; Space ticks; Enter on an option applies and closes the list. When nothing has been ticked or unticked since the list opened, it ticks that option first; otherwise it applies exactly what is ticked
@@ -53,4 +53,4 @@ Chosen by Claude while implementing, during a run without the **User**:
 - Enter that leaves the filter as it was starts at page 1, as pressing Apply without a change does.
 - The option the arrows are on shows the checkbox's own focus outline, as with Tab; the row gets no highlight.
 
-Open question for the **User**: with a search applied and more text typed after it but not searched for yet, should Escape send the request without a search at once? The first criterion's two sentences disagree there: the ✕ sends it (tried in the running app, 2026-12-30), and "before the search has gone out" sends nothing. Built as the ✕ does, because an empty box beside results still filtered by the old search would be wrong. The criterion stays unticked until the **User** has answered. With no search applied, nothing is sent.
+The **User** agreed (2026-12-30) that with a search applied and more text typed after it, not searched for yet, Escape sends the request without a search at once, as the ✕ does: an empty box beside results still filtered by the old search would be wrong. With no search applied, nothing is sent.
