@@ -6,6 +6,7 @@
 .entering,
 .leaving {
   transition:
+    margin-block-end var(--duration-popup) var(--ease-out),
     opacity var(--duration-popup) var(--ease-out),
     transform var(--duration-popup) var(--ease-out);
 }
@@ -20,13 +21,17 @@
   }
 }
 
+/* The negative margin takes back the badge's height, so when it has a line of
+   its own, what is below slides. */
 @media (prefers-reduced-motion: no-preference) {
   .leaving {
+    margin-block-end: calc(-1 * var(--badge-height));
     transform: scale(var(--scale-pill-hidden));
   }
 
   @starting-style {
     .entering {
+      margin-block-end: calc(-1 * var(--badge-height));
       transform: scale(var(--scale-pill-hidden));
     }
   }

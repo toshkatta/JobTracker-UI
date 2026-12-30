@@ -1,7 +1,6 @@
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { Info } from '@/shared/ui/icons.ts';
 
-import { AppearingDemo } from './AppearingDemo.tsx';
 import { TONES } from './tones.ts';
 
 import styles from './StyleGuidePage.module.css';
@@ -17,7 +16,6 @@ export function BadgeSection() {
           </li>
         ))}
       </ul>
-      <AppearingDemo />
     </section>
   );
 }
