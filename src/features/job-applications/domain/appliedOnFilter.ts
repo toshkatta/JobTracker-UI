@@ -28,6 +28,13 @@ export const appliedOnPresetNames = {
   'last-3-months': 'Last 3 months',
 } satisfies Record<AppliedOnPreset, string>;
 
+// For the filters modal, when either range's names don't fit on one line.
+export const appliedOnPresetShortNames = {
+  'last-7-days': '7 days',
+  'last-30-days': '30 days',
+  'last-3-months': '3 months',
+} satisfies Record<AppliedOnPreset, string>;
+
 export const appliedOnRangeSchema =
   createDateTimeRangeSchema(APPLIED_ON_PRESETS);
 

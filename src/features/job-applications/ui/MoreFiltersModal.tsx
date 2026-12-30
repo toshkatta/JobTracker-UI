@@ -16,11 +16,13 @@ import { useOpenCount } from '@/shared/ui/useOpenCount.ts';
 import {
   APPLIED_ON_PRESETS,
   appliedOnPresetNames,
+  appliedOnPresetShortNames,
   appliedOnRangeSchema,
 } from '../domain/appliedOnFilter.ts';
 import {
   LAST_UPDATED_PRESETS,
   lastUpdatedPresetNames,
+  lastUpdatedPresetShortNames,
   lastUpdatedRangeSchema,
 } from '../domain/lastUpdatedFilter.ts';
 import type { ListView } from '../domain/listSearch.ts';
@@ -54,11 +56,13 @@ const NO_MORE_FILTERS: MoreFiltersFormValues = {
 const appliedOnPresets = APPLIED_ON_PRESETS.map((preset) => ({
   value: preset,
   text: appliedOnPresetNames[preset],
+  shortText: appliedOnPresetShortNames[preset],
 }));
 
 const lastUpdatedPresets = LAST_UPDATED_PRESETS.map((preset) => ({
   value: preset,
   text: lastUpdatedPresetNames[preset],
+  shortText: lastUpdatedPresetShortNames[preset],
 }));
 
 type MoreFiltersModalProps = {

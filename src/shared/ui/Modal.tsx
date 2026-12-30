@@ -33,8 +33,9 @@ type ModalProps = {
   // Gets focus after closing if the button that opened the modal was removed
   // meanwhile. Pass the heading of the section the button was in.
   focusTargetWithoutOpener?: RefObject<HTMLElement | null>;
-  // On narrow screens, as form modals do, so their fields have room.
-  shouldFillNarrowScreen?: boolean;
+  // The content is a form, which scrolls its own fields. The modal fills narrow
+  // screens, so the fields have room.
+  hasForm?: boolean;
   children: ReactNode;
 };
 
@@ -47,7 +48,7 @@ export function Modal({
   onClosed,
   initialFocusRef,
   focusTargetWithoutOpener,
-  shouldFillNarrowScreen = false,
+  hasForm = false,
   children,
 }: ModalProps) {
   const titleId = useId();
@@ -64,10 +65,7 @@ export function Modal({
   return (
     <ModalDialog
       isOpen={isOpen}
-      className={joinTokens([
-        styles.modal,
-        shouldFillNarrowScreen && styles.fillsNarrowScreen,
-      ])}
+      className={joinTokens([styles.modal, hasForm && styles.withForm])}
       labelledBy={titleId}
       describedBy={description === undefined ? undefined : descriptionId}
       onRequestClose={onRequestClose}

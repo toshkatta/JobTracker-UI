@@ -16,6 +16,7 @@ export function ButtonRow({ isEndAligned = false, children }: ButtonRowProps) {
   return (
     <div
       ref={ref}
+      data-button-row
       data-stacked={isWrapping ? '' : undefined}
       className={joinTokens([styles.row, isEndAligned && styles.endAligned])}
     >

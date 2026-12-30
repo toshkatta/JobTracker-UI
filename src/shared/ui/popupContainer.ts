@@ -9,8 +9,8 @@ type PopupPlacement = {
   positionMethod: 'absolute' | 'fixed';
 };
 
-// Fixed inside a modal: the <dialog> scrolls and clips its content, which
-// would scroll it sideways and squeeze the popup to fit inside it.
+// Fixed inside a modal: the <dialog> clips what it holds, so a popup positioned
+// inside it would be cut short or make it scroll sideways.
 export function usePopupPlacement(): PopupPlacement {
   const modal = useContext(PopupContainerContext);
   return modal === null

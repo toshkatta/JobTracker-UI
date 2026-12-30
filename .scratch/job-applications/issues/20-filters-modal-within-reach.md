@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -28,23 +28,44 @@ Measured in the running app (2026-12-29):
 ## Written rules this changes
 
 - `.scratch/design/spec.md`, "Button row": presets go one per row when they don't fit. "Form modal" and "Filters modal": where the buttons are. "Date-time field": the placeholder.
+- `docs/ui-behaviour.md`, "Modals": only the reason why popups are positioned against the window.
 
 ## Acceptance criteria
 
-- [ ] In every form modal the buttons are in view at any scroll position, in windows down to 350×450, in both themes
-- [ ] At 350px and 320px the filters modal's three buttons are on one line
-- [ ] A loading button still keeps its width and has room for its spinner
-- [ ] A form-level error is in view when it appears, wherever the fields were scrolled to
-- [ ] Tab never leaves the focused field hidden behind the buttons, and neither does a failed Apply, which moves focus to the first invalid field
-- [ ] A select's list and the calendar open over the buttons, never under them
-- [ ] A form modal whose content fits looks as it does now, apart from the line: on a phone too, its buttons are right under the fields
-- [ ] The presets as decided, with no jump between the two sets of labels when the modal opens
-- [ ] The placeholder fits its field at 350px and in the modal's two columns (tried: it does)
-- [ ] The style guide shows a form modal that scrolls; the design spec says so
-- [ ] Browser tests: at 350×740 Apply is in view when the modal opens and after scrolling; a field reached with Tab isn't covered; at 350px the three presets are on one line and are still found by their full names; the pill reads "Last 7 days"; in a 350×450 window, a create that fails with a 500 shows its message in view
+- [x] In every form modal the buttons are in view at any scroll position, in windows down to 350×450, in both themes
+- [x] At 350px and 320px the filters modal's three buttons are on one line
+- [x] A loading button still keeps its width and has room for its spinner
+- [x] A form-level error is in view when it appears, wherever the fields were scrolled to
+- [x] Tab never leaves the focused field hidden behind the buttons, and neither does a failed Apply, which moves focus to the first invalid field
+- [x] A select's list and the calendar open over the buttons, never under them
+- [x] A form modal whose content fits looks as it does now, apart from the line: on a phone too, its buttons are right under the fields
+- [x] The presets as decided, with no jump between the two sets of labels when the modal opens
+- [x] The placeholder fits its field at 350px and in the modal's two columns (tried: it does)
+- [x] The style guide shows a form modal that scrolls; the design spec says so
+- [x] Browser tests: at 350×740 Apply is in view when the modal opens and after scrolling; a field reached with Tab isn't covered; at 350px the three presets are on one line and are still found by their full names; the pill reads "Last 7 days"; in a 350×450 window, a create that fails with a 500 shows its message in view
 
 ## Comments
 
 From a design critique of the list (2026-12-29), whose findings the **User** went through one by one. Of three pictures of the presets they chose the short labels on one line, for phones only (2026-12-29).
 
 The **User** agreed that every form modal keeps its buttons in view, not only the filters (2026-12-29).
+
+Compared with the written rules before coding (Claude, 2026-12-30): no conflicts beyond the rules the ticket names. Opened:
+
+- `.scratch/design/spec.md`: "Button", "Multi-select", "Date-time range field", "Range fieldset", "Button row", "Filters modal", "Modal", "Drawer", "Confirmation", "Form modal", "Date-time field", "Style guide page" and "Testing Decisions".
+- `.scratch/job-applications/spec.md`: "Filters", "Shared date-time field" and "Form". They name the presets by their URL values and say nothing about labels or a placeholder, so they don't change.
+- `docs/ui-behaviour.md`: "Modals", "Forms" and "Loading". Popups in a modal stay positioned against the window. The reason it gives for that now names a form modal's fields beside the dialog, because they scroll too.
+- `CODING_STANDARDS.md`: "Styling and accessibility" and "Tests". No `z-index`, sticky or fixed position, `isolation` or `view-transition-name` is added.
+- ADR 0001 to 0004 and `GLOSSARY.md` weren't opened: no feature boundary, request, Base UI use or term changes.
+
+No request is added or changed, so there is no "Failure outcomes" table.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- Only the fields scroll. So the title with its close button stays in view too, not only the buttons, and nothing can end up hidden behind them. On a 350×450 window that leaves 309px for the fields in the filters modal.
+- A form-level error stays where it was, above the fields, but no longer scrolls with them, so it is in view from the moment it appears until it goes.
+- The line runs across the whole modal, unlike the ones between two filters. It has the form's usual 16px above and below, so a modal that fits is 17px taller than before.
+- In a window shorter than the 450px asked for, such as a phone on its side, the fields keep 128px and the whole modal scrolls once they would get less. At 740×350 that starts once a save has failed. At 350×450 it happens with text 50% larger.
+- Where a scrollbar takes up room (a mouse on a desktop), from 640px up it sits in the modal's margin, so the two date fields of a range stay side by side.
+- The short labels are for the filters modal. A date-time range field on its own keeps its full labels, one per row when they don't fit.
+- `npm run screenshot` has a `--height` option, to check the 350×450 window in both themes.

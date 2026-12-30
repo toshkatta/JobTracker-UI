@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { components } from '@/shared/api/schema.d.ts';
 import { countCharacters } from '@/shared/text/countCharacters.ts';
 import {
+  DATE_TIME_EXAMPLE,
   enteredDateTimeSchema,
   type EnteredDateTime,
 } from '@/shared/time/enteredDateTime.ts';
@@ -28,8 +29,7 @@ export const JOB_APPLICATION_FIELDS = [
 ] as const satisfies readonly (keyof JobApplicationFormValues)[];
 
 // Shown for an empty Applied On and for one that can't be read.
-export const APPLIED_ON_ERROR =
-  'Enter when you applied, like 2 Dec 2026, 09:30.';
+export const APPLIED_ON_ERROR = `Enter when you applied, like ${DATE_TIME_EXAMPLE}.`;
 
 // As the fields hold them: the salary is the text typed.
 export type JobApplicationFormValues = {

@@ -10,6 +10,7 @@ import {
 import DatePicker, { type DatePickerProps } from 'react-datepicker';
 
 import {
+  DATE_TIME_EXAMPLE,
   formatEnteredDateTime,
   getEnteredDate,
   isUnreadable,
@@ -273,6 +274,7 @@ export function DateTimeField({
             showTimeSelect
             timeFormat={TIME_FORMAT}
             timeIntervals={timeStepMinutes}
+            placeholderText={DATE_TIME_EXAMPLE}
             timeCaption="Time"
             maxDate={canBeLaterThanNow ? (latest ?? undefined) : new Date()}
             minDate={earliest ?? undefined}

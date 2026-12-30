@@ -13,14 +13,14 @@ import { useOpenCount } from '@/shared/ui/useOpenCount.ts';
 import styles from './StyleGuidePage.module.css';
 
 const APPLIED_ON_PRESETS = [
-  { value: 'last-7-days', text: 'Last 7 days' },
-  { value: 'last-30-days', text: 'Last 30 days' },
-  { value: 'last-3-months', text: 'Last 3 months' },
+  { value: 'last-7-days', text: 'Last 7 days', shortText: '7 days' },
+  { value: 'last-30-days', text: 'Last 30 days', shortText: '30 days' },
+  { value: 'last-3-months', text: 'Last 3 months', shortText: '3 months' },
 ] as const;
 
 const LAST_UPDATED_PRESETS = [
-  { value: 'over-1-week', text: 'Over a week ago' },
-  { value: 'over-1-month', text: 'Over a month ago' },
+  { value: 'over-1-week', text: 'Over a week ago', shortText: '> 1 week' },
+  { value: 'over-1-month', text: 'Over a month ago', shortText: '> 1 month' },
 ] as const;
 
 const filtersSchema = z.object({

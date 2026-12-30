@@ -11,6 +11,7 @@ import { Textarea } from '@/shared/ui/Textarea.tsx';
 import { TextField } from '@/shared/ui/TextField.tsx';
 
 import { FiltersModalDemo } from './FiltersModalDemo.tsx';
+import { LongFormModalDemo } from './LongFormModalDemo.tsx';
 
 import styles from './StyleGuidePage.module.css';
 
@@ -23,7 +24,7 @@ const SIZES = [
 type Size = (typeof SIZES)[number]['value'];
 
 // A modal with a select inside, and a confirmation that opens on top of it;
-// and a form modal, which saves by closing.
+// a form modal, which saves by closing; and one too long for the window.
 export function ModalSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -37,6 +38,7 @@ export function ModalSection() {
       <div className={styles.row}>
         <Button onClick={() => setIsModalOpen(true)}>Open modal</Button>
         <Button onClick={() => setIsFormOpen(true)}>Open form modal</Button>
+        <LongFormModalDemo />
       </div>
       <Modal
         isOpen={isModalOpen}

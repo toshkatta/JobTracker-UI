@@ -9,11 +9,12 @@ import {
 } from '@/test/animations.ts';
 import { clickAtOnce } from '@/test/clickAtOnce.ts';
 import { fakeClock } from '@/test/fakeClock.ts';
+import { waitTwoFrames } from '@/test/frames.ts';
 import { holdsAnswer } from '@/test/holdsAnswer.ts';
 import { http } from '@/test/http.ts';
 import { ACME, ACME_PATH, pageOf } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
-import { expectStaysOpen } from '@/test/modals.ts';
+import { expectStaysOpen, isDrawnOver } from '@/test/modals.ts';
 import { nextResolvedLocation } from '@/test/navigation.ts';
 import { answersNotes } from '@/test/notes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
@@ -121,6 +122,45 @@ function getSentBounds(request: URLSearchParams | undefined) {
   return Object.fromEntries(
     [...(request ?? [])].filter(([key]) => /(From|Before)$/.test(key)),
   );
+}
+
+const APPLIED_ON_PRESETS = ['Last 7 days', 'Last 30 days', 'Last 3 months'];
+const LAST_UPDATED_PRESETS = [
+  'Over a week ago',
+  'Over 2 weeks ago',
+  'Over a month ago',
+];
+
+function getPresetBoxes({
+  range,
+  names,
+}: {
+  range: ReturnType<typeof getRange>;
+  names: string[];
+}) {
+  return names.map((name) =>
+    range.getPreset(name).element().getBoundingClientRect(),
+  );
+}
+
+function countRows(boxes: DOMRect[]) {
+  return new Set(boxes.map(({ top }) => top)).size;
+}
+
+// On one line, only the short labels are equally wide.
+function isShortened(boxes: DOMRect[]) {
+  const widths = boxes.map(({ width }) => width);
+  return Math.max(...widths) - Math.min(...widths) < 1;
+}
+
+// Something drawn over the element, such as a row of buttons, would be hit
+// instead of it.
+function isUncovered(element: Element) {
+  const { left, top, width, bottom } = element.getBoundingClientRect();
+  return [top + 1, bottom - 1].every((y) => {
+    const hit = document.elementFromPoint(left + width / 2, y);
+    return hit !== null && element.contains(hit);
+  });
 }
 
 const UNREADABLE_DATE = 'Enter a date, like 2 Dec 2026, 09:30.';
@@ -619,11 +659,122 @@ it('shows the Last Updated presets on one line in a wide window', async () => {
   await document.fonts.ready;
   const { lastUpdated } = await openFilters(screen);
 
-  const tops = ['Over a week ago', 'Over 2 weeks ago', 'Over a month ago'].map(
-    (name) => lastUpdated.getPreset(name).element().getBoundingClientRect().top,
-  );
+  // The labels are chosen once the modal has been laid out.
+  await waitTwoFrames();
+  const boxes = getPresetBoxes({
+    range: lastUpdated,
+    names: LAST_UPDATED_PRESETS,
+  });
 
-  expect(new Set(tops).size).toBe(1);
+  expect(countRows(boxes)).toBe(1);
+  expect(isShortened(boxes)).toBe(false);
+});
+
+// At 414px only the Last Updated labels are too long for one line.
+it.each([320, 350, 414])(
+  'shows the presets of both ranges on one line in a %ipx wide window, equally wide and named in full',
+  async (width) => {
+    await setViewport({ width });
+    const { screen } = await renderList('/');
+    await document.fonts.ready;
+    const { appliedOn, lastUpdated } = await openFilters(screen);
+
+    for (const presets of [
+      { range: appliedOn, names: APPLIED_ON_PRESETS },
+      { range: lastUpdated, names: LAST_UPDATED_PRESETS },
+    ]) {
+      await expect.poll(() => countRows(getPresetBoxes(presets))).toBe(1);
+      await expect.poll(() => isShortened(getPresetBoxes(presets))).toBe(true);
+    }
+  },
+);
+
+it("shows a preset's full name on its pill in a phone-width window", async () => {
+  await setViewport({ width: 350, height: 740 });
+  const { screen } = await renderList('/');
+  const { modal, appliedOn } = await openFilters(screen);
+  await appliedOn.getPreset('Last 7 days').click();
+
+  await apply(modal);
+
+  await expect
+    .element(getAppliedFilters(screen))
+    .toMatchTextContent('Applied On:Last 7 days');
+});
+
+it('keeps Apply in view on a phone when the modal opens and once its fields are scrolled', async () => {
+  await setViewport({ width: 350, height: 740 });
+  const { screen } = await renderList('/');
+  const { modal, appliedOn, importantNote } = await openFilters(screen);
+  const applyButton = modal.getByRole('button', { name: 'Apply' });
+  await expect.element(applyButton).toBeInViewport({ ratio: 1 });
+  await expect.element(importantNote).not.toBeInViewport();
+
+  importantNote.element().scrollIntoView();
+
+  await expect.element(importantNote).toBeInViewport({ ratio: 1 });
+  await expect.element(appliedOn.getPreset('Last 7 days')).not.toBeInViewport();
+  await expect.element(applyButton).toBeInViewport({ ratio: 1 });
+});
+
+it('never hides the field reached with Tab, or by a refused Apply, behind the buttons', async () => {
+  await setViewport({ width: 350, height: 450 });
+  const { screen } = await renderList('/');
+  const { modal, appliedOn, lastUpdated, salary, importantNote } =
+    await openFilters(screen);
+  await expect.element(appliedOn.getPreset('Last 7 days')).toHaveFocus();
+
+  for (const field of [
+    ...APPLIED_ON_PRESETS.slice(1).map(appliedOn.getPreset),
+    appliedOn.from,
+    appliedOn.to,
+    ...LAST_UPDATED_PRESETS.map(lastUpdated.getPreset),
+    lastUpdated.from,
+    lastUpdated.to,
+    salary.min,
+    salary.max,
+    importantNote,
+  ]) {
+    await userEvent.tab();
+    await expect.element(field).toHaveFocus();
+    expect(isUncovered(field.element())).toBe(true);
+  }
+
+  await salary.min.fill('80000');
+  await salary.max.fill('60000');
+  appliedOn.from.element().scrollIntoView();
+  await expect.element(salary.max).not.toBeInViewport();
+
+  await apply(modal);
+
+  await expect.element(salary.max).toHaveFocus();
+  expect(isUncovered(salary.max.element())).toBe(true);
+});
+
+it('opens the calendar over the buttons', async () => {
+  await setViewport({ width: 350, height: 450 });
+  const { screen } = await renderList('/');
+  const { modal, lastUpdated } = await openFilters(screen);
+  await lastUpdated.to.click();
+  const calendar = modal.getByRole('dialog', { name: 'Choose Date and Time' });
+  await expect.element(calendar).toBeVisible();
+  const applyButton = modal.getByRole('button', { name: 'Apply' }).element();
+
+  await expect
+    .poll(() =>
+      isDrawnOver({ popup: calendar.element(), covered: applyButton }),
+    )
+    .toBe(true);
+});
+
+it('shows how to type a date in an empty date field', async () => {
+  const { screen } = await renderList('/');
+
+  const { appliedOn } = await openFilters(screen);
+
+  await expect
+    .element(appliedOn.from)
+    .toHaveAttribute('placeholder', '2 Dec 2026, 09:30');
 });
 
 it('offers a salary range after the date ranges, saying that it leaves out those without one', async () => {

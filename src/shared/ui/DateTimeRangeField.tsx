@@ -21,6 +21,7 @@ import { Button } from './Button.tsx';
 import { ButtonRow } from './ButtonRow.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
 import { RangeFieldset } from './RangeFieldset.tsx';
+import { VisuallyHidden } from './VisuallyHidden.tsx';
 
 import styles from './DateTimeRangeField.module.css';
 
@@ -35,7 +36,9 @@ type DateTimeRangeFieldProps<Preset extends string> = {
   onChange: (value: EnteredDateTimeRange<Preset>) => void;
   onBlur?: () => void;
   name?: string;
-  presets?: readonly { value: Preset; text: string }[];
+  // A button is always named by its `text`. In a filters modal it shows its
+  // `shortText` once the texts of any range there don't fit on one line.
+  presets?: readonly { value: Preset; text: string; shortText: string }[];
   disabled?: boolean;
   ref?: Ref<{ focus: () => void }>;
 };
@@ -106,7 +109,13 @@ export function DateTimeRangeField<Preset extends string = never>({
                   togglePreset(preset.value);
                 }}
               >
-                {preset.text}
+                <VisuallyHidden>{preset.text}</VisuallyHidden>
+                <span
+                  aria-hidden
+                  className={styles.presetText}
+                  data-text={preset.text}
+                  data-short-text={preset.shortText}
+                />
               </Button>
             ))}
           </ButtonRow>

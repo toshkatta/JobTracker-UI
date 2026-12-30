@@ -26,7 +26,7 @@ export function useIsWrapping() {
 
 // Stacked items each have a line of their own, so the row is measured unstacked,
 // then put back before anything is painted.
-function doesRowWrap(row: HTMLElement): boolean {
+export function doesRowWrap(row: HTMLElement): boolean {
   const isStacked = row.hasAttribute('data-stacked');
   row.toggleAttribute('data-stacked', false);
   const tops = [...row.children].map(

@@ -8,8 +8,10 @@ export type EnteredDateTime = Date | string | null;
 
 export const enteredDateTimeSchema = z.union([z.date(), z.string()]).nullable();
 
+export const DATE_TIME_EXAMPLE = '2 Dec 2026, 09:30';
+
 // Shown by the field itself, and by a form's schema.
-export const UNREADABLE_DATE_ERROR = 'Enter a date, like 2 Dec 2026, 09:30.';
+export const UNREADABLE_DATE_ERROR = `Enter a date, like ${DATE_TIME_EXAMPLE}.`;
 
 export function parseEnteredDateTime(text: string): EnteredDateTime {
   return text.trim() === '' ? null : (parseTypedDateTime(text) ?? text);

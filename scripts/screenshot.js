@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--height <px>] [--text-size <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -83,6 +83,8 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           instead of failing.
   --width <px>            The window's width (default 1280), for a layout below
                           a breakpoint.
+  --height <px>           The window's height (default 720), for what stays in
+                          view in a short one, such as a modal's buttons.
   --text-size <px>        The browser's text size (default 16), as a User who
                           needs larger text sets it: what wraps, is cut off or
                           runs off the page then.
@@ -145,6 +147,7 @@ const { values, positionals, tokens } = parseArgs({
     'reduced-motion': { type: 'boolean', default: false },
     'allow-crash': { type: 'boolean', default: false },
     width: { type: 'string' },
+    height: { type: 'string' },
     'text-size': { type: 'string' },
     'side-by-side': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
@@ -166,7 +169,7 @@ const STEP_READERS = { fill: readFill, click: readTarget, scroll: readScroll };
 const steps = tokens
   .filter(({ kind, name }) => kind === 'option' && name in STEP_READERS)
   .map(({ name, value }) => ({ kind: name, ...STEP_READERS[name](value) }));
-const viewport = readViewport(values.width);
+const viewport = readViewport(values);
 const textSize = readTextSize(values['text-size']);
 // Who --login or --demo logs in as; undefined for a logged-out capture.
 const account = values.demo
@@ -267,14 +270,14 @@ function readHeader(header) {
     : [header.slice(0, separator), header.slice(separator + 1)];
 }
 
-// The default window, narrowed or widened by `--width 375`; null when the
-// width isn't a whole number of pixels.
-function readViewport(width) {
-  if (width === undefined) {
-    return DEFAULT_VIEWPORT;
-  }
-  return /^[1-9][0-9]*$/.test(width)
-    ? { ...DEFAULT_VIEWPORT, width: Number(width) }
+// The default window with the sides from `--width 375` and `--height 450`; null
+// when one isn't a whole number of pixels.
+function readViewport({
+  width = String(DEFAULT_VIEWPORT.width),
+  height = String(DEFAULT_VIEWPORT.height),
+}) {
+  return [width, height].every((side) => /^[1-9][0-9]*$/.test(side))
+    ? { width: Number(width), height: Number(height) }
     : null;
 }
 

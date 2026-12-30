@@ -9,9 +9,20 @@
   border-radius: var(--radius-xl);
 }
 
-/* Below the 640px breakpoint, edge to edge, scrolling as one page. */
+/* A column, so the form can shrink to the height the title leaves it. */
+.withForm {
+  flex-direction: column;
+}
+
+/* Only while open, or a closed dialog would show. The direction is set above, so
+   the fields stay under the title while it closes. */
+.withForm[open] {
+  display: flex;
+}
+
+/* Below the 640px breakpoint, edge to edge. */
 @media (width < 40rem) {
-  .fillsNarrowScreen {
+  .withForm {
     inline-size: 100%;
     block-size: 100dvh;
     max-block-size: none;
@@ -45,4 +56,11 @@
   display: grid;
   gap: var(--space-6);
   margin-block-start: var(--space-6);
+}
+
+/* The space under the title is the form's: its fields scroll up through it. */
+.withForm .body {
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+  margin-block-start: 0;
 }
