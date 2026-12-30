@@ -15,7 +15,6 @@ import {
   GLOBEX_PATH,
   SERVER_ERROR,
 } from '@/test/jobApplications.ts';
-import { delayTimers } from '@/test/lateTimers.ts';
 import {
   answerAccessTokenRefusal,
   answerProblem,
@@ -38,6 +37,7 @@ import {
 } from '@/test/otherUser.ts';
 import type { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
+import { delayTimers } from '@/test/timerDelays.ts';
 import { expectNoToast, expectOnlyToast, getToasts } from '@/test/toasts.ts';
 import {
   getSignedInAs,

@@ -1,3 +1,4 @@
+import { getScrollPosition } from '@/shared/page/scrollPosition.ts';
 import { formatDate, parseInstant } from '@/shared/time/instants.ts';
 import { Badge } from '@/shared/ui/Badge.tsx';
 import { EuroAmount } from '@/shared/ui/EuroAmount.tsx';
@@ -37,7 +38,8 @@ export function JobApplicationCard({
       link={{
         to: '/job-applications/$id',
         params: { id },
-        state: { listSearch },
+        // A function, so the position is read at the click, not only at render.
+        state: () => ({ listSearch, listPosition: getScrollPosition() }),
       }}
       title={company}
       titleIcon={
