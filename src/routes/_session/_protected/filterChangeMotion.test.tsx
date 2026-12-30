@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 
 import {
   holdClosing,
@@ -12,6 +12,7 @@ import { ACME, pageOf } from '@/test/jobApplications.ts';
 import { answersCurrentUser, answersRefresh } from '@/test/logIn.ts';
 import { expectStaysOpen } from '@/test/modals.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
+import { getSelectPopup } from '@/test/selectList.ts';
 import { typeSearchAndHold } from '@/test/typingPause.ts';
 import { setViewport } from '@/test/viewport.ts';
 
@@ -92,14 +93,7 @@ const sortList = {
     screen.getByRole('combobox', { name: 'Sort by' }),
   getOption: (screen: Screen) =>
     screen.getByRole('option', { name: 'Company' }),
-  // What moves is the popup around the list, which has no role of its own.
-  getPopup: (screen: Screen) => {
-    const popup = screen.getByRole('listbox').element().parentElement;
-    if (popup === null) {
-      throw new Error('The "Sort by" list has no popup around it.');
-    }
-    return page.elementLocator(popup);
-  },
+  getPopup: getSelectPopup,
 };
 
 it('animates a search with nothing on top of the list', async () => {
