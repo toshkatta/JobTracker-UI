@@ -103,6 +103,9 @@ export function FieldSection() {
         <State name="With hint">
           <Textarea label="Description" hint="Up to 2000 characters." />
         </State>
+        <State name="With the save shortcut">
+          <Textarea label="Description" hasSaveHint />
+        </State>
         <State name="Invalid">
           <Textarea
             label="Description"

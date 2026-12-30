@@ -29,6 +29,7 @@ export function NoteContentField({
       corner={
         <RemainingCharacters text={field.value} maxLength={NOTE_MAX_LENGTH} />
       }
+      hasSaveHint
       readOnly={isLocked}
       error={error?.message}
     />

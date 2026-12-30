@@ -128,6 +128,12 @@
   /* The tallest a select's list grows before it scrolls */
   --select-list-max-height: min(20rem, 50dvh);
 
+  /* A textarea: four lines at first, then as tall as its text up to the limit */
+  --textarea-min-height: calc(
+    4 * var(--line-height-md) + 2 * (var(--space-2) + var(--border-width))
+  );
+  --textarea-max-height: 40dvh;
+
   /* A skeleton heading is shorter than the line it sits on, like a title. */
   --skeleton-heading-width: 60%;
 }
