@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppMark } from './AppMark.tsx';
 import { joinTokens } from './joinTokens.ts';
 import { useIsInsidePageLayout } from './pageLayoutContext.ts';
+import { useHeightWithoutErrors } from './useHeightWithoutErrors.ts';
 
 import styles from './CardPage.module.css';
 
@@ -26,6 +27,7 @@ export function CardPage({
 }: CardPageProps) {
   // Inside a layout, the card takes the page's place under the header.
   const isInsidePageLayout = useIsInsidePageLayout();
+  const cardRef = useHeightWithoutErrors();
   const shouldShowCorner = corner !== undefined && !isInsidePageLayout;
 
   return (
@@ -36,7 +38,7 @@ export function CardPage({
       ])}
     >
       {shouldShowCorner && <div className={styles.corner}>{corner}</div>}
-      <main className={styles.card}>
+      <main ref={cardRef} className={styles.card}>
         <div className={styles.heading}>
           <AppMark />
           <h1 className={styles.title}>{title}</h1>

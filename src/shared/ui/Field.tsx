@@ -19,6 +19,7 @@ export type FieldMessages = {
 
 type FieldProps = FieldMessages & {
   id?: string;
+  isHintHidden?: boolean;
   // Sits across from the label, such as how many characters are left.
   corner?: ReactNode;
   children: (control: FieldControlProps) => ReactNode;
@@ -29,6 +30,7 @@ export function Field({
   id,
   label,
   hint,
+  isHintHidden = false,
   error,
   corner,
   children,
@@ -39,7 +41,10 @@ export function Field({
   const errorId = `${controlId}-error`;
   const hasError = isShown(error);
   const hasHint = isShown(hint);
-  const describedBy = joinTokens([hasError && errorId, hasHint && hintId]);
+  const describedBy = joinTokens([
+    hasError && errorId,
+    hasHint && !isHintHidden && hintId,
+  ]);
 
   return (
     <div className={styles.field}>
@@ -54,13 +59,14 @@ export function Field({
         'aria-describedby': describedBy === '' ? undefined : describedBy,
         'aria-invalid': hasError || undefined,
       })}
+      {/* Hidden rather than left out, so a card can be measured with it. */}
       {hasHint && (
-        <p id={hintId} className={styles.hint}>
+        <p id={hintId} className={styles.hint} hidden={isHintHidden} data-hint>
           {hint}
         </p>
       )}
       {hasError && (
-        <p id={errorId} className={styles.error}>
+        <p id={errorId} className={styles.error} data-error>
           <CircleAlert aria-hidden className={styles.errorIcon} />
           {error}
         </p>
