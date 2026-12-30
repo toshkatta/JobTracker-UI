@@ -14,6 +14,7 @@ import { PageTitle } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
 import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
+import { ToolbarRow } from '@/shared/ui/ToolbarRow.tsx';
 
 import { useIdsOfJobApplicationsBeingDeleted } from '../api/jobApplicationMutations.ts';
 import { jobApplicationQueries } from '../api/jobApplicationQueries.ts';
@@ -191,13 +192,20 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             onClear={searchDraft.clearDraft}
             onLeave={searchDraft.endBurstOnNextChange}
           />
-          <StatusFilter
-            ref={statusFilterRef}
-            statuses={view.statuses}
-            onChange={(statuses) => {
-              showFiltered({ statuses });
-            }}
-          />
+          <ToolbarRow>
+            <StatusFilter
+              ref={statusFilterRef}
+              statuses={view.statuses}
+              onChange={(statuses) => {
+                showFiltered({ statuses });
+              }}
+            />
+            <MoreFiltersButton
+              ref={moreFiltersRef}
+              count={countMoreFilters(view)}
+              onClick={() => setIsFiltersModalOpen(true)}
+            />
+          </ToolbarRow>
           <SortControl
             sort={view.sort}
             direction={view.direction}
@@ -207,11 +215,6 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
             onDirectionChange={(direction) => {
               showFirstPage({ direction });
             }}
-          />
-          <MoreFiltersButton
-            ref={moreFiltersRef}
-            count={countMoreFilters(view)}
-            onClick={() => setIsFiltersModalOpen(true)}
           />
         </Toolbar>
       )}

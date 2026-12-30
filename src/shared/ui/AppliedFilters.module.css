@@ -39,6 +39,21 @@
   margin-inline-end: var(--space-4);
 }
 
+/* A space character: the browser drops one at a line break, but not a margin. */
+.space {
+  font-size: 0;
+  word-spacing: calc(var(--space-4) + var(--border-width));
+}
+
+/* The button's padding sticks out, so its icon can start in line with the pills. */
+.clear {
+  margin-inline-start: calc(-1 * (var(--space-2) + var(--border-width)));
+}
+
+.clearButton {
+  padding-inline: var(--space-2);
+}
+
 .remove {
   padding: 0;
   color: inherit;

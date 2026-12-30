@@ -129,7 +129,7 @@ export function MultiSelect<Value extends string>({
                 <div className={styles.actions}>
                   <Button
                     variant="ghost"
-                    className={styles.clear}
+                    className={joinTokens([styles.action, styles.clear])}
                     onClick={() => {
                       setDraft([]);
                     }}
@@ -137,13 +137,18 @@ export function MultiSelect<Value extends string>({
                     Clear
                   </Button>
                   <Button
+                    className={styles.action}
                     onClick={() => {
                       setIsOpen(false);
                     }}
                   >
                     Cancel
                   </Button>
-                  <Button variant="primary" onClick={apply}>
+                  <Button
+                    variant="primary"
+                    className={styles.action}
+                    onClick={apply}
+                  >
                     Apply
                   </Button>
                 </div>

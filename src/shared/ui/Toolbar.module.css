@@ -4,3 +4,11 @@
   gap: var(--space-4) var(--space-6);
   align-items: end;
 }
+
+/* The design's 640px breakpoint. */
+@media (width < 40rem) {
+  .toolbar {
+    display: grid;
+    gap: var(--space-3);
+  }
+}

@@ -88,11 +88,15 @@
   /*
    * Layout: the page width; the page header's height (its padding, an
    * icon-only button and its border), also used to place what sticks below it;
+   * a one-line field's height (a line of its text, its padding and its border);
    * the narrowest column of a card or field grid; a field in a toolbar; the
    * narrowest an end of a range gets before the two stack
    */
   --content-max-width: 75rem;
   --page-header-height: calc(3.875rem + var(--border-width));
+  --field-height: calc(
+    var(--line-height-md) + 2 * (var(--space-2) + var(--border-width))
+  );
   --toast-width: 36rem;
   --grid-column-min: 16rem;
   --grid-column-min-sm: 12rem;

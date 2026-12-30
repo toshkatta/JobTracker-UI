@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -23,15 +23,36 @@ Measured in the running app (2026-12-29):
 
 ## Acceptance criteria
 
-- [ ] The order is Search, **Status**, "More filters", "Sort by" and its direction button, on screen and with Tab, at every width
-- [ ] "More filters" and the direction button are as tall as the fields
-- [ ] Below 640px: Search alone at full width; **Status** and "More filters" on one row; "Sort by" and its direction on one row. "More filters · 4" and "2 statuses" still fit at 350px; at 320px nothing is cut off or runs off the page
-- [ ] "Clear filters" stays beside the pills where it fits, as today. On a line of its own its icon is in line with the start of the line above
-- [ ] The open **Status** list and its buttons stay inside a 320px window
-- [ ] A filter change still animates as in the design spec's "Filter changes"
-- [ ] The style guide shows the new order; both specs say so
-- [ ] Browser tests: the Tab order; at 350px the rows as above; at 320px the page doesn't scroll sideways with the **Status** list open
+- [x] The order is Search, **Status**, "More filters", "Sort by" and its direction button, on screen and with Tab, at every width
+- [x] "More filters" and the direction button are as tall as the fields
+- [x] Below 640px: Search alone at full width; **Status** and "More filters" on one row; "Sort by" and its direction on one row. "More filters · 4" and "2 statuses" still fit at 350px; at 320px nothing is cut off or runs off the page
+- [x] "Clear filters" stays beside the pills where it fits, as today. On a line of its own its icon is in line with the start of the line above
+- [x] The open **Status** list and its buttons stay inside a 320px window
+- [x] A filter change still animates as in the design spec's "Filter changes"
+- [x] The style guide shows the new order; both specs say so
+- [x] Browser tests: the Tab order; at 350px the rows as above; at 320px the page doesn't scroll sideways with the **Status** list open
 
 ## Comments
 
 From a design critique of the list (2026-12-29), whose findings the **User** went through one by one. They asked for "Sort by" at the end, and kept the direction button an icon and the alphabetical order of **Status** (2026-12-29).
+
+Compared with the written rules before coding (Claude, 2026-12-30): no conflicts beyond the rules the ticket names. Opened:
+
+- `.scratch/job-applications/spec.md`: story 78, "List URL state", "Filters" and "Sorting UI". The pills already follow the order **Status**, then the modal's filters, so it doesn't change.
+- `.scratch/design/spec.md`: "Filter changes", "Layout" (the 640px breakpoint), "Button", "Select", "Multi-select", "More filters button", "Toolbar and control group" and "Applied filters". "Button" says nothing about a button's height.
+- `docs/ui-behaviour.md`: "Modals" (a filter change while one is open) and "Forms". Neither changes.
+- `CODING_STANDARDS.md`: "Structure", "Styling and accessibility" and "Tests". No `z-index`, position or `view-transition-name` changes.
+- ADR 0001 and 0004 and `GLOSSARY.md` weren't opened: no feature boundary, Base UI use or term changes.
+
+No request is added or changed, so there is no "Failure outcomes" table.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- Below 640px "More filters" and the buttons in the **Status** list have less padding at their sides. That is what lets "All statuses" and "More filters · 4" share a row at 320px, and the open list fit the window. If a larger text size still makes them too wide, "More filters" goes to a row of its own instead of cutting text off.
+- "Clear filters" has less padding at its sides at every width, so its focus outline isn't cut off at the window's edge once its icon is in line with the pills. Beside the pills, its icon and text are where they were.
+- "More filters" keeps room for its count at every width. Now that "Sort by" comes after it, the count would have pushed "Sort by" up to 21px to the side at 1280px, against the design spec's "Applied filters" ("so the controls never move").
+- Rows are 12px apart below 640px, which puts the first card at the mockup's 487px in a 350px window (2026-12-30).
+
+With the text 25% larger, the buttons in the open **Status** list wrap, so it stays inside a 320px window too (2026-12-30).
+
+The test that "Clear filters" stays beside the pills also passes on the old code, because that part is unchanged.
