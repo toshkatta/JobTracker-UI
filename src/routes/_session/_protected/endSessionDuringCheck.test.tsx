@@ -217,7 +217,9 @@ it('still knows the same User when the answer about another one comes after that
 
   checks.answerCheck(OTHER_USER_TOKEN);
   await settleRequests();
-  expect(screen.getByText(OTHER_USER_MESSAGE).all()).toHaveLength(0);
+  expect(
+    screen.getByText(OTHER_USER_MESSAGE, { exact: true }).all(),
+  ).toHaveLength(0);
   await expect.element(getLoginHeading(screen)).toBeVisible();
   checks.answerCheck(SAME_USER_LOGIN_TOKEN);
 
@@ -225,5 +227,7 @@ it('still knows the same User when the answer about another one comes after that
     .element(getSignedInAs({ screen, email: USER_EMAIL }))
     .toBeVisible();
   expect(screen.router.state.location.href).toBe(RETURN_PATH);
-  expect(screen.getByText(OTHER_USER_MESSAGE).all()).toHaveLength(0);
+  expect(
+    screen.getByText(OTHER_USER_MESSAGE, { exact: true }).all(),
+  ).toHaveLength(0);
 });

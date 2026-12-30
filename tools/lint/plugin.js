@@ -1,6 +1,7 @@
 // The repo's own oxlint rules, each enforcing a line of CODING_STANDARDS.md.
 import { booleanPrefix } from './booleanPrefix.js';
 import { commentLength } from './commentLength.js';
+import { exactTextQuery } from './exactTextQuery.js';
 import { getterPrefix } from './getterPrefix.js';
 import { noBranchingChains } from './noBranchingChains.js';
 import { noInvisibleCharacters } from './noInvisibleCharacters.js';
@@ -15,6 +16,7 @@ export default {
   rules: {
     'boolean-prefix': booleanPrefix,
     'comment-length': commentLength,
+    'exact-text-query': exactTextQuery,
     'getter-prefix': getterPrefix,
     'no-branching-chains': noBranchingChains,
     'no-invisible-characters': noInvisibleCharacters,

@@ -122,7 +122,9 @@ test('a User filters their list by when they applied and finds the Job Applicati
   await modal.getByRole('button', { name: 'Apply' }).click();
 
   await expect(
-    page.getByText('1 Nov 2026, 09:00 – 10 Nov 2026, 17:00'),
+    page.getByText('1 Nov 2026, 09:00 – 10 Nov 2026, 17:00', {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(list.getByRole('heading', { name: 'Later Co' })).toBeHidden();
   await expect(list.getByRole('heading', { name: 'Inside Co' })).toBeVisible();
