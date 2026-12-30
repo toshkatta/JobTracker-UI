@@ -27,7 +27,7 @@ export function JobApplicationDetails({
     <Card>
       <Summary
         title={company}
-        titleLevel={1}
+        isPageHeading
         subtitle={position}
         corner={<Badge {...statusBadges[status]} />}
         details={[

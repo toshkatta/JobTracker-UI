@@ -3,6 +3,7 @@ import { Card } from '@/shared/ui/Card.tsx';
 import { CardGrid } from '@/shared/ui/CardGrid.tsx';
 import { Flag, Info } from '@/shared/ui/icons.ts';
 import { LinkCard } from '@/shared/ui/LinkCard.tsx';
+import { Summary } from '@/shared/ui/Summary.tsx';
 import { SummaryCard } from '@/shared/ui/SummaryCard.tsx';
 
 import { CardStackDemo } from './CardStackDemo.tsx';
@@ -58,6 +59,25 @@ export function CardSection() {
           />
         </li>
       </CardGrid>
+      <h3>Summary that heads its page</h3>
+      <p className={pageStyles.label}>
+        A larger title and a subtitle in the text colour. From 640px to 1023px
+        the details stand in two columns.
+      </p>
+      <Card>
+        <Summary
+          title="Acme"
+          isPageHeading
+          subtitle="Backend Engineer"
+          corner={<Badge tone="blue" icon={Info} label="Blue" />}
+          details={[
+            { label: 'First label', value: '2 Dec 2026' },
+            { label: 'Second label', value: '9 Dec 2026' },
+            { label: 'Third label', value: '12 Dec 2026' },
+            { label: 'Fourth label', value: '15 Dec 2026' },
+          ]}
+        />
+      </Card>
       <h3>Card grid while the next cards load</h3>
       <p className={pageStyles.label}>
         The cards on screen stay, dimmed, with the list busy.

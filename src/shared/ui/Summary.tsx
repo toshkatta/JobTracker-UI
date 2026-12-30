@@ -18,12 +18,12 @@ type SummaryProps = {
   title: string;
   // Sits after the title's last word.
   titleIcon?: TextIcon;
-  // 1 when the summary heads its page, 2 when it is one of many.
-  titleLevel: 1 | 2;
+  // Also makes the title larger, and on a tablet sets the details in two columns.
+  isPageHeading?: boolean;
   subtitle: string;
   // Sits in the top-right corner, such as a badge.
   corner: ReactNode;
-  // Labelled values under the title, one per row.
+  // Labelled values under the title.
   details: SummaryDetail[];
 };
 
@@ -31,15 +31,20 @@ type SummaryProps = {
 export function Summary({
   title,
   titleIcon,
-  titleLevel,
+  isPageHeading = false,
   subtitle,
   corner,
   details,
 }: SummaryProps) {
-  const Title = titleLevel === 1 ? 'h1' : 'h2';
+  const Title = isPageHeading ? 'h1' : 'h2';
 
   return (
-    <div className={styles.summary}>
+    <div
+      className={joinTokens([
+        styles.summary,
+        isPageHeading && styles.pageSummary,
+      ])}
+    >
       <div className={styles.heading}>
         <div className={styles.top}>
           <Title className={styles.title}>
