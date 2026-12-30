@@ -20,6 +20,7 @@ import { RECRUITER_NOTE } from '@/test/notes.ts';
 import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { waitOutTooltipDelay } from '@/test/tooltips.ts';
+import { emulateTouchScreen } from '@/test/touchScreen.ts';
 import {
   HEADER_CONTROLS_WIDTH,
   setViewport,
@@ -259,4 +260,21 @@ it('shows its controls and no menu button from 768px', async () => {
   await expect
     .element(banner.getByRole('button', { name: 'Open menu' }))
     .not.toBeInTheDocument();
+});
+
+it('grows with its buttons on a touch screen, which stay the same distance from its edges', async () => {
+  const screen = await renderFullList();
+  const banner = screen.getByRole('banner');
+  const logOut = banner.getByRole('button', { name: 'Log out' });
+  const getSpaceAround = () => [
+    getBounds(logOut).top - getBounds(banner).top,
+    getBounds(banner).bottom - getBounds(logOut).bottom,
+  ];
+  const heightWithMouse = getBounds(banner).height;
+  const spaceWithMouse = getSpaceAround();
+
+  await emulateTouchScreen();
+
+  expect(getBounds(banner).height).toBeGreaterThan(heightWithMouse);
+  expect(getSpaceAround()).toEqual(spaceWithMouse);
 });

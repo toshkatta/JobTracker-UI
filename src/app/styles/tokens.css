@@ -89,16 +89,23 @@
   --scale-modal-hidden: 0.9;
 
   /*
-   * Layout: the page width; the page header's height (its padding, an
-   * icon-only button and its border), also used to place what sticks below it;
-   * a one-line field's height (a line of its text, its padding and its border);
-   * the narrowest column of a card or field grid; a field in a toolbar; the
-   * narrowest an end of a range gets before the two stack
+   * Layout: the page width; the least height of a button and of a one-line
+   * field; a badge's height; the page header's, also used to place what sticks
+   * below it; the narrowest column of a card or field grid; a field in a
+   * toolbar; the narrowest an end of a range gets before the two stack
    */
   --content-max-width: 75rem;
-  --page-header-height: calc(3.875rem + var(--border-width));
+  --button-height: calc(
+    var(--line-height-sm) + 2 * (var(--space-2) + var(--border-width))
+  );
   --field-height: calc(
     var(--line-height-md) + 2 * (var(--space-2) + var(--border-width))
+  );
+  --badge-height: calc(
+    var(--line-height-sm) + 2 * (var(--space-1) + var(--border-width))
+  );
+  --page-header-height: calc(
+    2 * var(--space-3) + var(--button-height) + var(--border-width)
   );
   --toast-width: 36rem;
   --grid-column-min: 16rem;
@@ -123,6 +130,14 @@
 
   /* A skeleton heading is shorter than the line it sits on, like a title. */
   --skeleton-heading-width: 60%;
+}
+
+/* On a touch screen, buttons and fields are as tall as a finger needs. */
+@media (pointer: coarse) {
+  :root {
+    --button-height: 2.75rem;
+    --field-height: 2.75rem;
+  }
 }
 
 /* Light is also the theme without JavaScript, before data-theme is set. */

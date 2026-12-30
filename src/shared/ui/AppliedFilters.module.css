@@ -3,7 +3,10 @@
  * they wrap together and "Clear filters" stays at the end.
  */
 .line {
-  margin-block: calc(-1 * var(--space-1));
+  --line-margin: var(--space-1);
+  --pill-gap: var(--space-2);
+
+  margin-block: calc(-1 * var(--line-margin));
 }
 
 .groups,
@@ -18,8 +21,8 @@
 .pill,
 .clear {
   display: inline-block;
-  margin-block: var(--space-1);
-  margin-inline-end: var(--space-2);
+  margin-block: var(--line-margin);
+  margin-inline-end: var(--pill-gap);
   vertical-align: middle;
 }
 
@@ -54,12 +57,46 @@
   padding-inline: var(--space-2);
 }
 
+/* Takes a press around it too, no further than halfway to another line's. */
 .remove {
+  --press-room: calc((var(--space-6) - var(--icon-size-sm)) / 2);
+
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
   padding: 0;
   color: inherit;
   border-radius: var(--radius-full);
 }
 
+.remove::after {
+  position: absolute;
+  inset: calc(-1 * var(--press-room));
+  content: '';
+}
+
 .remove:hover:not(:disabled) {
   background-color: var(--badge-border);
+}
+
+/*
+ * On a touch screen each line is as tall as a button, and a ✕ takes a press on
+ * all of its line's height, and at its sides up to halfway to the next pill.
+ */
+@media (pointer: coarse) {
+  .line {
+    --line-margin: calc((var(--button-height) - var(--badge-height)) / 2);
+  }
+
+  .clear {
+    margin-block: 0;
+  }
+
+  .remove::after {
+    /* To the pill's edge: the ✕'s border, then the badge's padding and border. */
+    --badge-end: calc(var(--space-1) + 2 * var(--border-width));
+
+    inset-block: calc((var(--icon-size-sm) - var(--button-height)) / 2);
+    inset-inline: calc(-1 * (var(--badge-end) + var(--pill-gap) / 2));
+  }
 }

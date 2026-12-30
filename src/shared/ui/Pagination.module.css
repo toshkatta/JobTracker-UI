@@ -12,3 +12,10 @@
   line-height: var(--line-height-sm);
   color: var(--color-text-muted);
 }
+
+/* Without a gap, so the larger buttons and the text fit on one line at 320px. */
+@media (pointer: coarse) {
+  .pagination {
+    gap: 0;
+  }
+}

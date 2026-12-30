@@ -173,6 +173,7 @@
             },
             "testTools": [
               "vitest",
+              "@vitest/browser-playwright",
               "vitest-browser-react",
               "msw",
               "openapi-msw"
