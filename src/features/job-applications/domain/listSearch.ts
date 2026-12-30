@@ -110,11 +110,11 @@ export const NO_FILTERS = {
 } satisfies Omit<ListView, 'sort' | 'direction' | 'page'>;
 
 export function isFilteredView(view: ListView): boolean {
-  return (
-    view.searchText !== '' ||
-    view.statuses.length > 0 ||
-    countMoreFilters(view) > 0
-  );
+  return view.searchText !== '' || hasFiltersBesideSearch(view);
+}
+
+export function hasFiltersBesideSearch(view: ListView): boolean {
+  return view.statuses.length > 0 || countMoreFilters(view) > 0;
 }
 
 export function countMoreFilters({
@@ -228,6 +228,11 @@ export function toListSearch({
     direction: direction === startingDirections[sort] ? undefined : direction,
     page: page === FIRST_PAGE ? undefined : page,
   };
+}
+
+// The same for two views that show the same list.
+export function toViewKey(view: ListView): string {
+  return JSON.stringify(toListSearch(view));
 }
 
 // The slugs a `status` value holds, in lifecycle order and each once, so a

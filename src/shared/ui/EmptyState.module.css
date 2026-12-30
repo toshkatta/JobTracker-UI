@@ -13,3 +13,17 @@
   block-size: var(--icon-size-lg);
   color: var(--color-text-muted);
 }
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* It can quote a long search without a space in it. */
+.message {
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

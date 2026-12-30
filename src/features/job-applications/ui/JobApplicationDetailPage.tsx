@@ -58,6 +58,7 @@ export function JobApplicationDetailPage({
     isDeleteConfirmed,
   });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
+    loadKey: id,
     error,
     isFetching,
   });

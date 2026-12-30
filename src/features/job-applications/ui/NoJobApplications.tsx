@@ -11,6 +11,7 @@ export function NoJobApplications({ onCreate }: NoJobApplicationsProps) {
     <EmptyState
       icon={BriefcaseBusiness}
       message="You haven't added any job applications yet."
+      hint="Add each one you apply for to keep track of its status and notes."
       action={
         <Button variant="primary" icon={Plus} onClick={onCreate}>
           New job application

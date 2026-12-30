@@ -27,6 +27,7 @@ import { renderRoute } from '@/test/renderRoute.tsx';
 import { switchBackToTab } from '@/test/tabFocus.ts';
 import { getToasts } from '@/test/toasts.ts';
 import { TYPING_PAUSE_MS } from '@/test/typingPause.ts';
+import { setViewport } from '@/test/viewport.ts';
 
 type Screen = Awaited<ReturnType<typeof renderRoute>>;
 
@@ -82,6 +83,17 @@ function recordsListRequests(page: ReturnType<typeof pageOf>) {
   return { requests, handler };
 }
 
+// Finds Acme without a search, and nothing with one.
+const answersNoSearchMatches = http.get(
+  '/api/job-applications',
+  ({ request, response }) =>
+    response(200).json(
+      pageOf({
+        content: new URL(request.url).searchParams.has('q') ? [] : [ACME],
+      }),
+    ),
+);
+
 const PAGED_TOTAL = 30;
 
 // The API page `query` asks for, out of 30, holding one card named for it.
@@ -108,11 +120,18 @@ function recordsPagedRequests() {
   return { requests, handler };
 }
 
-// The empty state's own, after the applied-filters line's when that shows.
-function getEmptyStateClearButton(screen: Screen) {
-  return screen
-    .getByRole('button', { name: 'Clear filters', exact: true })
-    .last();
+// A button above the list has the same name and effect, so this waits for both
+// and presses the empty state's.
+async function pressEmptyStateButton({
+  screen,
+  name,
+}: {
+  screen: Screen;
+  name: 'Clear search' | 'Clear filters';
+}) {
+  const buttons = screen.getByRole('button', { name, exact: true });
+  await expect.poll(() => buttons.all()).toHaveLength(2);
+  await buttons.last().click();
 }
 
 function getStatusFilter(screen: Screen) {
@@ -312,6 +331,14 @@ it('invites a User with no Job Applications to add one', async () => {
       screen.getByText("You haven't added any job applications yet.", {
         exact: true,
       }),
+    )
+    .toBeVisible();
+  await expect
+    .element(
+      screen.getByText(
+        'Add each one you apply for to keep track of its status and notes.',
+        { exact: true },
+      ),
     )
     .toBeVisible();
   await expect
@@ -1110,36 +1137,73 @@ it('shows the last search sent, though an earlier one is answered after it', asy
   await expect.element(getSearchBox(screen)).toHaveValue('globex');
 });
 
-it('says when no Job Application matches the search, and clears it from there', async () => {
+it('says when no Job Application matches the search, and clears it from there, focusing the box', async () => {
   const screen = await renderRoute({
     url: '/?q=nowhere',
-    handlers: [
-      answersRefresh,
-      answersCurrentUser,
-      http.get('/api/job-applications', ({ request, response }) =>
-        response(200).json(
-          pageOf({
-            content: new URL(request.url).searchParams.has('q') ? [] : [ACME],
-          }),
-        ),
-      ),
-    ],
+    handlers: [answersRefresh, answersCurrentUser, answersNoSearchMatches],
   });
   await expect
     .element(
-      screen.getByText('None of your job applications match these filters.', {
-        exact: true,
-      }),
+      screen.getByText('No job applications match “nowhere”.', { exact: true }),
     )
     .toBeVisible();
 
-  await getEmptyStateClearButton(screen).click();
+  await pressEmptyStateButton({ screen, name: 'Clear search' });
 
   await expect
     .element(screen.getByRole('heading', { name: 'Acme' }))
     .toBeVisible();
   expect(screen.router.state.location.href).toBe('/');
   await expect.element(getSearchBox(screen)).toHaveValue('');
+  await expect.element(getSearchBox(screen)).toHaveFocus();
+});
+
+it('says when no Job Application matches the search and the filters together, and clears both from there', async () => {
+  const screen = await renderRoute({
+    url: '/?q=nowhere&important=true',
+    handlers: [answersRefresh, answersCurrentUser, answersNoSearchMatches],
+  });
+  await expect
+    .element(
+      screen.getByText(
+        'No job applications match “nowhere” and these filters.',
+        {
+          exact: true,
+        },
+      ),
+    )
+    .toBeVisible();
+
+  await pressEmptyStateButton({ screen, name: 'Clear filters' });
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Acme' }))
+    .toBeVisible();
+  expect(screen.router.state.location.href).toBe('/');
+  await expect.element(getSearchBox(screen)).toHaveValue('');
+});
+
+it('wraps a search of 100 characters without a space in the message, in a 350px window', async () => {
+  await setViewport({ width: 350 });
+  const longSearch = 'w'.repeat(100);
+  const screen = await renderRoute({
+    url: `/?q=${longSearch}`,
+    handlers: [
+      answersRefresh,
+      answersCurrentUser,
+      answersJobApplications(pageOf({ content: [] })),
+    ],
+  });
+
+  await expect
+    .element(
+      screen.getByText(`No job applications match “${longSearch}”.`, {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  const { scrollWidth, clientWidth } = document.documentElement;
+  expect(scrollWidth).toBe(clientWidth);
 });
 
 it('sorts by last updated from page 1, stalest first', async () => {
@@ -1457,7 +1521,7 @@ it('says when no Job Application matches the filtered Statuses, and clears the f
   );
   await expect.element(noneMatch).toBeVisible();
 
-  await getEmptyStateClearButton(screen).click();
+  await pressEmptyStateButton({ screen, name: 'Clear filters' });
 
   await expect
     .element(screen.getByRole('list', { name: 'Job applications' }))

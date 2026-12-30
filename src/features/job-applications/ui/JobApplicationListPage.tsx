@@ -10,7 +10,7 @@ import { Plus } from '@/shared/ui/icons.ts';
 import { MoreFiltersButton } from '@/shared/ui/MoreFiltersButton.tsx';
 import { isModalOnScreen, isPopupOnScreen } from '@/shared/ui/onScreen.ts';
 import { PageContent } from '@/shared/ui/PageContent.tsx';
-import { PageTitle } from '@/shared/ui/PageTitle.tsx';
+import { PageTitle, type PageTitleNote } from '@/shared/ui/PageTitle.tsx';
 import { Pagination } from '@/shared/ui/Pagination.tsx';
 import { RequestLoadError } from '@/shared/ui/RequestLoadError.tsx';
 import { Toolbar } from '@/shared/ui/Toolbar.tsx';
@@ -22,10 +22,12 @@ import { leaveOutOfListPage } from '../domain/listPage.ts';
 import {
   countMoreFilters,
   FIRST_PAGE,
+  hasFiltersBesideSearch,
   isFilteredView,
   NO_FILTERS,
   startingDirections,
   toListSearch,
+  toViewKey,
   type ListView,
 } from '../domain/listSearch.ts';
 import { AppliedListFilters } from './AppliedListFilters.tsx';
@@ -39,6 +41,7 @@ import { SearchFilter } from './SearchFilter.tsx';
 import { SortControl } from './SortControl.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
 import { useCreateFormState } from './useCreateFormState.ts';
+import { useIsShownListFiltered } from './useIsShownListFiltered.ts';
 import { useSearchDraft } from './useSearchDraft.ts';
 
 const PAGE_TITLE = 'Job applications';
@@ -51,6 +54,7 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   const navigate = useNavigate();
   const createFormState = useCreateFormState();
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
+  const searchBoxRef = useRef<HTMLInputElement>(null);
   const statusFilterRef = useRef<HTMLButtonElement>(null);
   const moreFiltersRef = useRef<HTMLButtonElement>(null);
   // The previous view's cards stay, dimmed, until this one's arrive. If this one
@@ -68,16 +72,21 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     placeholderData: (previousPage) => previousPage,
   });
   const idsBeingDeleted = useIdsOfJobApplicationsBeingDeleted();
-  const data = useMemo(
-    () =>
-      loadedPage &&
-      leaveOutOfListPage({ listPage: loadedPage, ids: idsBeingDeleted }),
-    [loadedPage, idsBeingDeleted],
-  );
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
+    loadKey: toViewKey(view),
     error,
     isFetching,
   });
+  // The previous view's page comes back while a failed one is tried again. The
+  // error state stays in its place.
+  const isErrorInPlaceOfCards = isPlaceholderData && shownError !== undefined;
+  const shownPage = isErrorInPlaceOfCards ? undefined : loadedPage;
+  const data = useMemo(
+    () =>
+      shownPage &&
+      leaveOutOfListPage({ listPage: shownPage, ids: idsBeingDeleted }),
+    [shownPage, idsBeingDeleted],
+  );
   // Only this view's own answer can say it is empty or out of range.
   const answer = isPlaceholderData ? undefined : data;
   const totalPages = data?.page.totalPages ?? 0;
@@ -86,6 +95,10 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     answer !== undefined && totalPages > 0 && view.page > totalPages;
   const isEmpty = answer?.page.totalElements === 0;
   const isFiltered = isFilteredView(view);
+  const isShownListFiltered = useIsShownListFiltered({
+    isFiltered,
+    hasAnswer: answer !== undefined,
+  });
   const hasNoJobApplications = isEmpty && !isFiltered;
   const hasNoMatches = isEmpty && isFiltered;
   const cards = data?.content ?? [];
@@ -136,6 +149,11 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
     showFiltered(filters);
   }
 
+  function clearSearch() {
+    searchBoxRef.current?.focus();
+    searchDraft.clearDraft();
+  }
+
   function clearFilters() {
     searchDraft.changeDraft('');
     void navigate({
@@ -165,11 +183,15 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       <PageTitle
         title={PAGE_TITLE}
         note={
-          data !== undefined && data.page.totalElements > 0
-            ? describeCount(data.page.totalElements)
-            : undefined
+          hasNoJobApplications
+            ? undefined
+            : toCountNote({
+                count: data?.page.totalElements,
+                isLoading: isLoadingFirstCards,
+                isReloading: isPlaceholderData,
+                isFiltered: isShownListFiltered,
+              })
         }
-        isNoteReloading={isPlaceholderData}
         action={
           // The empty state offers its own.
           !hasNoJobApplications && (
@@ -186,10 +208,11 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
       {!hasNoJobApplications && (
         <Toolbar>
           <SearchFilter
+            ref={searchBoxRef}
             text={searchDraft.draft}
             onChange={searchDraft.changeDraft}
             onEnter={searchDraft.applyDraft}
-            onClear={searchDraft.clearDraft}
+            onClear={clearSearch}
             onLeave={searchDraft.endBurstOnNextChange}
           />
           <ToolbarRow>
@@ -239,7 +262,12 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
           <NoJobApplications onCreate={createFormState.open} />
         )}
         {hasNoMatches && (
-          <NoMatchingJobApplications onClearFilters={clearFilters} />
+          <NoMatchingJobApplications
+            searchText={view.searchText}
+            hasFilters={hasFiltersBesideSearch(view)}
+            onClearSearch={clearSearch}
+            onClearFilters={clearFilters}
+          />
         )}
         {cards.length > 0 && (
           <JobApplicationList
@@ -273,6 +301,40 @@ export function JobApplicationListPage({ view }: JobApplicationListPageProps) {
   );
 }
 
-function describeCount(count: number) {
-  return count === 1 ? '1 job application' : `${count} job applications`;
+type CountNoteOptions = {
+  // Skeleton cards show, whatever an earlier view counted.
+  isLoading: boolean;
+  // `undefined` without an answer to count: a first load, or a failed one.
+  count: number | undefined;
+  isReloading: boolean;
+  isFiltered: boolean;
+};
+
+function toCountNote({
+  isLoading,
+  count,
+  isReloading,
+  isFiltered,
+}: CountNoteOptions): PageTitleNote {
+  if (isLoading) {
+    return { state: 'loading' };
+  }
+  if (count === undefined) {
+    return { state: 'unknown' };
+  }
+  return {
+    state: isReloading ? 'reloading' : 'loaded',
+    text: describeCount({ count, isFiltered }),
+  };
+}
+
+function describeCount({
+  count,
+  isFiltered,
+}: {
+  count: number;
+  isFiltered: boolean;
+}) {
+  const noun = count === 1 ? 'job application' : 'job applications';
+  return isFiltered ? `${count} matching ${noun}` : `${count} ${noun}`;
 }

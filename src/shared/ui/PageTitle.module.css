@@ -13,6 +13,7 @@
 }
 
 .note {
+  min-block-size: var(--line-height-sm);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   color: var(--color-text-muted);

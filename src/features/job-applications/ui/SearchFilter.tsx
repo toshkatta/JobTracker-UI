@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 
 import { Button } from '@/shared/ui/Button.tsx';
 import { ControlGroup } from '@/shared/ui/ControlGroup.tsx';
@@ -8,22 +8,23 @@ import { TextField } from '@/shared/ui/TextField.tsx';
 import { SEARCH_MAX_LENGTH } from '../domain/listSearch.ts';
 
 type SearchFilterProps = {
+  ref: Ref<HTMLInputElement>;
   text: string;
   onChange: (text: string) => void;
   onEnter: () => void;
+  // The ✕ disappears once the box is empty, so this moves focus to the box.
   onClear: () => void;
   onLeave: () => void;
 };
 
 export function SearchFilter({
+  ref,
   text,
   onChange,
   onEnter,
   onClear,
   onLeave,
 }: SearchFilterProps) {
-  const boxRef = useRef<HTMLInputElement>(null);
-
   function reportEnter(event: KeyboardEvent<HTMLInputElement>) {
     // An Enter that picks a word in an input method isn't meant for the search.
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -31,16 +32,11 @@ export function SearchFilter({
     }
   }
 
-  function clearBox() {
-    boxRef.current?.focus();
-    onClear();
-  }
-
   return (
     <ControlGroup
       field={
         <TextField
-          ref={boxRef}
+          ref={ref}
           label="Search"
           icon={Search}
           placeholder="Company or position"
@@ -54,7 +50,7 @@ export function SearchFilter({
           onBlur={onLeave}
           action={
             text === '' ? undefined : (
-              <Button icon={X} label="Clear search" onClick={clearBox} />
+              <Button icon={X} label="Clear search" onClick={onClear} />
             )
           }
         />

@@ -5,8 +5,8 @@ import { changePageQuietly } from '@/shared/ui/useOnPageChange.ts';
 
 import {
   FIRST_PAGE,
-  toListSearch,
   toSearchText,
+  toViewKey,
   type ListView,
 } from '../domain/listSearch.ts';
 
@@ -134,8 +134,4 @@ export function useSearchDraft({ view, onSearch }: UseSearchDraftOptions) {
     addDraftToView,
     endBurstOnNextChange,
   };
-}
-
-function toViewKey(view: ListView) {
-  return JSON.stringify(toListSearch(view));
 }

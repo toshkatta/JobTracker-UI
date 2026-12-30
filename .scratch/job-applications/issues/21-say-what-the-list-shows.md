@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Today
 
@@ -43,13 +43,32 @@ The first empty state adds: "Add each one you apply for to keep track of its sta
 
 ## Acceptance criteria
 
-- [ ] The line and the messages as in the tables. The search is shown trimmed, as it was sent; one of 100 characters without a space wraps at 350px
-- [ ] While the next view loads, the dimmed line still belongs to the cards on screen
-- [ ] "Clear search" empties the box, shows the whole list and moves focus to the box
-- [ ] The toolbar doesn't move when the first load ends, fails, or a search goes to or from no matches
-- [ ] Both specs say so
-- [ ] Route-level browser tests (MSW): each row of both tables; the toolbar stays at the same height from the first load to the cards
+- [x] The line and the messages as in the tables. The search is shown trimmed, as it was sent; one of 100 characters without a space wraps at 350px
+- [x] While the next view loads, the dimmed line still belongs to the cards on screen
+- [x] "Clear search" empties the box, shows the whole list and moves focus to the box
+- [x] The toolbar doesn't move when the first load ends, fails, or a search goes to or from no matches
+- [x] Both specs say so
+- [x] Route-level browser tests (MSW): each row of both tables; the toolbar stays at the same height from the first load to the cards
 
 ## Comments
 
 From a design critique of the list (2026-12-29), whose findings the **User** went through one by one. They agreed to the change; the exact sentences were written while planning (2026-12-29).
+
+Compared with the written rules before coding (Claude, 2026-12-30): no conflicts beyond the rules the ticket names. Opened:
+
+- `.scratch/job-applications/spec.md`: "List URL state", "Filters", "List data", "Cache", "Delete" and "States".
+- `.scratch/design/spec.md`: "Filter changes", "Skeleton", "Applied filters", "Page title action", "Page title note" and "Empty state".
+- `docs/ui-behaviour.md`: "Notifications" and "Loading". Data on screen stays, dimmed, while new data loads, and so does the line that counts it.
+- `CODING_STANDARDS.md`: "TypeScript", "Styling and accessibility" and "Tests". No `z-index`, sticky or fixed position, `isolation` or `view-transition-name` is added.
+- `GLOSSARY.md`: no term changes.
+- ADR 0001 to 0004 weren't opened: no feature boundary, request or Base UI use changes.
+
+No request is added or changed, so there is no "Failure outcomes" table.
+
+Chosen by Claude while implementing, during a run without the **User**:
+
+- "Add each one you apply for to keep track of its status and notes." stands under the first sentence, muted, as an optional second sentence of the shared empty state. The style guide shows it.
+- "Clear search" keeps the sort, as the box's ✕ does, and starts at page 1.
+- After "Try again" on a failed load, the error state stays, with its button loading, and the line stays empty. Before, the page went blank under the toolbar after a view with no matches, and showed the previous view's cards again after one with cards, though the spec has the error state replace them.
+- A failed view that loads again on its own, as on switching back to the tab, still shows the previous view's cards, or skeletons, meanwhile, as today.
+- An error that was tried again shows only for the view it belongs to, and only until that try, or a later load, ends. Otherwise it would have shown in place of the skeletons of a later search.
