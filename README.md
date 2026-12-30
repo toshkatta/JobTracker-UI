@@ -88,7 +88,7 @@ There are two levels, both run by Vitest:
 
 Browser tests never reach a real backend. They fake the API with [MSW](https://mswjs.io) handlers, passed to `renderRoute` as `handlers` and reset after each test. Build them with `http` from `src/test/http.ts`, which is typed from the generated schema, so a fake with the wrong path, status or body shape fails type checking. Success bodies use `response(200).json(...)`. Errors are problem+json, so give them the `application/problem+json` content type. An API request no handler matches fails the test; MSW answers it with a 500, so it never reaches the backend.
 
-`npm run test:on -- <commit> <test file>` runs a test from your working copy against the source of another commit, such as `main`, without touching your files. It runs in a temporary copy of that commit, and `--patch <diff>` applies a diff to the copy first, to try a change to the source. `npm run test:on` lists its options.
+`npm run test:on -- <commit> <test file>` runs a test from your working copy against the source of another commit, such as `main`, without touching your files. It runs in a temporary copy of that commit, and `--replace <path> <old> <new>` changes the copy first, to try a change to the source (`--patch <diff>` for a bigger one). `npm run test:on` lists its options.
 
 A browser test's `console.log` shows only with `--silent=false`: `npx vitest run --project browser <file> --silent=false`.
 
