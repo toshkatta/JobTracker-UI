@@ -8,6 +8,7 @@ import {
   toListView,
   toStatusCode,
   toStatusName,
+  toViewKey,
 } from './listSearch.ts';
 import { ANY_SALARY } from './salaryFilter.ts';
 import { ANY_TIME } from './timeRangeFilter.ts';
@@ -443,6 +444,17 @@ describe('toListSearch', () => {
     } as const;
 
     expect(viewOf(toListSearch(view))).toEqual(view);
+  });
+});
+
+describe('toViewKey', () => {
+  it('is the same for a view read again from its URL, and differs for another page', () => {
+    const search = { q: 'google', status: 'offer', page: 2 };
+
+    expect(toViewKey(viewOf(search))).toBe(toViewKey(viewOf(search)));
+    expect(toViewKey(viewOf(search))).not.toBe(
+      toViewKey(viewOf({ ...search, page: 3 })),
+    );
   });
 });
 

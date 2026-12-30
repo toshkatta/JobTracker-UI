@@ -22,6 +22,17 @@ export function StateSection() {
           </Button>
         }
       />
+      <h3>Empty state that says what its action is good for</h3>
+      <EmptyState
+        icon={Info}
+        message="There is nothing here yet."
+        hint="Add each one to keep track of it."
+        action={
+          <Button variant="primary" icon={Plus}>
+            Add the first one
+          </Button>
+        }
+      />
       <h3>Empty state with its action beside it on the page</h3>
       <EmptyState icon={Info} message="There is nothing here yet." />
       <h3>Titled section, loading</h3>

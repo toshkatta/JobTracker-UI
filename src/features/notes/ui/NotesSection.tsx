@@ -48,6 +48,7 @@ export function NotesSection({
     savedNotes &&
     getShownNotes({ savedNotes, idsBeingDeleted, flagsBeingSaved });
   const { shownError, keepErrorWhileRetrying } = useShownLoadError({
+    loadKey: jobApplicationId,
     error,
     isFetching,
   });
