@@ -15,7 +15,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 A ticket is implemented through `/mattpocock-skills:implement @<ticket path>`, which only the **User** can start. When they ask for a ticket any other way ("yes", "do the next one"), give them that line to type, and write the first code once the skill has loaded. In `notes/03` the agent coded on a "yes", and the **User** had the ticket redone from scratch.
 
-Before the first line of code, open the written rules that touch the ticket (the documents "Decisions that change a written rule" lists, and the parent spec), then compare every acceptance criterion with them. Search them, `CODING_STANDARDS.md` included, for the things the ticket adds or changes ("icon", "tooltip", "reload"): in `job-applications/24` a rule that hides every icon beside text from screen readers was missed until the review, though the ticket gave its icon a name. Then tell the **User** the result. Quote each criterion that conflicts with a rule the ticket doesn't name beside that rule, and wait for their answer before coding that criterion. With none, say "no conflicts". In `app-shell/03` the agent saw that the home link broke the design spec's filter-change rule, built it, and asked afterwards. Conflicts or not, record the comparison under the ticket's `## Comments`: each document opened with the sections that apply, and each one left out with why, so that a review can check it. In `auth/13` the **User** was told the ADRs had been compared, and none had been opened.
+Before the first line of code, open the written rules that touch the ticket (the documents "Decisions that change a written rule" lists, and the parent spec), then compare every acceptance criterion with them. Search them, `CODING_STANDARDS.md` and `docs/testing.md` included, for the things the ticket adds or changes ("icon", "tooltip", "reload"): in `job-applications/24` a rule that hides every icon beside text from screen readers was missed until the review, though the ticket gave its icon a name. Then tell the **User** the result. Quote each criterion that conflicts with a rule the ticket doesn't name beside that rule, and wait for their answer before coding that criterion. With none, say "no conflicts". In `app-shell/03` the agent saw that the home link broke the design spec's filter-change rule, built it, and asked afterwards. Conflicts or not, record the comparison under the ticket's `## Comments`: each document opened with the sections that apply, and each one left out with why, so that a review can check it. In `auth/13` the **User** was told the ADRs had been compared, and none had been opened.
 
 ## Done, blockers and reopening
 
@@ -38,7 +38,7 @@ An open question that rests on what the app does today is run before it goes to 
 
 An option offered to the **User** is tried before they are asked to choose. One that would have to be built first may be called untried instead. In `job-applications/11` they chose shorter labels that "should" fit on one line; the labels were 15px too wide, and fitting them took a padding change the **User** hadn't been asked about. A trial change to the source that a test can judge runs in a temporary copy, with `npm run test:on -- HEAD <test file> --replace <path> <old> <new>`: the working copy is what the **User**'s dev server shows.
 
-A recommendation names every written rule it goes against, beside the recommendation: search the specs, `docs/ui-behaviour.md`, `CODING_STANDARDS.md` and the ADRs for its subject first. In `auth/12` the **User** agreed to keep data on screen that the auth spec's story 38 forbids, took it back once told, and the ticket was rewritten.
+A recommendation names every written rule it goes against, beside the recommendation: search the specs, `docs/ui-behaviour.md`, `CODING_STANDARDS.md`, `docs/testing.md` and the ADRs for its subject first. In `auth/12` the **User** agreed to keep data on screen that the auth spec's story 38 forbids, took it back once told, and the ticket was rewritten.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -72,12 +72,12 @@ Every test a ticket requires names the page or action that produces it, so the t
 
 ## Decisions that change a written rule
 
-A ticket's decision can go against a rule already written down: in `CODING_STANDARDS.md`, `docs/ui-behaviour.md`, the design spec, an ADR or the glossary.
+A ticket's decision can go against a rule already written down: in `CODING_STANDARDS.md`, `docs/testing.md`, `docs/ui-behaviour.md`, the design spec, an ADR or the glossary.
 
 - **Writing a ticket**: name the rule next to the decision, and add an acceptance criterion that updates it.
 - **Implementing a ticket**: when the change goes against a written rule the ticket doesn't name, ask the **User** which one gives way before coding that part, and record the answer in the ticket. Ask even when the ticket's wording is clear: a ticket that doesn't name the rule didn't decide against it. In `notes/04` the agent built the ticket's wording, wrote the exception into two docs and then asked; the **User** chose the rule. The ticket's own acceptance criteria count: meeting one other than as worded (a check in `beforeLoad` where it says "in the route's params") is a question for the **User** before coding.
 - **Recording a decision**: each decision in a ticket's `## Comments` quotes the **User**'s answer, or is written as an open question for them; an open question is for a choice no written rule covers. A choice the ticket and spec leave to the implementer is recorded as one ("the spec leaves the URL form open; chose …"); a note that explains a departure from the wording is still a question, as `job-applications/03`'s two sort params were.
-- **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
+- **Adding an app-wide rule** (to `docs/ui-behaviour.md`, `CODING_STANDARDS.md`, `docs/testing.md` or the design spec): search the code and the specs it applies to for behaviour that already differs, and add a ticket for each difference, as the "Can't reach the server" rule added `auth/11`.
 
 ## When a skill says "fetch the relevant ticket"
 

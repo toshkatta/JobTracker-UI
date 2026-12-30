@@ -1,4 +1,4 @@
-// CODING_STANDARDS.md, "Text queries match exactly or look inside a landmark".
+// docs/testing.md, "Text queries match exactly or look inside a landmark".
 // Flags a `getByText` on the whole page that also matches longer text.
 
 const WHOLE_PAGE = new Set(['screen', 'page']);
@@ -9,7 +9,7 @@ export const exactTextQuery = {
     docs: { description: 'A text query on the whole page is exact' },
     messages: {
       inexactText:
-        'This also matches longer text. Pass { exact: true }, or look inside a landmark (CODING_STANDARDS.md, "Tests").',
+        'This also matches longer text. Pass { exact: true }, or look inside a landmark (docs/testing.md).',
     },
     schema: [],
   },

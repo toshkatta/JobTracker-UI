@@ -12,7 +12,7 @@ The look (tokens, both themes, the shared building blocks in `shared/ui`) is in 
 
 ## Tests
 
-Writing or debugging a test: the README's "Tests" section, which also says how to see a browser test's `console.log`.
+Writing, changing or reviewing a test: `docs/testing.md`. Running or debugging one: the README's "Tests" section, which also says how to see a browser test's `console.log`.
 
 ## Before finishing work
 
