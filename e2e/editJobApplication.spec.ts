@@ -32,7 +32,7 @@ test("a User edits a Job Application's Status and sees it updated", async ({
     }),
   ).toBeVisible();
   await expect(page.getByRole('main')).toContainText(
-    'Edited CoBackend DeveloperOffer',
+    'Edited CoOfferBackend Developer',
   );
   await page.getByRole('link', { name: 'Back to the list' }).click();
   await expect(

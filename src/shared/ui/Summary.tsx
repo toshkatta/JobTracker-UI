@@ -27,12 +27,12 @@ export function Summary({
 
   return (
     <div className={styles.summary}>
-      <div className={styles.top}>
-        <div className={styles.heading}>
+      <div className={styles.heading}>
+        <div className={styles.top}>
           <Title className={styles.title}>{title}</Title>
-          <p className={styles.subtitle}>{subtitle}</p>
+          <div className={styles.corner}>{corner}</div>
         </div>
-        <div className={styles.corner}>{corner}</div>
+        <p className={styles.subtitle}>{subtitle}</p>
       </div>
       <dl className={styles.details}>
         {details.map(({ label, value }) => (

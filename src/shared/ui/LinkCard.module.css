@@ -1,7 +1,8 @@
 /* The card surface, as one standalone link. */
 .linkCard {
   composes: card from './Card.module.css';
-  display: block;
+  display: flex;
+  flex-direction: column;
   color: inherit;
   text-decoration-line: none;
   transition: border-color var(--duration-fast) var(--ease-out);

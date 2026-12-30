@@ -11,8 +11,10 @@
   color: var(--color-text-muted);
 }
 
-/* Digits of equal width, so amounts line up. */
+/* Digits of equal width, so amounts line up. The text around an amount aligns
+   with its digits: aligning with the icon would make the line taller. */
 .digits {
+  align-self: baseline;
   font-variant-numeric: tabular-nums;
 }
 

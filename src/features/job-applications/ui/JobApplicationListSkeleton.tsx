@@ -6,7 +6,7 @@ import { JOB_APPLICATION_LIST_LABEL } from './JobApplicationList.tsx';
 // Fills complete rows of the 1-, 2- and 3-column grid, and the first screen.
 const SKELETON_CARD_COUNT = 6;
 
-// Applied On, salary and last updated.
+// Applied On, salary and Last Updated.
 const CARD_DETAIL_COUNT = 3;
 
 export function JobApplicationListSkeleton() {

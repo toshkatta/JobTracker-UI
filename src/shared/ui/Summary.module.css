@@ -1,6 +1,16 @@
+/* In a taller card the details keep to the bottom, so those of the cards in a
+   row line up when a name wraps in one of them. */
 .summary {
   display: grid;
+  flex-grow: 1;
+  grid-template-rows: 1fr auto;
   gap: var(--space-4);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
 }
 
 .top {
@@ -10,11 +20,10 @@
   justify-content: space-between;
 }
 
-/* Long names wrap rather than push the corner out of the card. */
-.heading {
-  display: grid;
-  gap: var(--space-1);
-  min-inline-size: 0;
+/* `anywhere`, unlike the reset's `break-word`, lets a word longer than the card
+   break instead of widening the card and pushing the corner out of it. */
+.title,
+.subtitle {
   overflow-wrap: anywhere;
 }
 

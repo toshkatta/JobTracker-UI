@@ -27,6 +27,7 @@ import {
   answersJobApplications,
   GLOBEX,
   GLOBEX_PATH,
+  INITECH,
   LIST_HEADING,
   pageOf,
 } from '@/test/jobApplications.ts';
@@ -43,12 +44,6 @@ import { renderAcmeNotes } from '@/test/renderAcmeNotes.ts';
 import { renderRoute } from '@/test/renderRoute.tsx';
 import { expectNoToast, expectOnlyToast } from '@/test/toasts.ts';
 import { setViewport } from '@/test/viewport.ts';
-
-const INITECH = {
-  ...ACME,
-  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a03',
-  company: 'Initech',
-};
 
 // Short enough that the detail page scrolls.
 const SHORT_VIEWPORT_HEIGHT = 300;

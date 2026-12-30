@@ -26,8 +26,8 @@ export function CardSection() {
       </div>
       <h3>Summary link cards in a card grid</h3>
       <p className={pageStyles.label}>
-        1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, and the
-        cards in a row share one height.
+        1 column below 640px, 2 up to 1024px, 3 above. Long text wraps, the
+        cards in a row share one height, and their details line up.
       </p>
       <CardGrid label="Summary cards">
         <li>

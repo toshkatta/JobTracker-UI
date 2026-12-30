@@ -77,6 +77,12 @@ export const GLOBEX = {
 };
 export const GLOBEX_PATH = `/job-applications/${GLOBEX.id}`;
 
+export const INITECH = {
+  ...ACME,
+  id: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a03',
+  company: 'Initech',
+};
+
 export const answersAcmeAndGlobex = http.get(
   '/api/job-applications/{id}',
   ({ params, response }) =>

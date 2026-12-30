@@ -40,7 +40,7 @@ export function JobApplicationCard({
             <EuroAmount amount={formatSalary(salary)} missingText="not set" />
           ),
         },
-        { label: 'Last updated', value: formatDate(parseInstant(updatedAt)) },
+        { label: 'Last Updated', value: formatDate(parseInstant(updatedAt)) },
       ]}
     />
   );
