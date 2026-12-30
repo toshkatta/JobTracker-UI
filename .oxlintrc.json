@@ -185,6 +185,7 @@
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.spec.ts"],
       "rules": {
+        "jobtracker/exact-text-query": "error",
         "jobtracker/setup-above-tests": "error"
       }
     },
