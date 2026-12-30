@@ -89,7 +89,9 @@ too narrow for its text. Fails, quoting the error, when the page shows
   --touch                 Capture as a touch screen, where CSS sees \`hover: none\`
                           and \`pointer: coarse\`: what looks or measures
                           different under a finger. --click taps instead of
-                          clicking. A narrow --width alone still has a mouse.
+                          clicking. A narrow --width alone still has a mouse,
+                          with its smaller buttons and fields; the script
+                          prints a note then.
                           Not with --hover.
   --scrollbars            Show scrollbars, which take up width as they do for a
                           User with a mouse, to see what narrows or wraps
@@ -122,6 +124,8 @@ const DEMO_ACCOUNT = { email: DEMO_EMAIL, password: DEMO_PASSWORD };
 // Longer than any open delay (a tooltip's is 100 ms), so whatever the state
 // opens has started before the capture waits for its animations to end.
 const SETTLE_MS = 1000;
+// The design's breakpoint below which a window is a phone's.
+const PHONE_BREAKPOINT_PX = 640;
 // Room around the element for a tooltip or a popup beside it.
 const MARGIN_PX = 160;
 // Twice the pixels, so small text in a close-up is readable.
@@ -1032,6 +1036,13 @@ try {
     await warnIfTextCutOff(page, theme);
     await warnIfStillChanging(page, theme);
     await context.close();
+  }
+  // Hovering and showing scrollbars are about a mouse.
+  const isForMouse = state?.action === 'hover' || values.scrollbars;
+  if (viewport.width < PHONE_BREAKPOINT_PX && !values.touch && !isForMouse) {
+    console.warn(
+      'Note: this narrow window has a mouse. Capture it with --touch too: buttons and fields are larger on a phone, so more can wrap.',
+    );
   }
   if (values['side-by-side']) {
     await save(`${fileStem}-side-by-side.png`, await joinCaptures(captures));
