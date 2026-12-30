@@ -14,7 +14,7 @@ const DEV_SERVER_URL = 'http://localhost:5173';
 const OUTPUT_DIR = resolve('.screenshots');
 const THEMES = ['light', 'dark'];
 const USAGE =
-  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
+  'Usage: npm run screenshot -- <path> [--login | --demo] [--hold <api-path>] [--fail <api-path>] [--no-answer <api-path>] [--empty <api-path>] [--answer <api-path>=<status>[,<header>:<value>]...]... [--set <field>=<value>]... [--fill <label>=<value>]... [--click <role>:<name>]... [--scroll <px>]... [--wait-for-load] [--trace-motion] [--mid-transition] [--reduced-motion] [--allow-crash] [--width <px>] [--hover <role>:<name> | --focus <role>:<name>] [--side-by-side] [--help]';
 const HELP = `${USAGE}
 
 Captures <path> on the dev server (${DEV_SERVER_URL}) in the light and the dark
@@ -43,11 +43,19 @@ too narrow for its text. Fails, quoting the error, when the page shows
   --no-answer <api-path>  Refuse their connection, as when the server can't be
                           reached. --fail and --no-answer wait out the app's
                           retries, so the load error state is captured.
-  --empty <api-path>      Answer with no results, such as a list with nothing in
-                          it, nothing matching its filters, or no Notes.
+  --empty <api-path>      Answer loads with no results, such as a list with
+                          nothing in it, nothing matching its filters, or no
+                          Notes.
   --answer <api-path>=<status>[,<header>:<value>]...
                           Answer with that status and a problem+json body, such
                           as /api/auth/web/login=429,Retry-After:42. Repeatable.
+  --set <field>=<value>   Show that value in every record the page loads with
+                          that field, such as company=<a long name> or
+                          salary=null; in a list, in the first and then every
+                          other one, beside those that keep their own.
+                          Repeatable. Saves and deletes are refused, because
+                          a save could store the value; use --hold or --answer
+                          to capture one.
   --fill <label>=<value>  Type into the field with that label. Repeatable.
   --click <role>:<name>   Press that element once the page has loaded, such as a
                           button that shows a toast. Repeatable.
@@ -61,7 +69,7 @@ too narrow for its text. Fails, quoting the error, when the page shows
                           reached after it must be fully in view there.
   --wait-for-load         Capture the page the last --click loads, such as a
                           reload. Routes from --hold, --fail, --no-answer,
-                          --empty and --answer still apply.
+                          --empty, --answer and --set still apply.
   --trace-motion          Print how far what the last --click moves goes up or
                           down in each frame, and warn when it jumps rather
                           than slides. A ! marks each frame that jumped.
@@ -124,6 +132,7 @@ const { values, positionals, tokens } = parseArgs({
     'no-answer': { type: 'string' },
     empty: { type: 'string' },
     answer: { type: 'string', multiple: true, default: [] },
+    set: { type: 'string', multiple: true, default: [] },
     fill: { type: 'string', multiple: true, default: [] },
     click: { type: 'string', multiple: true, default: [] },
     scroll: { type: 'string', multiple: true, default: [] },
@@ -145,6 +154,7 @@ const [givenPath] = positionals;
 const state = readState(values);
 const clicks = values.click.map(readTarget);
 const answers = values.answer.map(readAnswer);
+const newValues = values.set.map(readNewValue);
 const fills = values.fill.map(readFill);
 const scrolls = values.scroll.map(readScroll);
 const STEP_READERS = { fill: readFill, click: readTarget, scroll: readScroll };
@@ -178,6 +188,7 @@ if (
       state !== undefined)) ||
   scrolls.includes(null) ||
   answers.includes(null) ||
+  newValues.includes(null) ||
   fills.includes(null) ||
   viewport === null ||
   [
@@ -271,6 +282,12 @@ function readFill(fill) {
   return { label: fill.slice(0, separator), value: fill.slice(separator + 1) };
 }
 
+// The field and text from `company=Acme`; null when there is no field.
+function readNewValue(option) {
+  const pair = readFill(option);
+  return pair === null ? null : { field: pair.label, text: pair.value };
+}
+
 // The distance from `400`; null when it isn't a whole number of pixels.
 function readScroll(distance) {
   return /^[1-9][0-9]*$/.test(distance) ? { distance: Number(distance) } : null;
@@ -330,6 +347,11 @@ async function logIn(page) {
 // so with --hold the page gets SETTLE_MS instead: longer than the spinner's
 // delay, so a delayed spinner has appeared.
 async function openPage(page) {
+  // First, because the route added last answers first: --hold and the like win.
+  if (newValues.length > 0) {
+    newValues.forEach(({ field }) => unsetFields.add(field));
+    await page.route((url) => url.pathname.startsWith('/api/'), fulfillChanged);
+  }
   if (values.hold !== undefined) {
     await routeApi(page, values.hold, () => {});
   }
@@ -344,7 +366,9 @@ async function openPage(page) {
     );
   }
   if (values.empty !== undefined) {
-    await routeApi(page, values.empty, fulfillEmpty);
+    // Only loads: a save would go through to the API.
+    const { pathname } = readApiRoute(values.empty);
+    await routeApi(page, `GET:${pathname}`, fulfillEmpty);
   }
   for (const { apiPath, status, headers } of answers) {
     await routeApi(page, apiPath, (route) =>
@@ -382,6 +406,76 @@ async function fulfillEmpty(route) {
   const response = await route.fetch();
   const answer = await response.json();
   await route.fulfill({ json: Array.isArray(answer) ? [] : EMPTY_PAGE });
+}
+
+// A save could store a --set value over the real one, so none gets through.
+async function fulfillChanged(route) {
+  const method = route.request().method();
+  const { pathname } = new URL(route.request().url());
+  if (pathname.startsWith('/api/auth/')) {
+    return route.fallback();
+  }
+  if (method !== 'GET') {
+    refusedRequests.add(`${method}:${pathname}`);
+    return route.abort();
+  }
+  const response = await route.fetch();
+  const answer = await response.json().catch(() => undefined);
+  if (!response.ok() || answer === undefined) {
+    return route.fulfill({ response });
+  }
+  return route.fulfill({ response, json: changeRecords(answer) });
+}
+
+function changeRecords(answer) {
+  if (Array.isArray(answer)) {
+    // Every other one, to show a changed record beside an unchanged one.
+    return answer.map((record, index) =>
+      index % 2 === 0 ? changeRecord(record) : record,
+    );
+  }
+  return Array.isArray(answer.content)
+    ? { ...answer, content: changeRecords(answer.content) }
+    : changeRecord(answer);
+}
+
+function changeRecord(record) {
+  const changes = newValues.filter(({ field }) => field in record);
+  changes.forEach(({ field }) => unsetFields.delete(field));
+  return {
+    ...record,
+    ...Object.fromEntries(
+      changes.map(({ field, text }) => [
+        field,
+        readLike({ current: record[field], text }),
+      ]),
+    ),
+  };
+}
+
+// `2024` is text for a company and a number for a salary.
+function readLike({ current, text }) {
+  if (typeof current === 'string') {
+    return text;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function checkSet(theme) {
+  if (refusedRequests.size > 0) {
+    throw new ExplainedError(
+      `--set refused ${[...refusedRequests].join(' and ')} in the ${theme} theme, because a save could store the value shown; add --hold or --answer for it.`,
+    );
+  }
+  if (unsetFields.size > 0) {
+    throw new ExplainedError(
+      `No record the API answered has the field ${[...unsetFields].join(' or ')} in the ${theme} theme, so --set changed nothing.`,
+    );
+  }
 }
 
 // Routes the requests an API-path option names: `/api/x` for every method,
@@ -710,6 +804,7 @@ async function capturePage({ page, theme }) {
   await openPage(page);
   await runSteps(page, theme);
   checkApiPathsMatched(theme);
+  checkSet(theme);
   if (state !== undefined) {
     return captureState(page, theme);
   }
@@ -822,6 +917,10 @@ const browser = await chromium.launch({ channel: 'chrome' });
 let firstJobApplicationId;
 // The <api-path>s no request of the page on screen has matched yet.
 const unmatchedApiPaths = new Set();
+// The --set fields no record the API answered has had yet.
+const unsetFields = new Set();
+// The requests --set kept from the API.
+const refusedRequests = new Set();
 // <path> with FIRST_JOB_APPLICATION resolved; the error messages name it.
 let path = givenPath;
 try {
